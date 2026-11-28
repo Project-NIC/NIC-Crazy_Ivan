@@ -6,8 +6,9 @@
 
 **English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
 
-**A neural suit:** up to 562 electrodes and 100 inertial units, 48 of them in the gloves, on a
-suit you put together from pieces like a sleeve, a trouser leg, the torso or a headband.
+**A neural suit:** up to 596 electrodes and 108 inertial units, 64 of them in the gloves and the
+socks, on a suit you put together from pieces like a sleeve, a trouser leg, the torso or a
+headband.
 
 The muscles' own signals and the body's motion go to a computer in the backpack, a Radxa ROCK 5T
 with its own NPU or up to two Hailo-10H AI accelerators, and the whole body becomes the
@@ -74,7 +75,7 @@ it works we do not know; studies suggest it might (see [Bogatyr](bogatyr/README.
 
 | part | what it is |
 |---|---|
-| [**Rubaška**](rubaska/README.md) | the suit itself: the pieces with their sensing modules, the glove Vešč, the electrodes and the harness |
+| [**Rubaška**](rubaska/README.md) | the suit itself: the pieces with their sensing modules, the glove Vešč and the sock Kurja nožka, the electrodes and the harness |
 | [**Bogatyr**](bogatyr/README.md) | the layout on the body: the rules, the counts and the IMUs; the electrodes' places wait for professionals' advice |
 | [**Nataša**](natasa/README.md) | the headband: four radars, two cameras, microphones, speakers, vibration and buttons on one board; the phone's headset on her own, Baťa's over USB with the suit |
 | [**Mamka**](mamka/README.md) | the base board: one processor for the eight lines, the clock for the whole suit, the Ethernet to Baťa and the suit's power |
@@ -108,10 +109,11 @@ beside them:
 On the body the suit is **Rubaška** (the shirt) on **Kaščej** (Koschei), the harness; where
 everything sits on it is **Bogatyr** (the strongman). The sensing modules, the **Rebjata** (the
 kids), hang on the **Pupovina** (the umbilical cord): the eight lines, one a piece of the suit,
-which bring power, the clock and data to them and to the gloves. Every sensing unit's processor is
-a **Staršaja** (the elder); in the glove, **Vešč** (the Thing), she reads every IMU of the hand
-herself. The suit's rules are the **Porjadok** (order), and its power, from Babuška down, the
-**Pitanije** (food, and a power supply).
+which bring power, the clock and data to them, to the gloves and to the socks. Every sensing unit's
+processor is a **Staršaja** (the elder); in the glove, **Vešč** (the Thing), and the sock, **Kurja
+nožka** (the chicken leg), she reads every IMU of the hand or the foot herself. The suit's rules are
+the **Porjadok** (order), and its power, from Babuška down, the **Pitanije** (food, and a power
+supply).
 
 The pieces combine freely:
 

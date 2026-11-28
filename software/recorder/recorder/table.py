@@ -3,7 +3,7 @@
     {"units": [{"number": 97, "name": "shoulder L", "line": 1, "slot": 1,
                 "kind": 1, "ads": 2, "imus": 4}, ...]}
 
-`kind` is the protocol's (`stp.KIND_EMG` 1, `KIND_END` 2 the glove); the units by
+`kind` is the protocol's (`stp.KIND_EMG` 1, `KIND_END` 2 the glove and the sock); the units by
 line and on each line by slot, as Mamka's table orders them. The simulator writes the same file (`python3 -m suitsim --out sim`, `table.json`).
 """
 from __future__ import annotations
@@ -30,14 +30,14 @@ class Unit:
 
     @property
     def channels(self) -> int:
-        """EMG channels in its frame of data: 16 for a module, 8 for the glove."""
+        """EMG channels in its frame of data: 16 for a module, 8 for the glove and the sock."""
         if self.kind not in (stp.KIND_EMG, stp.KIND_END):
             return 0
         return 16 if self.ads == 2 and self.kind == stp.KIND_EMG else 8
 
     @property
     def step_bytes(self) -> int:
-        """IMU bytes a frame: 6 a module's, 30 the glove's."""
+        """IMU bytes a frame: 6 a module's, 30 the glove's and the sock's."""
         return stp.END_IMU if self.kind == stp.KIND_END else stp.MODULE_IMU
 
 

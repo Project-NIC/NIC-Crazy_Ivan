@@ -49,7 +49,7 @@ DMA, six USARTs, six UARTs and an LPUART reaching 20 Mbaud by DMA, up to six SPI
 (table 2); the T6 is its LDO version, −40 to 85 °C (chapter 7). One processor holds all eight
 lines: each line's RX on a U(S)ART of its own, lines 1–4 sent by one TX and lines 5–8 by another,
 since what goes down is little; the Ethernet carries the whole suit's data to Baťa, ~1.45 kB a
-cycle, ~22 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and its connector stay.
+cycle, ~23 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and its connector stay.
 
 **The processor's pins**
 
@@ -133,10 +133,10 @@ She takes no 5 V and no 3.3 V from it, since she feeds herself.
 ## Lines
 
 Eight lines leave Mamka, a line a piece of the suit, at most four units a line: lines 1–4 for the
-limbs, an arm's its shoulder, upper arm, forearm and glove, a leg's its hip, thigh and calf, the
-foot's IMUs on the calf; lines 5–7 for the head, the chest and the back; **line 8 a reserve** for a
-piece to come, its driver, its branch and its connector fitted. They end at Mamka's processor, which
-hands their frames to Baťa over Ethernet. Details under
+limbs, an arm's its shoulder, upper arm, forearm and glove, a leg's its hip, thigh, calf and sock,
+in a boot the foot's IMUs on the calf; lines 5–7 for the head, the chest and the back; **line 8 a
+reserve** for a piece to come, its driver, its branch and its connector fitted. They end at Mamka's
+processor, which hands their frames to Baťa over Ethernet. Details under
 [Porjadok](../porjadok/HARDWARE.md#links-between-boards).
 
 Each line has on Mamka:
@@ -367,7 +367,7 @@ RESET, the power good, on the processor.
 | rail | load | capacitance it charges at start | start |
 |---|---|---|---|
 | 4 V, an arm's line, 1 or 2: three modules and the glove | ~0.29 A on average, ~0.45 A at worst | ~400 µF, an estimate: four units' inputs, each an RC beside its ceramics (see [Filtering](#filtering)), the π filter | through its branch, the slope set by the branch's dVdt |
-| 4 V, a leg's line, 3 or 4: three modules, the foot's IMUs on the calf | ~0.21 A on average, less than an arm's at worst | ~300 µF, an estimate | the same |
+| 4 V, a leg's line, 3 or 4: three modules and the sock | ~0.28 A on average, ~0.45 A at worst | ~350 µF, an estimate | the same |
 | 4 V, lines 5 and 6, a module each; line 7, two modules | ~0.07 A on average, ~0.14 A at worst; ~0.14 and ~0.23 A | ~140 µF, an estimate; ~230 µF with two | the same |
 | 4 V, line 8 | a reserve, nothing yet | — | — |
 | 4 V, all the lines | ~1.5 A on average, ~2.3 A at worst | the converter's own C_OUT; the lines come through their branches | the LM62460's soft start, 1.7–2.7 ms (SNVSBZ4A) |
@@ -422,7 +422,7 @@ rule's 50 V parts lose little at 3.3–6 V, which is why it takes them, but the 
 battery's 10–14.6 V.
 
 - **An RC at every input where a cable arrives:** a 22 µF 25 V X5R 1206 behind 0.5 Ω, two 1 Ω 0603
-  side by side, beside the input's 10 µF, at the modules' and the glove's inputs (see
+  side by side, beside the input's 10 µF, at the modules', the glove's and the sock's inputs (see
   [Rubaška](../rubaska/HARDWARE.md#power)); on the 6 V a 10 µF in its place, so that the one 6 V
   converter stays under the ~300 µF TI's guidance allows; the 22 µF keeps ~16 µF at 4 V, the 10 µF
   ~7 µF at 6 V (Samsung's DC-bias curves). A module plugged into a live line then peaks at ≤ 4.52 V

@@ -151,7 +151,7 @@ class TestRecording(unittest.TestCase):
         from suitsim import Suit
         from ci import stp
         from signals.run import load, process
-        suit = Suit.standard(16, gloves=False, feet=False)
+        suit = Suit.standard(16, gloves=False, socks=False, feet=False)
         table = [Unit(u.number, u.name, u.line, u.slot, u.kind, u.ads, u.imus)
                  for u in suit.units]
         with tempfile.TemporaryDirectory() as d:

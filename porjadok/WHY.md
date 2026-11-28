@@ -159,13 +159,15 @@ What was tried for the frames and the modes and left:
   it came. Eight a step at 960 Hz, the 800 Hz setting under the same REF, is what Xsens's MTw does,
   sampling at 1,000 Hz and sending 120 (its leaflet), and halves the I3C's load and the units'
   work (the owner); the step, its 12 B and the frames stay.
-- **The sock, Nosok,** a unit of the glove's kind in a leg's fourth slot, on the calf above the
-  ankle, with the foot's eight channels and up to eight IMUs (until Nov 2026). A unit in a shoe
-  hides badly (the owner); the foot keeps its four IMUs, on the calf's module, whose extension's
-  switch gives it eight places, and its channels went. A hand without the glove is done the same
-  on its forearm's.
-- **The neck's module of one ADS1298** (until Nov 2026): eight channels are too few for the neck
-  and the upper back (the owner); every module has two, 34 in the suit with the gloves'.
+- **The sock as the foot's only way** (until Nov 2026): a unit in a boot hides badly and chafes
+  (the owner). The sock, Kurja nožka, is for bare feet or slippers; in a boot the foot's four IMUs
+  ride on the calf's module, whose extension's switch gives it eight places. A hand without the
+  glove is done the same on its forearm's.
+- **Eight places more in the datagram** (until Nov 2026): twenty units of 60 B and eight would be
+  1,480 B, past the 1,472 B one Ethernet frame holds; seven carry the twenty diagnostics over three
+  cycles.
+- **The neck's module of one ADS1298** (until Nov 2026): eight channels are too few for the neck and
+  the upper back (the owner); every module has two, 36 in the suit with the gloves' and the socks'.
 - **4 B of IMU steps a frame** (until Nov 2026): five IMUs a step, where a calf with its foot has
   six; 6 B carry eight, a module's frame 60 B and the glove's with it.
 - **The foot's and the hand's IMUs on their module's bus** (to 29 Oct 2026), two beyond the joint

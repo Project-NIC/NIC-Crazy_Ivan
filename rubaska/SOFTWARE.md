@@ -142,7 +142,7 @@ The ADS1298 itself can tell an electrode that has come off (SBAS459K, 9.3.1.7.4)
   Either way a tone in the band the model reads, so it does not run under the recording.
 - **The check:** LOFF_SENSP = LOFF_SENSN = 0xFF for one diagnostics period of 32 cycles, every P and
   N input together, the P pulled up and the N pulled down as the datasheet pairs them, so that the
-  currents cancel in the body and nothing returns through the bias lead; the P inputs alone, 272 of
+  currents cancel in the body and nothing returns through the bias lead; the P inputs alone, 288 of
   them, would send their currents through the one bias electrode, ~1.7 µA at 6 nA and, through the
   resistors, ~70 µA, ~7 V across its 100 kΩ, past the amplifier's 75 µA of drive (Electrical
   Characteristics, the RLD amplifier at full swing). The unit leaves out the first four samples
@@ -256,7 +256,8 @@ reset values, only the field is given, and the write is a read-modify-write.
 
 The glove, Vešč, is a unit of its own on its arm's line, in the fourth slot: one board on the back
 of the hand with one ADS1298 and Staršaja, who reads every IMU of the hand herself (see
-[hardware](HARDWARE.md#the-glove)):
+[hardware](HARDWARE.md#the-glove)); the sock, Kurja nožka, is the same board and firmware in a
+leg's fourth slot, with four IMUs to start, up to eight:
 
 - **Its frame of data** is **0x25, 60 B:** its ADS1298's eight channels in bytes 4–27 as a module's
   first chip's, and its IMUs' steps in the 30 B after them, bytes 28–57: the glove's 24 IMUs, 288 B,
@@ -279,7 +280,7 @@ of the hand with one ADS1298 and Staršaja, who reads every IMU of the hand hers
   branch wrongly selected answers nothing and its gap shows; a write to one IMU, chip 0x10 on,
   goes to its branch, a write to every IMU (0x0F) branch by branch.
 - **No IBI:** an IMU on a branch switched away cannot raise its in-band interrupt, so the
-  glove's IMUs and those behind a module's extension have none (INT1_CTRL 0x00, see
+  glove's and the sock's IMUs and those behind a module's extension have none (INT1_CTRL 0x00, see
   [the IMUs' settings](#the-imus-settings)); she reads every IMU by her schedule from REF, whose
   edges and the samples between them her TIM1 times, a sample every 1,041.7 µs.
 - **REF** for every IMU of the glove is Staršaja's, made from the suit clock on her TIM1 as a

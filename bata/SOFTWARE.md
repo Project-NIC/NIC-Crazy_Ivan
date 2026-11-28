@@ -54,10 +54,10 @@ on the output.
   RK3588's PCIe controllers are not marked `dma-coherent` (`rk3588-base.dtsi`, `rk3588-extra.dtsi`,
   where PCIe goes through the SMMU), so devices on PCIe never see the CPU caches and read and write
   RAM directly.
-- The RAM costs nothing here: Mamka's datagram, 1,360 B a cycle, ~2.6 MB/s, ~22 cache lines.
+- The RAM costs nothing here: Mamka's datagram, 1,446 B a cycle, ~2.8 MB/s, ~23 cache lines.
 - One copy: the network card's DMA fills the kernel's socket buffer, and `recv` copies it to the
   reader; the Hailo gets only the windows of values the CPU builds from it (see
-  [signals](SIGNALS.md)). Without a driver of our own there is no way round that copy, and 1,360 B
+  [signals](SIGNALS.md)). Without a driver of our own there is no way round that copy, and 1,446 B
   a cycle cost next to nothing.
 
 ## The kernel
@@ -208,7 +208,7 @@ From a sample to the output:
 | stretch | time |
 |---|---|
 | sample to Mamka, by the unit's slot | 55–250 µs; a cycle's frames of data are complete at 250 µs |
-| Mamka to Baťa, one datagram a cycle, the frames as they came in places by the unit's kind | 1,360 B in ~114 µs at 100 Mbit/s; ~0.36 ms from DRDY in all |
+| Mamka to Baťa, one datagram a cycle, the frames as they came in places by the unit's kind | 1,446 B in ~121 µs at 100 Mbit/s; ~0.37 ms from DRDY in all |
 | a step's IMU data, carried in the frames 0–7, 0–11 or all 16 | ~4–8 ms, the step's last bytes in its eighth to sixteenth frame |
 | Linux taking the datagram | tens to ~200 µs, now and then a few ms; to be measured |
 | the step's envelope and the model's window | 8.3 ms for the step; the window of 267 ms is history, not delay (see [signals](SIGNALS.md)) |
@@ -273,15 +273,15 @@ code runs on one core. The plan:
 - **The general part** is trained on a PC from recordings and compiled for the Hailo.
 - **Recordings** are made only when asked, and then perhaps only parts, in BDF, the events as BDF+
   annotations so that the profession's software reads them (see
-  [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): all the EMG, 272 channels of 24 bits at 1,920 SPS,
-  is 1.57 MB/s, ~5.6 GB an hour, and a part a fraction of it. The large ones go to Borovičok's
+  [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): all the EMG, 288 channels of 24 bits at 1,920 SPS,
+  is 1.66 MB/s, ~6.0 GB an hour, and a part a fraction of it. The large ones go to Borovičok's
   NVMe SSD, since Baťa's PCIe goes to the Hailos in the normal and brutal fittings.
 - Learning takes more battery than plain running. That is accepted.
 - **The model's shape: convolutions only,** so that one model runs on the Hailo, on the
   RK3588's own NPU and on the cores alike, and the small fitting's fallback is the same model:
-  - **The input as an image,** 1 × 32 × 872: the window of 32 steps, the 272 envelopes and the
-    100 IMUs' 6 values of each step, 872 values a step, variant A's (see [signals](SIGNALS.md)).
-    Variant B's EMG comes as 1 × 512 × 272, the raw samples, into a front of convolutions over
+  - **The input as an image,** 1 × 32 × 888: the window of 32 steps, the 288 envelopes and the
+    100 IMUs' 6 values of each step, 888 values a step, variant A's (see [signals](SIGNALS.md)).
+    Variant B's EMG comes as 1 × 512 × 288, the raw samples, into a front of convolutions over
     time with a stride of 16 down to the 32 steps, then 1 × 1 across the channels, joined to the
     IMUs' 1 × 32 × 648; the body after it is variant A's.
   - **Convolutions over time** with a kernel of 1 × k, **1 × 1 across the channels**, which also
@@ -307,8 +307,8 @@ body no unit can tell, so Baťa asks: an application over plain HTTP, minimal in
 in its graphics, opened in the browser of a phone or of Borovičok.
 
 - **What it knows without asking:** the line tells the piece of the suit, each of Mamka's headers
-  being its line's (see [Mamka](../mamka/HARDWARE.md#lines)); the kind tells the glove, the
-  fourth slot of an arm's line; lines 5 and 6 carry one module each, line 8
+  being its line's (see [Mamka](../mamka/HARDWARE.md#lines)); the kind tells the glove and the
+  sock, the fourth slot of an arm's or a leg's line; lines 5 and 6 carry one module each, line 8
   is a reserve. A module replaced, a new
   UID on a line where one of the map is missing, takes the missing one's place, and the
   application only confirms it.
@@ -337,21 +337,21 @@ unknown place:
 |---|---|
 | 1 | 1 the left shoulder, 2 the left upper arm, 3 the left forearm, 4 the left hand: the glove; without it no unit, the hand's four IMUs on the forearm's module |
 | 2 | 5–8 the same on the right |
-| 3 | 9 the left hip, 10 the left thigh, 11 the left calf, 12 the left foot: no unit, its four IMUs on the calf's module |
+| 3 | 9 the left hip, 10 the left thigh, 11 the left calf, 12 the left foot: the sock; in a boot no unit, its four IMUs on the calf's module |
 | 4 | 13–16 the same on the right |
 | 5 | 17 the head |
 | 6 | 18 the chest and abdomen |
 | 7 | 19 the neck and upper back, 20 the lower back |
 | 8 | a reserve, no place yet |
 
-**The joint list,** a first draft (11 Nov 2026), the numbers behind the joint table of meta 3 and
-4 (see [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): 56 joints, 96 of the snapshot's 127 values,
-each the turn of its child bone in its parent bone's frame, from the IMUs' places in Bogatyr's
-CONSTRUCTION ([the IMUs](../bogatyr/CONSTRUCTION.md#the-imus)); the bones' IMUs in the order of
-each unit's table, the glove's zones taken as index, middle, ring, little, thumb, carpus and the
-foot's four on the calf guessed until their tables are fixed. The ranges are first guesses
-with room to spare, set by the recordings, in the table in 2° steps; the shoulder and the hip as
-a swing and a twist (see [Porjadok](../porjadok/SOFTWARE.md#output)). In code:
+**The joint list,** a first draft (11 Nov 2026), the numbers behind the joint table of meta 3 and 4
+(see [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): 56 joints, 96 of the snapshot's 127 values, each
+the turn of its child bone in its parent bone's frame, from the IMUs' places in Bogatyr's
+CONSTRUCTION ([the IMUs](../bogatyr/CONSTRUCTION.md#the-imus)); the bones' IMUs in the order of each
+unit's table, the glove's zones taken as index, middle, ring, little, thumb, carpus and the foot's
+four, on the sock or the calf, guessed until their tables are fixed. The ranges are first guesses
+with room to spare, set by the recordings, in the table in 2° steps; the shoulder and the hip as a
+swing and a twist (see [Porjadok](../porjadok/SOFTWARE.md#output)). In code:
 `software/map/suitmap/lists.py`.
 
 | joint | name | parent → child | axes, degrees |

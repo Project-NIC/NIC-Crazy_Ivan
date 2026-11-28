@@ -129,8 +129,8 @@ him only over Ethernet.
   Inside the backpack there is no USB between them and no isolator: both run from Babuška.
 - **Recordings,** when made, go over the same cable to Borovičok's SSD, so Baťa needs none; all
   the EMG in BDF, ~1.6 MB/s, is far inside what a PCIe 3.0 ×2 slot carries.
-- **Baťa then needs little memory,** since the data are ~2.6 MB/s from Mamka and ~3.3 MB/s of the
-  model's windows (32 × 872 values 120 times a second, INT8; variant B's raw windows ~33 MB/s), and
+- **Baťa then needs little memory,** since the data are ~2.8 MB/s from Mamka and ~3.4 MB/s of the
+  model's windows (32 × 888 values 120 times a second, INT8; variant B's raw windows ~35 MB/s), and
   the model sits in Umnica's own 8 GB; in the small fitting it sits in the ROCK's own memory, so
   whether the smallest, 4 GB (Radxa's product brief), leaves room for it and for learning is to be
   tried.

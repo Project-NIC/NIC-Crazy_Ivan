@@ -13,10 +13,10 @@ KIND_ALIVE, KIND_PACKETS = 0, 1
 
 P_SNAPSHOT, P_META, P_ECG, P_EVENT, P_VITALS = 1, 2, 3, 5, 6   # 4 free, for the headband's results
 SNAPSHOT_LEN = 127 + 4       # the joints' bytes and the contacts' 32 bits
-META_FIXED = {2: 36, 3: 256, 4: 284, 5: 278, 7: 336, 8: 24}   # 1 and 6 grow with the map
-CHANNELS, IMUS = 272, 160     # the suit's EMG channels at most (16 × 16 + 2 × 8), and its IMUs
-                              # in meta 6: the modules' 80 places, 8 on the forearms and the calves
-                              # with the extension, the gloves' 48, room to 160
+META_FIXED = {2: 36, 3: 256, 4: 284, 5: 294, 7: 352, 8: 24}   # 1 and 6 grow with the map
+CHANNELS, IMUS = 288, 160     # the suit's EMG channels at most (16 × 16 + 4 × 8), and its IMUs
+                              # in meta 6, fitted: the modules' 44, the gloves' 48, the socks' 8 to
+                              # 16, or the feet's and a bare hand's on the extensions; room to 160
 UNITS = 20                    # units in the map at most, on lines 1-7
 
 SUBSCRIBE_MARK = b"\xC1\xA1"   # C1 first
@@ -142,9 +142,9 @@ def meta(sub: int, data: bytes) -> Packet:
     return Packet(P_META, sub, data)
 
 
-# The place list (bata/SOFTWARE.md, the map), by line; 0 an unknown place. 4 and 8 the gloves;
-# 12 and 16 hold no unit, a foot's IMUs riding on its calf's module, as a hand's without the glove
-# on its forearm's.
+# The place list (bata/SOFTWARE.md, the map), by line; 0 an unknown place. 4 and 8 the gloves, 12
+# and 16 the socks; without one, no unit there, the hand's or the foot's IMUs riding on its
+# forearm's or its calf's module.
 PLACES = {
     1: "left shoulder", 2: "left upper arm", 3: "left forearm", 4: "left hand",
     5: "right shoulder", 6: "right upper arm", 7: "right forearm", 8: "right hand",
@@ -167,7 +167,7 @@ def place_line(place: int) -> int:
 @dataclass
 class MapUnit:
     addr: int
-    kind: int          # 1 EMG, 2 the glove
+    kind: int          # 1 EMG, 2 the glove and the sock
     place: int         # from the place list
     imus: int
     firmware: int
@@ -207,17 +207,17 @@ def meta_joints(sub: int, entries: list[tuple[int, int, int, int]], contacts: li
 
 
 def meta_electrodes(channels: bytes, bias_unit: int, bias_found: int, bias_stat: int) -> Packet:
-    """Meta 5: the EMG units' channels in the map's order, 16 a module, the glove's 8, 272 B, zeros beyond the last; the unit driving the bias as its
+    """Meta 5: the EMG units' channels in the map's order, 16 a module, the glove's and the sock's 8, 288 B, zeros beyond the last; the unit driving the bias as its
     place in the map; the bias electrodes found (u32); BIAS_STAT now."""
     if len(channels) > CHANNELS:
-        raise ValueError("272 channel bytes at most")
+        raise ValueError("288 channel bytes at most")
     return meta(5, channels.ljust(CHANNELS, b"\0") + struct.pack("<BIB", bias_unit, bias_found, bias_stat))
 
 
 def meta_temperatures(processors: list[int], imus: list[int], boards: tuple[int, int],
                       battery: bytes, power: int, fan_rpm: int) -> Packet:
     """Meta 6: the units' processors (20 × i16), the IMUs as many as meta 1 says (i8), up to 160:
-    the modules' 80 places and the gloves' 48 fitted at most; Mamka's processor and
+    the IMUs fitted, the modules', the gloves' and the socks'; Mamka's processor and
     Baťa's CPU (2 × i16), the battery's 23 B, the power's bits (u16) and the fan."""
     if len(processors) != UNITS or len(imus) > IMUS or len(battery) != 23:
         raise ValueError("20 processors, up to 160 IMUs, 23 B of the battery")
@@ -227,9 +227,9 @@ def meta_temperatures(processors: list[int], imus: list[int], boards: tuple[int,
 
 
 def meta_fatigue(groups: bytes, fatigue: bytes) -> Packet:
-    """The muscle group of each of the 272 channels in the map's order, then the fatigue of 1-64."""
+    """The muscle group of each of the 288 channels in the map's order, then the fatigue of 1-64."""
     if len(groups) != CHANNELS or len(fatigue) != 64:
-        raise ValueError("272 groups and 64 fatigue bytes")
+        raise ValueError("288 groups and 64 fatigue bytes")
     return meta(7, groups + fatigue)
 
 

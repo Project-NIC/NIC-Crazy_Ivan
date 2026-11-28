@@ -19,7 +19,7 @@ from .crc import crc16, crc32
 # --- the four frames and their kinds -------------------------------------------------------------
 
 FRAME_LEN, SHORT_LEN, FIRMWARE_LEN = 34, 8, 519
-DATA2_LEN = 60         # a frame of data of 60 B: a module's 0x24, the glove's 0x25
+DATA2_LEN = 60         # a frame of data of 60 B: a module's 0x24, the glove's and the sock's 0x25
 BODY_LEN = 28          # bytes 4-31 of a frame of 34 B
 SHORT_BODY = 3         # bytes 3-5 of a frame of 8 B
 VALUES = 25            # the values in a read's answer or a write of several registers
@@ -29,7 +29,7 @@ K_DISCOVER, K_ASSIGN, K_READ, K_WRITE, K_DIRECT, K_WRITE_MANY = 0x01, 0x02, 0x03
 K_GET_READY, K_START, K_STOP, K_AGAIN, K_HEARTBEAT, K_MAMKA, K_BUS_TEST = range(0x10, 0x17)
 K_DIAGNOSTICS = 0x21                   # 0x20, 0x22 and 0x23 free
 K_DATA2 = 0x24                         # a module's data: two ADS1298 and 6 B of steps, 60 B
-K_END = 0x25                           # the glove's: 8 channels and 30 B of steps, 60 B
+K_END = 0x25                           # the glove's and the sock's: 8 channels, 30 B of steps, 60 B
 K_FIRMWARE = 0x30
 
 LENGTH = {
@@ -334,7 +334,7 @@ STEP = 16              # cycles a step: 16 ADS samples at 1,920 SPS, 1/120 s
 PERIOD = 32            # cycles between a unit's diagnostics
 IMU_HZ, IMU_SAMPLES = 960, 8   # every IMU: the 800 Hz setting under REF; eight samples summed a step
 IMU_STEP_LEN = 12      # an IMU's step: the turn and the mean force, three i16 each
-MODULE_IMU, END_IMU = 6, 30        # IMU bytes a frame of data: a module's, up to 8 IMUs; the glove's
+MODULE_IMU, END_IMU = 6, 30        # IMU bytes a frame: a module's, up to 8 IMUs; the glove's and the sock's
 
 
 def s24(b: bytes) -> int:
@@ -401,7 +401,7 @@ def module_data(unit: int, cycle: int, channels: list[int], imu: bytes) -> bytes
 
 
 def end_data(unit: int, cycle: int, channels: list[int], imu: bytes) -> bytes:
-    """The glove's frame of data: 0x25, 60 B, its ADS1298's eight channels as the chip sends them
+    """The glove's and the sock's frame of data: 0x25, 60 B, its ADS1298's eight channels as the chip sends them
     in bytes 4-27, as a module's first chip's, and 30 B of its IMUs' steps in bytes 28-57."""
     if len(channels) != 8 or len(imu) != END_IMU:
         raise ValueError("8 channels and 30 IMU bytes")
@@ -410,7 +410,7 @@ def end_data(unit: int, cycle: int, channels: list[int], imu: bytes) -> bytes:
 
 def parse_data(frame: bytes) -> tuple[int, int, list[int], bytes]:
     """The unit, the cycle's 16 bits, the 16 or 8 channels and the IMU bytes of 0x24 or 0x25:
-    6 B after a module's sixteen channels, 30 B after the glove's eight."""
+    6 B after a module's sixteen channels, 30 B after the glove's and the sock's eight."""
     f = Frame.unpack(frame)
     if f.kind not in (K_DATA2, K_END):
         raise ValueError("not data")
@@ -422,7 +422,7 @@ def parse_data(frame: bytes) -> tuple[int, int, list[int], bytes]:
     return f.unit, f.number, channels, f.body[3 * n:]
 
 
-# --- the glove's IMUs, read by Staršaja herself (rubaska/HARDWARE.md, the glove) ---
+# --- the glove's and the sock's IMUs, read by Staršaja herself (rubaska/HARDWARE.md, the glove) ---
 
 END_BUSES, END_BRANCHES, BRANCH_IMUS = 2, 6, 2   # her two I3Cs, six branches each, two IMUs a branch
 END_IMUS = END_BUSES * END_BRANCHES * BRANCH_IMUS  # 24 places on the board
@@ -568,7 +568,7 @@ REG_TABLE = 0x40                               # the unit's table, read only, 0x
 REG_FIRMWARE = 0x80                            # the firmware's update, 0x80-0xBF
 REG_EVENTS = 0xC0                              # Mamka's, 0xC0-0xFF
 
-KIND_EMG, KIND_END = 1, 2       # a module, the glove; 3 and 4 free
+KIND_EMG, KIND_END = 1, 2       # a module, the glove and the sock; 3 and 4 free
 
 
 def blink(unit: int, on: bool, number: int = 0) -> bytes:
@@ -632,13 +632,13 @@ def module_table(uid: bytes, imus: int = 4, version: int = 0x0100, imu: int = PA
     return UnitTable(KIND_EMG, FW_MODULE, version, uid, chips)
 
 
-HAND_IMUS = 24       # the glove's all 24 places
+HAND_IMUS, SOCK_IMUS = 24, 4       # the glove's all 24 places; the sock's four to start, up to 8
 
 
 def end_table(uid: bytes, imus: int = HAND_IMUS, version: int = 0x0100,
               imu: int = PART_LSM6DSV16X) -> UnitTable:
-    """The glove's: its ADS1298 at 0x01, its IMUs from 0x10 in the frame's order, the order of
-    Staršaja's branches; 0x10-0x27 for its 24."""
+    """The glove's, and the sock's, the same board: its ADS1298 at 0x01, its IMUs from 0x10 in the
+    frame's order, the order of Staršaja's branches; 0x10-0x27 for the glove's 24."""
     if not 1 <= imus <= END_IMUS:
         raise ValueError("1 to 24 IMUs")
     chips = [(CHIP_ADS, PART_ADS1298)]
@@ -648,8 +648,9 @@ def end_table(uid: bytes, imus: int = HAND_IMUS, version: int = 0x0100,
 
 # --- into Baťa: Mamka's datagrams ------------------------------------------------------------------
 
-PLACE = FRAME_LEN      # a place of 34 B: the eight places more
-EXTRA = 8              # places a cycle for the diagnostics, the answers and Mamka's own
+PLACE = FRAME_LEN      # a place of 34 B: the seven places more
+EXTRA = 7              # places a cycle for the diagnostics, the answers and Mamka's own: twenty
+                       # units of 60 B and eight would be 1,480 B, past one frame's 1,472
 HEADER_LEN = 8         # the datagram's: its kind, 0, the cycle's full number (u32), the length (u16)
 DATAGRAM_MAX = 1472    # a UDP datagram in one Ethernet frame
 D_CYCLE, D_AGAIN, D_FRAMES = 1, 2, 3     # a cycle, a cycle sent again, frames one after another
@@ -657,7 +658,7 @@ D_CYCLE, D_AGAIN, D_FRAMES = 1, 2, 3     # a cycle, a cycle sent again, frames o
 
 def place_len(kind: int, ads: int = 0) -> int:
     """A unit's place of data a cycle, by its kind: 60 B for a module, its frame 0x24, and for the
-    glove, 0x25; 34 B for every other."""
+    glove and the sock, 0x25; 34 B for every other."""
     return DATA2_LEN if ads == 2 or kind == KIND_END else PLACE
 
 
@@ -717,18 +718,18 @@ def parse_datagram(d: bytes) -> tuple[int, int, bytes]:
 def cycle_datagram(cycle: int, data: list[bytes | None], sizes: list[int],
                    extra: list[bytes] = (), again: bool = False) -> bytes:
     """Mamka's cycle while measuring: the frames of data in the table's order, by line and on each
-    line by slot, each in a place of its unit's size, then the eight places of 34 B more."""
+    line by slot, each in a place of its unit's size, then the seven places of 34 B more."""
     if len(data) != len(sizes):
         raise ValueError("a size for every place of data")
     if len(extra) > EXTRA:
-        raise ValueError("eight places more")
+        raise ValueError("seven places more")
     frames = list(data) + list(extra) + [None] * (EXTRA - len(extra))
     payload = places(frames, list(sizes) + [PLACE] * EXTRA)
     return datagram(D_AGAIN if again else D_CYCLE, cycle, payload)
 
 
 def parse_cycle(payload: bytes, sizes: list[int]) -> tuple[list[bytes | None], list[bytes]]:
-    """A cycle's data places, their sizes from the table, and the frames of the eight."""
+    """A cycle's data places, their sizes from the table, and the frames of the seven."""
     p = parse_places(payload, list(sizes) + [PLACE] * EXTRA)
     return p[:len(sizes)], [f for f in p[len(sizes):] if f is not None]
 

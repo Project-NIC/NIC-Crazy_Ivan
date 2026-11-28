@@ -15,8 +15,9 @@ everything sits on the body is under [Bogatyr](../bogatyr/README.md).
 
 Where each electrode sits on the body, muscle by muscle, is under
 [Bogatyr](../bogatyr/CONSTRUCTION.md); here is what the electrodes and their strips are made of and
-how they ride the body. Every module has its 32 electrodes and a bias electrode, 33; 528 on a
-suit of 16, 562 with the gloves' 17 each (see [Right-leg drive](HARDWARE.md#right-leg-drive)).
+how they ride the body. Every module has its 32 electrodes and a bias electrode, 33; 528 on a suit
+of 16, 596 with the gloves' and the socks' 17 each (see
+[Right-leg drive](HARDWARE.md#right-leg-drive)).
 
 - **The head and the neck are joined like a turtleneck,** one piece of the suit on three plugs
   (see [Babuška](../babuska/CONSTRUCTION.md#the-backpack)): the headband above, the neck's unit
@@ -296,12 +297,17 @@ its IMUs are laid out under [Bogatyr](../bogatyr/CONSTRUCTION.md#the-gloves).
 
 ## The foot
 
-The foot has no unit and no electrodes: its four IMUs ride on a sock of two layers with a
-hook-and-loop closure at the ankle, two IMU strips on the inner one, the outer one over them; the
+Two ways, by what the foot wears. **The sock,** Kurja nožka, for a bare foot or slippers, is made
+as the glove is (see [hardware](HARDWARE.md#the-sock)): a sock of two layers with a hook-and-loop
+closure at the ankle, the inner one carrying the foot's strip of sixteen electrodes and two IMU
+strips, the outer one over them; the board sits on the outer side of the calf a hand above the
+lateral malleolus in its enclosure, as a module sits. **In a boot** there is no sock and no
+electrode: the foot's four IMUs on two flat strips, under a thin sleeve that does not chafe, go to
+the calf's module and its extension (see [hardware](HARDWARE.md#the-extension)). Either way the
 strips run along the foot's sides and over the instep, never under the sole, which is stood on,
 and come up across the ankle behind the lateral malleolus, in meanders, as the line's cable crosses
-the wrist, to the calf's module and its extension (see [hardware](HARDWARE.md#the-extension)).
-Where the IMUs sit is under [Bogatyr](../bogatyr/CONSTRUCTION.md#the-feet).
+the wrist. Where the electrodes and the IMUs sit is under
+[Bogatyr](../bogatyr/CONSTRUCTION.md#the-feet).
 
 ## Open questions
 
@@ -322,7 +328,8 @@ Where the IMUs sit is under [Bogatyr](../bogatyr/CONSTRUCTION.md#the-feet).
   [hardware](HARDWARE.md#the-strips-ground-layer)),
 - the units potted in the gel: rinsed with the harness again and again, and a potted module in
   the washing test beside the materials; a repair, the gel dug out and patched,
-- the foot: its IMU strips on the foot, gripping the floor and washing, and across the ankle,
+- the foot: the sock's strips on the foot, gripping the floor and washing; the IMU strips in a boot,
+  that they do not chafe; across the ankle,
 - the stud on the strip: the disc spring, the sealant, washed again and again; the contact
   through it and the offset, against a stud on a wire,
 - the ring around the electrode: its dissipative material and shape, and the contact it gives,

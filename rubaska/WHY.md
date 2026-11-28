@@ -65,10 +65,9 @@ thing waits in reserve, it says so.
   cost 32 op-amps a module, a potted strip and the chips' impedance check, for a current the
   bonded strip may not generate; their places wait under 0 Ω parts, fitted only if the dummy
   body shows the strip generating (see [hardware](HARDWARE.md#the-strips-ground-layer)).
-- **The sock, Nosok,** the glove's board and firmware for the foot, a unit in a leg's fourth slot
-  on the calf above the ankle, with the foot's sixteen electrodes and up to eight IMUs (until Nov
-  2026). A unit in a shoe hides badly (the owner); the foot keeps its four IMUs on the calf's
-  module, on the extension's switch, the glove's chip A, and its electrodes went (see
+- **The sock as the foot's only way** (until Nov 2026): a unit in a boot hides badly and chafes
+  (the owner). The sock, Kurja nožka, is for a bare foot or slippers; in a boot the foot's four
+  IMUs ride on the calf's module, on the extension's switch, the glove's chip A (see
   [hardware](HARDWARE.md#the-extension)).
 - **The neck's module of one ADS1298,** 8 channels on 16 electrodes, the second chip's places
   empty (until Nov 2026): too few for the neck and the upper back (the owner); every module has

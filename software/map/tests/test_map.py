@@ -97,7 +97,7 @@ class TestPage(unittest.TestCase):
     def test_the_page_and_an_answer(self):
         with tempfile.TemporaryDirectory() as d:
             m = Map(os.path.join(d, "map.json"))
-            m.bring_up(seen_of(Suit.standard(4, gloves=False, feet=False)))
+            m.bring_up(seen_of(Suit.standard(4, gloves=False, socks=False, feet=False)))
             blinked = []
             server = serve(m, "127.0.0.1", 0, storoz=lambda: "running", blink=blinked.append)
             t = threading.Thread(target=server.serve_forever, daemon=True)

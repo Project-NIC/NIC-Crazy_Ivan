@@ -70,7 +70,7 @@ class TestBDF(unittest.TestCase):
 
 class TestRecorder(unittest.TestCase):
     def test_samples_as_the_frames_carried_them(self):
-        suit = Suit.standard(2, gloves=False, feet=False)
+        suit = Suit.standard(2, gloves=False, socks=False, feet=False)
         with tempfile.TemporaryDirectory() as d:
             rec, stats, sent = run(suit, 2, os.path.join(d, "r.bdf"))
             self.assertEqual(stats["seconds"], 2)
@@ -102,7 +102,7 @@ class TestRecorder(unittest.TestCase):
         self.assertEqual(az, [stp.struct.unpack("<3h3h", s)[5] for s in first_imu])
 
     def test_gaps_held_and_marked(self):
-        suit = Suit.standard(2, gloves=False, feet=False, bad_frame_rate=0.01)
+        suit = Suit.standard(2, gloves=False, socks=False, feet=False, bad_frame_rate=0.01)
         with tempfile.TemporaryDirectory() as d:
             rec, stats, _ = run(suit, 2, os.path.join(d, "r.bdf"), imus=False)
             r = bdf.read(os.path.join(d, "r.bdf"))
@@ -127,11 +127,11 @@ class TestRecorder(unittest.TestCase):
         self.assertTrue(len(a.signals) <= MAX_SIGNALS and len(b.signals) <= MAX_SIGNALS)
         emg = [s for s in a.signals + b.signals if s.label.startswith("EMG")]
         imu = [s for s in a.signals + b.signals if not s.label.startswith("EMG")]
-        self.assertEqual(len(emg), 16 * 16 + 2 * 8)                    # 272 channels
-        self.assertEqual(len(imu), 6 * (44 + 8 + 2 * 24))              # 100 IMUs
+        self.assertEqual(len(emg), 16 * 16 + 4 * 8)                    # 288 channels
+        self.assertEqual(len(imu), 6 * (44 + 2 * 24 + 2 * 4))          # 100 IMUs
 
     def test_units_asked_for(self):
-        suit = Suit.standard(4, gloves=False, feet=False)
+        suit = Suit.standard(4, gloves=False, socks=False, feet=False)
         number = suit.units[1].number
         with tempfile.TemporaryDirectory() as d:
             run(suit, 1, os.path.join(d, "r.bdf"), units=[number], imus=False)
@@ -141,7 +141,7 @@ class TestRecorder(unittest.TestCase):
     @unittest.skipUnless(__import__("importlib").util.find_spec("pyedflib"), "pyedflib absent")
     def test_read_by_edflib(self):
         import pyedflib
-        suit = Suit.standard(2, gloves=False, feet=False, bad_frame_rate=0.01)
+        suit = Suit.standard(2, gloves=False, socks=False, feet=False, bad_frame_rate=0.01)
         with tempfile.TemporaryDirectory() as d:
             _, stats, _ = run(suit, 2, os.path.join(d, "r.bdf"))
             f = pyedflib.EdfReader(os.path.join(d, "r.bdf"))

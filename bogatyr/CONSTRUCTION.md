@@ -21,7 +21,8 @@ source is named. What the electrodes and the strips are made of is under
 
 - **Every channel differential,** P against N, on every unit; no reference electrode (the owner,
   3 Nov 2026). Every chip an ADS1298: every module two, 16 channels on 32 electrodes and a bias
-  electrode, 33, 528 on the modules, and the glove's sixteen with a bias, 562 in all.
+  electrode, 33, 528 on the modules, and the glove's and the sock's sixteen with a bias each, 596
+  in all.
 - **What a pair sees.** Along the fibres a pair catches the potential running down them at two
   points, a large difference from one muscle: SENIAM's pair, 20 mm apart along the fibres (its
   sensor pages, seniam.org). Each electrode sees most the muscle under it, so a chord from one
@@ -88,8 +89,9 @@ source is named. What the electrodes and the strips are made of is under
 Sixteen modules on the body, one a piece of the suit: the head (the headband's front half, Nataša
 on its back half), the neck with the upper back, the two shoulders, the chest with the abdomen,
 the lower back, the two hips, the two upper arms, the two forearms, the two thighs and the two
-calves; the hand's eight channels on the glove's own ADS1298; the foot has none. Every module has 32
-electrodes and a bias, the hand 16 and a bias. **Where they sit on each module is not laid out:** it
+calves; the hand's and the foot's eight channels on the glove's and the sock's own ADS1298, the
+foot's in a boot none. Every module has 32 electrodes and a bias, the hand and the foot 16 and a
+bias. **Where they sit on each module is not laid out:** it
 waits for the professionals' advice; what was tried is under
 [WHY](WHY.md#the-layouts-tried).
 
@@ -108,8 +110,8 @@ waits for the professionals' advice; what was tried is under
 | hands, the gloves | 2 | 32 | 2 | 48 |
 | thighs | 2 | 64 | 2 | 8 |
 | calves | 2 | 64 | 2 | 4 |
-| feet, on the calves' modules | — | — | — | 8 |
-| **the suit** | **16 modules, 2 gloves** | **544** | **18, 562 electrodes in all** | **100** |
+| feet, the socks; in a boot the IMUs on the calves | 2 | 32 | 2 | 8 |
+| **the suit** | **16 modules, 2 gloves, 2 socks** | **576** | **20, 596 electrodes in all** | **100** |
 
 **The heart and the breath.** The heart's ECG shows in the EMG, strongest on the torso and
 weaker on the limbs. Cleaning the EMG means estimating the ECG and subtracting it, and the ECG
@@ -149,8 +151,8 @@ output; see [Porjadok](../porjadok/SOFTWARE.md#output).
   one address pin, SDO/SA0, for 0x6A or 0x6B, and its I3C identity differs only by it (DS13510
   Rev 4, 5.1.2 and table 17); the extension, a switch of the glove's Bratiški, gives each bus a
   second branch, on the forearms and the calves (see
-  [Rubaška](../rubaska/HARDWARE.md#the-extension)). 80 places on 16 modules, 52 fitted with the
-  feet's. The gloves come on top, 24 each.
+  [Rubaška](../rubaska/HARDWARE.md#the-extension)). 80 places on 16 modules, 44 fitted, 52 with the
+  feet's in a boot. The gloves come on top, 24 each, and the socks, four to eight.
 - **At least the segments of a commercial suit:** Xsens MVN puts 17 sensors on the pelvis (the
   sacrum), the sternum, the head, both shoulders (the scapula), the upper arms, the forearms,
   the hands, the thighs, the shanks and the feet (the walking study in PMC3651313); this suit has
@@ -168,10 +170,11 @@ output; see [Porjadok](../porjadok/SOFTWARE.md#output).
   a second.
 - **Over bone and flat places, where the skin slides least;** where an IMU and an electrode need
   the same bone, both stay on it a few centimetres apart.
-- **The hand is the glove's,** one board in the arm's fourth slot with one ADS1298 and 24 IMUs
-  (see [Rubaška](../rubaska/HARDWARE.md#the-glove)); **the foot is its calf's module's,** its four
-  IMUs on the extension and no electrodes, and a hand without the glove the same on its
-  forearm's.
+- **The hand is the glove's,** one board in the arm's fourth slot with one ADS1298 and 24 IMUs (see
+  [Rubaška](../rubaska/HARDWARE.md#the-glove)); **the foot is the sock's,** the same board in the
+  leg's fourth slot with one ADS1298 and four IMUs, up to eight; in a boot its four IMUs are its
+  calf's module's, on the extension, with no electrodes, and a hand without the glove the same on
+  its forearm's.
 
 | module | IMUs | places |
 |---|---|---|
@@ -184,12 +187,13 @@ output; see [Porjadok](../porjadok/SOFTWARE.md#output).
 | upper arm, each | 4 | the outer side at the deltoid's insertion; the lowest on the lateral supracondylar ridge, just above the lateral epicondyle; above the medial epicondyle, in front of the ulnar nerve's groove; the back above the olecranon |
 | forearm, each | 2 | the ulna's border 3–4 cm below the olecranon; the radius' back ~2 cm above the wrist, on the radius alone, which turns with the hand while the ulna does not; the hand's are the glove's (below) |
 | thigh, each | 4 | 5 cm below the greater trochanter's tip on the outer side; 4–5 cm above the lateral and the medial epicondyle; the lateral femoral condyle's flat, on bone, not the tendon above the patella (estimate) |
-| calf, each | 2, and the foot's 4 | the tibia's inner surface 3–4 cm below the knee and 6–8 cm above the ankle; the foot's on its extension (below) |
+| calf, each | 2, in a boot the foot's 4 too | the tibia's inner surface 3–4 cm below the knee and 6–8 cm above the ankle; the foot's on the sock or on its extension (below) |
 
 | | IMUs |
 |---|---|
-| the body's modules | 44, and the feet's 8 on the calves: 52 of 80 places |
+| the body's modules | 44 of 80 places, 52 with the feet's in a boot |
 | the gloves | 2 × 24 |
+| the socks | 2 × 4, up to 2 × 8 |
 | all, with two gloves | 100 |
 
 ### The glove's
@@ -213,13 +217,16 @@ sliding over them, the first glove shows.
 
 ### The feet
 
-Each foot's four IMUs hang on its calf's module, on the extension's branches (see
-[Rubaška](../rubaska/HARDWARE.md#the-extension)), the segments of a multi-segment foot model, the
-Oxford Foot Model's hindfoot, forefoot and hallux (Stebbins et al., Gait & Posture 23, 2006): the
-heel on the calcaneus's outer face, the midfoot's inner side, the fourth metatarsal and the
-hallux's proximal phalanx; over bone, not on the sole, which is stood on; the first places a
-proposal. The foot has no electrodes and no unit of its own: a unit in a shoe hides badly (the
-owner). A hand without the glove has its four on its forearm's module the same way.
+On a bare foot or in slippers the sock, Kurja nožka, carries the foot's ADS1298, sixteen electrodes
+on eight channels waiting with the rest, and its IMUs (see
+[Rubaška](../rubaska/HARDWARE.md#the-sock)); in a boot the foot's four IMUs hang on its calf's
+module, on the extension's branches, and the foot has no electrodes (see
+[Rubaška](../rubaska/HARDWARE.md#the-extension)). The four are the segments of a multi-segment foot
+model, the Oxford Foot Model's hindfoot, forefoot and hallux (Stebbins et al., Gait & Posture 23,
+2006): the heel on the calcaneus's outer face, the midfoot's inner side, the fourth metatarsal and
+the hallux's proximal phalanx; over bone, not on the sole, which is stood on; the first places a
+proposal; the sock's four more for trials, the forefoot's outer side and the lesser toes among them.
+A hand without the glove has its four on its forearm's module the same way.
 
 ## Open questions
 
@@ -227,7 +234,8 @@ owner). A hand without the glove has its four on its forearm's module the same w
   a body by the first recordings, the first arm first, before a strip is drawn in a series, each
   layout ranked by what its EMG gives alone and adds to the IMUs, tested on a new putting-on of
   the sleeve (see [Baťa](../bata/SIGNALS.md#the-model));
-- **the foot's four IMU places** and a bare hand's four, on the first recordings;
+- **the foot's four IMU places,** the sock's trials beyond them and a bare hand's four, on the
+  first recordings;
 - how far apart a pair may sit: no source found gives a limit;
 - the hand, asked before any glove is made, since each version of it is a flexible circuit made
   and thrown away: its electrodes' strip under the board and the finger strips on one inner

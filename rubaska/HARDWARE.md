@@ -3,7 +3,7 @@
 # Rubaška: hardware
 
 **The sensing module's board,** the IMU and its board, the right-leg drive, the strip's ground
-layer, the power, the extension and the glove's board.
+layer, the power, the extension, and the glove's and the sock's board.
 
 ↑ [Rubaška](README.md) · [NIC-Crazy_Ivan](../README.md)
 
@@ -302,7 +302,8 @@ taken as 50 kΩ (the working figure, to be measured):
 ### The extension
 
 **On the forearms and the calves** a module reads up to eight IMUs instead of four: the foot's four
-on the calf's, a hand's without the glove on the forearm's, with no unit of their own (the owner).
+on the calf's in a boot, where no sock is worn, a hand's without the glove on the forearm's, with no
+unit of their own (the owner).
 One **TI TS3USB3031**, the glove's chip A (see [the glove](#the-glove)), gives each I3C's SDA a
 second branch: its lane on I3C1's SDA and its lane on I3C2's, USB2 the module's own two IMUs, MHL
 the far branch's two, USB1 the park; SEL0 on PA1 and SEL1 on PA3, free on a module and the glove's
@@ -355,7 +356,7 @@ The chip takes it once it is set in the ODR-triggered mode, in the order AN5763 
 powered down, the samples a period, the mode, the edge, then REF started, then the rate (3.3; see
 [software](SOFTWARE.md#the-imus-settings)). INT1 stays open and no unit takes an in-band interrupt
 (DS13510, INT1_CTRL, 9.11): every IMU is read on its unit's schedule from REF, the module's as the
-glove's (see [the glove](#the-glove)).
+glove's and the sock's (see [the glove](#the-glove)).
 
 ### The IMU board
 
@@ -411,8 +412,8 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   a lead of its own: the first chip's RLDOUT, tied to its RLDIN, goes through 100 kΩ to it,
   not through the chip's multiplexer and through no switch. A second ADS1298's amplifier stays
   powered down, its RLDOUT and RLDINV open (see [Sensing module](#sensing-module)).
-- **Every module can be the one, and the others are its spares.** The suit has 18 bias electrodes,
-  one on every module near its band and one on each glove, best over bone with little
+- **Every module can be the one, and the others are its spares.** The suit has 20 bias electrodes,
+  one on every module near its band and one on each glove and sock, best over bone with little
   muscle under it (see [Bogatyr](../bogatyr/CONSTRUCTION.md#the-electrodes-rules)). Normally one
   module drives, PD_RLD on; the others have the amplifier powered down with PD_RLD, as the datasheet
   asks of all but one where there are several devices (9.3.1.7.6), and their electrodes hang on the
@@ -716,6 +717,20 @@ side:
 | **the glove, 4 V** | **~0.085 A on average, ~0.15 A at worst** | |
 | the ADS1298's analog side and the TLV9001S, on 6 V | 3.1 mA and 60 µA | SBAS459K; SBOS833R |
 
+### The sock
+
+The sock is **Kurja nožka**: the glove's board and firmware for the foot, a unit of the glove's
+kind in its leg's fourth slot, after the hip's, the thigh's and the calf's modules, with its own
+drivers and number (see [Porjadok](../porjadok/SOFTWARE.md#the-glove-and-the-sock)). It is worn on
+a bare foot or in slippers; in a boot there is none, and the foot's four IMUs ride on the calf's
+[extension](#the-extension). The board sits on the calf above the ankle, where the calf's module's
+strip crosses too, not on the foot: the foot's **16 electrodes on 8 channels** come up on a strip
+across the ankle, and its IMU strips go down to the foot, **four IMUs to start, up to eight,** of
+the board's 24 places, in Staršaja's zones as the glove's, its table telling how many. Where they
+sit is under [Bogatyr](../bogatyr/CONSTRUCTION.md#the-feet); the strips and the layers under
+[construction](CONSTRUCTION.md#the-foot). Its current, counted as the glove's above with four IMUs,
+**~0.075 A on average, ~0.14 A at worst** on 4 V (an estimate).
+
 ## Power
 
 A sensing module takes the suit's two rails, 4 V and 6 V (see
@@ -750,7 +765,8 @@ A sensing module takes the suit's two rails, 4 V and 6 V (see
   µH/m, an estimate). An input holds ~26 µF, which each line's converter charges at start (see
   [Mamka](../mamka/HARDWARE.md#converters)); the driver's ~37 mA for ~31 µs, a frame of 60 B, takes
   ~44 mV from it. The 6 V branch draws a steady ~7 mA, so its RC stores nothing worth speaking of:
-  it damps the cable and the π filter behind it. The glove takes the same RC at its input.
+  it damps the cable and the π filter behind it. The glove and the sock take the same RC at their
+  inputs.
 
 **Budget of one module**
 

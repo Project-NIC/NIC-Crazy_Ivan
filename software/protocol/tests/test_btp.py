@@ -58,12 +58,12 @@ class TestMeta(unittest.TestCase):
     def test_sizes(self):
         self.assertEqual(len(btp.meta_bones(1800, 800, [100] * 16).data), 36)
         self.assertEqual(len(btp.meta_joints(3, [(1, 1, -10, 70)] * 64).data), 256)
-        self.assertEqual(len(btp.meta_electrodes(bytes(64), 3, 0xFF, 0).data), 278)
+        self.assertEqual(len(btp.meta_electrodes(bytes(64), 3, 0xFF, 0).data), 294)
         t = btp.meta_temperatures([250] * 20, [25] * 160, (300, 450), bytes(23), 0x0F, 2100)
         self.assertEqual(len(t.data), 231)
-        self.assertEqual(len(btp.meta_fatigue(bytes(272), bytes(64)).data), 336)
-        self.assertEqual(btp.smallest_class([btp.meta_fatigue(bytes(272), bytes(64))]), btp.CLASS_512)
-        self.assertEqual(btp.smallest_class([btp.meta_electrodes(bytes(272), 1, 1, 0)]), btp.CLASS_512)
+        self.assertEqual(len(btp.meta_fatigue(bytes(288), bytes(64)).data), 352)
+        self.assertEqual(btp.smallest_class([btp.meta_fatigue(bytes(288), bytes(64))]), btp.CLASS_512)
+        self.assertEqual(btp.smallest_class([btp.meta_electrodes(bytes(288), 1, 1, 0)]), btp.CLASS_512)
         self.assertEqual(len(btp.meta_time(0, 0, 0, 0, 0, 0, 0).data), 24)
 
     def test_vitals(self):

@@ -6,8 +6,8 @@
 
 [English](README.md) · **Čeština** · [Русский](README.ru.md)
 
-**Neurální oblek:** až 562 elektrod a 100 inerciálních jednotek, 48 z nich v rukavicích, na
-obleku, který si skládáš z dílů, jako je rukáv, nohavice, trup nebo čelenka.
+**Neurální oblek:** až 596 elektrod a 108 inerciálních jednotek, 64 z nich v rukavicích a
+ponožkách, na obleku, který si skládáš z dílů, jako je rukáv, nohavice, trup nebo čelenka.
 
 Vlastní signály svalů a pohyb těla jdou do počítače v batohu, Radxa ROCK 5T s vlastním NPU nebo
 až se dvěma AI akcelerátory Hailo-10H, a celé tělo se stává ovladačem počítače nebo hry.
@@ -70,7 +70,7 @@ naznačují, že by mohlo (viz [Bogatyr](bogatyr/README.md)).
 
 | část | co to je |
 |---|---|
-| [**Rubaška**](rubaska/README.md) | oblek sám: díly se snímacími moduly, rukavice Vešč, elektrody a postroj |
+| [**Rubaška**](rubaska/README.md) | oblek sám: díly se snímacími moduly, rukavice Vešč a ponožka Kurja nožka, elektrody a postroj |
 | [**Bogatyr**](bogatyr/README.md) | rozložení na těle: pravidla, počty a IMU; místa elektrod čekají na radu odborníků |
 | [**Nataša**](natasa/README.md) | čelenka: čtyři radary, dvě kamery, mikrofony, reproduktory, vibrace a tlačítka na jedné desce; sama sluchátko telefonu, s oblekem na USB Bati |
 | [**Mamka**](mamka/README.md) | základní deska: jeden procesor pro osm linek, hodiny celého obleku, Ethernet k Baťovi a napájení obleku |
@@ -101,11 +101,11 @@ Jména jsou ruská slova psaná latinkou po česku, vedle nich jejich význam:
 | **Chodiki** | nástěnné hodiny se závažími | hodiny obleku |
 
 Na těle je oblek **Rubaška** (košile) na **Kaščejovi** (Kostěj), postroji; kde na něm co sedí, je
-**Bogatyr** (bohatýr). Snímací moduly, **Rebjata** (děti), visí na **Pupovině** (pupeční šňůra):
-na osmi linkách, jedna na díl obleku, které jim a rukavicím nesou napájení, hodiny a data.
-Procesor každé snímací jednotky je **Staršaja** (ta starší); v rukavici, **Vešč** (Věc), čte sama
-každou IMU ruky. Pravidla obleku jsou **Porjadok** (pořádek) a jeho napájení, od Babušky dolů,
-**Pitanije** (jídlo, a také napájení).
+**Bogatyr** (bohatýr). Snímací moduly, **Rebjata** (děti), visí na **Pupovině** (pupeční šňůra): na
+osmi linkách, jedna na díl obleku, které jim, rukavicím a ponožkám nesou napájení, hodiny a data.
+Procesor každé snímací jednotky je **Staršaja** (ta starší); v rukavici, **Vešč** (Věc), a v
+ponožce, **Kurja nožka** (kuří nožka), čte sama každou IMU ruky nebo chodidla. Pravidla obleku jsou
+**Porjadok** (pořádek) a jeho napájení, od Babušky dolů, **Pitanije** (jídlo, a také napájení).
 
 Díly se volně kombinují:
 

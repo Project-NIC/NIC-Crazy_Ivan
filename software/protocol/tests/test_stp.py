@@ -257,19 +257,19 @@ class TestTable(unittest.TestCase):
 class TestDatagrams(unittest.TestCase):
     def suit(self):
         data = [stp.module_data(i, 9, [i] * 16, bytes(6)) for i in range(1, 13)]   # the limbs
-        data += [stp.end_data(i, 9, [i] * 8, bytes(30)) for i in (13, 14)]        # 2 gloves
-        data += [stp.module_data(i, 9, [i] * 16, bytes(6)) for i in range(15, 19)]  # head, trunk
-        return data, [60] * 18
+        data += [stp.end_data(i, 9, [i] * 8, bytes(30)) for i in range(13, 17)]  # 2 gloves, 2 socks
+        data += [stp.module_data(i, 9, [i] * 16, bytes(6)) for i in range(17, 21)]  # head, trunk
+        return data, [60] * 20
 
     def test_a_cycle(self):
         data, sizes = self.suit()
         data[3] = None                                                # a frame dropped by its CRC
         extra = [stp.result(stp.Frame.unpack(stp.get_ready(2)))]      # 8 B in a place
         d = stp.cycle_datagram(70000, data, sizes, extra)
-        self.assertEqual(len(d), 1360)                                # 8 + 18 × 60 + 8 × 34
+        self.assertEqual(len(d), 1446)                                # 8 + 20 × 60 + 7 × 34
         self.assertLessEqual(len(d), stp.DATAGRAM_MAX)
         kind, cycle, payload = stp.parse_datagram(d)
-        self.assertEqual((kind, cycle, len(payload)), (stp.D_CYCLE, 70000, 1352))
+        self.assertEqual((kind, cycle, len(payload)), (stp.D_CYCLE, 70000, 1438))
         got, ex = stp.parse_cycle(payload, sizes)
         self.assertEqual(got, data)
         self.assertEqual(ex, extra)
@@ -277,11 +277,11 @@ class TestDatagrams(unittest.TestCase):
         self.assertEqual(payload[13 * 60:14 * 60], data[13])
         self.assertEqual(stp.cycle_datagram(70000, data, sizes, extra, again=True)[0], stp.D_AGAIN)
         with self.assertRaises(ValueError):
-            stp.cycle_datagram(0, data, sizes, extra * 9)             # eight places more
+            stp.cycle_datagram(0, data, sizes, extra * 8)             # seven places more
         with self.assertRaises(ValueError):
             stp.cycle_datagram(0, data, sizes[:-1], extra)
         with self.assertRaises(ValueError):
-            stp.cycle_datagram(0, data, [34] * 18, extra)             # a 60 B frame in 34 B
+            stp.cycle_datagram(0, data, [34] * 20, extra)             # a 60 B frame in 34 B
         with self.assertRaises(ValueError):
             stp.parse_datagram(d[:-1])                                # its length is the header's
 

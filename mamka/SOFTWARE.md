@@ -29,14 +29,14 @@ Baťa's ports. **UDP over IPv4,** on fixed addresses with no DHCP, one datagram 
 datagrams down; the layout is [Porjadok](../porjadok/SOFTWARE.md#into-baťa)'s.
 
 - **A cycle** is closed by TIM5 once slot 4's frame is due on every line: each frame checked by its
-  CRC as it came and put in its place by the table's order, 60 B for a module and for the glove, a
-  bad or a missing one leaving its place zeros, then eight places of 34 B for the diagnostics, the
-  answers and her own frames, behind a header of 8 B — 1,360 B fully populated, one datagram under
-  the 1,472 B a frame holds; ~22 Mbit/s on the wire, at 3,840 SPS ~44.
-- **Its time:** the datagram leaves as the cycle closes, ~114 µs on the wire, against the 227 µs
+  CRC as it came and put in its place by the table's order, 60 B for a module, the glove and the
+  sock, a bad or a missing one leaving its place zeros, then seven places of 34 B for the
+  diagnostics, the answers and her own frames, behind a header of 8 B — 1,446 B fully populated, one
+  datagram under the 1,472 B a frame holds; ~23 Mbit/s on the wire, at 3,840 SPS ~46.
+- **Its time:** the datagram leaves as the cycle closes, ~121 µs on the wire, against the 227 µs
   of the SPI at 37.5 MHz it replaces; the rest is Linux's (see
   [Baťa](../bata/SOFTWARE.md#latency)).
-- **The ring:** 1 MB of SRAM in cycles of ~1.36 kB holds ~770 cycles, ~0.40 s, so a cycle Baťa
+- **The ring:** 1 MB of SRAM in cycles of ~1.45 kB holds ~725 cycles, ~0.38 s, so a cycle Baťa
   missed can be asked for again by its number (*send cycles again*, 0x13); when the ring fills, the
   oldest goes, and the jump in the frames' numbers shows it.
 - **Down:** Baťa's datagrams carry the frames for the lines, for her own unit, 0x41, and the
@@ -148,10 +148,10 @@ vibration through the headband, and at 20% shuts the suit down in order.
 The STM32H5F4VJT6 has 1,536 KB of contiguous SRAM, 384 KB of it with ECC, and 4 KB of backup SRAM
 (DS14972 Rev 1, its features), two GPDMAs of twelve channels and the Ethernet's own DMA on the bus.
 
-- **The bus is no limit.** She moves ~1.36 kB every 521 µs, ~2.6 MB/s in from the lines and as much
+- **The bus is no limit.** She moves ~1.45 kB every 521 µs, ~2.8 MB/s in from the lines and as much
   out over the Ethernet, the eight lines together at most ~16 MB/s for the first half of a cycle,
   well under the bus's capacity at 197 MHz.
-- **The reserve for Baťa.** Linux is not real time; the ring of 1 MB holds ~0.40 s of cycles (see
+- **The reserve for Baťa.** Linux is not real time; the ring of 1 MB holds ~0.38 s of cycles (see
   [the Ethernet](#the-ethernet-to-baťa)) and leaves ~0.5 MB for the rest.
 - **The rest is small:** the lines' receive buffers, a cycle's 1,024 B each at 19.66 Mbaud, the
   Ethernet's descriptors and buffers, the SAI's buffers.

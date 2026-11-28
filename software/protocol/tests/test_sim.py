@@ -17,21 +17,24 @@ def run(suit: Suit, cycles: int, at=None) -> Bata:
 class TestSimulator(unittest.TestCase):
     def test_the_map(self):
         suit = Suit.standard(16)
-        self.assertEqual(len(suit.units), 18)                  # 16 and 2 gloves
+        self.assertEqual(len(suit.units), 20)                  # 16, 2 gloves, 2 socks
         self.assertEqual(max(u.line for u in suit.units), 7)   # line 8 a reserve
-        self.assertEqual([u.sender for u in suit.units].count(1), 14)   # the limbs on the first
-        self.assertEqual([u.slot for u in suit.units if u.line == 3], [1, 2, 3])
-        self.assertEqual(suit.unit("glove L").slot, 4)
-        self.assertEqual(sum(u.imus for u in suit.units), 44 + 8 + 48)      # the feet on the calves
-        self.assertEqual(sum(u.imus for u in Suit.standard(16, gloves=False, feet=False).units), 44)
-        bare = Suit.standard(16, gloves=False, bare_hands=True)
+        self.assertEqual([u.sender for u in suit.units].count(1), 16)   # the limbs on the first
+        self.assertEqual([u.slot for u in suit.units if u.line == 3], [1, 2, 3, 4])
+        self.assertEqual((suit.unit("glove L").slot, suit.unit("sock R").slot), (4, 4))
+        self.assertEqual(sum(u.imus for u in suit.units), 44 + 48 + 8)      # the socks' four each
+        boots = Suit.standard(16, socks=False)
+        self.assertEqual(sum(u.imus for u in boots.units), 44 + 48 + 8)     # the feet on the calves
+        self.assertEqual(boots.unit("calf R").chips, 8)
+        self.assertEqual(sum(u.imus for u in Suit.standard(16, gloves=False, socks=False, feet=False).units), 44)
+        bare = Suit.standard(16, gloves=False, socks=False, bare_hands=True)
         self.assertEqual(sum(u.imus for u in bare.units), 44 + 8 + 8)       # the hands on the forearms
-        self.assertEqual(sum(u.place for u in suit.units), 18 * 60)
+        self.assertEqual(sum(u.place for u in suit.units), 20 * 60)
         self.assertEqual(len(suit.unit("head").frames(0, 0.0, suit.steps)[0]), 60)    # two ADS1298
         self.assertEqual(len(suit.unit("neck and upper back").frames(0, 0.0, suit.steps)[0]), 60)
         g = suit.unit("glove L").frames(0, 0.0, suit.steps)[0]
         self.assertEqual((len(g), g[1]), (60, stp.K_END))                     # an ADS1298 and steps
-        self.assertEqual((suit.unit("glove L").chips, suit.unit("calf R").chips), (25, 8))  # ADS + IMUs
+        self.assertEqual((suit.unit("glove L").chips, suit.unit("sock R").chips), (25, 5))  # ADS + IMUs
 
     def test_a_quarter_second(self):
         suit = Suit.standard(16)
@@ -41,15 +44,15 @@ class TestSimulator(unittest.TestCase):
             if i % 32 == 31:
                 left.append(len(suit.queue))
         bata = run(suit, 960, before_diagnostics)
-        self.assertEqual(len(suit.datagrams[0]), 1360)                  # one datagram a cycle
+        self.assertEqual(len(suit.datagrams[0]), 1446)                  # one datagram a cycle
         self.assertEqual((bata.cycles, bata.lost, bata.again, bata.empty, bata.out_of_step),
                          (960, 0, 0, 0, 0))
         self.assertEqual(bata.steps, 60 * 100)                          # every IMU, every step
-        self.assertEqual(len(bata.diagnostics), 18)                    # every unit's came
+        self.assertEqual(len(bata.diagnostics), 20)                    # every unit's came
         out = summarize(btp.Frame.unpack(f) for f in bata.frames_out)
         self.assertEqual(out["packets"][btp.P_SNAPSHOT], 60)           # 960 / 16
         self.assertEqual(out["packets"][btp.P_ECG], 60)
-        self.assertEqual(set(left), {0})                               # the eight places keep up
+        self.assertEqual(set(left), {0})                               # the seven places keep up
 
     def test_bad_frames_leave_gaps(self):
         suit = Suit.standard(16, bad_frame_rate=0.02)
@@ -71,7 +74,7 @@ class TestSimulator(unittest.TestCase):
         def flush(i, suit):
             if i == 101:
                 suit.ring.clear()                                      # as if it had overflowed
-        suit = Suit.standard(4, gloves=False, feet=False)
+        suit = Suit.standard(4, gloves=False, socks=False, feet=False)
         send = suit.cycle
 
         def lossy():
@@ -83,7 +86,7 @@ class TestSimulator(unittest.TestCase):
         self.assertEqual((bata.cycles, bata.lost), (199, 1))
 
     def test_a_small_suit(self):
-        suit = Suit.standard(4, gloves=False, feet=False)
+        suit = Suit.standard(4, gloves=False, socks=False, feet=False)
         bata = run(suit, 64)
         self.assertEqual(len(suit.datagrams[0]), 8 + 4 * 60 + stp.EXTRA * 34)   # 60 B a module
         self.assertEqual(bata.cycles, 64)

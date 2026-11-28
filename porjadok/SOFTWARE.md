@@ -16,14 +16,14 @@ Every unit is C, hard-coded, with no operating system. The lines these frames tr
 under [hardware](HARDWARE.md#links-between-boards). Two protocols live here:
 
 - **CI-STP,** the Small Crazy Ivan Transport Protocol, inside the suit: four frames of fixed
-  lengths, 34 B and 8 B for everything, 60 B for a module's data and for the glove's, 519 B for
-  firmware, on the lines and in Mamka's datagrams to Baťa;
+  lengths, 34 B and 8 B for everything, 60 B for a module's data and for the glove's and the sock's,
+  519 B for firmware, on the lines and in Mamka's datagrams to Baťa;
 - **CI-BTP,** the Big one, out of Baťa to any computer (see [Output](#output)).
 
 The lines follow the body's pieces (see [hardware](HARDWARE.md#links-between-boards)), at most
 four units a line, all eight on Mamka's one processor: lines 1–4 carry the limbs, an arm's line
-its shoulder, upper arm, forearm and glove, a leg's its hip, thigh and calf, the foot's IMUs on
-the calf's module; lines 5–7 the
+its shoulder, upper arm, forearm and glove, a leg's its hip, thigh, calf and sock, or without
+the sock the foot's IMUs on the calf's module; lines 5–7 the
 head, the chest and the back; line 8 is a reserve. The headband is no unit of the lines: it talks
 to Baťa over USB. **The map** is the suit's table of what is fitted:
 what sits on which line and in which slot, what each unit has and where on the body. It lives
@@ -76,16 +76,16 @@ or too few.
 | frame | B | what | where |
 |---|---|---|---|
 | the frame of 34 B | the unit's number 1, the kind 1, the frame's number 2, 28 B by the kind, CRC-16 2 | the data, the diagnostics, the answers with values, the writes of several registers | every line, both ways, in every mode |
-| the frame of 60 B | the unit's number 1, the kind 1, the frame's number 2, 54 B by the kind, CRC-16 2 | the data of a module, 0x24, and of the glove, 0x25 | lines 1–7 and the datagrams to Baťa, up, in the active mode |
+| the frame of 60 B | the unit's number 1, the kind 1, the frame's number 2, 54 B by the kind, CRC-16 2 | the data of a module, 0x24, and of the glove and the sock, 0x25 | lines 1–7 and the datagrams to Baťa, up, in the active mode |
 | the frame of 8 B | the unit's number 1, the kind 1, the command's number 1, 3 B by the kind, CRC-16 2 | the questions and the short answers | every line, both ways, in every mode |
 | the firmware's frame, 519 B | the unit's number 1 (0 every unit), the kind 1, the kind of unit it is for 1, the block's number 2, 512 B of the image, CRC-16 2 | a block of firmware | down only, in the service mode |
 
 - **The unit's number** alone says what the unit is: its type in bits 7–5 and its number of that
   type, 1–31, in bits 4–0. Type 2 is Mamka, 0x41; 3 a module of two ADS1298 and its four to eight
   IMUs, frames of 60 B (0x24), 0x61–0x7F; 7 a unit of one ADS1298 and the Bratiški's IMUs, up to 24,
-  the glove, 60 B (0x25), 0xE1–0xFF; types 1, 4, 5 and 6 are free. Number 0 of a type is every unit
-  of it, 0x00 every unit. A sensing unit's number is the map's, given at every start by its UID
-  (*discover*, then *assign*), whichever line it sits on; Mamka's is fixed.
+  the glove and the sock, 60 B (0x25), 0xE1–0xFF; types 1, 4, 5 and 6 are free. Number 0 of a type
+  is every unit of it, 0x00 every unit. A sensing unit's number is the map's, given at every start
+  by its UID (*discover*, then *assign*), whichever line it sits on; Mamka's is fixed.
 - **The frame's number is the cycle's number,** the same for every unit in a cycle: Mamka gives
   the first in *start*, and every unit counts its cycles from then by the suit clock. A frame
   lost, a frame late or old, and a unit out of step show by it, and Baťa pairs one cycle's frames
@@ -103,7 +103,7 @@ or too few.
 ### A unit's data
 
 The frame of data, sent 1,920 times a second, one a unit: kind 0x24, 60 B, from a module with its
-two chips, and kind 0x25, 60 B too, from the glove, one chip and many IMUs:
+two chips, and kind 0x25, 60 B too, from the glove and the sock, one chip and many IMUs:
 
 | field | 0x24, 60 B | 0x25, 60 B |
 |---|---|---|
@@ -115,10 +115,10 @@ two chips, and kind 0x25, 60 B too, from the glove, one chip and many IMUs:
 | the IMUs' steps | 6 B, 52–57 | 30 B, 28–57 |
 | CRC-16 | 58–59 | 58–59 |
 
-- **One frame a unit, its length by its kind,** as with every frame: a module with two ADS1298
-  (see [Rubaška](../rubaska/HARDWARE.md#sensing-module)), every module, sends 0x24; the glove,
-  with one ADS1298 and its IMUs, 0x25. Six bytes of header and CRC on 54 B of data, where two
-  frames of 34 B would have taken twelve and 68 B on the line (see
+- **One frame a unit, its length by its kind,** as with every frame: a module with two ADS1298 (see
+  [Rubaška](../rubaska/HARDWARE.md#sensing-module)), every module, sends 0x24; the glove and the
+  sock, with one ADS1298 and their IMUs, 0x25. Six bytes of header and CRC on 54 B of data, where
+  two frames of 34 B would have taken twelve and 68 B on the line (see
   [WHY](WHY.md#the-frames-and-the-modes)).
 - **The IMUs' steps:** a step is 16 ADS samples, 1/120 s: the IMU's turn and mean force over it,
   summed by the unit from eight samples at 960 Hz, or the chip's own 120 Hz sample (see
@@ -128,10 +128,10 @@ two chips, and kind 0x25, 60 B too, from the glove, one chip and many IMUs:
   in the frames 0–7 of the 16, six in 0–11, eight in all 16, zeros after them until the next
   step. At the 3,840 SPS to try a
   step is 32 samples and the frames count mod 32, the bytes in the same places.
-- **The glove's** frame, 0x25, carries its ADS1298's eight channels as a module's first chip's
-  and then 30 B of its steps: its 24 IMUs, 288 B, in the frames 0–9 of the 16, then zeros (see
-  [Rubaška](../rubaska/SOFTWARE.md#the-glove)); the 30 B would hold up to 40 IMUs in the 16
-  frames.
+- **The glove's and the sock's** frame, 0x25, carries its ADS1298's eight channels as a module's
+  first chip's and then 30 B of its steps: its 24 IMUs, 288 B, in the frames 0–9 of the 16, then
+  zeros (see [Rubaška](../rubaska/SOFTWARE.md#the-glove)); a sock's four in 2, eight in 4; the 30 B
+  would hold up to 40 IMUs in the 16 frames.
 - **No lead-off byte and no health byte in it:** a dead sensor is sent as zeros, which a working
   one never gives in full, an IMU's step or the 24 B of EMG; Mamka watches the places that should
   carry data, and zeros there many times running mean the sensor is gone. The rest of a unit's
@@ -159,17 +159,15 @@ and a zero is looked into only when found.
 | 31 | the last reset's cause (see [Watchdogs](#watchdogs)) |
 | 32–33 | CRC-16 |
 
-- **The electrodes:** from the chips' AC lead-off check, its tone at fDR / 4 (SBAS459K,
-  9.3.1.7.4.2; see [Rubaška](../rubaska/SOFTWARE.md#an-electrode-coming-off)), run in the
-  active mode when Baťa asks (register 0x04 below), never while recording, every P and N input
-  together for one period of 32 cycles: the
-  unit sums each channel's samples against the tone's pattern, and an amplitude over the threshold
-  or a channel at a rail marks the pair off; bytes 12–13 and 14–15 carry the same bits, a pair's
-  in both, as the last check left them, 1 on the skin, the second chip's in the high byte; all
-  ones before the first check.
-  **The bias electrode** is the first chip's RLD_STAT, CONFIG3 bit 0 (9.6.1.4), 1 for off, turned
-  over the same way. A unit with no ADS1298 sends ones, the glove, with one chip, ones for the
-  second's eight.
+- **The electrodes:** from the chips' AC lead-off check, its tone at fDR / 4 (SBAS459K, 9.3.1.7.4.2;
+  see [Rubaška](../rubaska/SOFTWARE.md#an-electrode-coming-off)), run in the active mode when Baťa
+  asks (register 0x04 below), never while recording, every P and N input together for one period of
+  32 cycles: the unit sums each channel's samples against the tone's pattern, and an amplitude over
+  the threshold or a channel at a rail marks the pair off; bytes 12–13 and 14–15 carry the same
+  bits, a pair's in both, as the last check left them, 1 on the skin, the second chip's in the high
+  byte; all ones before the first check. **The bias electrode** is the first chip's RLD_STAT,
+  CONFIG3 bit 0 (9.6.1.4), 1 for off, turned over the same way. A unit with no ADS1298 sends ones,
+  the glove and the sock, with one chip, ones for the second's eight.
 - **The processor's temperature** stands for the board's: the ADS1298 has no temperature
   register, its sensor being read only by switching a channel's MUX to it.
 - **An IMU's temperature** is the LSM6DSV16X's OUT_TEMP (20h and 21h), a 16-bit word in two's
@@ -210,10 +208,11 @@ slots take the cycle's first half; its second half is quiet.
 | slot 3 | 154.2–219.3, the frame 154.2–184.7 |
 | slot 4 | 219.3–284.4, the frame 219.3–249.8 |
 | free in a slot after the frame of data | 34.6 µs, 68 B behind 60 B |
-| the line busy | an arm's, four units, 23 %, 37 % in the diagnostics' cycle; a leg's, three, 18 % and 31 % |
+| the line busy | an arm's, or a leg's with the sock, four units, 23 %, 37 % in the diagnostics' cycle; a leg's without it, three, 18 % and 31 % |
 
-- **Four units a line:** an arm's line is full, its shoulder, upper arm, forearm and glove; a
-  leg's has its hip, thigh and calf and a slot free, the trunk's and the head's slots free too.
+- **Four units a line:** an arm's line is full, its shoulder, upper arm, forearm and glove, and a
+  leg's with its hip, thigh, calf and sock; without the sock its fourth slot is free, and the
+  trunk's and the head's have slots free.
   One rule for every line, one firmware.
 - **The last slot's end** falls at 284 µs, in the cycle's quiet half; at the 3,840 SPS to try, a
   cycle of 260.4 µs, it falls 24 µs into the next cycle, while the units read their chips, which
@@ -284,7 +283,7 @@ with the command's number back. One register is written in 8 B, more in 34 B.
 | 0x16 | the bus test | 34 | both | a pattern of 28 B |
 | 0x21 | diagnostics | 34 | up | see [The diagnostics](#the-diagnostics) |
 | 0x24 | data, a module | 60 | up | see [A unit's data](#a-units-data) |
-| 0x25 | data, the glove | 60 | up | see [A unit's data](#a-units-data) |
+| 0x25 | data, the glove and the sock | 60 | up | see [A unit's data](#a-units-data) |
 | 0x30 | a block of firmware | 519 | down | see [Updating firmware](#updating-firmware) |
 
 - **The result** in the answers: 0 done; otherwise an error's code, 1 the chip did not answer, 2 no
@@ -299,7 +298,7 @@ with the command's number back. One register is written in 8 B, more in 34 B.
   chip's (DS13510 Rev 4, 8); its pages of the embedded functions and of the sensor hub open by a
   write of FUNC_CFG_ACCESS (01h, 9.1) like any register.
 - **Each unit takes only what it has:** a write to the chip 0x01 for the whole system reaches the 16
-  modules and the gloves, one to 0x06 the sixteen modules; a write to every IMU
+  modules, the gloves and the socks, one to 0x06 the sixteen modules; a write to every IMU
   reaches them all. The ADS1298's registers 01h–19h, 25 B, go in one frame; the unit skips
   LOFF_STATP and LOFF_STATN (12h and 13h, read only, SBAS459K, table 16), since what writing them
   does is not given. A unit's channels and its bias are its own (see
@@ -348,37 +347,40 @@ is fixed in the firmware, and the unit fills it in RAM at every start.
 | B | field |
 |---|---|
 | 0 | the table's length, so Mamka knows how many reads it takes |
-| 1 | the unit's kind: 1 a module, 2 the glove; 3 and 4 free |
-| 2 | the firmware's kind: 1 a module's Staršaja, 2 the glove's Staršaja, 6 Mamka; 3–5 free |
+| 1 | the unit's kind: 1 a module, 2 the glove and the sock; 3 and 4 free |
+| 2 | the firmware's kind: 1 a module's Staršaja, 2 the glove's and the sock's Staršaja, 6 Mamka; 3–5 free |
 | 3–4 | the firmware's version |
 | 5–16 | the UID, 12 B |
 | 17 | how many chips follow |
 | 18… | 2 B a chip: its number (0x01, 0x06, 0x10…) and its part: 1 the ADS1298, 2 the LSM6DSV16X; 3–5 free |
 
-- **Two kinds of sensing unit:** *a module*, two ADS1298 and four to eight IMUs; *the glove*, one
-  ADS1298 and its IMUs on one board, read by Staršaja herself. A chip's part says which map of
-  registers applies, so another kind of chip may sit at 0x01 or another kind of IMU at 0x1n with
-  nothing else changed.
+- **Two kinds of sensing unit:** *a module*, two ADS1298 and four to eight IMUs; *the glove and the
+  sock*, one ADS1298 and their IMUs on one board, read by Staršaja herself. A chip's part says which
+  map of registers applies, so another kind of chip may sit at 0x01 or another kind of IMU at 0x1n
+  with nothing else changed.
 - **The chips' order:** the ADS1298 first, 0x01 and then 0x06; the IMUs from 0x10, a module's
   0x10–0x13, two on I3C1 and two on I3C2, up to 0x17 with the extension, the foot's or a bare
   hand's four on its switched branches; the glove's 24 from 0x10 to 0x27 in the order of its
-  branches, I3C1's first.
+  branches, I3C1's first; a sock's from 0x10 to 0x13, up to 0x17.
 - A module's table is 30 B with two chips and four IMUs, two reads, 38 B with eight; the glove's
-  68 B with its ADS1298 and 24 IMUs, three.
+  68 B with its ADS1298 and 24 IMUs, three; a sock's 28 B with four, 36 B with eight, two.
 - **Not in the table:** where the unit sits (Baťa holds it by the UID), its number (given by
   *assign*), its settings (sent at every start). **A unit keeps nothing in flash but its
   firmware:** the map and every setting live on Baťa, keyed by the UID.
 
-## The glove and the foot
+## The glove and the sock
 
 **The glove,** Vešč, is a unit of its own on its arm's line, in the fourth slot, with its own
 drivers and number, part of every suit with arms: one board on the back of the hand with an
 ADS1298 for the hand's eight channels and its Staršaja, who reads all its IMUs herself on her two
 I3Cs, each I3C's SDA switched among six branches of two IMUs, 24 IMUs (see
 [Rubaška](../rubaska/HARDWARE.md#the-glove)). To Mamka she is one unit, an ADS1298 and its IMUs
-as chips 0x10 on; a write to an IMU Staršaja makes on the branch it hangs on. **The foot** has no
-unit: its four IMUs hang on the calf's module, on the extension's switched branches, chips 0x14–0x17
-(see [Rubaška](../rubaska/HARDWARE.md#the-extension)); a hand without the glove the same on its
+as chips 0x10 on; a write to an IMU Staršaja makes on the branch it hangs on. **The sock,** Kurja
+nožka, is her board and her firmware in a leg's fourth slot, on the calf above the ankle, the
+foot's eight channels and four IMUs to start, up to eight, for bare feet or slippers (see
+[Rubaška](../rubaska/HARDWARE.md#the-sock)). In a boot there is no sock: the foot's four IMUs hang
+on the calf's module, on the extension's switched branches, chips 0x14–0x17 (see
+[Rubaška](../rubaska/HARDWARE.md#the-extension)); a hand without the glove the same on its
 forearm's.
 
 ## Bring-up
@@ -593,19 +595,20 @@ that failed its CRC on the line is not passed on. **A datagram** is a header of 
 | 2–5 | the cycle's full number (u32), as Mamka counts it from the first *start*; 0 before it |
 | 6–7 | the length of what follows (u16) |
 
-- **A cycle,** kind 1, while measuring, **in places of 60 B,** a module's and the glove's: the data
-  frames in the table's order, by line and on each line by slot, so Baťa knows whose is where; an
-  empty place is zeros, the kind 0 being none. Then **eight places of 34 B** for the diagnostics,
-  the answers and Mamka's own frames, the BMS, the GPS, the power; a frame of 8 B takes a place with
-  zeros after it, its kind giving its length. One cycle's eighteen diagnostics are let out of a
-  queue over the next three cycles.
-- **Fully populated:** 18 places of 60 B, the 16 modules' and the two gloves', 1,080 B; with the
-  eight, 1,352 B, with the header 1,360 B, one datagram under the 1,472 B an Ethernet frame holds.
-  On the wire, with UDP's, IP's and Ethernet's own, ~1,426 B in ~114 µs at 100 Mbit/s: ~22 Mbit/s,
-  22 % of the link, ~44 % at the 3,840 SPS to try.
-- **A sample reaches Baťa** ~0.36 ms after DRDY: the last frame of data in at 250 µs, the cycle
-  closed, ~114 µs on the wire; the rest is Linux's (see [Baťa](../bata/SOFTWARE.md#latency)).
-- **A cycle lost** on the way: Mamka keeps the last cycles in a ring, ~0.40 s (see
+- **A cycle,** kind 1, while measuring, **in places of 60 B,** a module's, the glove's and the
+  sock's: the data frames in the table's order, by line and on each line by slot, so Baťa knows
+  whose is where; an empty place is zeros, the kind 0 being none. Then **seven places of 34 B** for
+  the diagnostics, the answers and Mamka's own frames, the BMS, the GPS, the power; a frame of 8 B
+  takes a place with zeros after it, its kind giving its length. One cycle's twenty diagnostics are
+  let out of a queue over the next three cycles.
+- **Fully populated:** 20 places of 60 B, the 16 modules', the two gloves' and the two socks',
+  1,200 B; with the seven, 1,438 B, with the header 1,446 B, one datagram under the 1,472 B an
+  Ethernet frame holds; eight places would have made it 1,480 B. On the wire, with UDP's, IP's and
+  Ethernet's own, ~1,512 B in ~121 µs at 100 Mbit/s: ~23 Mbit/s, 23 % of the link, ~46 % at the
+  3,840 SPS to try.
+- **A sample reaches Baťa** ~0.37 ms after DRDY: the last frame of data in at 250 µs, the cycle
+  closed, ~121 µs on the wire; the rest is Linux's (see [Baťa](../bata/SOFTWARE.md#latency)).
+- **A cycle lost** on the way: Mamka keeps the last cycles in a ring, ~0.38 s (see
   [Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)). Baťa, seeing a jump in the full numbers,
   sends her *send cycles again* (0x13) with the first one's number and how many, and she sends
   them as kind 2 beside the live ones; a cycle already gone from the ring stays a jump.
@@ -799,13 +802,13 @@ none. The meta packets 3, 4, 5 and 7 want the class of 512 B.
 
 | `sub` | packet | data | B |
 |---|---|---|---|
-| 1 | the suit, the run and the map | the suit's serial (8 B), the run's number (u32) and its start (u32, Unix time), Baťa's software version (u16), Mamka's firmware (u16), the snapshot rate's code (u8), the numbers of joint values, contacts and ECG channels in use (3 × u8), the units in the map (u8, up to 20, on lines 1–7), then 6 B a unit: its number, the kind (1 a module, 2 the glove), the place on the body (from the place list), the IMUs (how many), the firmware's version (u16); then the units present (u32, a bit a unit in the map's order) | ~149 |
+| 1 | the suit, the run and the map | the suit's serial (8 B), the run's number (u32) and its start (u32, Unix time), Baťa's software version (u16), Mamka's firmware (u16), the snapshot rate's code (u8), the numbers of joint values, contacts and ECG channels in use (3 × u8), the units in the map (u8, up to 20, on lines 1–7), then 6 B a unit: its number, the kind (1 a module, 2 the glove and the sock), the place on the body (from the place list), the IMUs (how many), the firmware's version (u16); then the units present (u32, a bit a unit in the map's order) | ~149 |
 | 2 | the bones | the wearer's height (u16, mm) and mass (u16, 0.1 kg), then the lengths in mm (u16 each): the neck, the torso from the shoulders to the hips, the shoulder width, the pelvis width, and left then right the upper arm, the forearm, the hand, the thigh, the shin and the foot | 36 |
 | 3 | the joint table, values 0–63 | 4 B a value: the joint (u8, from the joint list), the axis (u8: 1 flexion, 2 abduction, 3 rotation, 4 swing forward, 5 swing out, 6 twist), the range's low and high ends (2 × i8, in 2°); the value's place in the snapshot is its index | 256 |
 | 4 | the joint table, values 64–126, and the contacts | 63 values as above, then the 32 contact areas (u8 each, from the area list) | 284 |
-| 5 | the electrodes | the EMG units' channels in the map's order, 16 a module, the glove's 8, 272 × 1 B, zeros beyond the last: bit 0 P off, bit 1 N off (from the diagnostics), bit 2 the channel is on, bit 3 reserved (0), bits 4–7 the signal's quality 0–15 as Baťa rates it; then the unit driving the bias as its place in the map (u8), the bias electrodes found connected at start (u32, a bit a unit, from the diagnostics) and the driving unit's bias electrode now (u8, 1 off) | 278 |
-| 6 | temperatures and the battery | the units' processors in the map's order (20 × i16), the IMUs in the map's order, unit by unit, as many as meta 1 says (i8, °C, 0x7F none), up to 160: the modules' 80 places, 8 on the forearms and the calves with the extension, and the gloves' 48; Mamka's processor and Baťa's CPU (2 × i16); the battery as the BMS gives it (23 B, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)); the power's bits (u16) and the fan (u16, rpm) | 231 |
-| 7 | the muscles' fatigue | the muscle group of each of the 272 channels in the map's order (u8 each, 0 none), then the fatigue of groups 1–64 (u8 each, 0 fresh to 255) | 336 |
+| 5 | the electrodes | the EMG units' channels in the map's order, 16 a module, the glove's and the sock's 8, 288 × 1 B, zeros beyond the last: bit 0 P off, bit 1 N off (from the diagnostics), bit 2 the channel is on, bit 3 reserved (0), bits 4–7 the signal's quality 0–15 as Baťa rates it; then the unit driving the bias as its place in the map (u8), the bias electrodes found connected at start (u32, a bit a unit, from the diagnostics) and the driving unit's bias electrode now (u8, 1 off) | 294 |
+| 6 | temperatures and the battery | the units' processors in the map's order (20 × i16), the IMUs in the map's order, unit by unit, as many as meta 1 says (i8, °C, 0x7F none), up to 160: the IMUs fitted, the modules', the gloves' and the socks', or on the extensions; Mamka's processor and Baťa's CPU (2 × i16); the battery as the BMS gives it (23 B, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)); the power's bits (u16) and the fan (u16, rpm) | 231 |
+| 7 | the muscles' fatigue | the muscle group of each of the 288 channels in the map's order (u8 each, 0 none), then the fatigue of groups 1–64 (u8 each, 0 fresh to 255) | 352 |
 | 8 | time and place | the UTC label: the suit's sample (u32) at which a UTC second began and that second (u32, Unix time), 0 while no PPS has come; the position (2 × i32, 10⁻⁷ °), the height (i16, m), the fix's quality (u8), the satellites (u8), 4 B zeros | 24 |
 
 The joint list, the area list and the place list (under [Baťa](../bata/SOFTWARE.md#the-map)),
@@ -935,9 +938,9 @@ and the glove](../rubaska/SOFTWARE.md#clocks), [Mamka](../mamka/SOFTWARE.md#cloc
   cannot keep its line's rate on the HSI, so it falls silent and resets, waits for the clock and
   joins at the next bring-up; Mamka sees its slot empty.
 - **Current:** a core at 49.152 MHz saves an estimated ~14 mA a processor against 196.608 MHz:
-  DS14540's table 26 gives VOS1 down to 150 MHz only, 16.2 mA there against 21.3 mA at 200 MHz,
-  and below it a straight line is assumed; for the modules and the gloves' Staršaja ~0.25 A
-  in all. Mamka stays at 196.608 MHz.
+  DS14540's table 26 gives VOS1 down to 150 MHz only, 16.2 mA there against 21.3 mA at 200 MHz, and
+  below it a straight line is assumed; for the modules and the gloves' and the socks' Staršaja ~0.28
+  A in all. Mamka stays at 196.608 MHz.
 - **Checked on the first board:** the suit clock at the buffers' output against a counter, the
   line at its rate, the ADS1298's CLK and the IMUs' REF at their pins.
 

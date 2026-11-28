@@ -47,7 +47,7 @@ def page(m: Map, storoz: str) -> str:
         if not r["present"]:
             state += (f" <form method=post action=/forget><input type=hidden name=uid "
                       f"value={e(r['uid'])}><button>forget</button></form>")
-        module = r["kind"] == "module"               # the bias a module's; the glove's the rest
+        module = r["kind"] == "module"               # the bias a module's; the glove's and the sock's the rest
         settings = ([("yes" if r["bias"] else "no") if module else "",
                      ("driven" if r["shield"] else "ground"), str(r["imu_mode"])]
                     if r["sensing"] else ["", "", ""])

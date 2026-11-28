@@ -116,7 +116,7 @@ class Recorder:
         self._cycle(cycle, data)
 
     def _extra(self, cycle: int, frame: bytes) -> None:
-        """Mamka's events from the eight places, as annotations; the rest is not recorded."""
+        """Mamka's events from the seven places, as annotations; the rest is not recorded."""
         f = stp.Frame.unpack(frame)
         if f.kind != stp.K_READ | stp.ANSWER:
             return

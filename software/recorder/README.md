@@ -23,7 +23,7 @@ python3 -m unittest discover -s tests -t .
 
 - **What is written:** the units asked for (`--units 0x61,0x62`; all the sensing ones if none),
   their EMG and their IMUs (`--no-imu` for the EMG alone). A file holds at most 639 signals and
-  the annotations', EDFlib's limit, which pyedflib keeps; the whole suit, 272 channels and 100
+  the annotations', EDFlib's limit, which pyedflib keeps; the whole suit, 288 channels and 100
   IMUs' six values, goes into two files, `rec.bdf` and `rec-2.bdf`, whole units in each.
 - **The scales:** the EMG ±333,333 µV over the chip's 24 bits, ±VREF / gain at 4 V and 12; the
   IMU's turn a step's mean rate at 70 mdps/LSB, its force the mean at 0.488 mg/LSB (DS13510 Rev

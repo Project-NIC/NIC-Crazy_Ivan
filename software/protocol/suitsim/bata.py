@@ -45,7 +45,7 @@ class Bata:
 
     def take(self, datagram: bytes) -> None:
         """A datagram: a cycle's places by the table, its frames' numbers checked against the
-        header's, the eight places' frames by their kind; a jump in the cycles asked for again."""
+        header's, the seven places' frames by their kind; a jump in the cycles asked for again."""
         kind, cycle, payload = stp.parse_datagram(datagram)
         if kind == stp.D_FRAMES:
             for f in stp.parse_frames(payload):
@@ -78,7 +78,7 @@ class Bata:
         return stp.frames_datagram(frames)
 
     def frame(self, frame: bytes) -> None:
-        """A frame of the eight places: diagnostics, Mamka's events."""
+        """A frame of the seven places: diagnostics, Mamka's events."""
         f = stp.Frame.unpack(frame)
         if f.kind == stp.K_DIAGNOSTICS:
             u = self.unit(f.unit)

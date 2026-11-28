@@ -12,6 +12,7 @@ def main(argv=None) -> int:
     ap.add_argument("--seconds", type=float, default=1.0)
     ap.add_argument("--modules", type=int, default=16)
     ap.add_argument("--no-gloves", action="store_true")
+    ap.add_argument("--no-socks", action="store_true")
     ap.add_argument("--no-feet", action="store_true")
     ap.add_argument("--rate", type=int, choices=(256, 128, 64, 32), default=128)
     ap.add_argument("--bad", type=float, default=0.0,
@@ -24,7 +25,7 @@ def main(argv=None) -> int:
     if a.summarize:
         print(summarize(read_frames(a.summarize)))
         return 0
-    suit = Suit.standard(a.modules, not a.no_gloves, not a.no_feet, bad_frame_rate=a.bad,
+    suit = Suit.standard(a.modules, not a.no_gloves, not a.no_socks, not a.no_feet, bad_frame_rate=a.bad,
                          lost_rate=a.lost)
     rate = {256: btp.RATE_256, 128: btp.RATE_128, 64: btp.RATE_64, 32: btp.RATE_32}[a.rate]
     bata = Bata(suit.units, rate=rate)

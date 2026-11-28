@@ -11,11 +11,11 @@ from ci import stp
 ADS_SPS = stp.ADS_SPS
 LSB_PER_UV = 1 / 0.03974        # the ADS1298 at gain 12, ±333 mV over 24 bits: 39.74 nV a step
 SENDER1_LINES = range(1, 5)     # the arms and the legs, on Mamka's first sender
-RING = 770                      # cycles in Mamka's ring, 1 MB, ~0.40 s
+RING = 725                      # cycles in Mamka's ring, 1 MB, ~0.38 s
 
 # where each module sits, by line and slot, with its IMUs (Bogatyr) and its two ADS1298, in the
 # order a smaller suit takes them; an arm's line is its shoulder, upper arm, forearm and glove, a
-# leg's its hip, thigh and calf, the foot's IMUs on the calf's extension
+# leg's its hip, thigh, calf and sock, or without the sock the foot's IMUs on the calf's extension
 PLACES = [(1, 2, "upper arm L", 4, 2), (1, 3, "forearm L", 2, 2), (2, 2, "upper arm R", 4, 2),
           (2, 3, "forearm R", 2, 2), (3, 2, "thigh L", 4, 2), (3, 3, "calf L", 2, 2),
           (4, 2, "thigh R", 4, 2), (4, 3, "calf R", 2, 2), (6, 1, "chest and abdomen", 1, 2),
@@ -64,7 +64,7 @@ class Unit:
 
     @property
     def place(self) -> int:
-        """Its place of data a cycle: 60 B for a module and for the glove."""
+        """Its place of data a cycle: 60 B for a module, the glove and the sock."""
         return stp.place_len(self.kind, self.ads)
 
     def diagnostics(self, cycle: int, temp_c: int = 32) -> bytes:
@@ -109,7 +109,8 @@ class Module(Unit):
 @dataclass
 class Glove(Module):
     """The glove, Vešč, a unit of its own in its arm's fourth slot: one ADS1298 on the hand's 16
-    electrodes and 24 IMUs, all read by its Staršaja."""
+    electrodes and 24 IMUs, all read by its Staršaja; the sock, Kurja nožka, the same board in a
+    leg's fourth slot, with four IMUs to start."""
     imus: int = stp.HAND_IMUS
     kind: int = stp.KIND_END
     ads: int = 1
@@ -121,7 +122,7 @@ class Glove(Module):
 
 @dataclass
 class Suit:
-    """Up to 16 modules and the gloves on lines 1-7 by the body's pieces, Mamka between them and
+    """Up to 16 modules, the gloves and the socks on lines 1-7 by the body's pieces, Mamka between them and
     Baťa: one datagram a cycle over the Ethernet, the frames in places of 60 B; a cycle lost on
     the way sent again from her ring when Baťa asks."""
     units: list[Unit]                  # the map: by line and on each line by slot
@@ -131,20 +132,20 @@ class Suit:
     cycle_no: int = 0
     phase: float = 0.0
     steps: list[bytes] = field(default_factory=lambda: imu_steps(0.0, 24))
-    queue: list[bytes] = field(default_factory=list)       # frames for the eight places
+    queue: list[bytes] = field(default_factory=list)       # frames for the seven places
     datagrams: list[bytes] = field(default_factory=list)   # every cycle's, as she sent it
     ring: dict = field(default_factory=dict)               # a cycle's full number -> its datagram
     stats: dict = field(default_factory=lambda: {"frames": 0, "bad": 0, "queued": 0, "lost": 0,
                                                  "again": 0})
 
     @classmethod
-    def standard(cls, n_modules: int = 16, gloves: bool = True, feet: bool = True,
-                 bare_hands: bool = False, **kw) -> "Suit":
-        """The suit by PLACES; `feet` puts each foot's four IMUs on its calf's module, `bare_hands`
-        each hand's four on its forearm's when there is no glove."""
+    def standard(cls, n_modules: int = 16, gloves: bool = True, socks: bool = True,
+                 feet: bool = True, bare_hands: bool = False, **kw) -> "Suit":
+        """The suit by PLACES; without the socks `feet` puts each foot's four IMUs on its calf's
+        module, `bare_hands` each hand's four on its forearm's when there is no glove."""
         units: list[Unit] = []
         for i, (line, slot, name, imus, ads) in enumerate(PLACES[:n_modules]):
-            if (feet and name.startswith("calf")) or (bare_hands and not gloves
+            if (feet and not socks and name.startswith("calf")) or (bare_hands and not gloves
                                                       and name.startswith("forearm")):
                 imus += stp.LIMB_END_IMUS
             units.append(Module(line, slot, name, imus=imus, rng=random.Random(100 + i),
@@ -152,6 +153,10 @@ class Suit:
         if gloves:
             for m in [u for u in units if u.name.startswith("forearm")]:
                 units.append(Glove(m.line, 4, "glove " + m.name[-1], rng=random.Random(m.line)))
+        if socks:
+            for m in [u for u in units if u.name.startswith("calf")]:
+                units.append(Glove(m.line, 4, "sock " + m.name[-1], imus=stp.SOCK_IMUS,
+                                   rng=random.Random(10 + m.line)))
         units.sort(key=lambda u: (u.line, u.slot))
         counts = {stp.T_TWO: 0, stp.T_GLOVE: 0}
         for u in units:                    # *assign*'s, the map's, by its order here

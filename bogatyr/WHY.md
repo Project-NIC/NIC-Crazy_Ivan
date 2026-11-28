@@ -127,9 +127,9 @@ thing waits in reserve, it says so.
   for the suit, and the head and the neck lose their reference electrode, 580 electrodes in all. A
   module wired against a reference on the first arm, to form every pair in software from one
   recording, went with it the same day; two strips are compared instead.
-- **The sock, Nosok, the foot's own unit** in a leg's fourth slot, its sixteen electrodes and up
-  to eight IMUs (until Nov 2026). A unit in a shoe hides badly (the owner); the foot's four IMUs
-  ride on the calf's module through the extension, the glove's switch, and its electrodes went (see
+- **The sock as the foot's only way** (until Nov 2026): a unit in a boot hides badly and chafes
+  (the owner). The sock, Kurja nožka, is for a bare foot or slippers; in a boot the foot's four
+  IMUs ride on the calf's module through the extension, the glove's switch (see
   [Rubaška](../rubaska/HARDWARE.md#the-extension)).
 - **The neck's module of one ADS1298,** 16 electrodes and a bias (until Nov 2026): too few for the
   neck and the upper back (the owner); it has two, as every module.

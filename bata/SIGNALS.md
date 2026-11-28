@@ -20,7 +20,7 @@ to hold now is only the interfaces: what the model takes, what goes out, and in 
 
 ## The EMG channel
 
-272 channels at 1,920 SPS, 24 bits, 39.74 nV a step at a gain of 12 on every ADS1298 (±333 mV
+288 channels at 1,920 SPS, 24 bits, 39.74 nV a step at a gain of 12 on every ADS1298 (±333 mV
 over 24 bits).
 
 - **A lost frame,** its place in Mamka's datagram zeros and its kind 0: the unit's last sample is
@@ -118,13 +118,13 @@ its own, not the snapshot's joints, which are the pose the IMUs measure; its inp
 channel by channel, it is trained with dropout over the channels, and the IMU steps are turned into
 each bone's frame.
 
-- **Variant A, the envelopes:** every step of 1/120 s, 272 EMG envelopes (log-RMS of the step)
-  and 100 IMU steps of 6 values, **872 values a step**; a window of **32 steps**, 267 ms, 27,904
+- **Variant A, the envelopes:** every step of 1/120 s, 288 EMG envelopes (log-RMS of the step)
+  and 100 IMU steps of 6 values, **888 values a step**; a window of **32 steps**, 267 ms, 28,416
   values. Baťa's core makes the envelopes; the heart is taken out of the trunk's channels first,
   which makes them 1 s late (open questions). Small and certain; it runs on the RK3588's NPU
   too, so the small fitting keeps it whatever is chosen.
 - **Variant B, the raw EMG** (the suit's first idea): every channel at 1,920 SPS into the Hailo,
-  272 × 16 samples a step and the same IMU steps beside them; the window the same 267 ms, 512
+  288 × 16 samples a step and the same IMU steps beside them; the window the same 267 ms, 512
   samples a channel. Baťa's core only conditions the samples, what a network does badly: the lost
   ones held, the electrode's offset taken off by the high-pass, the mains by the adaptive canceller,
   each sample then an i16 of 0.25 µV (±8.2 mV, the chip's 0.8 µVrms ~3 steps). The heart stays in;
@@ -195,7 +195,7 @@ the meta packet of fatigue. Surface EMG hears the neighbouring muscles too, so g
   template reaches on the limbs, the breath from the EMG against a belt,
 - the complementary filter's gains and the joint constraints' weights, on a recorded walk against
   a camera,
-- the model's window and features: 32 steps of 872 values is variant A's first guess, to be
+- the model's window and features: 32 steps of 888 values is variant A's first guess, to be
   tuned; variant B's 16-bit input on the Hailo, and which variant stays,
 - the load cell and the look-ahead's horizon for the first arm's recordings,
 - the fatigue index against a known effort, on a recording with a dynamometer.

@@ -42,8 +42,8 @@ processor at its datasheet maximum and the line driver sending:
 - **On a line only one driver sends at a time,** so an arm's line, three modules and the glove at
   ~0.085 A on average and ~0.15 A at worst (see [Rubaška](../rubaska/HARDWARE.md#the-glove)), takes
   ~0.29 A on the 4 V rail on average and ~0.45 A at worst, the most any line of the body draws; a
-  leg's, three modules, the calf's with the foot's four IMUs, ~0.21 A on average and less than an
-  arm's at worst.
+  leg's, three modules and the sock, ~0.28 A on average and ~0.45 A at worst, ~0.21 A without the
+  sock.
 - The digital rail at 4 V costs ~0.3 W across the suit against 3.7 V and buys the margin the
   LDOs need (see [WHY](WHY.md)). The analog rail is 6 V, the 5 V LDO's
   output plus 1 V, the input at which the LP2985-5.0's sheet gives its figures, its 70 dB of
@@ -53,20 +53,20 @@ processor at its datasheet maximum and the line driver sending:
 ## Links between boards
 
 The eight lines are the *Pupovina*: they bring power, the clock and data to the sensing modules,
-the [Rebjata](../rubaska/HARDWARE.md#sensing-module), and to the gloves.
+the [Rebjata](../rubaska/HARDWARE.md#sensing-module), and to the gloves and the socks.
 
 Eight lines leave Mamka, **a line a piece of the suit,** at most four units a line, so that the suit
 comes apart in its pieces with no connector along it but line 7's branch at the neck's foot (see
 [Babuška](../babuska/CONSTRUCTION.md#the-backpack)): each piece's cable goes straight to the
 backpack, an arm's over its shoulder and down the arm, the units chained along it. Fully populated,
-that is 34 ADS1298, two on every module and one on each glove, 272 channels; four IMU places on a
-module, eight on the forearms and the calves with the extension, the foot's four on its calf; two
-gloves of 24.
+that is 36 ADS1298, two on every module and one on each glove and sock, 288 channels; four IMU
+places on a module, eight on the forearms and the calves with the extension, the foot's four on
+its calf in a boot; two gloves of 24 and two socks of four to eight.
 
 | line | Mamka's sender | the piece | slots 1–4 |
 |---|---|---|---|
 | 1, 2 | 1 | the left arm, the right: the sleeve with its shoulder, and the glove | the shoulder, the upper arm, the forearm, the glove |
-| 3, 4 | 1 | the left leg, the right: the trouser leg, the foot's IMUs on it | the hip, the thigh, the calf with the foot's four IMUs; the fourth free |
+| 3, 4 | 1 | the left leg, the right: the trouser leg, and the sock | the hip, the thigh, the calf, the sock; in a boot no sock, the foot's four IMUs on the calf |
 | 5 | 2 | the headband: the head's EMG | the head's module |
 | 6 | 2 | the trunk in front | the chest and abdomen |
 | 7 | 2 | the trunk behind | the neck and upper back, the lower back |
@@ -275,7 +275,7 @@ one impedance table and one order.
 | [Terem](../terem/README.md) | under the ROCK 5T | ten PCIe Gen 3 pairs at 85 Ω in 0.5 mm pitch; 0.8 mm thick for the M.2 sockets |
 | the sensing module | [Rubaška](../rubaska/HARDWARE.md#sensing-module) | two ADS1298, one on each side, beside a processor and line drivers on one narrow board: analog and digital returns apart on a plane |
 | the IMU board | [Rubaška](../rubaska/HARDWARE.md#the-imu) | small; the same stack for the same order, I3C over a plane |
-| the glove's, Vešč | [Rubaška](../rubaska/HARDWARE.md#the-glove) | one board on the back of the hand: an ADS1298 with its inputs on one side, Staršaja, the line's drivers and her IMUs' switches and buffers on the other; the same stack as a module's |
+| the glove's, Vešč, and the sock's, Kurja nožka | [Rubaška](../rubaska/HARDWARE.md#the-glove) | one board on the back of the hand, or on the calf above the ankle for the foot: an ADS1298 with its inputs on one side, Staršaja, the line's drivers and her IMUs' switches and buffers on the other; the same stack as a module's |
 | Marfuška | the far end of each line's cable | nothing but the line's three pairs, each across the cable's impedance, assembled at JLCPCB; the same stack for one order, see [Drivers on a unit](#drivers-on-a-unit) |
 
 Beside them the flexible circuits, no boards but drawn the same way, all polyimide from JLCPCB:

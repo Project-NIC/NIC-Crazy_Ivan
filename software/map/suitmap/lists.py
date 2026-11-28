@@ -22,7 +22,7 @@ PLACES = {
 }
 LINE_PLACES = {1: [1, 2, 3, 4], 2: [5, 6, 7, 8], 3: [9, 10, 11, 12], 4: [13, 14, 15, 16],
                5: [17], 6: [18], 7: [19, 20], 8: []}
-HANDS = {1: 4, 2: 8}          # the glove's place on an arm's line; 12 and 16, the feet, hold no unit
+ENDS = {1: 4, 2: 8, 3: 12, 4: 16}   # the glove's or the sock's place on a line
 
 
 def place_of_line(place: int) -> int:
@@ -51,8 +51,9 @@ for side, base in (("left", 0), ("right", 4)):
 for side, base in (("left", 8), ("right", 12)):
     IMU_PLACES[1 + base] = ["pelvis"]                # the iliac crest: the pelvis' second look
     IMU_PLACES[2 + base] = _side(side, ["femur"] * 4)
-    IMU_PLACES[3 + base] = _side(side, ["tibia", "tibia",            # the calf's own, then the
-                                        "calcaneus", "midfoot", "forefoot", "hallux"])  # foot's
+    IMU_PLACES[3 + base] = _side(side, ["tibia", "tibia"])   # without the sock, the foot's four
+    IMU_PLACES[4 + base] = _side(side, ["calcaneus", "midfoot", "forefoot", "hallux"])  # on its
+    # extension in this order; the sock's trial places beyond the four wait for the recordings
 IMU_PLACES[17] = ["skull"] * 4
 IMU_PLACES[18] = ["sternum"]
 IMU_PLACES[19] = ["C2", "C5", "upper thorax", "upper thorax"]               # C2, C5, T2, T6

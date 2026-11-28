@@ -1,8 +1,8 @@
 """The map's logic (bata/SOFTWARE.md, *The map*): what a bring-up found, set against the map kept
 by UID; what is known without asking, what is asked, the numbers given, the settings.
 
-- **Known without asking:** the line tells the piece; the kind tells the glove, the fourth
-  place of an arm's line; lines 5 and 6 carry one module each; line 8
+- **Known without asking:** the line tells the piece; the kind tells the glove and the sock,
+  the fourth place of an arm's or a leg's line; lines 5 and 6 carry one module each; line 8
   is a reserve.
 - **A module replaced,** a new UID on a line where exactly one unit of the map of that kind is
   missing, takes the missing one's place, waiting for the person's confirmation.
@@ -10,7 +10,7 @@ by UID; what is known without asking, what is asked, the numbers given, the sett
   answer gives the unit its place and its number, its type's next free one.
 - **Missing** units stay in the map until the person forgets them.
 - **The settings,** which module drives the bias (one), each strip's ground layer and the IMU
-  mode, the glove's too, are set only in the service mode and go to the units at
+  mode, the glove's and the sock's too, are set only in the service mode and go to the units at
   the next start.
 - **A unit moved** to another line is placed again.
 """
@@ -22,9 +22,9 @@ from dataclasses import asdict, dataclass, field
 
 from ci import stp
 
-from .lists import HANDS, LINE_PLACES, PLACES
+from .lists import ENDS, LINE_PLACES, PLACES
 
-KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove"}
+KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove or sock"}
 
 
 @dataclass
@@ -95,8 +95,8 @@ class Map:
     def _known(self, e: Entry) -> None:
         """The places no one needs to be asked about."""
         place = 0
-        if e.kind == stp.KIND_END and e.line in HANDS:
-            place = HANDS[e.line]
+        if e.kind == stp.KIND_END and e.line in ENDS:
+            place = ENDS[e.line]
         elif e.line in (5, 6) and e.kind == stp.KIND_EMG:
             place = LINE_PLACES[e.line][0]
         if place and not self._taken(place, e.uid):

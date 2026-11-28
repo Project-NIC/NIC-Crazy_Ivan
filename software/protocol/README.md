@@ -8,9 +8,9 @@ Python 3, the standard library only.
 | file | what is in it |
 |---|---|
 | `ci/crc.py` | CRC-16/CCITT-FALSE and the CRC-32 of a firmware image |
-| `ci/stp.py` | the four frames, 34 B, 60 B, 8 B and 519 B, each kind with its one length; the commands and their answers, *discover* and *assign*, the reads and the writes, the LED's blink, *direct write*, *get ready*, *start*, *stop*, the heartbeat, *Mamka?*, *send cycles again*, the bus test with PRBS-9; a module's frame of data, 60 B with its two chips and 6 B of steps, up to 8 IMUs, the glove's of 60 B with eight channels and 30 B of steps, the IMU steps and their assembler, the glove's steps from Staršaja's 24 places; the diagnostics for 16 channels with the last reset's cause; the unit's table; Mamka's datagrams to Baťa, a cycle in places of 60 B and eight places of 34 B more, a cycle sent again, frames one after another; the firmware's blocks, *begin* and the map; Mamka's events, GPS, UTC and the battery's block |
+| `ci/stp.py` | the four frames, 34 B, 60 B, 8 B and 519 B, each kind with its one length; the commands and their answers, *discover* and *assign*, the reads and the writes, the LED's blink, *direct write*, *get ready*, *start*, *stop*, the heartbeat, *Mamka?*, *send cycles again*, the bus test with PRBS-9; a module's frame of data, 60 B with its two chips and 6 B of steps, up to 8 IMUs, the glove's and the sock's of 60 B with eight channels and 30 B of steps, the IMU steps and their assembler, the glove's steps from Staršaja's 24 places; the diagnostics for 16 channels with the last reset's cause; the unit's table; Mamka's datagrams to Baťa, a cycle in places of 60 B and seven places of 34 B more, a cycle sent again, frames one after another; the firmware's blocks, *begin* and the map; Mamka's events, GPS, UTC and the battery's block |
 | `ci/btp.py` | the place list; the output frames in three classes and their packets: snapshot, meta (the eight, with builders, the map in meta 1), ECG, event, vitals; *subscribe* and Baťa's answer |
-| `suitsim/` | the simulator: modules, the feet's IMUs on the calves, gloves, with made-up EMG, ECG and IMU steps, the limbs on lines 1–4 and the head and the trunk on lines 5–7, all on Mamka's one processor, frames damaged and dropped, the diagnostics, one datagram a cycle into her ring, datagrams lost on the way; Baťa taking the cycles in order, asking for a lost one again, the IMU steps, the ECG and the output frames; a reader that summarizes a file |
+| `suitsim/` | the simulator: modules, gloves and socks, or the feet's IMUs on the calves, with made-up EMG, ECG and IMU steps, the limbs on lines 1–4 and the head and the trunk on lines 5–7, all on Mamka's one processor, frames damaged and dropped, the diagnostics, one datagram a cycle into her ring, datagrams lost on the way; Baťa taking the cycles in order, asking for a lost one again, the IMU steps, the ECG and the output frames; a reader that summarizes a file |
 | `tests/` | round trips, sizes, limits, the CRC vectors, and the simulator end to end |
 
 Run the tests from this folder, or a second of the suit into files:
@@ -22,7 +22,7 @@ python3 -m suitsim --summarize sim/output.cibtp
 ```
 
 The second line writes `table.json` (the units, as the [recorder](../recorder/README.md) reads
-them), `ethernet.bin` (Mamka's datagrams, 1,360 B a cycle with the whole suit, one after another,
+them), `ethernet.bin` (Mamka's datagrams, 1,446 B a cycle with the whole suit, one after another,
 each with its header) and `output.cibtp` (the live stream at 128 frames a second in the class of
 512 B), and prints how many frames went bad, how many datagrams were lost and came again, how many
 places Baťa found empty and how many IMU steps he put together.
