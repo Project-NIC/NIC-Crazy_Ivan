@@ -89,6 +89,29 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **A tunnel through Mamka between two computers,** a UART between them, or a Mamka with a
   processor for each. Baťa and Borovičok talk over UDP on Ethernet; Mamka stays out of it.
 
+- **Two processors, the STM32H562VG or STM32H563VG,** lines 1–4 on one and 5–8 with the
+  household on the other, until Nov 2026: their 640 KB, sixteen DMA channels and the pins of one
+  LQFP100 did not hold all eight lines with three SPIs to Baťa. The STM32H5F4VJT6 holds them in the
+  same LQFP100 with 1.5 MB, 24 channels and Ethernet (the owner: "přešel bych"), and the START wire,
+  the UART and "the limbs powered" between two processors go with the second one.
+- **Three SPIs on Baťa's header for the data,** until Nov 2026: they bound Baťa to the ROCK 5T V1.2,
+  two of them behind its UM3204s at ~11 MHz. The Ethernet carries the whole suit to any computer
+  with a port; the header's flat cable keeps one SPI as a second way (the owner: more wires, more
+  ways).
+- **Mamka on Baťa's header, over the whole ROCK,** until Nov 2026: the stack in a small Mrazík. Her
+  connectors and converters did not fit in the ROCK's 110 × 65 mm; the flat Mrazík lays her beside
+  him, her converters and his SoC straight on the aluminium (the owner: "B … bude jednodušší
+  konstrukce").
+- **Line 8 for Nataša and Míša,** with the sound on it, until Nov 2026: the headband now talks to
+  Baťa by USB itself, so line 8 is a reserve and the sound bridge no longer feeds a line.
+- **The headband through Mamka,** a bridge from line 8 to the headband's UART: its pictures would
+  not fit line 8's slot of 256 B a cycle, ~490 kB/s; the USB to Baťa takes them.
+- **The STM32H5F5 with the USB HS beside the Ethernet,** a second way to Baťa at 480 Mbit/s: its
+  PHY wants its 60 MHz from a crystal on the HSE (DS14972, 3.55), and her HSE carries the suit's
+  clock, 9.8304 MHz in bypass, on which the lines, the SAI and the cycle run; in 100 pins it comes
+  only as a WLCSP105, else as an LQFP144. The Ethernet takes the suit's ~23 Mbit/s on its own
+  25 MHz crystal; the USB FS stays for service (the owner: "USB se nechá jenom na ten servis").
+
 ## The clock
 
 - **The computer on the suit's clock.** The RK3588 takes no outside clock and runs from its
@@ -141,9 +164,15 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **A sync to the suit's clock** for the converters. At 983.04 kHz, the suit clock ÷ 10, they
   would switch at twice the ADS1298's modulator, and their ripple would fold to DC; free running
   near 1 MHz it lands ~17 kHz away, which the filters and the decimation take.
-- **One 4 V converter for the whole suit.** One per line: a short or a faulty module takes down
-  only its line, the lines come up one after another, and the battery takes one line's inrush
-  at a time.
+- **One 4 V converter for the whole suit with no branches.** A short or a faulty module would
+  take every line down. One converter stands now, but behind it a TPS259474 a line keeps each
+  line apart, brings them up one after another and takes each one's inrush slowly.
+- **A converter for each line,** eight LMR43610s on 4 V, until Nov 2026. The lines draw ~1.5 A
+  together on average, ~2.3 A at worst, each a few hundred mA: eight converters with eight 6 × 6 mm
+  inductors for that was most of Mamka's area. One converter and eight eFuses do the same (the
+  owner: "zdroje … 4 V 3–4 A").
+- **The LMR60440 for the 4 V,** Terem's part then, until Nov 2026: 4 A, ~58 % of it at the lines'
+  worst. The LM62460 runs at ~38 % and is Terem's part now, one converter type fewer (the owner).
 - **A MOSFET and a diode for the fan.** A 4-pin PWM fan has its own driver inside; Mamka gives it
   5 V, a PWM and reads its speed.
 - **A converter for the ROCK 5T.** Its DC jack takes 9–20 V, and the pack gives 10–14.6 V; it

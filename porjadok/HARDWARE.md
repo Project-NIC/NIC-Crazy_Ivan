@@ -18,9 +18,9 @@ The suit's power is *Pitanije*, a Russian word that means both food and a power 
 Mamka's converters down to the LDOs on every module, with every protection on the way.
 
 The suit runs from a LiFePO4 battery of 12.8 V nominal, charged between 20 and 80%.
-[Mamka](../mamka/HARDWARE.md#converters) makes two supply rails from it with LMR43610 buck
-converters at 1 MHz: **4 V** for the digital parts, a converter for each line, and **6 V** for
-the analog parts, one converter for the whole suit. Each module brings them down with its own
+[Mamka](../mamka/HARDWARE.md#converters) makes two supply rails from it: **4 V** for the digital
+parts, one LM62460 for all the lines behind a breaker for each line, and **6 V** for the analog
+parts, one LMR43610 for the whole suit. Each module brings them down with its own
 LDOs: 3.3 V for everything digital, 5 V for the analog side. The RS-485 drivers run from 3.3 V as
 well, which lowers the current on the lines. How a sensing
 module does it is described under [Rubaška](../rubaska/HARDWARE.md#power).
@@ -31,59 +31,58 @@ processor at its datasheet maximum and the line driver sending:
 | rail | one module, average | one module, peak | 16 modules |
 |---|---|---|---|
 | 4 V | ~68 mA | ~133 mA | ~1.09 A, ~4.4 W |
-| 6 V | ~7 mA, the neck's ~4 | the same | ~0.11 A, ~0.65 W |
+| 6 V | ~7 mA | the same | ~0.11 A, ~0.67 W |
 
 - **An ADS1298 takes 3.1 mA on the analog rail and 0.5 mA on the digital** (SBAS459K, Electrical
-  Characteristics), so a module of two chips draws ~7 mA from the 6 V, the neck's of one ~4 mA
-  (see [Rubaška](../rubaska/HARDWARE.md#power)).
+  Characteristics), so a module draws ~7 mA from the 6 V (see
+  [Rubaška](../rubaska/HARDWARE.md#power)).
 - **The processor is counted as at 200 MHz in VOS0,** for margin (see
   [Rubaška](../rubaska/HARDWARE.md#power)); its core at 49.152 MHz saves an estimated ~14 mA
   more (see [software](SOFTWARE.md#the-clock-tree)), not taken off here.
 - **On a line only one driver sends at a time,** so an arm's line, three modules and the glove at
   ~0.085 A on average and ~0.15 A at worst (see [Rubaška](../rubaska/HARDWARE.md#the-glove)), takes
   ~0.29 A on the 4 V rail on average and ~0.45 A at worst, the most any line of the body draws; a
-  leg's, three modules and the sock at ~0.075 A and ~0.14 A, ~0.28 A and ~0.45 A.
+  leg's, three modules, the calf's with the foot's four IMUs, ~0.21 A on average and less than an
+  arm's at worst.
 - The digital rail at 4 V costs ~0.3 W across the suit against 3.7 V and buys the margin the
-  LDOs and the head's motors need (see [WHY](WHY.md)). The analog rail is 6 V, the 5 V LDO's
+  LDOs need (see [WHY](WHY.md)). The analog rail is 6 V, the 5 V LDO's
   output plus 1 V, the input at which the LP2985-5.0's sheet gives its figures, its 70 dB of
   ripple rejection at 1 kHz among them (SNVS018AB, Electrical Characteristics); 5.5 V would save
   only ~0.06 W.
 
 ## Links between boards
 
-The eight lines are the *Pupovina*, Russian for the umbilical cord: they bring power, the clock
-and data to Mamka's children, the [Rebjata](../rubaska/HARDWARE.md#sensing-module), the gloves,
-Nataša and Míša.
+The eight lines are the *Pupovina*: they bring power, the clock and data to the sensing modules,
+the [Rebjata](../rubaska/HARDWARE.md#sensing-module), and to the gloves.
 
 Eight lines leave Mamka, **a line a piece of the suit,** at most four units a line, so that the suit
 comes apart in its pieces with no connector along it but line 7's branch at the neck's foot (see
 [Babuška](../babuska/CONSTRUCTION.md#the-backpack)): each piece's cable goes straight to the
 backpack, an arm's over its shoulder and down the arm, the units chained along it. Fully populated,
-that is 35 ADS1298, two on every module but the neck's, which has one, and one on each glove and
-sock, 280 channels; 64 IMU places in the modules, two gloves of 24 IMUs and two socks of 8 to start,
-of 24 places.
+that is 34 ADS1298, two on every module and one on each glove, 272 channels; four IMU places on a
+module, eight on the forearms and the calves with the extension, the foot's four on its calf; two
+gloves of 24.
 
-| line | processor | the piece | slots 1–4 |
+| line | Mamka's sender | the piece | slots 1–4 |
 |---|---|---|---|
 | 1, 2 | 1 | the left arm, the right: the sleeve with its shoulder, and the glove | the shoulder, the upper arm, the forearm, the glove |
-| 3, 4 | 1 | the left leg, the right: the trouser leg, and the sock | the hip, the thigh, the calf, the sock |
+| 3, 4 | 1 | the left leg, the right: the trouser leg, the foot's IMUs on it | the hip, the thigh, the calf with the foot's four IMUs; the fourth free |
 | 5 | 2 | the headband: the head's EMG | the head's module |
 | 6 | 2 | the trunk in front | the chest and abdomen |
 | 7 | 2 | the trunk behind | the neck and upper back, the lower back |
-| 8 | 2 | the headband: [Nataša](../natasa/README.md) and [Míša](../misa/README.md), with the sound | Nataša, Míša, in two slots of their own |
+| 8 | 2 | a reserve | — |
 
-Which unit is on which line and in which slot the map says, not the wiring. Lines 1–4 end at
-processor 1 on [Mamka](../mamka/README.md), the limbs, which hands their frames to Baťa over one
-fast SPI; lines 5–8 at her processor 2, the head and the trunk, over two slower ones. A suit for
-the head and the trunk alone needs only processor 2's half of Mamka; the shoulders ride with the
-arms.
+Which unit is on which line and in which slot the map says, not the wiring. All eight lines end
+at [Mamka](../mamka/README.md)'s one processor, which hands their frames to Baťa over Ethernet;
+lines 1–4, the limbs, share one sender, lines 5–8 the other. The shoulders ride with the arms. The
+headband is no unit of the lines: it talks to Baťa over USB.
 
 A line has three pairs: two for data and one for the clock. The cable has 16 wires (see
 [the cable](#cable-and-connectors-in-the-suit)).
 
 **Data: full-duplex (four-wire) RS-485 with time-division multiple access (TDMA)**
 
-- The master's TX (the STM32H562 on Mamka) is wired to the RX of every unit on the
+- The master's TX (the STM32H5F4 on Mamka) is wired to the RX of every unit on the
   line. The master talks to all of them at once.
 - The TX of every unit on the line is wired to the master's RX. The units take turns on this
   pair, each in its own time slot.
@@ -92,8 +91,8 @@ A line has three pairs: two for data and one for the clock. The cable has 16 wir
 
 **Line speed**
 
-The units have STM32H523s, Nataša and Mamka STM32H562s. Per their datasheets (DS14540, DS14258) the
-USART of both reaches 20 Mbaud with DMA. Both ends take their clock from the suit, 20 × 9.8304
+The units have STM32H523s, Mamka an STM32H5F4. Per their datasheets (DS14540, DS14972) the USART
+of both reaches 20 Mbaud with DMA. Both ends take their clock from the suit, 20 × 9.8304
 MHz = 196,608,000 Hz, Mamka's as her bus clock and a unit's on a PLL of its own for the USART
 alone (see [software](SOFTWARE.md#the-clock-tree)), which VOS1 allows (200 MHz, tables 20 and 21),
 so the rates match exactly, with 8× oversampling:
@@ -185,27 +184,23 @@ it two.
 The TPS7A2033 holds its ±1.5% from an input of 3.6 V up and falls out of regulation below ~3.45 V:
 its dropout is at most 145 mV at 300 mA in the SOT-23, over −40 to 125 °C (SBVS338H, 5.5). From
 Mamka's converter to a module's LDO, at ~0.54 A, all of it at the end of a metre, every part at its
-worst, a margin over the ~0.45 A a body line draws at most (an arm's three modules and the glove);
-line 8 is counted on its own, below:
+worst, a margin over the ~0.45 A a body line draws at most (an arm's three modules and the glove):
 
 | from Mamka to the LDO | resistance | drop |
 |---|---|---|
-| the converter: 1.00 V ± 1% at FB (SNVSBY5B, 7.5) and 1% resistors | | 3.90 V instead of 4.00 V |
-| Mamka's π filter, two chokes and two beads side by side | ≤ 0.185 Ω | 100 mV |
+| the converter, set to 4.24 V to make up the π filter shared by all the lines: 1.00 V ± 1% at FB (SNVSBZ4A, electrical characteristics) and 1% resistors | | 4.13 V instead of 4.24 V |
+| Mamka's π filter behind the 4 V, two chokes side by side, at all the lines' worst ~2.3 A | ≤ 0.085 Ω | 196 mV |
+| the line's breaker, a TPS259474 | ≤ 45 mΩ over −40…125 °C (SLVSFC9C, R_ON) | 24 mV |
+| the line's two beads side by side | ≤ 0.1 Ω | 54 mV |
 | Mamka's IDC, +4 V and ground on one contact each | ~2 × 20 mΩ, an estimate (3M's sheet not read) | 22 mV |
 | the harness in the backpack, 20 cm of 28 AWG, one wire each way | 2 × 48 mΩ | 52 mV |
 | the backpack's Weipu SP21, +4 V on one contact, ground on two | ~10 mΩ, taken as 7 mΩ a contact, Weipu's figure not read | 6 mV |
 | a metre of the cable at ~151 Ω/km (above), +4 V on two wires, ground on six | 0.10 Ω | 54 mV |
 | the unit's Picoflex, two contacts for +4 V, six for ground | ~13 mΩ at ~20 mΩ a contact, an estimate (Molex's figure not read) | 7 mV |
-| **at the LDO** | | **≥ 3.66 V**, ~3.81 V from typical figures |
+| **at the LDO** | | **≥ 3.72 V** |
 
 - **The suit's lines hold** the 3.6 V at the worst corner. The glove's LDOs sit at the end of its
   arm's line, on the hand, as a unit's do.
-- **Line 8, Nataša's and Míša's,** at its worst millisecond, ~1.0 A while the radar chirps with
-  two motors running, falls to ~3.46 V at the worst corner, ~3.65 V from typical figures.
-  Nataša's LDO still holds 3.3 V: at her ~160 mA its dropout is about half the 145 mV, inferred
-  from the sheet's figure at 300 mA. A motor's overdrive is weaker for that millisecond only.
-  Míša's supply is under [Míša](../misa/HARDWARE.md).
 - **The harness is the weak link:** a single 28 AWG wire each way. It stays short, ~10–20 cm,
   from Mamka's headers to the connectors in the shell; 10 cm gives back ~26 mV.
 
@@ -219,9 +214,9 @@ measurement.
 ## Clock: a one-way RS-485 channel
 
 [Mamka](../mamka/README.md) sends the clock straight from her oscillator through three buffers and
-eight drivers, one per line. **Each processor switches the clock drivers of her own lines on one
-pin:** their DE up from her start, so the clock runs on her lines from then on (see
-[Bring-up](SOFTWARE.md#bring-up)), and down only while her lines are off or asleep, ~20–25 mA a
+eight drivers, one per line. **Mamka switches the clock drivers on two pins,** lines 1–4's and
+lines 5–8's: their DE up from her start, so the clock runs on the lines from then on (see
+[Bring-up](SOFTWARE.md#bring-up)), and down only while their lines are off or asleep, ~20–25 mA a
 driver. Each line's data driver has a DE of its own, on only while Mamka sends to it (7 Nov 2026).
 The units on a line receive the clock from one pair.
 
@@ -235,7 +230,7 @@ Expected wiring: the first THVD1450 receives from the master on A/B, its driver 
 on ground). The second sits on the return pair: its driver, switched by DE from the UART, drives A/B
 in the unit's slot, and its receiver, always on (RE on ground), reads the same A/B back, the unit's
 own frame while it sends, so it gives the echo, and the others' frames between. The third receives
-the clock. **The glove's Staršaja and Míša** carry the same three (the owner, 5 Nov 2026): one set
+the clock. **The glove's Staršaja** carries the same three (the owner, 5 Nov 2026): one set
 of drivers, one part, for every unit of the suit. The return pair is terminated and idle between the
 slots, and the THVD145x receivers are fail-safe on an idle bus (SLLSEY3E: open, short and idle), so
 the echo reads a clean high between the frames; a receiver fail-safe on an open input alone would
@@ -266,12 +261,9 @@ All the drivers run from 3 to 5.5 V at up to 50 Mbit/s; on a unit they run from 
 [power](#power)). We considered M-LVDS too, but stayed with classic
 RS-422/485 because of what the drivers and the parts around them consume.
 
-RS-485 also carries the sound from Baťa across the suit to
-[Nataša](../natasa/README.md).
-
 ## Boards
 
-Nine boards are drawn, every one of them with the same four layers: signal, ground, power with
+Six boards are drawn, every one of them with the same four layers: signal, ground, power with
 ground, signal, so that every trace has a plane under it and the ground is never cut by a trace.
 Even the small ones take it: a four-layer board costs little more than a two-layer one at the
 sizes here (an estimate; the house's price list decides), and one stack means one set of rules,
@@ -279,14 +271,11 @@ one impedance table and one order.
 
 | board | where | what asks for the planes |
 |---|---|---|
-| [Mamka](../mamka/README.md) | the backpack | two processors, eight line drivers at 19.66 Mbaud and eight clock drivers at 9.83 MHz, the converters, the clock |
+| [Mamka](../mamka/README.md) | the backpack | one processor and the Ethernet's PHY, eight line drivers at 19.66 Mbaud and eight clock drivers at 9.83 MHz, the converters, the clock |
 | [Terem](../terem/README.md) | under the ROCK 5T | ten PCIe Gen 3 pairs at 85 Ω in 0.5 mm pitch; 0.8 mm thick for the M.2 sockets |
-| the sensing module | [Rubaška](../rubaska/HARDWARE.md#sensing-module) | two ADS1298, one on each side, or the neck's one, beside a processor and line drivers on one narrow board: analog and digital returns apart on a plane |
+| the sensing module | [Rubaška](../rubaska/HARDWARE.md#sensing-module) | two ADS1298, one on each side, beside a processor and line drivers on one narrow board: analog and digital returns apart on a plane |
 | the IMU board | [Rubaška](../rubaska/HARDWARE.md#the-imu) | small; the same stack for the same order, I3C over a plane |
-| the glove's, Vešč, and the sock's, Nosok | [Rubaška](../rubaska/HARDWARE.md#the-glove) | one board on the back of the hand, or on the calf above the ankle for the foot: an ADS1298 with its inputs on one side, Staršaja, the line's drivers and her IMUs' switches and buffers on the other; the same stack as a module's |
-| [Míša](../misa/README.md) | the headband | the radar module, the ultrasound, a processor, the line's drivers |
-| [Nataša](../natasa/README.md) | the headband | I2S beside the processor, the DAC and the amplifier where fitted |
-| the ear's board, two | [Nataša](../natasa/HARDWARE.md#buttons), behind each ear | small: the microphone and four buttons; the same stack for the same order |
+| the glove's, Vešč | [Rubaška](../rubaska/HARDWARE.md#the-glove) | one board on the back of the hand: an ADS1298 with its inputs on one side, Staršaja, the line's drivers and her IMUs' switches and buffers on the other; the same stack as a module's |
 | Marfuška | the far end of each line's cable | nothing but the line's three pairs, each across the cable's impedance, assembled at JLCPCB; the same stack for one order, see [Drivers on a unit](#drivers-on-a-unit) |
 
 Beside them the flexible circuits, no boards but drawn the same way, all polyimide from JLCPCB:
@@ -320,6 +309,7 @@ order of the ways, and the connectors these pages name are candidates until then
 - the Picoflex parts' drawings: the header's length and the mated height, and the contact's
   resistance against the ~20 mΩ taken,
 - the Weipu SP21's contact resistance, from its sheet or measured,
+- the 4 V at 4.24 V against the shared π filter, measured at a module's LDO on the first board,
 - the cable's two tests: the eye at 20 Mbaud over 2 m, and a band's strip alongside, read by a
   module; first on an old 40-wire IDE cable (1.27 mm, 28 AWG), the sleeve only if the strip
   asks for it.

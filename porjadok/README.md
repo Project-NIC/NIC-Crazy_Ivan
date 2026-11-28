@@ -10,16 +10,15 @@
 
 ---
 
-*Porjadok*, Russian for order, as in the order a household keeps: the rules every member lives
-by.
+*Porjadok* is the rules every unit of the suit keeps.
 
 ## Processor
 
-The units in the suit each have an **STM32H523** processor: the sensing modules, the glove's and the
-sock's Staršaja, Nataša and Míša. [Mamka](../mamka/README.md) has two of the more capable
-**STM32H562**, one for the limbs' lines 1–4 and one for the head's and the trunk's lines 5–8 and the
-household, next to Baťa, the computer in the backpack, a Radxa ROCK 5T. The packages: UFQFPN48 on a
-module, on the glove's Staršaja and on Míša, LQFP64 for Nataša, LQFP100 on Mamka.
+The units in the suit each have an **STM32H523** processor: the sensing modules and the glove's
+Staršaja. [Mamka](../mamka/README.md) has one of the more capable, an
+**STM32H5F4**, for all eight lines and the household, next to Baťa, the computer in the backpack, a
+Radxa ROCK 5T, to whom she hands the suit over Ethernet. The packages: UFQFPN48 on a module and on
+the glove's Staršaja, LQFP100 on Mamka.
 
 ## Firmware
 

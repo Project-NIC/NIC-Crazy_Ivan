@@ -7,15 +7,15 @@ from ci.crc import crc16, crc32
 
 class TestFrames(unittest.TestCase):
     def test_every_kind_has_one_length(self):
-        self.assertEqual(set(stp.LENGTH.values()), {8, 34, 58, 198, 519})
+        self.assertEqual(set(stp.LENGTH.values()), {8, 34, 60, 519})
         for kind, n in stp.LENGTH.items():
-            if n in (8, 34, 58, 198):
+            if n in (8, 34, 60):
                 self.assertEqual(len(stp.Frame(1, kind).pack()), n)
 
     def test_round_trip_and_errors(self):
-        f = stp.Frame(0x12, stp.K_DATA, 0xBEEF, bytes(range(28)))
+        f = stp.Frame(0x12, stp.K_DIAGNOSTICS, 0xBEEF, bytes(range(28)))
         b = f.pack()
-        self.assertEqual(b[:4], bytes([0x12, 0x20, 0xEF, 0xBE]))     # the number little-endian
+        self.assertEqual(b[:4], bytes([0x12, 0x21, 0xEF, 0xBE]))     # the number little-endian
         self.assertEqual(struct.unpack("<H", b[32:])[0], crc16(b[:32]))
         self.assertEqual(stp.Frame.unpack(b), f)
         bad = bytearray(b); bad[10] ^= 1
@@ -24,7 +24,7 @@ class TestFrames(unittest.TestCase):
         with self.assertRaises(ValueError):                          # a byte too many
             stp.check(b + b"\0")
         with self.assertRaises(ValueError):                          # 28 B at most
-            stp.Frame(1, stp.K_DATA, 0, bytes(29)).pack()
+            stp.Frame(1, stp.K_DIAGNOSTICS, 0, bytes(29)).pack()
         short = stp.Frame(3, stp.K_GET_READY, 7).pack()
         self.assertEqual(short[:6], bytes([3, 0x10, 7, 0, 0, 0]))
 
@@ -71,7 +71,11 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(stp.short_value(stp.start(1000)), 1000)
         self.assertEqual(stp.short_value(stp.stop(70000)), 70000 & 0xFFFF)
         self.assertEqual(stp.short_value(stp.heartbeat(5)), 5)
-        self.assertEqual(stp.short_value(stp.repeat(stp.NATASA, 300)), 300)
+        self.assertEqual(stp.short_value(stp.send_again(300, 2)), 300)
+        self.assertEqual(stp.parse_send_again(stp.send_again(70000 & 0xFFFF, 255)), (70000 & 0xFFFF, 255))
+        self.assertEqual(stp.send_again(1, 1)[:2], bytes([0x41, 0x13]))
+        with self.assertRaises(ValueError):
+            stp.send_again(1, 0)
         self.assertEqual(stp.Frame.unpack(stp.mamka(4)).kind, 0x15)
 
     def test_discover_and_assign(self):
@@ -85,11 +89,11 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(stp.parse_assign(frame), (uid, 0x62, 2))
         done = stp.Frame.unpack(stp.result(stp.Frame.unpack(frame), unit=0x62))
         self.assertEqual((done.unit, done.kind, done.body[0]), (0x62, 0x82, 0))
-        self.assertEqual((stp.P1, stp.P2, stp.NATASA, stp.MISA), (0x21, 0x41, 0xA1, 0xC1))
+        self.assertEqual(stp.MAMKA, 0x41)
         self.assertEqual(stp.address(stp.T_GLOVE, 2), 0xE2)
         self.assertIn(0xE2, stp.SENSING)
         with self.assertRaises(ValueError):
-            stp.assign(uid, stp.NATASA, 1)                            # Nataša's is fixed
+            stp.assign(uid, stp.MAMKA, 1)                             # Mamka's is fixed
         with self.assertRaises(ValueError):
             stp.assign(uid, 0x80, 1)                                  # every unit of a type
         self.assertLess(stp.wait_us(uid), 655_360)
@@ -114,54 +118,55 @@ class TestCommands(unittest.TestCase):
 
 class TestData(unittest.TestCase):
     def test_module_frame(self):
-        ch = [-8388608, 8388607, 0, 1, -1, 12345, -12345, 7]
-        b = stp.module_data(0x05, 0x1FF, ch, b"\x10\x20\x30\x40")
-        self.assertEqual(len(b), 34)
+        ch = [-8388608, 8388607, 0, 1, -1, 12345, -12345, 7] * 2
+        imu = b"\x10\x20\x30\x40\x50\x60"
+        b = stp.module_data(0x05, 0x1FF, ch, imu)
+        self.assertEqual(len(b), 60)
         self.assertEqual(b[4:7], b"\x80\x00\x00")                     # most significant first
-        self.assertEqual(stp.parse_data(b), (5, 0x1FF, ch, b"\x10\x20\x30\x40"))
+        self.assertEqual(stp.parse_data(b), (5, 0x1FF, ch, imu))
 
     def test_steps_of_a_module_and_the_glove(self):
         own = [bytes([i] * 12) for i in range(4)]
         self.assertEqual(stp.STEP, 16)                                # 1/120 s at 1,920 SPS
-        self.assertEqual(stp.frames_for(4, stp.MODULE_IMU), 12)       # frames 0-11 of the 16
-        self.assertEqual(stp.frames_for(20, stp.END_IMU), 9)          # frames 0-8
-        self.assertEqual(stp.frames_for(8, stp.END_IMU), 4)           # a sock's
-        self.assertEqual(stp.imu_bytes(3, own, 4), bytes([1] * 4))    # bytes 12-15: the second
-        self.assertEqual(stp.imu_bytes(12, own, 4), bytes(4))         # zeros after them
-        asm = stp.StepAssembler(4, 4)
+        self.assertEqual(stp.frames_for(4, stp.MODULE_IMU), 8)        # frames 0-7 of the 16
+        self.assertEqual(stp.frames_for(6, stp.MODULE_IMU), 12)       # a calf's with its foot
+        self.assertEqual(stp.frames_for(8, stp.MODULE_IMU), 16)       # all eight: every frame
+        self.assertEqual(stp.frames_for(20, stp.END_IMU), 8)          # frames 0-7
+        m = stp.MODULE_IMU
+        self.assertEqual(stp.imu_bytes(3, own, m), bytes([1] * 6))    # bytes 18-23: the second
+        self.assertEqual(stp.imu_bytes(8, own, m), bytes(6))          # zeros after them
+        asm = stp.StepAssembler(4, m)
         for c in range(32, 48):
-            asm.feed(c, stp.imu_bytes(c, own, 4))
+            asm.feed(c, stp.imu_bytes(c, own, m))
         self.assertEqual(asm.steps, [(2, i, own[i]) for i in range(4)])
         glove = [bytes([i] * 12) for i in range(20)]
-        asm = stp.StepAssembler(20, 28)
+        asm = stp.StepAssembler(20, stp.END_IMU)
         for c in range(16):
             if c != 4:                                                # one frame lost
-                asm.feed(c, stp.imu_bytes(c, glove, 28))
-        lost = [9, 10, 11]                                            # bytes 112-139 in frame 4
+                asm.feed(c, stp.imu_bytes(c, glove, stp.END_IMU))
+        lost = [10, 11, 12]                                           # bytes 120-149 in frame 4
         self.assertEqual([i for _, i, _ in asm.steps], [i for i in range(20) if i not in lost])
         with self.assertRaises(ValueError):
-            stp.imu_bytes(0, own * 2, 4)                               # 96 B in 64
+            stp.imu_bytes(0, own * 3, m)                               # 144 B in 96
 
     def test_a_two_chip_modules_frame(self):
         ch = list(range(16))
-        b = stp.module_data(0x05, 7, ch, b"\x10\x20\x30\x40")
-        self.assertEqual((len(b), b[1], b[52:56]), (58, 0x24, b"\x10\x20\x30\x40"))
+        imu = b"\x10\x20\x30\x40\x50\x60"
+        b = stp.module_data(0x05, 7, ch, imu)
+        self.assertEqual((len(b), b[1], b[52:58]), (60, 0x24, imu))
         self.assertEqual(b[28:31], b"\x00\x00\x08")                   # the second chip's first
-        self.assertEqual(stp.parse_data(b), (5, 7, ch, b"\x10\x20\x30\x40"))
-        self.assertEqual(stp.place_len(stp.KIND_EMG, 2), 58)
-        self.assertEqual(stp.place_len(stp.KIND_EMG, 1), 34)
-        self.assertEqual(stp.place_len(stp.KIND_END, 1), 58)
-        self.assertEqual(stp.place_len(stp.KIND_NATASA), 34)
-        self.assertEqual(stp.place_len(stp.KIND_MISA), 0)
+        self.assertEqual(stp.parse_data(b), (5, 7, ch, imu))
+        self.assertEqual(stp.place_len(stp.KIND_EMG, 2), 60)
+        self.assertEqual(stp.place_len(stp.KIND_END, 1), 60)
         with self.assertRaises(ValueError):
-            stp.module_data(1, 0, list(range(12)), bytes(4))
+            stp.module_data(1, 0, list(range(8)), bytes(6))           # one chip: no such module
 
     def test_the_gloves_frame(self):
-        ch, imu = list(range(-4, 4)), bytes(range(28))
+        ch, imu = list(range(-4, 4)), bytes(range(30))
         b = stp.end_data(0x0C, 0x1234, ch, imu)
-        self.assertEqual((len(b), b[1], b[2:4]), (58, 0x25, b"\x34\x12"))
+        self.assertEqual((len(b), b[1], b[2:4]), (60, 0x25, b"\x34\x12"))
         self.assertEqual(b[4:7], b"\xFF\xFF\xFC")                   # -4, most significant first
-        self.assertEqual(b[28:56], imu)                               # the steps after the eight
+        self.assertEqual(b[28:58], imu)                               # the steps after the eight
         self.assertEqual(stp.parse_data(b), (0x0C, 0x1234, ch, imu))
         with self.assertRaises(ValueError):
             stp.end_data(1, 0, list(range(16)), imu)
@@ -174,12 +179,11 @@ class TestData(unittest.TestCase):
         steps = [bytes([0x40 + i] * 12) for i in range(stp.HAND_IMUS)]
         steps[3] = None                                               # one not answering
         out = stp.end_steps(steps)
-        self.assertEqual(len(b"".join(out)), 288)                     # 24 IMUs, 11 frames of 28 B
-        self.assertEqual(stp.frames_for(len(out), stp.END_IMU), 11)
+        self.assertEqual(len(b"".join(out)), 288)                     # 24 IMUs, 10 frames of 30 B
+        self.assertEqual(stp.frames_for(len(out), stp.END_IMU), 10)
         self.assertEqual(out[3], bytes(12))
         self.assertEqual(out[:3] + out[4:], steps[:3] + steps[4:])
-        self.assertEqual(stp.frames_for(stp.END_IMUS, stp.END_IMU), 11)   # all 24: frames 0-10
-        self.assertEqual(len(stp.end_steps(steps[:stp.FOOT_IMUS])), 8)   # a sock's to start
+        self.assertEqual(stp.frames_for(stp.END_IMUS, stp.END_IMU), 10)   # all 24: frames 0-9
         with self.assertRaises(ValueError):
             stp.end_steps([None] * 25)
         with self.assertRaises(ValueError):
@@ -190,10 +194,6 @@ class TestData(unittest.TestCase):
         self.assertEqual(stp.IMU_HZ / stp.IMU_SAMPLES, stp.ADS_SPS / stp.STEP)
         self.assertEqual(stp.IMU_HZ / stp.IMU_SAMPLES, 120)
 
-    def test_natasa(self):
-        b = stp.natasa_data(31, 0x00F0, stp.NATASA_MISA)
-        self.assertEqual(b[:7], bytes([stp.NATASA, 0x20, 31, 0, 0xF0, 0, 1]))
-        self.assertEqual(stp.parse_natasa_data(b), (31, 0xF0, 1))
 
 
 class TestDiagnostics(unittest.TestCase):
@@ -238,15 +238,15 @@ class TestTable(unittest.TestCase):
         self.assertEqual(stp.UnitTable.unpack(b), m)
         self.assertEqual(m.reads(), [(0x40, 25), (0x59, 5)])          # two reads
         self.assertEqual(m.chips[:2], [(0x01, stp.PART_ADS1298), (0x06, stp.PART_ADS1298)])
-        h = stp.module_table(bytes(12), 2, ads=(stp.PART_ADS1298,))   # the neck's, one chip
-        self.assertEqual((len(h.pack()), h.chips[0]), (24, (0x01, stp.PART_ADS1298)))
+        e = stp.module_table(bytes(12), stp.MODULE_IMUS)              # with the extension
+        self.assertEqual((len(e.pack()), e.chips[-1][0]), (38, 0x17))
+        with self.assertRaises(ValueError):
+            stp.module_table(bytes(12), 9)
         g = stp.end_table(bytes(12))                                  # the glove's
         self.assertEqual(len(g.pack()), 68)                           # an ADS1298 and 24 IMUs
         self.assertEqual(len(g.reads()), 3)
         self.assertEqual(g.chips[:2], [(0x01, stp.PART_ADS1298), (0x10, stp.PART_LSM6DSV16X)])
         self.assertEqual((g.chips[1][0], g.chips[-1][0]), (0x10, 0x27))
-        s = stp.end_table(bytes(12), stp.FOOT_IMUS)                   # a sock's
-        self.assertEqual((len(s.pack()), len(s.reads())), (36, 2))
         full = stp.end_table(bytes(12), stp.END_IMUS)                 # every place of the board
         self.assertEqual((len(full.pack()), len(full.reads()), full.chips[-1][0]), (68, 3, 0x27))
         self.assertEqual({p for _, p in m.chips[2:] + g.chips[1:]}, {stp.PART_LSM6DSV16X})
@@ -254,127 +254,87 @@ class TestTable(unittest.TestCase):
             stp.end_table(bytes(12), 25)
 
 
-class TestSpis(unittest.TestCase):
-    def test_places(self):
-        data = [stp.module_data(i, 9, [i] * 16, bytes(4)) for i in range(1, 13)]   # two chips
-        data += [stp.end_data(i, 9, [i] * 8, bytes(28)) for i in range(13, 17)]  # 2 gloves, 2 socks
-        sizes = [58] * 16
+class TestDatagrams(unittest.TestCase):
+    def suit(self):
+        data = [stp.module_data(i, 9, [i] * 16, bytes(6)) for i in range(1, 13)]   # the limbs
+        data += [stp.end_data(i, 9, [i] * 8, bytes(30)) for i in (13, 14)]        # 2 gloves
+        data += [stp.module_data(i, 9, [i] * 16, bytes(6)) for i in range(15, 19)]  # head, trunk
+        return data, [60] * 18
+
+    def test_a_cycle(self):
+        data, sizes = self.suit()
         data[3] = None                                                # a frame dropped by its CRC
         extra = [stp.result(stp.Frame.unpack(stp.get_ready(2)))]      # 8 B in a place
-        t = stp.cycle_transfer(data, sizes, extra)
-        self.assertEqual(len(t), 1064)                                # 16 × 58 + 4 × 34
-        got, ex = stp.parse_cycle(t, sizes)
+        d = stp.cycle_datagram(70000, data, sizes, extra)
+        self.assertEqual(len(d), 1360)                                # 8 + 18 × 60 + 8 × 34
+        self.assertLessEqual(len(d), stp.DATAGRAM_MAX)
+        kind, cycle, payload = stp.parse_datagram(d)
+        self.assertEqual((kind, cycle, len(payload)), (stp.D_CYCLE, 70000, 1352))
+        got, ex = stp.parse_cycle(payload, sizes)
         self.assertEqual(got, data)
         self.assertEqual(ex, extra)
-        self.assertEqual(t[3 * 58:4 * 58], bytes(58))
-        self.assertEqual(t[13 * 58:14 * 58], data[13])
+        self.assertEqual(payload[3 * 60:4 * 60], bytes(60))
+        self.assertEqual(payload[13 * 60:14 * 60], data[13])
+        self.assertEqual(stp.cycle_datagram(70000, data, sizes, extra, again=True)[0], stp.D_AGAIN)
         with self.assertRaises(ValueError):
-            stp.cycle_transfer(data, sizes, extra * 5)
+            stp.cycle_datagram(0, data, sizes, extra * 9)             # eight places more
         with self.assertRaises(ValueError):
-            stp.cycle_transfer(data, sizes[:-1], extra)
+            stp.cycle_datagram(0, data, sizes[:-1], extra)
         with self.assertRaises(ValueError):
-            stp.cycle_transfer(data, [34] * 16, extra)                # a 58 B frame in 34 B
+            stp.cycle_datagram(0, data, [34] * 18, extra)             # a 60 B frame in 34 B
+        with self.assertRaises(ValueError):
+            stp.parse_datagram(d[:-1])                                # its length is the header's
 
-    def test_stripe(self):
-        frames = [stp.module_data(i, 0, [0] * 16, bytes(4)) for i in (1, 2, 3)]   # the head too
-        frames.append(stp.module_data(4, 0, [0] * 8, bytes(4)))                   # the neck's
-        frames.append(stp.natasa_data(0, 0, 0))
-        sizes = [58, 58, 58, 34, 34]
-        t = stp.cycle_transfer(frames, sizes)
-        self.assertEqual(len(t), 378)
-        a, b = stp.stripe(t)
-        self.assertEqual((len(a), len(b)), (192, 192))                # 94.5 words padded to 96
-        self.assertEqual(a[4:8], t[8:12])
-        self.assertEqual(stp.join(a, b)[:378], t)
-        self.assertEqual(stp.parse_cycle(stp.join(a, b), sizes)[0], stp.parse_cycle(t, sizes)[0])
-
-    def test_misa_has_no_place(self):
-        self.assertFalse(stp.has_place(stp.KIND_MISA))
-        self.assertTrue(all(stp.has_place(k) for k in (stp.KIND_EMG, stp.KIND_END,
-                                                        stp.KIND_NATASA)))
-
-    def test_firmware_takes_sixteen_places(self):
+    def test_frames_one_after_another(self):
         fw = stp.fw_frames(stp.FW_MODULE, bytes(600))
-        t = stp.places(fw + [stp.heartbeat(1)])
-        self.assertEqual(len(t), 2 * 16 * 34 + 34)
-        self.assertEqual(stp.parse_places(t), fw + [stp.heartbeat(1)])
+        d = stp.frames_datagram(fw + [stp.heartbeat(1), stp.send_again(5, 3)])
+        self.assertEqual(len(d), 8 + 2 * 519 + 8 + 8)                 # two firmware frames fit
+        kind, _, payload = stp.parse_datagram(d)
+        self.assertEqual(kind, stp.D_FRAMES)
+        self.assertEqual(stp.parse_frames(payload), fw + [stp.heartbeat(1), stp.send_again(5, 3)])
+        with self.assertRaises(ValueError):
+            stp.frames_datagram(fw * 2)                               # 1,472 B at most
+        with self.assertRaises(ValueError):
+            stp.parse_frames(payload[:-1])
 
 
 class TestFirmware(unittest.TestCase):
     def test_blocks(self):
         image = stp.image_with_crc(bytes(range(256)) * 4 + b"\x55" * 7)   # 1,035 B
         self.assertEqual(struct.unpack("<I", image[-4:])[0], crc32(image[:-4]))
-        frames = stp.fw_frames(stp.FW_NATASA, image)
+        frames = stp.fw_frames(stp.FW_MAMKA, image)
         self.assertEqual([len(f) for f in frames], [519] * 3)
         f = stp.FirmwareFrame.unpack(frames[2])
-        self.assertEqual((f.unit, f.firmware, f.block), (0, 3, 2))
+        self.assertEqual((f.unit, f.firmware, f.block), (0, 6, 2))
         self.assertEqual(f.data[:11], image[1024:])
         self.assertEqual(f.data[11:16], b"\xFF" * 5)                   # to 16 B for the flash
         self.assertEqual(f.data[16:], bytes(496))
         self.assertEqual(len(stp.fw_frames(1, bytes(131072))), 256)
-        self.assertEqual(len(stp.fw_frames(stp.FW_P1, bytes(524288))), 1024)       # Mamka's bank
+        self.assertEqual(len(stp.fw_frames(stp.FW_MAMKA, bytes(2097152))), 4096)   # Mamka's bank
         with self.assertRaises(ValueError):
-            stp.fw_frames(stp.FW_P1, bytes(524289))
+            stp.fw_frames(stp.FW_MAMKA, bytes(2097153))
 
     def test_begin_and_map(self):
-        r = stp.Registers.unpack(stp.fw_begin(stp.FW_NATASA, bytes(131072), 0x0203))
+        r = stp.Registers.unpack(stp.fw_begin(stp.FW_MAMKA, bytes(131072), 0x0203))
         self.assertEqual((r.unit, r.chip, r.reg), (0, 0, 0x80))
-        self.assertEqual(r.values, struct.pack("<BBIH", 1, 3, 131072, 0x0203))
+        self.assertEqual(r.values, struct.pack("<BBIH", 1, 6, 131072, 0x0203))
         m = bytearray(b"\xFF" * 32); m[1] = 0b11110111
         self.assertEqual(stp.missing(bytes(m), 256), [11])
-        self.assertEqual([stp.fw_windows(n) for n in (256, 257, 512, 1024)], [1, 2, 2, 4])
+        self.assertEqual([stp.fw_windows(n) for n in (256, 257, 512, 1024, 4096)], [1, 2, 2, 4, 16])
         self.assertEqual(stp.missing(bytes(m), 600, window=2), [523])       # 512 + 11
         self.assertEqual(stp.missing(b"\xFF" * 32, 600, window=2), [])
         self.assertEqual(stp.Frame.unpack(stp.fw_window(0x11, 3)).body, bytes([0, 0x89, 3]))
 
 
-class TestLine8(unittest.TestCase):
-    def test_sound(self):
-        samples = [(i, -i) for i in range(48)]
-        down = stp.sound(stp.K_SOUND_DOWN, 0x1234, samples)
-        self.assertEqual(len(down), 198)
-        self.assertEqual(down[:6], bytes([stp.NATASA, 0x22, 0x34, 0x12, 0, 0]))
-        self.assertEqual(stp.parse_sound(down), (0x22, 0x1234, samples))
-        self.assertEqual(stp.sound(stp.K_SOUND_UP, 5, samples)[1], 0x23)
-
-    def test_sphere(self):
-        sph = stp.sphere(1, 0x0F, -3, 10, [(200, -4, 0x9F)] * 36)
-        self.assertEqual(sph[4:7], bytes([200, 0xFC, 0x9F]))
-        pieces = stp.sphere_answers(sph, 4000)
-        regs = [stp.Registers.unpack(p) for p in pieces]
-        self.assertEqual([(r.chip, r.reg, len(r.values)) for r in regs],
-                         [(5, 0, 25), (5, 25, 25), (5, 50, 25), (5, 75, 25), (5, 100, 12)])
-        asm = stp.SphereAssembler()
-        for p in reversed(pieces):
-            asm.feed(p)
-        self.assertEqual(asm.spheres, [(4000, sph)])
-
-    def test_motors(self):
-        r = stp.Registers.unpack(stp.motors({stp.MOTOR_LEFT: (5, 80, 0, 0),
-                                             stp.MOTOR_NAPE: (1, 50, 2, 0)}))
-        self.assertEqual((r.chip, r.reg, len(r.values)), (3, 0, 16))
-        self.assertEqual(r.values[12:16], bytes([1, 50, 2, 0]))
-        self.assertEqual(stp.Frame.unpack(stp.pulse(stp.MOTOR_FOREHEAD, 5)).body, bytes([3, 11, 5]))
-        p = stp.Registers.unpack(stp.pattern_define(9, [5, 10]))
-        self.assertEqual((p.reg, p.values), (0x28, bytes([5, 10, 0])))
-        self.assertEqual(len(stp.Registers.unpack(stp.pattern_define(15, [1] * 8)).values), 8)
-        with self.assertRaises(ValueError):
-            stp.pattern_define(9, [1] * 9)
-
-    def test_microphones(self):
-        f = stp.Frame.unpack(stp.microphones(True))
-        self.assertEqual((f.unit, f.kind, f.body), (stp.NATASA, stp.K_WRITE, bytes([2, 0, 1])))
-        self.assertEqual(stp.Frame.unpack(stp.microphones(False)).body, bytes([2, 0, 0]))
-
-
 class TestMamka(unittest.TestCase):
     def test_event_gps_utc_battery(self):
         e = stp.Registers.unpack(stp.event(stp.EV_PRESSED, 3, 123456))
-        self.assertEqual((e.unit, e.kind, e.number, e.reg), (stp.P2, 0x83, 123456 & 0xFFFF, 0xC0))
+        self.assertEqual((e.unit, e.kind, e.number, e.reg), (stp.MAMKA, 0x83, 123456 & 0xFFFF, 0xC0))
         self.assertEqual(e.values, struct.pack("<BBI", 1, 3, 123456))
         self.assertEqual(len(stp.Registers.unpack(stp.gps(1, 2, 3, 4, 5, 0)).values), 12)
         self.assertEqual(stp.Registers.unpack(stp.utc(9, 10, )).reg, 0xE0)
         self.assertEqual(stp.Frame.unpack(stp.power(3)).body, bytes([0, 0x10, 3]))
+        self.assertEqual(stp.Frame.unpack(stp.power(3)).unit, stp.MAMKA)
         bat = stp.Battery((3300, 3301, 3302, 3303), 13206, -1500, (250, 260, 270), 0, 55, 6600)
         self.assertEqual(stp.BATTERY_LEN, 23)
         self.assertEqual(stp.Battery.unpack(bat.pack()), bat)

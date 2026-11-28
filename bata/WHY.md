@@ -41,7 +41,7 @@ thing waits in reserve, it says so.
 - **A third computer for the cameras.** Ďaďa Sem was first a computer of his own on Ethernet;
   Baťa's NPUs look at the pictures instead (see [hardware](HARDWARE.md#ďaďa-sem)).
 - **The cameras into Borovičok,** on his NPU. Borovičok is an add-on and the suit must see without
-  him: Míša's warnings take Ďaďa Sem's results.
+  him: Nataša's warnings take Ďaďa Sem's results.
 - **A UART or a tunnel through Mamka between Baťa and Borovičok.** They talk over UDP on a short
   Ethernet cable; the ROCK 5T has two 2.5GbE ports.
 - **USB between Baťa and Borovičok.** Inside the backpack both run from Babuška, so no isolator is
@@ -77,8 +77,8 @@ thing waits in reserve, it says so.
   for years, which suits a machine that should only run.
 - **A fixed 50 Hz notch** on the EMG. It takes EMG with it; the mains, if any is left behind
   the right-leg drive and the chips' CMRR, is tracked as a sinusoid and subtracted.
-- **A driver of our own** to save spidev's one copy. ~1.4 kB a cycle cost next to nothing; the
-  copy stays.
+- **A driver of our own** to save the one copy to the reader. ~1.4 kB a cycle cost next to
+  nothing; the copy stays.
 - **Training on the Hailo.** HailoRT has no functions for training; the Hailo only runs models.
 - **An SSD on Baťa's PCIe** in the normal and brutal fittings. PCIe goes to the Hailos;
   recordings go to Borovičok's NVMe SSD, or only the features are kept. In the small fitting his

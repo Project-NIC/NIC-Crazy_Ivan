@@ -12,8 +12,9 @@
 
 ## Which computer
 
-Baťa is a **Radxa ROCK 5T**, with Mamka on his header (see
-[Mamka](../mamka/HARDWARE.md#on-baťas-header)); why not the Raspberry Pi 5 is under
+Baťa is a **Radxa ROCK 5T**, with Mamka beside him on one of his Ethernet ports and on a flat
+cable from his header (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)); why not the Raspberry
+Pi 5 is under
 [WHY](WHY.md#the-computers).
 
 | | Radxa ROCK 5T |
@@ -22,17 +23,20 @@ Baťa is a **Radxa ROCK 5T**, with Mamka on his header (see
 | board | 110 × 82 mm |
 | Umnica, the Hailo-10H | none, one or two 2280 modules on Terem in its two M.2 Key M slots on its underside, two PCIe 3.0 lanes each, a converter each |
 | power | its DC jack, 9–20 V, straight from the battery through its eFuse on Mamka |
-| Mamka's SPIs | SPI1_M1 on header pins 11, 13, 15 and 7 to processor 1; SPI0_M2 on 19, 21, 23, 24 and SPI3_M0 on 18, 27, 28 with 29 to processor 2 (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)) |
-| on its header | Mamka |
+| Mamka | one of his two 2.5GbE ports, the suit's data at 100 Mbit/s; on his header a flat cable to her: SPI1_M1 on pins 11, 13, 15 and 7, I2S2_M1 on 12, 35, 38 and 40, "data ready" on 36 (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)) |
+| Borovičok | the other 2.5GbE port; without him, a computer outside |
+| the headband | one of his USB 3 ports, through the backpack's grommet |
 | picture | DisplayPort on its USB-C (up to 4K at 60 Hz, Radxa), two HDMI |
 | Bluetooth | 5.2 |
 
 - **Why the ROCK 5T:** eight cores and an NPU of its own, room for two Hailo-10H, a DC input that
   takes the battery as it is (the pack gives 10–14.6 V at its limits, 12.8 V nominal), and a
-  picture on USB-C that glasses take with their power and their sensors on one cable. The V1.2,
-  not the Industrial V2.01, which lacks SPI3_M0 on the header (see
-  [Mamka](../mamka/WHY.md)); other boards were weighed for their header's SPIs and none had the
-  rest too (see [WHY](WHY.md)).
+  picture on USB-C that glasses take with their power and their sensors on one cable. The V1.2
+  or the Industrial V2.01: the header's SPI3_M0, which the V2.01 lacks, is no longer used (see
+  [Mamka](../mamka/HARDWARE.md#on-baťas-header)).
+- **Any other computer** does for Baťa that has two Ethernet ports, Mamka's and Borovičok's, a
+  USB 3 port for the headband and room for Umnica; the header's flat cable is the ROCK's alone and
+  a second way, not what Mamka needs (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)).
 - **Three ways to fit him:** *small*, no Hailo and no Terem, the model on the RK3588's own
   NPU, for a suit of a headband and a few modules; *normal*, one Hailo and the big cores held
   lower; *brutal*, both Hailos and every core. The budget is under
@@ -50,7 +54,7 @@ Baťa is a **Radxa ROCK 5T**, with Mamka on his header (see
 
 ## Umnica
 
-*Umnica*, Russian for the clever one, is the daughter: the Hailo-10H as an M.2 module, one or
+**Umnica** is the Hailo-10H as an M.2 module, one or
 two 2280 modules on [Terem](../terem/README.md) in the ROCK 5T's slots, each with 8 GB of its own
 RAM.
 
@@ -101,8 +105,7 @@ RAM.
 
 ## Borovičok
 
-*Borovičok*, Staričok-Borovičok, the little old mushroom man of the fairy tales and Babuška's
-husband, is computer B: a full computer beside Baťa with
+**Borovičok** is computer B: a full computer beside Baťa with
 no Mamka of his own. He is a ROCK 5T too, fed and switched by Mamka like Baťa, and talks to
 him only over Ethernet.
 
@@ -114,8 +117,8 @@ him only over Ethernet.
   [software](SOFTWARE.md#the-system)). Armbian offers desktops for the ROCK 5T in Ubuntu; Debian
   with Xfce is to be built with its framework and tried.
 - **The link:** Baťa's results go to him over UDP on a short Ethernet cable, as to any other
-  computer (see [output modes](SOFTWARE.md#output-modes)). The ROCK 5T has two 2.5GbE ports, one
-  for Baťa and one free for the outside.
+  computer (see [output modes](SOFTWARE.md#output-modes)). The ROCK 5T has two 2.5GbE ports:
+  his, one for Baťa and one free for the outside; Baťa's, one for Mamka and one for him.
 - **Its latency** is a matter of settings, not of the network card: the ROCK 5T's are two
   Realtek RTL8125B on PCIe, so their interrupt coalescing goes off (`ethtool -C`), PCIe's power
   saving (ASPM) goes off on that link and their interrupt goes to a core of its own. A small
@@ -126,8 +129,8 @@ him only over Ethernet.
   Inside the backpack there is no USB between them and no isolator: both run from Babuška.
 - **Recordings,** when made, go over the same cable to Borovičok's SSD, so Baťa needs none; all
   the EMG in BDF, ~1.6 MB/s, is far inside what a PCIe 3.0 ×2 slot carries.
-- **Baťa then needs little memory,** since the data are ~2.8 MB/s from the SPIs and ~3.6 MB/s of the
-  model's windows (32 × 928 values 120 times a second, INT8; variant B's raw windows ~34 MB/s), and
+- **Baťa then needs little memory,** since the data are ~2.6 MB/s from Mamka and ~3.3 MB/s of the
+  model's windows (32 × 872 values 120 times a second, INT8; variant B's raw windows ~33 MB/s), and
   the model sits in Umnica's own 8 GB; in the small fitting it sits in the ROCK's own memory, so
   whether the smallest, 4 GB (Radxa's product brief), leaves room for it and for learning is to be
   tried.
@@ -145,11 +148,10 @@ him only over Ethernet.
 
 ## Ďaďa Sem
 
-*Ďaďa Sem*, Russian for Uncle Sam, is the uncle from America, the one who watches everything: the
-cameras. Two cheap USB cameras on the head go into Baťa's USB ports, one each and on two USB
-controllers, since one USB 2 host carries ~24 MB/s in all (see below). The pictures go to an NPU
-on Baťa: his second Umnica in the brutal fitting, the RK3588's own NPU in the small and normal
-ones, so no third computer is needed.
+**Ďaďa Sem** is the cameras. Two cheap USB cameras on the head go into Baťa's USB ports, one each
+and on two USB controllers, since one USB 2 host carries ~24 MB/s in all (see below). The pictures
+go to an NPU on Baťa: his second Umnica in the brutal fitting, the RK3588's own NPU in the small and
+normal ones, so no third computer is needed.
 
 - **USB:** from the head to the backpack is a metre or two, well inside USB 2's 5 m; the cables go
   through the backpack's grommet with the glasses'. Both computers have four USB ports, two of
@@ -175,7 +177,7 @@ ones, so no third computer is needed.
   head moves, where a stereo camera, both pictures in one frame on one USB 3 port, keeps them in
   step.
 - **What goes on:** only the results, such as "a door 2 m ahead, on the left", to Borovičok with the
-  rest, and to [Míša](../misa/README.md). Baťa stamps them with the suit's time; a frame every
+  rest, and to [Nataša](../natasa/README.md). Baťa stamps them with the suit's time; a frame every
   33 ms needs no closer sync.
 
 ## Open questions

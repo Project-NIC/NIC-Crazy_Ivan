@@ -1,16 +1,16 @@
 """The map's logic (bata/SOFTWARE.md, *The map*): what a bring-up found, set against the map kept
 by UID; what is known without asking, what is asked, the numbers given, the settings.
 
-- **Known without asking:** the line tells the piece; the kind tells the glove and the sock,
-  the fourth place of an arm's or a leg's line; lines 5 and 6 carry one module each; line 8
-  Nataša and Míša by their kinds.
+- **Known without asking:** the line tells the piece; the kind tells the glove, the fourth
+  place of an arm's line; lines 5 and 6 carry one module each; line 8
+  is a reserve.
 - **A module replaced,** a new UID on a line where exactly one unit of the map of that kind is
   missing, takes the missing one's place, waiting for the person's confirmation.
 - **Asked:** the order on a line, the module's LED blinking while the question stands; the
   answer gives the unit its place and its number, its type's next free one.
 - **Missing** units stay in the map until the person forgets them.
 - **The settings,** which module drives the bias (one), each strip's ground layer and the IMU
-  mode, the glove's and the sock's too, are set only in the service mode and go to the units at
+  mode, the glove's too, are set only in the service mode and go to the units at
   the next start.
 - **A unit moved** to another line is placed again.
 """
@@ -22,10 +22,9 @@ from dataclasses import asdict, dataclass, field
 
 from ci import stp
 
-from .lists import HAND_FOOT, LINE_PLACES, PLACES
+from .lists import HANDS, LINE_PLACES, PLACES
 
-KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove or sock", stp.KIND_NATASA: "Nataša",
-              stp.KIND_MISA: "Míša"}
+KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove"}
 
 
 @dataclass
@@ -96,12 +95,8 @@ class Map:
     def _known(self, e: Entry) -> None:
         """The places no one needs to be asked about."""
         place = 0
-        if e.kind == stp.KIND_END and e.line in HAND_FOOT:
-            place = HAND_FOOT[e.line]
-        elif e.kind == stp.KIND_NATASA:
-            place = 21
-        elif e.kind == stp.KIND_MISA:
-            place = 22
+        if e.kind == stp.KIND_END and e.line in HANDS:
+            place = HANDS[e.line]
         elif e.line in (5, 6) and e.kind == stp.KIND_EMG:
             place = LINE_PLACES[e.line][0]
         if place and not self._taken(place, e.uid):
@@ -128,13 +123,9 @@ class Map:
         e.place, e.confirmed = place, confirmed
         if not e.number and e.kind in (stp.KIND_EMG, stp.KIND_END):
             e.number = self._next_number(e)
-        elif e.kind == stp.KIND_NATASA:
-            e.number = stp.NATASA
-        elif e.kind == stp.KIND_MISA:
-            e.number = stp.MISA
 
     def _next_number(self, e: Entry) -> int:
-        t = stp.T_GLOVE if e.kind == stp.KIND_END else stp.T_TWO if e.ads == 2 else stp.T_ONE
+        t = stp.T_GLOVE if e.kind == stp.KIND_END else stp.T_TWO
         used = {u.number for u in self.units.values()}
         for n in range(1, 32):
             if stp.address(t, n) not in used:

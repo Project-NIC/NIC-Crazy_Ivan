@@ -1,5 +1,5 @@
-"""CI-STP: the suit's five frames, their kinds and layouts, the units' registers, the places on the
-SPIs to Baťa and the firmware's blocks (porjadok/SOFTWARE.md).
+"""CI-STP: the suit's four frames, their kinds and layouts, the units' registers, Mamka's
+datagrams to Baťa and the firmware's blocks (porjadok/SOFTWARE.md).
 
 Byte orders, as the pages give them:
 - every field of 16 and 32 bits is little-endian, the frame's number and the CRC too;
@@ -16,36 +16,36 @@ from dataclasses import dataclass, field
 
 from .crc import crc16, crc32
 
-# --- the five frames and their kinds -------------------------------------------------------------
+# --- the four frames and their kinds -------------------------------------------------------------
 
-FRAME_LEN, SHORT_LEN, FIRMWARE_LEN, SOUND_LEN = 34, 8, 519, 198
-DATA2_LEN = 58         # a frame of data of 58 B: a module of two chips' 0x24, the glove's 0x25
+FRAME_LEN, SHORT_LEN, FIRMWARE_LEN = 34, 8, 519
+DATA2_LEN = 60         # a frame of data of 60 B: a module's 0x24, the glove's 0x25
 BODY_LEN = 28          # bytes 4-31 of a frame of 34 B
 SHORT_BODY = 3         # bytes 3-5 of a frame of 8 B
 VALUES = 25            # the values in a read's answer or a write of several registers
 ANSWER = 0x80          # bit 7 of the kind: an answer
 
 K_DISCOVER, K_ASSIGN, K_READ, K_WRITE, K_DIRECT, K_WRITE_MANY = 0x01, 0x02, 0x03, 0x04, 0x05, 0x06
-K_GET_READY, K_START, K_STOP, K_REPEAT, K_HEARTBEAT, K_MAMKA, K_BUS_TEST = range(0x10, 0x17)
-K_DATA, K_DIAGNOSTICS, K_SOUND_DOWN, K_SOUND_UP = 0x20, 0x21, 0x22, 0x23
-K_DATA2 = 0x24                         # the data of a module with two ADS1298, 58 B
-K_END = 0x25                           # the glove's and the sock's: 8 channels and 28 B of steps, 58 B
+K_GET_READY, K_START, K_STOP, K_AGAIN, K_HEARTBEAT, K_MAMKA, K_BUS_TEST = range(0x10, 0x17)
+K_DIAGNOSTICS = 0x21                   # 0x20, 0x22 and 0x23 free
+K_DATA2 = 0x24                         # a module's data: two ADS1298 and 6 B of steps, 60 B
+K_END = 0x25                           # the glove's: 8 channels and 30 B of steps, 60 B
 K_FIRMWARE = 0x30
 
 LENGTH = {
     K_DISCOVER: 8, K_DISCOVER | ANSWER: 34, K_ASSIGN: 34, K_ASSIGN | ANSWER: 8,
     K_READ: 8, K_READ | ANSWER: 34, K_WRITE: 8, K_WRITE_MANY: 34,
     K_WRITE | ANSWER: 8, K_WRITE_MANY | ANSWER: 8, K_DIRECT: 34,
-    K_GET_READY: 8, K_GET_READY | ANSWER: 8, K_START: 8, K_STOP: 8, K_REPEAT: 8,
+    K_GET_READY: 8, K_GET_READY | ANSWER: 8, K_START: 8, K_STOP: 8, K_AGAIN: 8,
     K_HEARTBEAT: 8, K_MAMKA: 8, K_BUS_TEST: 34,
-    K_DATA: 34, K_DATA2: 58, K_END: 58, K_DIAGNOSTICS: 34, K_SOUND_DOWN: 198, K_SOUND_UP: 198,
+    K_DATA2: 60, K_END: 60, K_DIAGNOSTICS: 34,
     K_FIRMWARE: 519,
 }
 
 # --- the units' numbers, the chips, the results ---------------------------------------------------
 
 EVERY = 0x00                           # every unit; also a unit's own number before *assign*
-T_P1, T_P2, T_TWO, T_ONE, T_NATASA, T_MISA, T_GLOVE = range(1, 8)  # the number's type, 7-5
+T_MAMKA, T_TWO, T_GLOVE = 2, 3, 7   # the number's type, 7-5; 1, 4, 5 and 6 free
 
 
 def address(kind_of_unit: int, n: int) -> int:
@@ -54,11 +54,10 @@ def address(kind_of_unit: int, n: int) -> int:
     return kind_of_unit << 5 | n
 
 
-P1, P2 = address(T_P1, 1), address(T_P2, 1)              # Mamka's two processors, 0x21 and 0x41
-NATASA, MISA = address(T_NATASA, 1), address(T_MISA, 1)  # line 8's, fixed, 0xA1 and 0xC1
-SENSING = frozenset(address(t, n) for t in (T_TWO, T_ONE, T_GLOVE) for n in range(1, 32))  # by *assign*
+MAMKA = address(T_MAMKA, 1)                               # Mamka, fixed, 0x41
+SENSING = frozenset(address(t, n) for t in (T_TWO, T_GLOVE) for n in range(1, 32))  # by *assign*
 
-CHIP_UNIT, CHIP_ADS, CHIP_SOUND, CHIP_MOTORS, CHIP_BMS, CHIP_SPHERE, CHIP_ADS2 = range(7)
+CHIP_UNIT, CHIP_ADS, CHIP_BMS, CHIP_ADS2 = 0x00, 0x01, 0x04, 0x06   # 0x02, 0x03, 0x05 free
 CHIP_EVERY_IMU, CHIP_IMU = 0x0F, 0x10  # 0x10... the IMUs in the order of the unit's table
 
 DONE, NO_ANSWER, NO_CHIP, NO_REGISTER, REFUSED = range(5)              # a write's result
@@ -82,11 +81,10 @@ def check(frame: bytes) -> bytes:
 
 @dataclass
 class Frame:
-    """A frame of 34 B, 58 B, 8 B or a sound packet: the unit's number, the kind, the number, the
-    body.
+    """A frame of 34 B, 60 B or 8 B: the unit's number, the kind, the number, the body.
     The number is the frame's, a cycle's, in data and in what goes unasked; the command's in the
-    commands and their answers; the test's running number in the bus test; the packet's in sound.
-    It takes 2 B, but 1 B in a frame of 8 B."""
+    commands and their answers; the test's running number in the bus test. It takes 2 B, but 1 B
+    in a frame of 8 B."""
     unit: int
     kind: int
     number: int = 0
@@ -96,7 +94,7 @@ class Frame:
         n = LENGTH[self.kind]
         if n == SHORT_LEN:
             head, room = bytes([self.unit & 0xFF, self.kind, self.number & 0xFF]), SHORT_BODY
-        elif n in (FRAME_LEN, DATA2_LEN, SOUND_LEN):
+        elif n in (FRAME_LEN, DATA2_LEN):
             head = struct.pack("<BBH", self.unit & 0xFF, self.kind, self.number & 0xFFFF)
             room = n - 6
         else:
@@ -269,13 +267,27 @@ def mamka(unit: int) -> bytes:
     return Frame(unit, K_MAMKA).pack()
 
 
-def repeat(unit: int, packet: int, number: int = 0) -> bytes:
-    """Ask a sound packet again by its number."""
-    return Frame(unit, K_REPEAT, number, u16(packet)).pack()
+AGAIN_MAX = 255        # cycles one *send cycles again* asks for
+
+
+def send_again(first_cycle: int, count: int, number: int = 0) -> bytes:
+    """Baťa to Mamka: *send cycles again*, the first cycle's number (16 bits, the frames') and how
+    many, from her ring."""
+    if not 1 <= count <= AGAIN_MAX:
+        raise ValueError("1 to 255 cycles")
+    return Frame(MAMKA, K_AGAIN, number, u16(first_cycle) + bytes([count])).pack()
+
+
+def parse_send_again(frame: bytes) -> tuple[int, int]:
+    """The first cycle's 16 bits and how many."""
+    f = Frame.unpack(frame)
+    if f.kind != K_AGAIN:
+        raise ValueError("not *send cycles again*")
+    return struct.unpack_from("<H", f.body)[0], f.body[2]
 
 
 def short_value(frame: bytes) -> int:
-    """The 2 B in bytes 3-4 of *start*, *stop*, *heartbeat* and *repeat*."""
+    """The 2 B in bytes 3-4 of *start*, *stop*, *heartbeat* and *send cycles again*."""
     return struct.unpack_from("<H", check(frame), 3)[0]
 
 
@@ -319,10 +331,10 @@ def bus_errors(frame: bytes) -> int:
 
 ADS_SPS = 1920         # the EMG's rate; 3,840 the setting to try, with a step of 32
 STEP = 16              # cycles a step: 16 ADS samples at 1,920 SPS, 1/120 s
-PERIOD = 32            # cycles between a unit's diagnostics, and Nataša's frames of data
+PERIOD = 32            # cycles between a unit's diagnostics
 IMU_HZ, IMU_SAMPLES = 960, 8   # every IMU: the 800 Hz setting under REF; eight samples summed a step
 IMU_STEP_LEN = 12      # an IMU's step: the turn and the mean force, three i16 each
-MODULE_IMU, END_IMU = 4, 28        # IMU bytes a frame of data: a module's; the glove's and the sock's
+MODULE_IMU, END_IMU = 6, 30        # IMU bytes a frame of data: a module's, up to 8 IMUs; the glove's
 
 
 def s24(b: bytes) -> int:
@@ -352,7 +364,8 @@ def imu_bytes(cycle: int, steps: list[bytes], per_frame: int) -> bytes:
 
 
 def frames_for(imus: int, per_frame: int) -> int:
-    """How many frames of the STEP a unit's steps take: a module's four 12, the glove's 24 eleven."""
+    """How many frames of the STEP a unit's steps take: a module's four 8, six 12, eight all 16; the
+    glove's 24 ten."""
     return -(-imus * IMU_STEP_LEN // per_frame)
 
 
@@ -380,28 +393,26 @@ class StepAssembler:
 
 
 def module_data(unit: int, cycle: int, channels: list[int], imu: bytes) -> bytes:
-    """A module's frame of data: 0x20, 34 B, one chip's eight channels as the chip sends them and
-    4 B of IMU steps; 0x24, 58 B, both chips' sixteen and the 4 B after them."""
-    if len(channels) not in (8, 16) or len(imu) != MODULE_IMU:
-        raise ValueError("8 or 16 channels and 4 IMU bytes")
-    kind = K_DATA if len(channels) == 8 else K_DATA2
-    return Frame(unit, kind, cycle, b"".join(b24(c) for c in channels) + imu).pack()
+    """A module's frame of data: 0x24, 60 B, both chips' sixteen channels as the chips send them
+    and 6 B of IMU steps after them."""
+    if len(channels) != 16 or len(imu) != MODULE_IMU:
+        raise ValueError("16 channels and 6 IMU bytes")
+    return Frame(unit, K_DATA2, cycle, b"".join(b24(c) for c in channels) + imu).pack()
 
 
 def end_data(unit: int, cycle: int, channels: list[int], imu: bytes) -> bytes:
-    """The glove's and the sock's frame of data: 0x25, 58 B, its ADS1298's eight channels as the
-    chip sends them in bytes 4-27, as a module's first chip's, and 28 B of its IMUs' steps in
-    bytes 28-55."""
+    """The glove's frame of data: 0x25, 60 B, its ADS1298's eight channels as the chip sends them
+    in bytes 4-27, as a module's first chip's, and 30 B of its IMUs' steps in bytes 28-57."""
     if len(channels) != 8 or len(imu) != END_IMU:
-        raise ValueError("8 channels and 28 IMU bytes")
+        raise ValueError("8 channels and 30 IMU bytes")
     return Frame(unit, K_END, cycle, b"".join(b24(c) for c in channels) + imu).pack()
 
 
 def parse_data(frame: bytes) -> tuple[int, int, list[int], bytes]:
-    """The unit, the cycle's 16 bits, the 8 or 16 channels and the IMU bytes of 0x20, 0x24 or
-    0x25: 4 B after a module's channels, 28 B after the glove's and the sock's eight."""
+    """The unit, the cycle's 16 bits, the 16 or 8 channels and the IMU bytes of 0x24 or 0x25:
+    6 B after a module's sixteen channels, 30 B after the glove's eight."""
     f = Frame.unpack(frame)
-    if f.kind not in (K_DATA, K_DATA2, K_END):
+    if f.kind not in (K_DATA2, K_END):
         raise ValueError("not data")
     n = 16 if f.kind == K_DATA2 else 8
     words = bytearray(4 * n)                 # each 24-bit sample at the top of a 32-bit word,
@@ -411,7 +422,7 @@ def parse_data(frame: bytes) -> tuple[int, int, list[int], bytes]:
     return f.unit, f.number, channels, f.body[3 * n:]
 
 
-# --- the glove's and the sock's IMUs, read by Staršaja herself (rubaska/HARDWARE.md, the glove) ---
+# --- the glove's IMUs, read by Staršaja herself (rubaska/HARDWARE.md, the glove) ---
 
 END_BUSES, END_BRANCHES, BRANCH_IMUS = 2, 6, 2   # her two I3Cs, six branches each, two IMUs a branch
 END_IMUS = END_BUSES * END_BRANCHES * BRANCH_IMUS  # 24 places on the board
@@ -427,27 +438,9 @@ def end_steps(steps: list[bytes | None]) -> list[bytes]:
     return [s or bytes(IMU_STEP_LEN) for s in steps]
 
 
-NATASA_MISA, NATASA_WARNING, NATASA_MOTOR, NATASA_TRIAL, NATASA_FAILED = 1, 2, 4, 8, 16
-
-
-def natasa_data(cycle: int, buttons: int, state: int) -> bytes:
-    """Hers, once every PERIOD cycles, in cycle 15: the buttons, a bit each, and her state."""
-    return Frame(NATASA, K_DATA, cycle, struct.pack("<HB", buttons & 0xFFFF, state & 0xFF)).pack()
-
-
-def parse_natasa_data(frame: bytes) -> tuple[int, int, int]:
-    """The cycle's 16 bits, the buttons and the state."""
-    f = Frame.unpack(frame)
-    if f.unit != NATASA or f.kind != K_DATA:
-        raise ValueError("not Nataša's data")
-    buttons, state = struct.unpack_from("<HB", f.body)
-    return f.number, buttons, state
-
-
 # --- the diagnostics ------------------------------------------------------------------------------
 
 DIAGNOSTICS_CYCLE = 31     # every unit's in the cycle whose number mod PERIOD is 31
-LINE8_DATA_CYCLE = 15      # Nataša's frame of data, half a round from it
 IMU_TEMPS = 6              # IMU temperatures a diagnostics frame
 TEMPS_AT = 15              # byte 19 of the frame: the IMUs' temperatures, six at most
 RESET_AT = 27              # byte 31 of the frame: the last reset's cause (porjadok, Watchdogs)
@@ -575,7 +568,7 @@ REG_TABLE = 0x40                               # the unit's table, read only, 0x
 REG_FIRMWARE = 0x80                            # the firmware's update, 0x80-0xBF
 REG_EVENTS = 0xC0                              # Mamka's, 0xC0-0xFF
 
-KIND_EMG, KIND_END, KIND_NATASA, KIND_MISA = range(1, 5)   # 2 the glove and the sock
+KIND_EMG, KIND_END = 1, 2       # a module, the glove; 3 and 4 free
 
 
 def blink(unit: int, on: bool, number: int = 0) -> bytes:
@@ -589,8 +582,8 @@ def lead_off_check(unit: int = 0, number: int = 0) -> bytes:
     period of 32 cycles, its bits in that period's diagnostics; unit 0 every unit."""
     return write(unit, CHIP_UNIT, REG_CHECK, 1, number)
 
-FW_MODULE, FW_GLOVE, FW_NATASA, FW_MISA, FW_P1, FW_P2 = range(1, 7)
-PART_ADS1298, PART_LSM6DSV16X, PART_SOUND, PART_MOTORS, PART_SPHERE = range(1, 6)
+FW_MODULE, FW_GLOVE, FW_MAMKA = 1, 2, 6     # 3-5 free
+PART_ADS1298, PART_LSM6DSV16X = 1, 2           # 3-5 free
 
 
 @dataclass
@@ -624,22 +617,28 @@ class UnitTable:
         return [(REG_TABLE + i, min(VALUES, n - i)) for i in range(0, n, VALUES)]
 
 
+MODULE_IMUS, LIMB_END_IMUS = 8, 4   # a module's places: 4 on its two buses, 8 with the extension;
+                                    # the foot's on the calf, a hand without the glove on the forearm
+
+
 def module_table(uid: bytes, imus: int = 4, version: int = 0x0100, imu: int = PART_LSM6DSV16X,
                  ads: tuple[int, ...] = (PART_ADS1298, PART_ADS1298)) -> UnitTable:
-    """A sensing module's: its first ADS1298 at 0x01, a second at 0x06, its IMUs from 0x10: two
-    ADS1298 on the body and the head, one on the neck."""
+    """A sensing module's: its first ADS1298 at 0x01, the second at 0x06, its IMUs from 0x10, up to
+    8 with the extension's switch."""
+    if not 0 <= imus <= MODULE_IMUS:
+        raise ValueError("0 to 8 IMUs")
     chips = [(CHIP_ADS, ads[0])] + ([(CHIP_ADS2, ads[1])] if len(ads) > 1 else [])
     chips += [(CHIP_IMU + i, imu) for i in range(imus)]
     return UnitTable(KIND_EMG, FW_MODULE, version, uid, chips)
 
 
-HAND_IMUS, FOOT_IMUS = 24, 8       # the glove's all 24 places; a sock's to start
+HAND_IMUS = 24       # the glove's all 24 places
 
 
 def end_table(uid: bytes, imus: int = HAND_IMUS, version: int = 0x0100,
               imu: int = PART_LSM6DSV16X) -> UnitTable:
-    """The glove's, and the sock's, the same board: its ADS1298 at 0x01, its IMUs from 0x10 in
-    the frame's order, the order of Staršaja's branches; 0x10-0x27 for the glove's 24."""
+    """The glove's: its ADS1298 at 0x01, its IMUs from 0x10 in the frame's order, the order of
+    Staršaja's branches; 0x10-0x27 for its 24."""
     if not 1 <= imus <= END_IMUS:
         raise ValueError("1 to 24 IMUs")
     chips = [(CHIP_ADS, PART_ADS1298)]
@@ -647,106 +646,109 @@ def end_table(uid: bytes, imus: int = HAND_IMUS, version: int = 0x0100,
     return UnitTable(KIND_END, FW_GLOVE, version, uid, chips)
 
 
-# --- into Baťa: the places on the SPIs ------------------------------------------------------------
+# --- into Baťa: Mamka's datagrams ------------------------------------------------------------------
 
-PLACE = FRAME_LEN      # a place of 34 B: the four places more, and every place in the service mode
-EXTRA = 4              # places a cycle for the diagnostics, the answers and Mamka's own
-
-
-def has_place(kind: int) -> bool:
-    """Whether a unit of this kind has a place of data: all but Míša, who sends no frame of data,
-    his sphere going in the four places."""
-    return kind != KIND_MISA
+PLACE = FRAME_LEN      # a place of 34 B: the eight places more
+EXTRA = 8              # places a cycle for the diagnostics, the answers and Mamka's own
+HEADER_LEN = 8         # the datagram's: its kind, 0, the cycle's full number (u32), the length (u16)
+DATAGRAM_MAX = 1472    # a UDP datagram in one Ethernet frame
+D_CYCLE, D_AGAIN, D_FRAMES = 1, 2, 3     # a cycle, a cycle sent again, frames one after another
 
 
 def place_len(kind: int, ads: int = 0) -> int:
-    """A unit's place of data a cycle, by its kind: 58 B for a module of two ADS1298, its frame
-    0x24, and for the glove and the sock, 0x25; 34 B for every other unit with a place, none for
-    Míša."""
-    if not has_place(kind):
-        return 0
+    """A unit's place of data a cycle, by its kind: 60 B for a module, its frame 0x24, and for the
+    glove, 0x25; 34 B for every other."""
     return DATA2_LEN if ads == 2 or kind == KIND_END else PLACE
 
 
-def places_of(frame: bytes) -> int:
-    """How many places of 34 B a frame takes: one for 34 B or 8 B, 16 for a firmware block."""
-    return -(-len(frame) // PLACE)
-
-
-def places(frames: list[bytes | None], sizes: list[int] = ()) -> bytes:
+def places(frames: list[bytes | None], sizes: list[int]) -> bytes:
     """Frames as they came, each from its place's start, zeros after a short one; None an empty
-    place. `sizes` gives the data places' lengths, 58 or 34 B by the unit's kind; a frame beyond
-    them takes places of 34 B, a firmware block 16 of them."""
+    place. `sizes` gives every place's length."""
+    if len(frames) != len(sizes):
+        raise ValueError("a size for every place")
     out = bytearray()
-    for i, f in enumerate(frames):
+    for f, n in zip(frames, sizes):
         f = f or b""
-        n = sizes[i] if i < len(sizes) else PLACE * max(1, places_of(f))
         if len(f) > n:
             raise ValueError("a frame longer than its place")
         out += f + bytes(n - len(f))
     return bytes(out)
 
 
-def parse_places(stream: bytes, sizes: list[int] = ()) -> list[bytes | None]:
-    """A transfer's places, the data places by `sizes` and the rest of 34 B: a frame by its
-    kind's length, None for an empty one (kind 0). A tail shorter than a place, a stripe's
-    padding, is no place."""
-    out, pos, i = [], 0, 0
-    while True:
-        n = sizes[i] if i < len(sizes) else PLACE
-        if pos + n > len(stream):
-            break
+def parse_places(stream: bytes, sizes: list[int]) -> list[bytes | None]:
+    """The places by `sizes`: a frame by its kind's length, None for an empty one (kind 0)."""
+    if len(stream) != sum(sizes):
+        raise ValueError("the places do not fill the cycle")
+    out, pos = [], 0
+    for n in sizes:
         kind = stream[pos + 1]
         if kind == 0:
             out.append(None)
         else:
             if kind not in LENGTH:
                 raise ValueError(f"no kind 0x{kind:02X}")
-            m = LENGTH[kind]
-            if i >= len(sizes):
-                n = PLACE * -(-m // PLACE)
-            elif m > n:
+            if LENGTH[kind] > n:
                 raise ValueError("a frame longer than its place")
-            if pos + m > len(stream):
-                raise ValueError("a frame cut short")
-            out.append(bytes(stream[pos:pos + m]))
+            out.append(bytes(stream[pos:pos + LENGTH[kind]]))
         pos += n
-        i += 1
     return out
 
 
-def cycle_transfer(data: list[bytes | None], sizes: list[int], extra: list[bytes] = ()) -> bytes:
-    """A processor's cycle while measuring: the frames of data in her table's order, by line
-    and on each line by slot, each in a place of its unit's size, then the four places of 34 B
-    more."""
+def datagram(kind: int, cycle: int, payload: bytes) -> bytes:
+    """A header of 8 B and what follows: the kind, a byte reserved, the cycle's full number, the
+    payload's length."""
+    if kind not in (D_CYCLE, D_AGAIN, D_FRAMES):
+        raise ValueError("a datagram is a cycle, a cycle again or frames")
+    if HEADER_LEN + len(payload) > DATAGRAM_MAX:
+        raise ValueError("1,472 B at most")
+    return struct.pack("<BBIH", kind, 0, cycle & 0xFFFFFFFF, len(payload)) + payload
+
+
+def parse_datagram(d: bytes) -> tuple[int, int, bytes]:
+    """The kind, the cycle's full number and the payload; ValueError if the length is not its."""
+    if len(d) < HEADER_LEN:
+        raise ValueError("shorter than its header")
+    kind, _, cycle, n = struct.unpack_from("<BBIH", d)
+    if len(d) != HEADER_LEN + n:
+        raise ValueError("the length is not the header's")
+    return kind, cycle, bytes(d[HEADER_LEN:])
+
+
+def cycle_datagram(cycle: int, data: list[bytes | None], sizes: list[int],
+                   extra: list[bytes] = (), again: bool = False) -> bytes:
+    """Mamka's cycle while measuring: the frames of data in the table's order, by line and on each
+    line by slot, each in a place of its unit's size, then the eight places of 34 B more."""
     if len(data) != len(sizes):
         raise ValueError("a size for every place of data")
     if len(extra) > EXTRA:
-        raise ValueError("four places more")
-    return places(list(data) + list(extra) + [None] * (EXTRA - len(extra)), list(sizes))
+        raise ValueError("eight places more")
+    frames = list(data) + list(extra) + [None] * (EXTRA - len(extra))
+    payload = places(frames, list(sizes) + [PLACE] * EXTRA)
+    return datagram(D_AGAIN if again else D_CYCLE, cycle, payload)
 
 
-def parse_cycle(stream: bytes, sizes: list[int]) -> tuple[list[bytes | None], list[bytes]]:
-    """The data places of a processor, their sizes from her table, and the frames of the four."""
-    p = parse_places(stream, list(sizes))
-    units = len(sizes)
-    if len(p) < units + EXTRA:
-        raise ValueError("too few places")
-    return p[:units], [f for f in p[units:units + EXTRA] if f is not None]
+def parse_cycle(payload: bytes, sizes: list[int]) -> tuple[list[bytes | None], list[bytes]]:
+    """A cycle's data places, their sizes from the table, and the frames of the eight."""
+    p = parse_places(payload, list(sizes) + [PLACE] * EXTRA)
+    return p[:len(sizes)], [f for f in p[len(sizes):] if f is not None]
 
 
-def stripe(stream: bytes) -> tuple[bytes, bytes]:
-    """Processor 2's transfer in words of 4 B over her two SPIs, bytes 0-3 on SPI0_M2, 4-7 on
-    SPI3_M0 and so on; padded with zeros to 8 B so that both carry the same share (378 B to 384)."""
-    stream = stream + bytes(-len(stream) % 8)
-    words = [stream[i:i + 4] for i in range(0, len(stream), 4)]
-    return b"".join(words[0::2]), b"".join(words[1::2])
+def frames_datagram(frames: list[bytes], cycle: int = 0) -> bytes:
+    """Frames one after another, each of its kind's length: Mamka's answers in the service mode,
+    and all that Baťa sends down."""
+    return datagram(D_FRAMES, cycle, b"".join(check(f) for f in frames))
 
 
-def join(a: bytes, b: bytes) -> bytes:
-    if len(a) != len(b) or len(a) % 4:
-        raise ValueError("both SPIs carry the same share")
-    return b"".join(a[i:i + 4] + b[i:i + 4] for i in range(0, len(a), 4))
+def parse_frames(payload: bytes) -> list[bytes]:
+    """A kind 3's frames, each by its kind's length."""
+    out, pos = [], 0
+    while pos < len(payload):
+        if pos + 2 > len(payload) or payload[pos + 1] not in LENGTH:
+            raise ValueError("no frame here")
+        n = LENGTH[payload[pos + 1]]
+        out.append(check(payload[pos:pos + n]))
+        pos += n
+    return out
 
 
 # --- the firmware ---------------------------------------------------------------------------------
@@ -754,7 +756,7 @@ def join(a: bytes, b: bytes) -> bytes:
 FW_BLOCK = 512
 FW_MAP_REG, FW_MAP_LEN = 0x90, 32      # a bit a block, 256 blocks a window: 128 KB
 FW_MAP_WINDOW = 0x89                   # which 256 blocks the map shows
-FW_MAX_BLOCKS = 1024                   # the largest bank, Mamka's 512 KB, in four windows
+FW_MAX_BLOCKS = 4096                   # the largest bank, Mamka's 2 MB, in sixteen windows
 FW_BEGIN, FW_CHECK, FW_CONFIRM, FW_ABORT = 1, 2, 3, 4
 FW_IDLE, FW_ERASING, FW_RECEIVING, FW_CRC_WRONG, FW_ON_TRIAL, FW_FAILED = range(6)
 
@@ -797,7 +799,7 @@ def fw_frames(firmware: int, image: bytes) -> list[bytes]:
         chunk += b"\xFF" * (-len(chunk) % 16)
         blocks.append(FirmwareFrame(EVERY, firmware, n, chunk).pack())
     if len(blocks) > FW_MAX_BLOCKS:
-        raise ValueError("an image is at most a bank, 512 KB on Mamka's")
+        raise ValueError("an image is at most a bank, 2 MB on Mamka's")
     return blocks
 
 
@@ -829,112 +831,15 @@ def missing(block_map: bytes, blocks: int, window: int = 0) -> list[int]:
             if not block_map[(n - first) // 8] >> ((n - first) % 8) & 1]
 
 
-# --- line 8: the sound, Míša's sphere, the motors ------------------------------------------------
-
-SOUND_SAMPLES = 48     # stereo samples a packet: 1 ms at 48 kHz
-
-
-def sound(kind: int, number: int, samples: list[tuple[int, int]]) -> bytes:
-    """A packet of 198 B, 0x22 down for the headphones or 0x23 up from the microphones: 48 stereo
-    samples of 16 bits, left then right."""
-    if kind not in (K_SOUND_DOWN, K_SOUND_UP) or len(samples) != SOUND_SAMPLES:
-        raise ValueError("0x22 or 0x23, 48 stereo samples")
-    pcm = b"".join(struct.pack("<hh", lft, rgt) for lft, rgt in samples)
-    return Frame(NATASA, kind, number, pcm).pack()
-
-
-def parse_sound(frame: bytes) -> tuple[int, int, list[tuple[int, int]]]:
-    f = Frame.unpack(frame)
-    if f.kind not in (K_SOUND_DOWN, K_SOUND_UP):
-        raise ValueError("not sound")
-    return f.kind, f.number, [struct.unpack_from("<hh", f.body, 4 * i) for i in range(48)]
-
-
-SPHERE_LEN, SPHERE_FIELDS, SPHERE_PIECE = 112, 36, 25
-SRC_NONE, SRC_ULTRASOUND, SRC_RADAR, SRC_BOTH = range(4)    # the source's code, header and fields
-
-
-def sphere(frame_no: int, status: int, turn: int, pitch: int,
-           fields: list[tuple[int, int, int]]) -> bytes:
-    """Míša's sphere: 4 B of header (the status's bits 0-1 the source's code), then the 36 fields
-    of (distance u8, speed i8, the byte of the confidence, the source's code and the kind)."""
-    if len(fields) != SPHERE_FIELDS:
-        raise ValueError("36 fields")
-    out = struct.pack("<BBbb", frame_no & 0xFF, status & 0xFF, turn, pitch)
-    return out + b"".join(struct.pack("<BbB", d & 0xFF, s, c & 0xFF) for d, s, c in fields)
-
-
-def sphere_answers(sph: bytes, cycle: int) -> list[bytes]:
-    """The sphere as his chip 0x05, registers 0x00-0x6F, in five answers sent unasked, 25 B in
-    each, all with the cycle's number at which it was done."""
-    if len(sph) != SPHERE_LEN:
-        raise ValueError("a sphere is 112 B")
-    return [unasked(MISA, CHIP_SPHERE, off, sph[off:off + SPHERE_PIECE], cycle)
-            for off in range(0, SPHERE_LEN, SPHERE_PIECE)]
-
-
-class SphereAssembler:
-    """Puts Míša's five answers together by their cycle's number."""
-
-    def __init__(self) -> None:
-        self.parts: dict[int, dict[int, bytes]] = {}
-        self.spheres: list[tuple[int, bytes]] = []
-
-    def feed(self, frame: bytes) -> None:
-        r = Registers.unpack(frame)
-        if r.unit != MISA or r.chip != CHIP_SPHERE:
-            return
-        got = self.parts.setdefault(r.number, {})
-        got[r.reg] = r.values
-        offsets = range(0, SPHERE_LEN, SPHERE_PIECE)
-        if all(o in got for o in offsets):
-            self.spheres.append((r.number, b"".join(got[o] for o in offsets)))
-            del self.parts[r.number]
-
-
-MOTOR_LEFT, MOTOR_RIGHT, MOTOR_FOREHEAD, MOTOR_NAPE = 0x00, 0x04, 0x08, 0x0C
-MOTOR_SETTINGS, MOTOR_PATTERNS = 0x10, 0x20
-REG_MICROPHONES = 0x00     # Nataša's sound chip: 0 off, as after a reset, 1 on
-
-
-def microphones(on: bool, number: int = 0) -> bytes:
-    """Baťa's `microphones.service` turning Nataša's microphones on or off: one byte written."""
-    return write(NATASA, CHIP_SOUND, REG_MICROPHONES, int(on), number)
-
-
-def motors(sets: dict[int, tuple[int, int, int, int]], number: int = 0) -> bytes:
-    """One frame for several motors: register 0x00 + 4 × motor, (pattern, strength, repeats,
-    pulse)."""
-    first, last = min(sets), max(sets)
-    regs = bytearray(last + 4 - first)
-    for base, vals in sets.items():
-        regs[base - first:base - first + 4] = bytes(vals)
-    return write_many(NATASA, CHIP_MOTORS, first, bytes(regs), number)
-
-
-def pulse(motor: int, length_10ms: int, number: int = 0) -> bytes:
-    """One pulse now, for Nikita's beat: one byte written, in 8 B."""
-    return write(NATASA, CHIP_MOTORS, motor + 3, length_10ms, number)
-
-
-def pattern_define(n: int, steps: list[int], number: int = 0) -> bytes:
-    """Patterns 8-15 at 0x20 + 8 × (n - 8), 8 B each: up to 8 steps, a step's length in 10 ms,
-    on and off in turn from on, a 0 after the last."""
-    if not 8 <= n <= 15 or not 1 <= len(steps) <= 8 or not all(1 <= s <= 255 for s in steps):
-        raise ValueError("patterns 8-15, 1-8 steps of 1-255")
-    vals = bytes(steps) + (b"\0" if len(steps) < 8 else b"")
-    return write_many(NATASA, CHIP_MOTORS, MOTOR_PATTERNS + 8 * (n - 8), vals, number)
-
-
 # --- Mamka's own registers ------------------------------------------------------------------------
 
-EV_PRESSED, EV_RELEASED, _EV_FREE, EV_BMS_ALARM, EV_WARNING_ON, EV_WARNING_OFF, \
-    EV_SILENT = range(1, 8)
-REG_POWER, REG_REASON, REG_FAN = 0x10, 0x11, 0x12      # processor 2's writes
+EV_PRESSED, EV_RELEASED, EV_BMS_ALARM = 1, 2, 4      # 3, 5, 6 and 7 free
+EV_RESET, EV_LINK_LOST, EV_LINK_BACK, EV_BRANCH, EV_LOW_PACK = 8, 9, 10, 11, 12
+REG_POWER, REG_REASON, REG_FAN = 0x10, 0x11, 0x12      # Mamka's writes
 REG_GPS, REG_UTC = 0xD0, 0xE0
 
 
-def event(what: int, which: int, cycle: int, unit: int = P2) -> bytes:
+def event(what: int, which: int, cycle: int, unit: int = MAMKA) -> bytes:
     """An event, unasked from 0xC0: what, which, the cycle's number (u32)."""
     values = struct.pack("<BBI", what, which, cycle & 0xFFFFFFFF)
     return unasked(unit, CHIP_UNIT, REG_EVENTS, values, cycle)
@@ -943,25 +848,25 @@ def event(what: int, which: int, cycle: int, unit: int = P2) -> bytes:
 def gps(lat: int, lon: int, height_m: int, fix: int, sats: int, cycle: int) -> bytes:
     """At a fix, unasked from 0xD0: the latitude and longitude (10⁻⁷ °), the height, the fix, the
     satellites."""
-    return unasked(P2, CHIP_UNIT, REG_GPS, struct.pack("<iihBB", lat, lon, height_m, fix, sats),
+    return unasked(MAMKA, CHIP_UNIT, REG_GPS, struct.pack("<iihBB", lat, lon, height_m, fix, sats),
                    cycle)
 
 
 def utc(cycle: int, second: int) -> bytes:
     """At every PPS, unasked from 0xE0: the suit's cycle at which a UTC second began, and that
     second."""
-    return unasked(P2, CHIP_UNIT, REG_UTC, struct.pack("<II", cycle & 0xFFFFFFFF, second), cycle)
+    return unasked(MAMKA, CHIP_UNIT, REG_UTC, struct.pack("<II", cycle & 0xFFFFFFFF, second), cycle)
 
 
 def power(command: int, number: int = 0) -> bytes:
-    """Processor 2's power command, register 0x10: 1 off in order, the BMS shut down, 2 free,
-    3 the lines off and on, 4 Baťa halted, 5 running again, 6 the suit on."""
-    return write(P2, CHIP_UNIT, REG_POWER, command, number)
+    """Mamka's power command, register 0x10: 1 off in order, the BMS shut down, 2 free, 3 the
+    lines off and on, 4 Baťa halted, 5 running again, 6 the suit on."""
+    return write(MAMKA, CHIP_UNIT, REG_POWER, command, number)
 
 
 @dataclass
 class Battery:
-    """Chip 0x04 of processor 2 from 0x00: the BMS's live block as she last read it, 23 B."""
+    """Chip 0x04 of Mamka from 0x00: the BMS's live block as she last read it, 23 B."""
     cells: tuple[int, int, int, int]
     pack_mv: int
     current_ma: int

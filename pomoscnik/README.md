@@ -10,7 +10,7 @@
 
 ---
 
-*Pomoščnik* is Russian for a helper. You hold a part in front of you, a chip, a bearing, a fuse,
+You hold a part in front of you, a chip, a bearing, a fuse,
 and say "find it"; Pomoščnik reads the number on it, looks it up and shows what it found in the
 glasses or reads it into your ears. It is software only: everything it needs is in the suit
 already.
@@ -19,7 +19,7 @@ already.
 
 - **The eyes:** Ďaďa Sem's two cameras, on the glasses or the headband (see
   [Baťa](../bata/HARDWARE.md#ďaďa-sem)).
-- **The ears and the voice:** Nataša's microphones and headphones (see
+- **The ears and the voice:** Nataša's microphones and speakers (see
   [Nataša](../natasa/README.md)), or the glasses' own; the speech recognition and the voice are
   Taťána's (see [Taťána](../tatana/README.md)).
 - **The hands:** the gloves point and confirm, so nothing has to follow your eyes (see

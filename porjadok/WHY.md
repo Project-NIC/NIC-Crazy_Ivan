@@ -105,6 +105,12 @@ thing waits in reserve, it says so.
   slots say where a frame begins, and every kind of frame has one length and its own CRC.
 - **Labelling the contact points by hand.** The rule that marks them, a limb that neither hangs
   nor is held must rest on something, marks the recordings as well, so nobody labels.
+- **Three SPIs into Baťa,** Mamka's two processors as slaves of his header, the limbs on one at
+  37.5 MHz, the head and the trunk striped over two at 11.1 MHz through the ROCK's translators
+  (until Nov 2026). One Ethernet carries the whole suit, ~23 % of it, its frames as they came in
+  one datagram a cycle (see [Mamka](../mamka/WHY.md)).
+- **A START wire between Mamka's processors** for the first *start* on both halves of the suit
+  (until Nov 2026). One processor starts both senders by one timer's trigger.
 
 ## The frames and the modes
 
@@ -137,14 +143,14 @@ What was tried for the frames and the modes and left:
 - **START low while stopped.** What it would save the datasheet does not give, and every new
   start would need the sync again; the ADS1298 run on idle through the whole active mode, and
   only the lines' power off and on ends the sync.
-- **Two frames of 34 B for a module of two chips** (29 Oct 2026), the second chip's channels in
-  a frame of their own, 0x24, back to back with the first in the slot. Sixteen bytes of header and
-  CRC and four empty IMU bytes on every module every cycle, a fifth of processor 1's SPI; one frame
-  of 58 B, a kind of its own, carries both chips with six, the kind telling the length as with
+- **Two frames of 34 B for a module of two chips** (29 Oct 2026), the second chip's channels in a
+  frame of their own, 0x24, back to back with the first in the slot. Sixteen bytes of header and CRC
+  and four empty IMU bytes on every module every cycle, a fifth of the limbs' data to Baťa; one
+  frame of 58 B, a kind of its own, carries both chips with six, the kind telling the length as with
   every frame (the owner).
 - **3,840 SPS as the suit's rate** (to 29 Oct 2026), a band to ~1 kHz for fast movements and the
   twitches of a nervous system that does not work as it should. With two chips a module it doubled
-  the data, the lines at 45 % and processor 1's SPI at 87 %, for a band above the ~500 Hz that
+  the data, the lines at 45 %, for a band above the ~500 Hz that
   surface EMG uses (SENIAM's 10–500 Hz; Delsys at 1,926 SPS, Meta at 2,000, OT at 2,048): 1,920 is
   the rate and 3,840 the setting to try, a twitch of a few milliseconds seen at either.
 - **The IMUs' step of 60 Hz at 1,920 SPS** (to 29 Oct 2026), thirty-two samples kept at the lower
@@ -153,6 +159,15 @@ What was tried for the frames and the modes and left:
   it came. Eight a step at 960 Hz, the 800 Hz setting under the same REF, is what Xsens's MTw does,
   sampling at 1,000 Hz and sending 120 (its leaflet), and halves the I3C's load and the units'
   work (the owner); the step, its 12 B and the frames stay.
+- **The sock, Nosok,** a unit of the glove's kind in a leg's fourth slot, on the calf above the
+  ankle, with the foot's eight channels and up to eight IMUs (until Nov 2026). A unit in a shoe
+  hides badly (the owner); the foot keeps its four IMUs, on the calf's module, whose extension's
+  switch gives it eight places, and its channels went. A hand without the glove is done the same
+  on its forearm's.
+- **The neck's module of one ADS1298** (until Nov 2026): eight channels are too few for the neck
+  and the upper back (the owner); every module has two, 34 in the suit with the gloves'.
+- **4 B of IMU steps a frame** (until Nov 2026): five IMUs a step, where a calf with its foot has
+  six; 6 B carry eight, a module's frame 60 B and the glove's with it.
 - **The foot's and the hand's IMUs on their module's bus** (to 29 Oct 2026), two beyond the joint
   on the strip that crosses it. The hand and the foot want more than a module's four places (the
   owner: losing their detail makes no sense), so a unit of the glove's kind in the limb's fourth
@@ -192,11 +207,11 @@ What was tried for the frames and the modes and left:
   34 B for every unit's data, and the slow data in the diagnostics every 32 cycles, replaced them.
 - **The cycle repacked by the map on the SPIs** (24 Oct 2026, afternoon): the units' payloads
   under one CRC-32, a header of 8 B, late frames 0x20 for the repeats, ~30 % less on the SPIs.
-  The frames go as they came again, their CRC guarding the SPI too, in places of 34 B with no
-  header; the data have no repeat (24–25 Oct 2026).
+  The frames go as they came again, their CRC guarding the way to Baťa too, in places sized by
+  their kind; the data have no repeat on the lines (24–25 Oct 2026).
 - **A repeat of a frame of data** (to 24 Oct 2026): the unit kept its last 16 frames and sent
   a bad one again in its slot, Mamka filing it late. A frame that fails its CRC is a gap now,
-  which the filters and the model take; the sound alone is repeated, a lost packet being silence.
+  which the filters and the model take.
 - **CI-UTP, the firmware's container** behind the mark 0xC1A1 (to 24 Oct 2026). A block of
   firmware is a frame of its own kind, 519 B, so the suit has two protocols, CI-STP inside and
   CI-BTP out; the mark is left to CI-BTP's *subscribe*.
@@ -207,9 +222,10 @@ What was tried for the frames and the modes and left:
 - **The address by nibbles,** the line and the unit on it (23–24 Oct 2026). A number tied to a
   line breaks when a unit moves; the type and the unit's own number took its place, the line
   Mamka's to know and the slot hers to deal (5 Nov 2026).
-- **Line 8's cycle kept by Nataša's timer** (to 25 Oct 2026). Nataša is optional, Bluetooth
-  headphones taking her place; every unit on line 8 keeps the cycle on its own timer from the
-  suit clock, Mamka's heartbeat the correction, and one unit alone runs its slot by itself.
+- **Line 8 for the headband,** Nataša and Míša in two slots of 256 B, the sound both ways in
+  packets of 198 B, each keeping the cycle on its own timer from the suit clock, Mamka's heartbeat
+  the correction (until Nov 2026). The headband is one unit now and talks to Baťa over USB, its
+  pictures too big for a slot (see [Mamka](../mamka/WHY.md)); line 8 is a reserve.
 - **Nataša's raw frame to disk,** CI-BTP's packet 17. Her microphones' frames come to 296 kB/s
   against the 150 kB/s of processor 2's UART of the time, and all the frame held reaches Baťa
   anyway: the sound over the I2S, the buttons and the state as events.

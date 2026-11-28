@@ -127,12 +127,18 @@ thing waits in reserve, it says so.
   for the suit, and the head and the neck lose their reference electrode, 580 electrodes in all. A
   module wired against a reference on the first arm, to form every pair in software from one
   recording, went with it the same day; two strips are compared instead.
+- **The sock, Nosok, the foot's own unit** in a leg's fourth slot, its sixteen electrodes and up
+  to eight IMUs (until Nov 2026). A unit in a shoe hides badly (the owner); the foot's four IMUs
+  ride on the calf's module through the extension, the glove's switch, and its electrodes went (see
+  [Rubaška](../rubaska/HARDWARE.md#the-extension)).
+- **The neck's module of one ADS1298,** 16 electrodes and a bias (until Nov 2026): too few for the
+  neck and the upper back (the owner); it has two, as every module.
 - **The foot behind the calf's module and the hand behind the forearm's,** an extension of up to
   four IMUs on a processor of its own (to 25 Oct 2026), then **two IMUs beyond the joint on the
   calf's and the forearm's module's strip** (to 29 Oct 2026). The hand and the foot want more than
   a module's four places, losing their detail making no sense (the owner), so the sock, Nosok, a
-  unit of the glove's kind in the limb's fourth slot, carries up to eight and the glove 20 (see
-  [Rubaška](../rubaska/HARDWARE.md#the-sock)).
+  unit of the glove's kind in the limb's fourth slot, carried up to eight and the glove 20 (see
+  [Rubaška](../rubaska/WHY.md#the-sensing-module)).
 
 ## The places weighed
 

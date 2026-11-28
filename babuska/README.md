@@ -10,7 +10,7 @@
 
 ---
 
-*Babuška*, Russian for grandma, keeps the pantry, and everyone in the backpack eats from her.
+Babuška is the suit's battery; everything in the backpack runs from her.
 
 The suit runs from a LiFePO4 battery of **12.8 V** nominal.
 [Mamka](../mamka/HARDWARE.md#converters) makes the suit's rails from it, **4 V** for the digital

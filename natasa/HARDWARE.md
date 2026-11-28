@@ -2,8 +2,8 @@
 
 # Nataša: hardware
 
-**The board in the headband:** line 8, the processor's pins, the microphones, the
-headphones, the buttons, the motors, Míša beside her and the power.
+**The board in the headband:** the module, the radars, the cameras, the light, Bluetooth and
+Wi-Fi, the microphones, the speakers, the buttons, the motors, the IMU, the USB and the power.
 
 ↑ [Nataša](README.md) · [NIC-Crazy_Ivan](../README.md)
 
@@ -11,269 +11,215 @@ headphones, the buttons, the motors, Míša beside her and the power.
 
 ---
 
-## Line 8
+## The module
 
-Nataša hangs on a line of its own, the eighth from [Mamka](../mamka/HARDWARE.md#lines), on her
-processor 2, with the same pairs, frames and rate as lines 1–7, 19.66 Mbaud (see
-[software](SOFTWARE.md#line-8)), and the same connector as every unit, a Picoflex PF-50 header,
-90814-0816, where the line's cable passes (see
-[Porjadok](../porjadok/HARDWARE.md#cable-and-connectors-in-the-suit)). Beside her on that line is
-[Míša](../misa/HARDWARE.md), on a tap of his own; the head's sensing module is on line 5 and the
-neck's on line 7.
+A **Boardcon Tiny1126B**, the module bought and the board ours (Boardcon's *Tiny1126B Reference
+User Manual* V2.202606; Rockchip's RV1126B datasheet Rev 1.3):
 
-## The processor's pins
+| | |
+|---|---|
+| chip | RV1126B: four Cortex-A53 at 1.6 GHz, an NPU of 3 TOPS, an ISP of up to 12 Mpx at 30 frames a second for two cameras at most |
+| memory | 2 GB of LPDDR4 (up to 4 GB), 8 GB of eMMC (up to 256 GB) |
+| size, mounting | 34 × 30 mm, two board-to-board connectors, DF40 of 2 × 100 |
+| USB | USB 3.0 dual-role (pins 79–87) and a USB 2.0 host (91, 93) |
+| cameras | MIPI CSI, two of 4 lanes or four of 2 |
+| sound | I2S, three channels |
+| Wi-Fi and Bluetooth | pins made ready: SDIO 64–76 at 1.8 V, UART2 for Bluetooth, BT_WAKE 84, BT_WAKE_HOST 86, WIFI_REG_ON 90, WIFI_WAKE_HOST 92, BT_RST 94 |
+| supply | VCC5V_SYS 4.5–14.2 V, 5 V typical, 620 mA typical (the manual, 3.1) |
 
-Nataša's **STM32H562RG** in LQFP64 has 49 I/Os (DS14258, table 2). She needs 28; the numbers are
-ST's open pin data for the STM32H562RGTx, the alternate functions DS14258's (tables 15 and 16):
+The ISP takes two cameras at most, which is what she has. The CamThink NE300-MB01, an STM32N6
+board bought, stays the fallback, its code out of our repository.
 
-| what | pins | where |
+## The radars
+
+Four **Infineon BGT60CUTR13AIP** radars on their SMD modules, round the head. The chip is an FMCW
+radar of 57–64 GHz with one transmitting and three receiving antennas in its package, ±60°, its
+SPI of mode 0 up to 50 MHz, a frame started over the SPI (datasheet V1.10, 2026-09-14). The module
+is 17.7 × 12 mm, certified for FCC and CE, fed with 2.6–4.7 V (UG105041 Revision 1.10):
+
+| what | the module's figure (UG105041) |
+|---|---|
+| field of view | 120° in the E-plane, 90° in the H-plane |
+| range and draw | configuration 0: 10 m, 78 mW; configuration 1: 20 m, 5.1–44 mW; configuration 2: 2.0 mW |
+| out | a detection on DIO4, the power state on DIO5; in the enhanced mode 3–4 targets over the SPI, each with its range, speed and angles |
+
+- **Laid at 45°:** front left, front right, back left, back right, the 120° laid level, so two
+  neighbours overlap by ~30° straight ahead, at each side and behind, where a target is seen
+  twice; the front two tilted ~15° down, for an obstacle at the head's height and below it.
+- **On the module's SPI,** a chip select each; each DIO4 on a GPIO, so that a detection wakes the
+  sleeping module.
+- **From the cell's rail,** the charger's SYS, 3.5–4.4 V, inside the module's 2.6–4.7 V.
+- **What a radar does not see:** a smooth surface, glass, a wall, met aslant, its wave reflected
+  away. That is left to the cameras and the cane.
+
+## The cameras
+
+Two colour cameras with a **global shutter**, so that the picture does not skew while the head
+bobs. The candidate is the **onsemi AR0234**: 1920 × 1200, pixels of 3.0 µm, 120 frames a second,
+MIPI of 1, 2 or 4 lanes (onsemi's product page), in modules with an M12 lens.
+
+- **The resolution is set over I2C** on the camera's own cable: lower for the detector, whose
+  input is 320–640 px in any case, full for reading a text.
+- **A dual-band filter** in place of the infrared cut, passing the visible and a narrow band at
+  850 nm: colour by day, the infrared light seen at night (Commonlands CDB851, MidOpt DB850).
+- **Toed out,** each 22.5° to its side, 45° between them. With lenses of ~90° they see 135°
+  together and in stereo the middle 45°, from ~12 cm ahead; the toe is a pure rotation, which the
+  calibration takes out. Over 640 px with a base of 10 cm the depth is good to ~3 cm at 2 m,
+  ~7 cm at 3 m and ~20 cm at 5 m, a quarter of a pixel matched.
+- **On a stiff arc** across the forehead (see [construction](CONSTRUCTION.md#on-the-head)): a turn
+  of 0.1° between the two moves the depth by ~15 cm at 3 m, so the band must not bend them, and
+  the software checks the calibration while walking.
+- **Exposed together** by one trigger wire, where the chosen module brings it out; on flat cables
+  of ~30 cm to the board at the back; each on its own I2C, or on one with different addresses.
+- **Measured first,** on a board of the chosen chip: the draw with two cameras and the detector,
+  YOLOv8n in INT8 at 320 × 320 to start.
+
+## The light
+
+**The star on the forehead,** between the cameras and away from both lenses, so that rain and snow
+right before them light up less:
+
+| light | what for | draw |
 |---|---|---|
-| the suit clock in | 1 | PH0-OSC_IN (5), the HSE in bypass, as on a module |
-| line 8: transmit, the echo, DE, receive from Mamka | 4 | the module's pins and AFs, so one line driver serves both firmwares: USART1_TX PA9 (42), USART1_RX PA10 (43), USART1_DE PA12 (45), all AF7; UART4_RX PA11 (44), AF6 |
-| the sound: one I2S, full duplex | 4 | SPI3 in I2S mode, AF6: CK PC10 (51), WS PA15 (50), SDO to the DAC PC12 (53), SDI from the microphones PC11 (52) |
-| the headphone amplifier's EN; the DAC's GPO, its latched clock-error interrupt, with the jack fitted | 2 | PB2 (28), an output; PB10 (29), an input |
-| the motors: four PWMs from one timer, the drivers' shared EN | 5 | TIM3_CH1–CH4 on PC6, PC7, PC8, PC9 (37–40), AF2; EN on PB1 (27) |
-| the buttons | 8 | inputs on the internal pull-up, 33 Ω in series: behind the right ear PC0–PC3 (8–11), the left PA4–PA7 (20–23) |
-| SWD and SWO | 3 | PA13 SWDIO (46), PA14 SWCLK (49), PB3 SWO (55), AF0 |
-| status LED | 1 | PB0 (26) |
-| **total** | **28** | 21 I/Os free |
+| infrared, 850 nm, ~120° | the cameras at night; on by itself when the picture is dark and she walks | ~0.3–0.5 W |
+| white, ~120° | a torch to see by, ~70 lm: ~20 lx at 1 m, ~5 lx at 2 m; and to be seen at night | ~0.5 W, on by hand |
 
-- **The same line as a module:** USART1 transmits and reads itself back, UART4 receives from the
-  master, the DE comes from the USART itself (see [Rubaška](../rubaska/HARDWARE.md#sensing-module),
-  *The processor's pins*).
-- **SPI3, not SPI2, for the I2S.** SPI2's I2S sits on PB12–PB15, and PB13 and PB14 are the USB-C
-  controller's CC pins (FT_c in the pin table); SPI3's are plain pins. The I2S takes its kernel
-  clock from PLL1's Q output (SPI3SEL = 000 in RCC_CCIPR3, RM0481 Rev 5): the suit's 9.8304 MHz
-  ÷ 1, × 40, ÷ 32 = 12.288 MHz, and divides it to the 3.072 MHz bit clock, 64 per frame. One
-  bit clock, one word clock and two data wires serve the DAC and both microphones: the DAC's
-  BCLK and FSYNC and the microphones' SCK and WS hang on CK and WS, the DAC's DIN on SDO, the
-  microphones' shared SD on SDI. Neither part needs an MCLK (see [headphones](#headphones)), so
-  I2S3_MCK on PC7 is free for a motor.
-- **The DAC's MD pins** are straps and its GPO reports a clock error (TAD5142, table 4-1); the
-  microphones' L/R selects are straps too. Nothing is written to either.
-- **TIM3** gives the four PWMs; TIM2, 32-bit, stays for counting the suit clock and the
-  measurement's cycles.
-- **The buttons are polled** with every frame (see [buttons](#buttons)), so they take no EXTI
-  lines; any GPIO does, and two groups of four keep each side's cable on one port.
-- BOOT0 goes to ground through 10 kΩ, NRST to the SWD pads, each VCAP takes 2.2 µF with an ESR
-  under 100 mΩ (DS14258, table 22), as on Mamka. PC13 to PC15 stay free: they hang on the
-  backup domain's switch and drive no current (table 13, note 2).
+- **Both from SYS** through a constant-current driver of two channels, chosen when drawn; their
+  heat spread by the board's copper.
+- **The infrared's estimate:** a security camera lights ~20–25 m at ~60° with 2–3 W; 4–5 m at
+  120° asks ~0.15 of that. Measured on a sample. 850 nm glows a faint red; 940 nm does not, but
+  the cameras see it less.
+
+## Bluetooth and Wi-Fi
+
+A **Murata Type 1YN** (LBEE5KL1YN, the Infineon CYW43439 inside), 6.95 × 5.15 mm: Bluetooth with
+the classic BR/EDR and LE, Wi-Fi 802.11 b/g/n; the Wi-Fi on SDIO, the Bluetooth on a UART, on the
+module's pins made ready for them. One chip for the headset and the internet: the classic
+Bluetooth for the phone's sound, calls and network, the Wi-Fi at home (see
+[software](SOFTWARE.md#on-her-own-the-phone)).
 
 ## Microphones
 
-Two digital MEMS microphones with the converter inside, so there is no ADC on the board, each on
-the ear's board behind its ear with that side's four buttons (see [buttons](#buttons)):
+Two, one behind each ear on the ear's board with that side's four buttons (see
+[buttons](#buttons)), for stereo, where hearing aids sit:
 
 | part | package | what it does |
 |---|---|---|
-| ICS-43434 (TDK InvenSense) | 3.50 × 2.65 × 0.98 mm, port at the bottom | MEMS microphone with a 24-bit I2S output (DS-000069 Rev 1.2): SNR 65 dBA in high-performance mode, 64 dBA in low-power, EIN 29 dBA SPL, sensitivity −26 dBFS ±1 dB, overload at 120 dB SPL; 1.65–3.63 V, 490 µA typical and 550 µA at most at 1.8 V (tables 1 and 2) |
+| ICS-43434 (TDK InvenSense) | 3.50 × 2.65 × 0.98 mm, port at the bottom | MEMS microphone with a 24-bit I2S output (DS-000069 Rev 1.2): SNR 65 dBA in high-performance mode, EIN 29 dBA SPL, sensitivity −26 dBFS ±1 dB, overload at 120 dB SPL; 1.65–3.63 V, 490 µA typical at 1.8 V (tables 1 and 2) |
 
-- **One on each side of the head**, for stereo. Both share the bit clock, the word clock and
-  the data wire: one has its LR pin on ground and takes the left channel, sending after WS
-  falls, the other on 3.3 V and takes the right, after WS rises (DS-000069, *I²S data
-  interface*). LR has a 100 kΩ pull-down inside (table 8); it is tied all the same.
-- **A 100 kΩ pull-down on the data wire,** as the sheet asks: each microphone lets go of SD
-  right after its last bit, and the resistor discharges the wire while neither drives it
-  (table 8, *Data output mode*, figure 8). SD drives up to 85 pF, and the other microphone's
-  idle SD is ~6 pF of it (*SD output drive strength*), so the trace and any cable to the
-  microphones have the other ~79 pF.
-- **The clock:** 64 SCK a frame, as the sheet wants; 3.072 MHz is 325.5 ns a period, inside its
-  303–2,500 ns (table 5). Both microphones sample at WS's falling edge, so the two channels are
-  in step (*Synchronizing microphones*). Below ~200 kHz of SCK they go to standby; to stop them
-  both clocks stop and are held low, else current flows through WS's pull-down, and they start
-  again within 20 ms (*Power management*). The clocks come from Nataša's own 3.3 V, so they
-  never run into an unpowered microphone, which the sheet warns against.
-- **0.1 µF X7R** at each VDD, closest to the ground pin, both sides of it short and on one
-  layer (*Power supply decoupling*, figure 12).
-- They go straight to the STM32H562: the data wire into its I2S input, beside the DAC's output
-  on the same SPI. The clock, the word select and the data have 33 Ω each at the processor, the
-  house rule for a line that leaves the board.
-- **High-performance mode**, which takes 23 to 51.6 kHz; 48 kHz falls inside. The low-power
-  mode only reaches 18.75 kHz.
-- **±1 dB of sensitivity** between parts, so the two need no calibration against each other.
-- **16 bits are enough.** Full scale is 120 dB SPL (−26 dBFS at 94 dB SPL) and the noise sits
-  at 29 dBA SPL (65 dB under 94 dB), so the microphone spans ~91 dB; 16 bits give 96 dB. Any
-  bits below carry only the microphone's own noise. It sends 24 bits in a 32-bit slot, the most
-  significant first, and the STM32H562 keeps the top 16 by taking 16-bit data in a 32-bit
-  channel: the I2S supports that format in full duplex, and a receiver ignores the bits after
-  its data length (RM0481 Rev 5, 58.9.5, figure 829). The transmitter leaves those bits "not
-  significant", so the DAC sees noise below its 16th bit, under −96 dBFS, which does not matter.
-- **The port is at the bottom:** the sound comes through a hole in the board under the
-  microphone.
+- **Both on one data wire:** one has its LR pin on ground and takes the left channel, the other on
+  3.3 V and the right; a 100 kΩ pull-down on the wire, as the sheet asks (table 8, figure 8).
+- **The clock:** 64 SCK a frame at 48 kHz, 3.072 MHz, inside the sheet's 303–2,500 ns (table 5);
+  the clocks come from the board's own 3.3 V, so they never run into an unpowered microphone.
+- **0.1 µF X7R** at each VDD, closest to the ground pin (figure 12); the port at the bottom, the
+  sound through a hole in the board under the microphone.
+- **16 bits are enough:** the microphone spans ~91 dB, 120 dB SPL down to its 29 dBA of noise.
 
-## Headphones
+## Speakers
 
-**Fitted on request,** for wired headphones; Bluetooth ones paired with Baťa are the rule (see
-[software](SOFTWARE.md#bluetooth-headphones)), and without the jack these parts' places stay
-empty. A DAC and a headphone amplifier, both set by their pins, with no registers to write:
-
-| part | package | what it does |
-|---|---|---|
-| TAD5142 | VQFN-24, 4 × 4 mm, 0.5 mm pitch | the DAC (datasheet SLASF32A): set by its pins, with every MD pin on ground: I2S target, AVDD 3.3 V, 32-bit words, linear-phase filter, differential line out, stereo; its PLL takes the clock from BCLK and FSYNC, so it needs no MCLK, and 48 kHz at a 3.072 MHz BCLK is in its table 6-4; 2 Vrms differential, each output ±1.41 V around 1.65 V; ~17 mA at 48 kHz, under 1 mA asleep while the clocks stand |
-| TPA6132A2 | QFN-16, 3 × 3 mm | the headphone amplifier: DirectPath, 25 mW into 16 Ω, 2.3–5.5 V, 2.1 mA; gain −6, 0, 3 or 6 dB on two pins |
-| 3.5 mm stereo jack | | any wired headphones |
-
-- The amplifier's outputs are centred on ground, from its own charge pump, so there are no
-  output capacitors and the jack's sleeve goes straight to ground.
-- Both run from 3.3 V. The DAC's AVDD and IOVDD come up in any order, its VREF takes at least
-  1 µF and nothing else, and its MD pins are fixed before the clocks start, as straps are.
-- The DAC is strapped to 32-bit words (MD1 and MD2 low; 24 bits is the other choice, table 6-3):
-  the STM32H562 sends its 16 bits in a 32-bit slot, as it already does for the microphones' 64
-  bit clocks a frame. The straps: MD0 to ground is I2S target mode (table 6-2), MD4 and MD5 low
-  the differential line-out (table 6-9), MD6 low stereo (table 6-10), MD3 to ground as the
-  target mode asks. Its GPO pin, a latched interrupt on a clock error (table 4-1), goes to a pin
-  of the STM32H562 (see [the processor's pins](#the-processors-pins)).
-
-**The amplifier's input** (TPA6132A2 datasheet, SLOS597B):
-
-- **Differential:** each DAC output pair goes to its channel's INx+ and INx−, so noise on the
-  ground between the two parts does not reach the headphones.
-- **G0 and G1 on ground:** −6 dB, with 26.4 kΩ inside each input.
-- **22 kΩ in series and 1 µF in each of the four inputs.** The DAC's outputs sit at 1.65 V,
-  above the amplifier's input common-mode range of −0.5 to 1.5 V, so the capacitors take the DC
-  off. At full scale each DAC output swings ±1.41 V; with 22 kΩ against the 26.4 kΩ inside, an
-  input sees ±0.77 V, inside the ±1 V the datasheet gives for a direct drive (8.2.1.2.1). The
-  chain passes 0.27 × of the signal: the 2 Vrms differential gives 0.55 Vrms, ~19 mW into
-  16 Ω, under the amplifier's 25 mW. The 1 µF with the ~48 kΩ puts the low corner at ~3 Hz,
-  and the datasheet asks for input capacitors anyway, to keep the turn-on pop inaudible.
-- **Around it:** 1 µF flying capacitor between CPP and CPN, 2.2 µF on HPVSS (at least the
-  flying one), 2.2 µF on HPVDD and nothing else on that pin, 2.2 µF within 5 mm of VDD; all
-  X5R or better.
-- **SGND** goes to the ground terminal of the jack.
-- **EN** is on a pin of the STM32H562, with 100 kΩ to ground so the amplifier stays off while
-  the pin floats from reset: it comes on after the DAC runs and goes off before it stops, as the
-  datasheet asks.
-- Baťa sets the volume and holds a ceiling on it: 19 mW is still very loud in
-  headphones.
+Two small speakers at the ears, **open, beside the ear and not over it,** so that the wearer
+hears the street; each behind a **MAX98357A**, an I2S amplifier of class D, mono, its channel and
+its gain set by its pins, on the module's I2S beside the microphones. The speakers' size and the
+gain are chosen with the ear piece; the amplifier's figures from Maxim's datasheet, read when
+drawn.
 
 ## Buttons
 
 Eight buttons, four behind each ear (see [construction](CONSTRUCTION.md#on-the-head)). A blind
-wearer finds them by where they sit;
-each press is confirmed by a short vibration pattern of its own, for a deaf wearer too.
+wearer finds them by where they sit; each press is confirmed by a short vibration pattern of its
+own, for a deaf wearer too. Two serve every day; the rest are for whoever wants them (see
+[software](SOFTWARE.md#buttons-and-vibration)).
 
 | part | package | count | what it does |
 |---|---|---|---|
 | C&K KSC2 | SMD, 6.2 × 6.2 × 3.5 mm, soft actuator | 8 | sealed tactile switch, IP67 against sweat; the stiffer KSC241J (3 N) so that a cap or a headrest does not press it |
 | TPD4E05U06 | | 2 | ESD, one four-channel array for each side's four lines, at the connector |
 
-- **Each button between a pin of the STM32H562 and ground,** on the pin's own pull-up, with
-  33 Ω at the processor, the house rule for a line that leaves the board. Eight pins.
-- **Read every cycle** with the frame, so no interrupts are needed. Nataša debounces them and
-  sends one bit per button; 8 of the frame's 16 bits are taken.
+- **Each button between a GPIO of the module and ground,** on the pin's pull-up, with 33 Ω at the
+  module, the house rule for a line that leaves the board. Eight pins.
 - **The ear's board,** one behind each ear: the four buttons and the microphone on one small
-  board, one lead of nine ways to Nataša: 3.3 V, ground, the I2S's SCK, WS and SD, the four
-  buttons. The same board left and right, a 0 Ω choosing the microphone's channel; the arrays
-  sit on Nataša at the leads' connectors.
-
-What the buttons do is under [software](SOFTWARE.md#buttons-and-vibration).
+  board, one lead to the main board: 3.3 V, ground, the I2S's SCK, WS and SD, the four buttons, nine
+  ways; the same board left and right, a 0 Ω choosing the microphone's channel.
 
 ## Vibration
 
-Four vibration motors in the headband give the signals: a warning from Soňa, an obstacle from
-Míša, the beat from Nikita. They need no looking, and their patterns can differ: long and short
-pulses, different repeat rates.
+Four vibration motors in the headband give the signals: a warning, Soňa's sound, Nikita's beat.
+They need no looking, and their patterns can differ: long and short pulses, different repeat
+rates.
 
 | part | package | count | what it does |
 |---|---|---|---|
 | KOTL C1027B603F (LCSC C2836604) | Ø10 × 2.7 mm | 4 | coin motor, ERM: 3.0 V rated, 2.7–3.3 V, 90 mA, 9,000 rpm |
-| DRV2603 | WQFN-10, 2 × 2 mm | 4 | the driver, one per motor: PWM in, an ERM or an LRA out, 2.5–5.2 V (datasheet SLOS754C) |
+| DRV2603 | WQFN-10, 2 × 2 mm | 4 | the driver, one per motor: PWM in, an ERM or an LRA out, 2.5–5.2 V (SLOS754C) |
 
-- **One on each side of the head:** left, right, the forehead (in Míša's housing) and the nape. With
-  two microphones Soňa can tell the side a sound came from, Míša's obstacle ahead buzzes on the
-  forehead, and Nikita's beat can take all of them, the "one" stronger.
-- **The lower speed:** 9,000 rpm, a shake at ~150 Hz.
-- **Straight from the line's 4 V,** not through the LDO, so the motors' current stays off the
-  sound and the processor; their branch has its own choke (see [Power](#power)).
-- **PWM from four channels of one timer** of the STM32H562 (the driver takes 10–250 kHz), and
-  one EN shared by all four: five pins. EN has 100 kΩ to ground, the sheet giving it no
-  pull-down, so the drivers stay off while the pins float from reset. LRA/ERM is tied low for
-  ERM.
-- **The duty cycle sets the drive:** 100% full forward, 50% nothing, 0% full reverse. The full
-  scale is ~3.3 V into 20 Ω, 3.6 V open, the same at any supply, since the driver corrects for
-  it. The motor runs at ~94% for its 3.0 V; 100% only for the 20–50 ms of overdrive at the
-  start that the datasheet advises.
-- **Braking:** at 0% duty, with EN still high, the driver drives the motor backwards and stops
-  it. An ERM left to itself runs on after it is switched off and short pulses blur; braked, the
-  patterns stay crisp. The brake is short: held too long, the motor turns backwards.
-- **EN shared:** while any motor runs, EN stays high and the idle ones sit at 50%. A driver
-  takes 1.7–2.5 mA with EN high, 0.3 µA with it low.
-- **Supply:** the datasheet asks for the motor's highest voltage plus 250 mV. The line's 4 V
-  less Mamka's filter, the cable and the choke leaves ~3.8–3.9 V. That is enough for
-  3.0 V on the motor, which needs 3.25 V, and for the 3.3 V overdrive at the start, which needs
-  3.55 V.
-- **One 100 nF X5R or X7R** right at each driver's VDD, the only capacitor it asks for.
-- **An LRA fits the same board:** a linear actuator that starts faster. LRA/ERM goes high, and
-  the driver finds and follows its resonance by itself.
-- **Starts are spread.** One motor takes 90 mA, more as it starts; when a command names more
-  than two, the firmware starts them 50 ms apart (see
-  [software](SOFTWARE.md#buttons-and-vibration)). Line 8 has a 1 A converter of its own
-  (see [Mamka](../mamka/HARDWARE.md#converters)), and four starting at once with the rest of
-  Nataša would come close to it.
+- **One on each side of the head:** left, right, the forehead (on the cameras' arc, off the skin)
+  and the nape, so that a warning buzzes on the side it comes from; with two microphones Soňa can
+  tell the side a sound came from, and Nikita's beat can take all of them, the "one" stronger.
+- **PWM from four of the module's PWM channels** (the driver takes 10–250 kHz) and one EN shared
+  by all four, with 100 kΩ to ground, so the drivers stay off while the pins float from reset;
+  LRA/ERM tied low for ERM.
+- **The duty sets the drive:** 100 % full forward, 50 % nothing, 0 % full reverse; the motor
+  runs at ~94 % for its 3.0 V, 100 % only for the 20–50 ms of overdrive at a start; braked at 0 %
+  with EN high, so short pulses stay crisp.
+- **From the cell's rail,** SYS, 3.5–4.4 V (see [power](#power)), not through a regulator, so the
+  motors' current stays off the sound and the module. The driver asks for the motor's highest
+  voltage plus 250 mV: 3.25 V for the 3.0 V, 3.55 V for the overdrive, which is weaker while the
+  cell is near its bottom.
+- **One 100 nF** right at each driver's VDD, the only capacitor it asks for.
+- **Starts are spread,** 50 ms apart when more than two start (see
+  [software](SOFTWARE.md#buttons-and-vibration)); an LRA fits the same board, LRA/ERM high.
 
-With an ordinary motor with an off-centre weight (ERM), its speed sets both how fast and how
-strongly it shakes. Patterns of pulses are therefore the surer way to tell signals apart than
-the frequency of the shaking itself.
+## The IMU
 
-The three-colour LEDs at eye level that Nataša started with are set aside: vibration does their
-job better.
+An **LSM6DSV16X** (ST DS13510 Rev 4) on the module's I2C: the head's tilt from gravity, its turns
+from the gyroscope (see [software](SOFTWARE.md#the-heads-tilt)), the radars' targets set in the
+head's frame by it, and a fall. Its rate noise is 2.8 mdps/√Hz and its acceleration noise
+60 µg/√Hz in the high-performance mode (DS13510, its mechanical characteristics).
 
-## Míša beside her
+## The USB
 
-[Míša](../misa/README.md), the unit with the radar, the ultrasound and an IMU, sits in the middle
-of the forehead on a tap of his own on line 8, with his own drivers, and either of the two may be
-missing (see [Porjadok](../porjadok/SOFTWARE.md#line-8)). Everything about obstacles
-is Míša's; Nataša reads his sphere as it passes on the return pair and buzzes by herself when
-something in its middle row ahead is nearer than ~1 m or coming fast, even if Baťa hangs (see
-[software](SOFTWARE.md#míša-beside-her)). The forehead's vibration motor sits in Míša's housing
-off the skin but is Nataša's, its two wires from her board.
+A **USB-C socket** on the headband, the device's side: CC1 and CC2 each 5.1 kΩ to ground, an ESD
+array at the socket. With the suit an ordinary cable runs from it to one of Baťa's USB 3 ports,
+through the backpack's grommet with the glasses' cable (see
+[Baťa](../bata/HARDWARE.md#which-computer)), USB 3.0 on the module's dual-role port. On her own
+the socket charges her, and a computer reaches her through it for service. With a USB-C she is not
+watertight (the owner); a magnetic adapter is the wearer's choice.
 
 ## Power
 
-Nataša takes line 8's 4 V and splits it, with a choke in every branch as everywhere
-else on the supplies: the house filter parts, each choke in a π filter of 10 µF + 100 nF on
-both sides (see [Rubaška](../rubaska/HARDWARE.md#power)).
+Her own cell, so that she runs with no cable, charged from the USB's 5 V:
 
-- **The motors** straight from 4 V through their own π filter with the SWPA252012S2R2MT, then
-  the four DRV2603 with 100 nF each. Two motors, ~0.2 A, drop ~34 mV in the choke's 0.17 Ω.
-  Behind the choke, beside its 10 µF + 100 nF, sits a 6TPE330MAP.
-- **What Nataša takes from the line,** from the parts' sheets: on the 3.3 V behind the LDO the
-  STM32H562 counted at a module's 84 mA at most (its own ~16 mA at 49.152 MHz, 29 mA at most at 85
-  °C, DS14258 table 28, VOS3 at 60 MHz), the three THVD receivers ~6 mA, the line driver ~37 mA for
-  the ~10% of the time her packets take (~4 mA on average), with the jack fitted the DAC ~17 mA
-  (SLASF32A) and the headphone amplifier 2.1 mA and ~12 mA more at full volume into 16 Ω, the two
-  microphones ~1 mA, the LED ~2 mA: **~90 mA on average, ~160 mA at the peak**, inside the
-  TPS7A2033's 300 mA. Straight from the 4 V the motors, two at once ~0.2 A with their drivers (see
-  [vibration](#vibration)). Míša on his own tap takes ~60 mA on average and a burst of ~0.58 A for
-  ~1 ms each frame, ten times a second, while the radar chirps (see
-  [Míša](../misa/HARDWARE.md#the-board)). Line 8's converter sees ~0.35 A on average and, at the
-  worst coincidence of a chirp with two motors, ~1.0 A for a millisecond, which its current limit of
-  at least 1.13 A carries (see [Mamka](../mamka/HARDWARE.md#converters)); Míša's polymer at his
-  input bridges the microseconds the converter's loop takes during a chirp, the motors' own behind
-  their choke their start.
-- **The LDO** to 3.3 V, the TPS7A2033 as in the sensing modules, and behind it a star of branches,
-  each with its own π filter: the processor (choke and bead), the RS-485 drivers, the DAC, the
-  headphone amplifier and the microphones. The parts' own capacitors from their
-  datasheets sit at their pins.
-- **At the input,** where the cable arrives, an RC as on the sensing modules (see
-  [Rubaška](../rubaska/HARDWARE.md#power)): a 22 µF 25 V X5R 1206 behind 0.5 Ω, two 1 Ω 0603 side
-  by side, beside the 10 µF, damping the cable's inductance. Plugged into a live line it peaks
-  at ≤ 4.52 V, under the TPS7A2033's 6.5 V (SBVS338H, 5.1), computed for a line of 0.2–1.0 µH and
-  0.08–0.35 Ω (the 3M 3811 at ~0.44 µH/m, an estimate), and it leaves line 8's converter ~26 µF
-  to charge at start (see [Mamka](../mamka/HARDWARE.md#converters)). The motors' own polymer
-  behind their choke is the **6TPE330MAP** (Panasonic POSCAP, TPE series), 330 µF 6.3 V,
-  7.3 × 4.3 × 1.8 mm, 25 mΩ (JLCPCB C79112), which carries their start. At 1.8 mm it lies flat
-  in the headband, where Mamka's 50 V hybrid polymer stands 10.2 mm tall.
-- **The DRV2603 switches at ~20 kHz,** below a plain π filter's ~34 kHz corner. With the
-  polymer behind the choke the corner falls to ~5.8 kHz (2.2 µH into ~340 µF), so the 20 kHz
-  comes back through the choke ~19 dB down: at 20 kHz the polymer's 25 mΩ of ESR and its 23 mΩ
-  of reactance stand against the choke's ~0.32 Ω. The choke's 0.17 Ω with the polymer's 25 mΩ
-  damp the pair to a Q of ~0.4. The LDO keeps the rest off the 3.3 V. To check by simulation,
-  with the rest of the filters.
+| part | what it does |
+|---|---|
+| TI BQ25895 | the charger, 3.9–14 V in, its input limit set to the port's (900 mA on USB 3.0), the cell's peaks covering the rest; its SYS the board's rail, 3.5–4.4 V; its boost, OTG, 4.5–5.5 V up to 3.1 A |
+| ADI MAX17055 | the fuel gauge: the cell's charge and its voltage, on I2C |
+| a Li-ion cell | its size set by the measured draw, below |
+
+- **The module's 5 V,** VCC5V_SYS 4.5–14.2 V: from the charger's boost or from a small boost of
+  its own on SYS, settled when drawn; the USB-C's VBUS never driven by her.
+- **The 3.3 V** for the microphones, the buttons and the IMU from the module's VCC3V3_SYS, or a
+  regulator of hers.
+- **The radars, the motors and the light** straight from SYS.
+- The nPM1300 takes 5.5 V at most on its input and stays out (see [WHY](WHY.md)).
+
+| what | draw |
+|---|---|
+| the module | 0.5–1.97 W for Forlinx's RV1126B module (FET1126B-S); Boardcon gives 620 mA at 5 V, ~3 W, as typical |
+| four radars | 4 × 5.1–44 mW in configuration 1 |
+| two cameras and the detector | measured |
+| the light | infrared ~0.3–0.5 W at night; white ~0.5 W |
+| **the cell** | **~8 Wh for 8 h at ~1 W, ~40 g; ~16 Wh at ~2 W, ~80 g: sized when measured** |
 
 ## Open questions
 
-- Míša's bursts and the motors against line 8's converter, measured: the budget above is
-  from the sheets, and the radar's peak is TI's ceiling of 1 A on its 3.3 V,
-- the clocks (see [software](SOFTWARE.md#clocks)) and the DMA table
-  (see [software](SOFTWARE.md#dma)) checked on the first board,
+- the draw, measured: the module, the radars, the cameras with the detector; then the cell,
+- the module's 5 V: the charger's boost or a boost of its own,
+- the radars: their logic's voltage against the module's banks, the SPI's chip selects and the
+  DIO4 lines on the module's pins, the four frames staggered so that they do not blind each other,
+- the cameras: AR0234 modules with a dual-band filter and a trigger wire, the cables of ~30 cm,
+- the light's driver, and the infrared's reach measured,
+- the 1YN's Bluetooth driver on the module's kernel (`hci_bcm`, "infineon,cyw43439-bt", 2024),
+- the speakers: their size, the MAX98357A's gain, and their place at the ear with the glasses,
+- the motors' PWM pins and the buttons' GPIOs on the module,
+- a transmitter for the Czech beacons for the blind (VPN, 86.79 and 433 MHz): a thought, waiting
+  for the commands' coding.

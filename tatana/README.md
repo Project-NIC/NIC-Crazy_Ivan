@@ -2,20 +2,37 @@
 
 # Taťána
 
-**Writes and reads:** types what you dictate and reads text aloud, books included.
+**Nataša's cub who reads and writes:** reads books and a text the cameras see aloud, and types
+what you dictate.
 
-↑ [NIC-Crazy_Ivan](../README.md)
+↑ [Nataša](../natasa/README.md) · [NIC-Crazy_Ivan](../README.md)
 
 </div>
 
 ---
 
-Like Tatiana in *Eugene Onegin*, Taťána writes letters.
+Taťána is one of [Nataša](../natasa/README.md)'s cubs: she reads on the headband herself, and with
+the suit she also types into a computer.
 
-## Dictation
+## On the headband: level 1 (the small family)
 
-- You click where the text should go. Once the cursor blinks, you speak.
-- Speech recognition runs on Baťa's processor: NVIDIA's **Parakeet TDT 0.6B v3** through
+- **Books:** text to speech runs on Nataša with no internet: Piper, a neural speech synthesizer
+  that runs in real time even on a Raspberry Pi 4, has a Czech voice (Jirka). A book in plain
+  text takes hundreds of kilobytes, a few megabytes at most, so a library of thousands fits on her
+  eMMC. You choose a book by voice, and Taťána carries on where it stopped; the buttons take the
+  next or the previous sentence, paragraph or chapter (see
+  [Nataša's software](../natasa/SOFTWARE.md#buttons-and-vibration)).
+- **A text the cameras see:** "read", and she reads aloud a letter, a menu, a sign, the cameras at
+  full resolution while the wearer stands, an OCR model on Nataša's NPU; which model, and how it
+  takes Czech with its diacritics, is chosen when measured.
+- **Dictation on her own** is the phone's: Nataša is its headset, and the phone's own dictation
+  takes her microphones.
+- **The phone's screen** is read by the phone's own screen reader, through her.
+
+## With the suit: level 2 (the big family)
+
+- **Dictation on Baťa:** you click where the text should go; once the cursor blinks, you speak.
+  Speech recognition runs on Baťa's processor: NVIDIA's **Parakeet TDT 0.6B v3** through
   sherpa-onnx, quantized to int8. It takes 25 European languages, Czech among them, with a word
   error rate of 11.01% on FLEURS' Czech, under the CC-BY-4.0 licence (its model card, August
   2025). It needs no NPU and no Hailo. The text is written once a sentence is said, so it need
@@ -26,14 +43,6 @@ Like Tatiana in *Eugene Onegin*, Taťána writes letters.
 - **The keyboard layout:** a USB keyboard sends the codes of keys, not letters; the other
   computer turns them into letters by its own layout. Czech letters (ě, š, č, ř, ž, ů…) come out
   right only when it has the Czech layout set, and Taťána types for that layout.
-
-## Reading aloud
-
-- Text to speech runs on Baťa with no internet: Piper, a neural speech synthesizer
-  that runs in real time even on a Raspberry Pi 4, has a Czech voice (Jirka).
-- **Books:** a book in plain text takes hundreds of kilobytes, a few megabytes at most, so a
-  library of thousands fits on the card. You choose a folder and start a book by voice, and
-  Taťána carries on where it stopped.
 - **The computer's screen:** a keyboard can only write, so the HID mode cannot read the screen.
   That needs the computer's side: its own screen reader, or, with the whole suit, the glasses and
   a second computer, the two systems linked, so the suit both controls the computer and reads
@@ -41,7 +50,9 @@ Like Tatiana in *Eugene Onegin*, Taťána writes letters.
 
 ## Open questions
 
-- Parakeet on the two A76 cores the assistants share, beside Soňa listening: how long a
-  sentence takes, and how well it takes spoken Czech in practice,
+- Piper's Czech voice on Nataša's Cortex-A53 in real time, and the OCR model on her NPU with Czech,
+  measured,
+- Parakeet on Baťa's two A76 cores beside Pomoščnik: how long a sentence takes, and how well it
+  takes spoken Czech in practice,
 - voice commands for the library,
 - the link to a second computer for reading its screen.

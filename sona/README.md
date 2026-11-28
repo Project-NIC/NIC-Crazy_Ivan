@@ -2,19 +2,21 @@
 
 # Soňa
 
-**For the deaf:** listens all the time and tells by vibration what is happening around.
+**Nataša's cub who listens, for the deaf:** tells by vibration what sounds around, and from which
+side.
 
-↑ [NIC-Crazy_Ivan](../README.md)
+↑ [Nataša](../natasa/README.md) · [NIC-Crazy_Ivan](../README.md)
 
 </div>
 
 ---
 
-## What it does
+## What she does
 
-Soňa, as in sound, listens to the surroundings through the microphones in
-[Nataša](../natasa/README.md). When a sound that matters comes up, a siren or a doorbell,
-Nataša's headband vibrates. Soňa is only software on Baťa.
+Soňa listens to the surroundings through [Nataša](../natasa/README.md)'s two
+microphones. When a sound that matters comes up, a siren or a doorbell, the headband vibrates, on
+the side the sound came from. She is one of Nataša's cubs and runs on the headband herself, with
+or without the suit.
 
 ## Recognising the sounds
 
@@ -30,19 +32,30 @@ classes include:
 The list of classes is in the
 [YAMNet repository](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet).
 
-**YAMNet as it is, on the processor.** It takes 16 kHz mono and has 3.7 million weights, 69.2
-million multiplies for each 0.96 s of sound (its repository), a small part of one of the A76
-cores Baťa keeps for the assistants (see [Baťa](../bata/SOFTWARE.md#cores-on-the-rock-5t)). It
-needs no NPU and no Hailo, so a smaller model trained for the classes above is not needed; each
-class gets a threshold of its own.
+**YAMNet as it is, on Nataša's cores.** It takes 16 kHz mono, the microphones' 48 kHz taken down,
+and has 3.7 million weights, 69.2 million multiplies for each 0.96 s of sound (its repository), a
+small part of one of her four Cortex-A53. It needs no NPU, so a smaller model trained for the
+classes above is not needed; each class gets a threshold of its own.
+
+- **The side:** the two microphones sit behind the ears, and the sound's arrival and its level
+  between them tell left from right; the warning buzzes on that side.
+- **With Míša:** a horn or a siren while [Míša](../misa/README.md)'s radar sees something coming
+  nearer warns harder.
+- **The doorbell at home** also over the home Wi-Fi, where the bell can tell it.
 
 Each kind of sound gets its own vibration pattern, set by the user: a long vibration for danger
 and a short one for attention, for example. The motors are described under
 [Nataša's hardware](../natasa/HARDWARE.md#vibration), the patterns under
 [her software](../natasa/SOFTWARE.md#buttons-and-vibration).
 
+| level | where she runs | what she does |
+|---|---|---|
+| 1 (the small family), the headband | Nataša's cores | all of the above |
+| 2 (the big family), the suit | the same | her events go to Baťa too |
+
 ## Open questions
 
 - each class's threshold, set on recordings of real sirens, bells and alarms,
 - the time from the sound to the vibration: a frame is 0.96 s, so about a second (an estimate),
+- YAMNet's time on one Cortex-A53, and the side told by two microphones, tried,
 - the patterns: which tell apart best on the head.

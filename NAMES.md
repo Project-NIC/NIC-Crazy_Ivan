@@ -22,7 +22,7 @@ The project's name and the picture on the front page are a joke too, nothing mor
 | [**Ključnica**](babuska/HARDWARE.md#the-bms) | the housekeeper with the keys | the BMS: she holds the keys to Babuška's pantry and decides what goes in and out; her button switches the suit on and off. |
 | [**Borovičok**](bata/HARDWARE.md#borovičok) | Staričok-Borovičok, the little old mushroom man of the fairy tales | Babuška's husband, computer B: he runs the applications and the glasses on his USB-C, the household's picture and its magic. |
 | [**Mamka**](mamka/README.md) | mum | Russian slang for a motherboard; she runs the house with the wooden spoon and the rolling pin, and feeds her own children, the Rebjata. |
-| [**Kormilica**](mamka/HARDWARE.md#mamkas-own-supply) | the wet nurse | the suit's power on Mamka: the eight lines' converters and the 6 V that processor 2 switches; she feeds the children. |
+| [**Kormilica**](mamka/HARDWARE.md#mamkas-own-supply) | the wet nurse | the suit's power on Mamka: the eight lines' converters and the 6 V that she switches; she feeds the children. |
 | [**Baťa**](bata/README.md) | dad, and in slang the boss | the computer: he does the thinking for the family. |
 | [**Umnica**](bata/HARDWARE.md#umnica) | the clever one | the Hailo-10H, the educated daughter who thinks for dad. |
 | [**Terem**](terem/README.md) | the upper chamber, where the daughters lived | the board under the ROCK 5T that holds the two Umnicas, each with her own supply. |
@@ -44,14 +44,18 @@ The project's name and the picture on the front page are a joke too, nothing mor
 | [**Rebjonok**](rubaska/HARDWARE.md#sensing-module) | the child | one sensing module: the forearm's Rebjonok, the thigh's. |
 | [**Staršaja**](rubaska/HARDWARE.md#sensing-module) | the elder | every unit's main processor on the sensing lines, the same chip and the same task in a module and in the glove. |
 | [**Vešč**](rubaska/HARDWARE.md#the-glove) | the Thing | the glove: the Addams' severed hand, which ends at the wrist as ours does; one board on the back of the hand, the hand's EMG and its IMUs. |
-| [**Bratiški**](rubaska/HARDWARE.md#the-glove) | the little brothers | Staršaja's helpers on the glove's and the sock's board, whatever they are: today its switches' part, set apart from the rest, the three switches, the six gates and their pull-ups, which hand her every zone of IMUs in turn. |
-| [**Nosok**](rubaska/HARDWARE.md#the-sock) | the sock | the glove's board and firmware for the foot, on the calf above the ankle: the foot's sixteen electrodes and eight IMUs of 24 places to start. |
-| [**Pupovina**](porjadok/HARDWARE.md#links-between-boards) | the umbilical cord | the eight lines from Mamka, one a piece of the suit: power, the clock and data to the Rebjata and the gloves on lines 1–7 and to Nataša and Míša on line 8. |
+| [**Bratiški**](rubaska/HARDWARE.md#the-glove) | the little brothers | Staršaja's helpers on the glove's board, whatever they are: today its switches' part, set apart from the rest, the three switches, the six gates and their pull-ups, which hand her every zone of IMUs in turn; one of their switches is a module's extension on the forearms and the calves. |
+| [**Pupovina**](porjadok/HARDWARE.md#links-between-boards) | the umbilical cord | the eight lines from Mamka, one a piece of the suit: power, the clock and data to the Rebjata and the gloves on lines 1–7, line 8 a reserve. |
 | [**Porjadok**](porjadok/README.md) | order | the household's rules, which every member keeps: processor, firmware, links, output. |
 | [**Pitanije**](porjadok/HARDWARE.md#power) | food, and a power supply | the suit's power, from Babuška down to every module, with its fuses and protections; the Russian word means both. |
+| [**Nataša**](natasa/README.md) | a Russian woman's name | the headband, a she-bear with her cubs, her functions: each was once a unit of the owner's with a board of its own, and all are on hers now, as in *Six Bears and Cibulka*. |
+| [**Míša**](misa/README.md) | the household's bear | her cub who watches. In Russia there is no guard dog, there is a guard bear 🙂 |
+| [**Soňa**](sona/README.md) | as in sound | her cub who listens, for the deaf. |
+| [**Taťána**](tatana/README.md) | Tatiana of *Eugene Onegin*, who writes letters | her cub who reads and writes. |
+| [**Nikita**](nikita/README.md) | a man's name | her cub with the rhythm: a man's name suits dancing, it can lead and follow. |
+| [**Pomoščnik**](pomoscnik/README.md) | the helper | finds a part by its marking, with the glasses, on level 2. |
+| **the small family** | | level 1: the headband, Nataša and her cubs, on their own. |
+| **the big family** | | level 2: the whole household, the suit with Mamka, Baťa and the rest. |
 
-Nataša, the unit in the headband, Míša, the household's bear with a place of his own on line 8,
-and the assistants Soňa, Taťána and Nikita are older and have names of their own (see
-[the README](README.md#assistants)); Pomoščnik, the helper, joined them later. No grandchildren,
-so that no generation is skipped; brothers rather than sisters, the house having more women than
-men.
+No grandchildren, so that no generation is skipped; brothers rather than sisters, the house having
+more women than men.

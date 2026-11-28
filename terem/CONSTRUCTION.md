@@ -46,13 +46,13 @@ under the ROCK, and what to watch when it is drawn.
   specification's as the socket makers quote it, the specification itself not read here, so it
   is to be checked once more in the chosen socket's drawing. The whole board is 0.8 mm, there
   is no stepping.
-- **Four layers:** signal, ground, power with ground, signal. Both the converters' guide and
-  the PCIe pairs want an unbroken ground plane right under the top layer (SNAS877 8.4.1: *use at
-  least one ground plane in one of the middle layers*), and only a thin prepreg under the pairs
-  lets 85 Ω fit into the 0.5 mm pitch of the fingers. Copper 2 oz outside, 1 oz inside, the
-  stack TI names for the converter (SNAS877 8.4.1.1). A prototype house makes a 0.8 mm
-  four-layer board as readily as a two-layer one, for a few euros more on a board this small (an
-  estimate; the house's price list decides).
+- **Four layers:** signal, ground, power with ground, signal. Both the converters' guide and the
+  PCIe pairs want an unbroken ground plane right under the top layer (SNVSBZ4A 11.1: *layer 2 of the
+  PCB must be a ground plane*), and only a thin prepreg under the pairs lets 85 Ω fit into the 0.5
+  mm pitch of the fingers. Copper 2 oz outside, 1 oz inside, the stack TI names for the converter
+  (SNVSBZ4A 11.1: two-ounce outside, one at least). A prototype house makes a 0.8 mm four-layer
+  board as readily as a two-layer one, for a few euros more on a board this small (an estimate; the
+  house's price list decides).
 - **Why not two layers,** which the board's size invites: on a 0.8 mm two-layer board the
   ground is 0.8 mm away, and an 85 Ω pair there needs traces over a millimetre wide (an
   estimate from the usual microstrip figures), which cannot run between fingers and socket pins
@@ -116,27 +116,31 @@ has the same numbering, so each pair goes from pin N of the edge to pin N of the
 
 ## The converters
 
-Both LMR60440s on the strip, side by side, with the input bank, so that the block's face over the
+Both LM62460s on the strip, side by side, with the input bank, so that the block's face over the
 modules has nothing else under it and each converter's heat spreads into its own copper; each
 converter's 3.3 V goes to its socket on the power layer, the far one's under the near card. TI's
-rules for the cell (SNAS877 8.4.1), in the order that matters:
+rules for the cell (SNVSBZ4A 11.1), in the order that matters:
 
-- **The input loop first:** the 4.7 µF and the 100 nF right at VIN and GND, the loop they make
-  with the pins as small as it can be; this loop carries the switching edges and sets the EMI.
-- **SW small:** the SW pad to the inductor short and wide and nothing else on that copper; the
-  inductor's outer end to the output capacitors, ~20 µF rated, and from them into the power
-  layer, a wide pour to the socket's 3.3 V pins, with its own 10 µF and 100 nF at the socket.
-- **FB straight to the output** at the capacitors, the fixed-3.3 V variant needing no divider,
-  that trace led away from SW; RT's 18 kΩ close to its pin; 100 nF between BOOT and SW on
-  short, wide traces.
-- **Thermal copper:** thermal vias spread under PGND into the plane, the main path of the heat, and
-  as much ground copper on the outer layers as the board leaves (SNAS877 8.4.1.1). The part's own
-  loss at 2.5 A from 14.6 V is to be read from the sheet's efficiency curves; the ROCK's underside
-  above it is likely the warmer neighbour.
+- **The input loops first:** the package has two VIN/PGND pairs, one on each side; a 10 µF and a
+  470 nF at each pair, the small one closest, the loops as small as they can be, both pairs fed
+  symmetrically from a VIN plane on an inner layer; these loops carry the switching edges and set
+  the EMI.
+- **SW small:** SW led under the part through the gap between VIN2 and RBOOT, the SW pad to the
+  inductor short and wide and nothing else on that copper; the inductor's outer end to the five
+  22 µF, and from them into the power layer, a wide pour to the socket's 3.3 V pins with the two
+  polymers and its own 10 µF and 100 nF at the socket.
+- **CBOOT and VCC** close: 100 nF from CBOOT to SW and RBOOT shorted to CBOOT right at the pins;
+  1 µF from VCC to AGND on short, wide traces.
+- **The divider at FB:** 100 kΩ, 43.2 kΩ and the 15 pF with its 4.99 kΩ beside the pin, FB and
+  AGND short through the bottom resistor; the trace from the output may be longer, away from SW.
+- **Layer 2 ground,** and wide copper on every pin: the package gives its heat through all its
+  pins; thermal vias into the inner planes, two-ounce outer copper if the house makes it at
+  0.8 mm, one at least (11.1). The part's own loss at ~3.5 A from 14.6 V is to be read from the
+  sheet's efficiency curves; the ROCK's underside above it is likely the warmer neighbour.
 - **EN** as a trace from the connector with 100 kΩ to ground at the pin, nothing else.
 
 The battery's copper stays on the strip, along the board's outer long edge, and never under or
-beside the pairs. The ~1.9 MHz of the converters is their own business: each
+beside the pairs. The 2.2 MHz of the converters is their own business: each
 converter's loop is closed in its own input capacitors, and the plane carries nothing of it to
 the pairs when the loops are small. There is no common-mode choke and no bead on Terem; the
 suit's lines are filtered on Mamka, and the battery cable here is 10 cm inside a shell.
@@ -153,8 +157,7 @@ suit's lines are filtered on Mamka, and the battery cable here is 10 cm inside a
   EN and PGOOD lines are plain traces between the connector and the converters, with the 100 kΩ
   pull-downs at the EN pins.
 - **The modules** screw to their own 2280 standoffs on Terem, as on any carrier; the sockets
-  are the standard M.2 Key M type at the standard height, so that the standoff is the standard
-  one.
+  are M.2 Key M of H5.6, which Axelera's card asks for (its datasheet), the standoff to match.
 - **The Hailos' cooling** is Mrazík's wall (see [Babuška](../babuska/CONSTRUCTION.md#mrazík)):
   each module lies on a soft silicone thermal pad of ~1 mm against the block's aluminium, over the
   modules' parts, 1.5 mm tall on top (Hailo's datasheet Rev. 1.0, 2.1), the face's place along

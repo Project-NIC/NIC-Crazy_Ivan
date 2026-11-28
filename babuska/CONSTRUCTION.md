@@ -13,8 +13,7 @@ the computers, and the heat and the air through it.
 
 ## The backpack
 
-The backpack is *Kommunalka*, Russian for a communal flat: the whole family lives in it and
-shares one kitchen, Babuška.
+The backpack is *Kommunalka*.
 
 Babuška, [Mamka](../mamka/README.md), [Terem](../terem/README.md) and [Baťa](../bata/README.md) ride
 in a bought backpack with a hard shell, its back panel held off the back on a mesh or over a channel
@@ -22,8 +21,8 @@ along the spine (see [Bogatyr](../bogatyr/CONSTRUCTION.md#the-electrodes-rules))
 two halves that open apart when it is unzipped.
 
 - **A 3D-printed insert** holds everything in its place: the battery at the bottom, above it
-  [Mrazík](#mrazík), the closed block round the stack of Baťa with Mamka over him and Terem or a
-  plate under him (see [Mamka](../mamka/CONSTRUCTION.md#the-stack)), with a fan blowing over its
+  [Mrazík](#mrazík), the closed block round Baťa with Terem or a plate under him and Mamka beside
+  him (see [Mamka](../mamka/CONSTRUCTION.md#the-stack)), with a fan blowing over its
   fins. A home printer prints an insert; a whole backpack would take a large one.
 - **A connector for each piece of the suit,** eight in the shell, one a line: the arms with
   their shoulders, the legs, the head's module, the chest, the back, and the headband (see
@@ -47,14 +46,14 @@ two halves that open apart when it is unzipped.
 
 ## Mrazík
 
-*Mrazík*, Father Frost of the fairy tale, is the inner construction of the cooling (see
-[the names](../NAMES.md)): a closed aluminium block, **IP55** (IEC 60529: protected against
-dust, and against water jets), round the computer's stack, the ROCK 5T with Mamka over it and
-under it either Terem or a plain aluminium plate in its place, so that one block serves every
-fitting (see [Mamka](../mamka/CONSTRUCTION.md#the-stack)). Borovičok's is the same block with the
-plate, or an SSD's card, and no Mamka: his power and its switching come from Mamka on his DC
-cable, and his link to Baťa is Ethernet (see [Baťa](../bata/HARDWARE.md#borovičok)). Its
-dimensions are set when it is drawn.
+*Mrazík* is the inner construction of the cooling: a closed aluminium block, **IP55** (IEC 60529:
+protected against dust, and against water jets), round the ROCK 5T with either Terem or a plain
+aluminium plate under it, so that one block serves every fitting, and Mamka beside it: a flat cable
+from his header in her place on it, so the block is a few mm thinner (the owner; see
+[Mamka](../mamka/CONSTRUCTION.md#the-stack)). Borovičok's is the same block with the plate, or an
+SSD's card, and no Mamka: his power and its switching come from Mamka on his DC cable, and his link
+to Baťa is Ethernet (see [Baťa](../bata/HARDWARE.md#borovičok)). Its dimensions and its layout are
+set once everything is made and put together (the owner: "nejprve se musí vše vyrobit a sesadit").
 
 - **The walls** are finned aluminium blocks screwed together over thermal paste, the sides
   between the fins. Bosses reach the chips over pads, the boards sit on standoffs, and the lid
@@ -68,13 +67,13 @@ dimensions are set when it is drawn.
   silicone pad of ~1 mm. Mamka either over pillars of the block under her warm parts, through
   insulating pads, the pillars milled, pressed or screwed in, or in channels the fan's air runs
   through, she then lacquered and sealed round her edge; which, when the block is drawn.
-- **The SoC** is cooled by a boss through a window in Mamka over it, ~30 × 30 mm (the RK3588 is
-  23 × 23 mm). The top wall clears Mamka's tallest parts, 10.2 mm, so the boss is ~36 mm long: at
-  25 × 25 mm of aluminium (~200 W/m·K) ~0.3 K/W, ~5 K at 17 W, an estimate before the pads.
+- **The SoC** is cooled by a boss of the wall straight on it, over a pad (the RK3588 is
+  23 × 23 mm). With no Mamka over it the boss is short, ~18 mm over the ROCK's board: at
+  25 × 25 mm of aluminium (~200 W/m·K) ~0.15 K/W, ~2.5 K at 17 W, an estimate before the pads.
 - **The antennas outside:** Wi-Fi and Bluetooth do not leave a closed aluminium block, so their
   antennas sit outside it, on SMA bulkheads in its wall.
 - **The fans sit outside on the fins,** so they need no sealing. Mamka drives Baťa's as she
-  drives the backpack's fan, by processor 2's PWM with the speed read back (see
+  drives the backpack's fan, by her PWM with the speed read back (see
   [Mamka](../mamka/HARDWARE.md#what-is-on-it)); Borovičok's, a two-wire 5 V fan, runs from his
   ROCK's own fan connector, switched by the ROCK's PWM with no speed read back (see
   [Baťa](../bata/HARDWARE.md#borovičok)).
@@ -96,14 +95,14 @@ Worked out from the parts' own figures; with the ROCK 5T it is still open:
 |---|---|
 | the ROCK 5T | ~4–17 W |
 | Hailo-10H, none, one or two | 0–16.5 W, 8.25 W each at most (Hailo's datasheet) |
-| Mamka's own 3.3 V: the two processors and the line drivers, ~0.72–0.77 A | ~2.6–3.0 W from the battery, through her converter |
+| Mamka's own 3.3 V: the processor, the Ethernet's PHY and the line drivers, ~0.3–0.4 A | ~1.1–1.5 W from the battery, through her converter |
 | the fan, the BMS, the eFuses | under 1 W |
-| the converters (Mamka's LMR43610s, Terem's two LMR60440) | ~1–3 W, an estimate from their efficiency, to check in their datasheets |
-| **total** | **~8–40 W** |
+| the converters (Mamka's LM62460 and three LMR43610, Terem's two LM62460) | ~1–3 W, an estimate from their efficiency, to check in their datasheets |
+| **total** | **~7–39 W** |
 
 - **The way out:** every watt inside leaves through [Mrazík](#mrazík)'s walls to their fins, and
-  no air of the backpack touches the boards. The SoC gives its heat to the top wall's boss
-  through Mamka's window (see [Mamka](../mamka/CONSTRUCTION.md#the-stack)); the Hailos lie on
+  no air of the backpack touches the boards. The SoC gives its heat to the wall's boss
+  straight (see [Mamka](../mamka/CONSTRUCTION.md#the-stack)); the Hailos lie on
   pads against the block's wall on Terem's side (see
   [Terem](../terem/CONSTRUCTION.md#the-connectors-and-the-mounting)).
 - **What the makers say:** for the AI HAT+ 2, the Hailo-10H on a Raspberry Pi, a heatsink is
@@ -154,6 +153,6 @@ Worked out from the parts' own figures; with the ROCK 5T it is still open:
   boards; the SoC's temperature through its boss at full load, measured; the Hailos' temperature
   on their pads against the wall; whether the
   backpack's fan does for Baťa's block or the block takes a fan of its own on a second PWM of
-  processor 2; condensation after switching off and at a cold start, tried,
+  hers; condensation after switching off and at a cold start, tried,
 - the pieces' connectors, the Weipu SP21: their contacts against our 28 AWG wire, which contact
   carries what, and where the eight sit on the shell.

@@ -23,7 +23,8 @@ boot loader and support, and its build takes patches of one's own, so the kernel
 - **The ground it stands on:** the eMMC, 8 GB of RAM at least (no ROCK 5T of 2 GB), a fallback
   kernel in the boot menu, journald capped, the map's JSON written atomically, a new file renamed
   over the old. On a shared network the suit's services listen on Ethernet and Baťa's own access
-  point only, nftables closing the rest, SSH by keys only.
+  point only, nftables closing the rest, SSH by keys only; Mamka's port carries her two fixed
+  addresses and nothing else.
 - **Nothing runs by itself.** No updates in the background: APT's two timers, `apt-daily.timer`
   and `apt-daily-upgrade.timer`, are masked and unattended-upgrades is not installed (Debian
   ships it switched off anyway). Nothing else the suit does not use is installed. Baťa does the
@@ -35,14 +36,13 @@ boot loader and support, and its build takes patches of one's own, so the kernel
 - **Borovičok** runs the same Debian with a desktop (see
   [hardware](HARDWARE.md#borovičok)), and the same kernel.
 - **The microphones only while someone listens:** one unit, `microphones.service`, with
-  `StopWhenUnneeded=yes`, writes 1 to register 0x00 of Nataša's sound chip when it starts and 0 when
-  it stops, and `headphones.service` does the same with register 0x01, bound by every service that
-  plays, so the headphones' stream is said to start and stop and never guessed from silence (see
-  [Nataša](../natasa/SOFTWARE.md#sound-across-the-suit)), through Mamka as Storož writes to her.
-  Every service that listens binds to it, `BindsTo=` and `After=`: Soňa, Taťána, Nikita in his
-  listening mode and Pomoščnik. systemd starts it with the first of them and stops it after the
-  last, so the headband's *quiet*, which stops Soňa, also stops the microphones when nobody else
-  listens.
+  `StopWhenUnneeded=yes`, turns the headband's microphones on over its USB when it starts and off
+  when it stops, and `headphones.service` does the same with its speakers, bound by every service
+  that plays, so the stream is said to start and stop and never guessed from silence.
+  Every service that listens binds to it, `BindsTo=` and `After=`: Taťána's dictation and
+  Pomoščnik, level 2 (the big family); Soňa, Nikita and Taťána's reading are the headband's own (see
+  [Nataša](../natasa/README.md#her-cubs-and-the-two-levels)). systemd starts it with the first of
+  them and stops it after the last, so the microphones stream to Baťa only while one listens.
 
 **Baťa does little to the data.** He checks each frame's CRC, computes the envelopes and the
 IMUs' quaternions of the step (see [signals](SIGNALS.md)), ~10 MFLOP/s, and hands the model its
@@ -54,26 +54,26 @@ on the output.
   RK3588's PCIe controllers are not marked `dma-coherent` (`rk3588-base.dtsi`, `rk3588-extra.dtsi`,
   where PCIe goes through the SMMU), so devices on PCIe never see the CPU caches and read and write
   RAM directly.
-- The RAM costs nothing here: both processors' transfers, 1,448 B a cycle, ~2.8 MB/s, ~23 cache
-  lines.
-- One copy: the SPI's DMA fills spidev's kernel buffer, and spidev copies it to the reader; the
-  Hailo gets only the windows of values the CPU builds from it (see [signals](SIGNALS.md)). Without
-  a driver of our own there is no way round that copy, and 1,448 B a cycle cost next to nothing.
+- The RAM costs nothing here: Mamka's datagram, 1,360 B a cycle, ~2.6 MB/s, ~22 cache lines.
+- One copy: the network card's DMA fills the kernel's socket buffer, and `recv` copies it to the
+  reader; the Hailo gets only the windows of values the CPU builds from it (see
+  [signals](SIGNALS.md)). Without a driver of our own there is no way round that copy, and 1,360 B
+  a cycle cost next to nothing.
 
 ## The kernel
 
 On the ROCK 5T Baťa runs a mainline kernel with two things of his own, an overlay and one patched
 driver. Both are small and both are kept in `software/`.
 
-- **The overlay:** SPI1_M1 with chip select 1 at 37.5 MHz for Mamka's processor 1; SPI0_M2 with
-  chip select 0 and SPI3_M0 with `cs-gpios` on header pin 29 at 11.1 MHz for her processor 2,
-  their `rx-sample-delay-ns` set if the first board asks for it; I2S2_M1 as the slave with a
-  dummy codec; pins 36 and 31 as inputs with an interrupt, "data ready"; two free header GPIOs,
+- **The overlay:** SPI1_M1 with chip select 1 at ~10 MHz, the second way to Mamka on the flat
+  cable; I2S2_M1 as the slave with a dummy codec; pin 36 as an input with an interrupt, "data
+  ready"; two free header GPIOs,
   chosen when Terem is drawn, as inputs for the Umnicas' PGOOD; the console on pins 8 and 10 left
   to the ROCK; and the two converters of
   [Terem](../terem/HARDWARE.md#the-converters) as regulators: `regulator-fixed`,
   `enable-active-high`, `gpios` on header pin 16 (GPIO3_A4) for A and pin 32 (GPIO3_C2) for B,
-  `startup-delay-us = <7000>` for the LMR60440's 6 ms soft start (t_SS, SNAS877), no
+  `startup-delay-us = <4000>` for the LM62460's turn-on and soft start, 1.2 + 2.7 ms at most
+  (t_EN and t_SS, SNVSBZ4A), no
   `vin-supply` (Terem's converters run from the battery; naming the ROCK's `vcc3v3_pcie30` would
   make the kernel raise GPIO1_A4 and run the ROCK's own converter idle whenever a Hailo is
   powered, so that rail stays unused and the core disables it), and `vpcie3v3-supply` of
@@ -95,17 +95,17 @@ driver. Both are small and both are kept in `software/`.
 - **Off and on, one Umnica at a time:** off is `unbind` of her port in
   `/sys/bus/platform/drivers/rockchip-dw-pcie/`, after the Hailo's own driver has let her go:
   PERST# falls, the port goes, the regulator and with it her 3.3 V. On is `bind`: the regulator,
-  its 7 ms, the PHY, PERST# held 100 ms (`PCIE_T_PVPERL_MS`) and released, the link trained and
+  its 4 ms, the PHY, PERST# held 100 ms (`PCIE_T_PVPERL_MS`) and released, the link trained and
   the device enumerated, the same sequence as at boot. A Hailo whose converter tripped (PGOOD
   low) is taken off that way, and tried again once.
 
 ## Storož
 
-*Storož* (Tron), Russian for the watchman, is one small daemon with one job: when something fatal
+**Storož** is one small daemon with one job: when something fatal
 breaks, he stops the household, leaves the gate open and says why. One path for every fatal
-fault instead of a recovery branch for each; our Tron, the program that fights for the users.
+fault instead of a recovery branch for each.
 
-- **The services** of the suit, the SPI reader, the model, the output, the recorder and the
+- **The services** of the suit, Mamka's reader, the model, the output, the recorder and the
   assistants, are systemd units wanted by one target, `suit.target`. Storož is a unit of his
   own, started before them, `Restart=always`, and not part of that target; he, `sshd` and the
   network carry `IgnoreOnIsolate=yes`, and both targets `AllowIsolate=yes`, since an isolate
@@ -126,14 +126,13 @@ fault instead of a recovery branch for each; our Tron, the program that fights f
   suit, and Storož, has `WatchdogSec=` of a few seconds and pings from its main loop
   (`sd_notify`, `WATCHDOG=1`): a service that hangs without dying is aborted and restarted by its
   `Restart=` (systemd.service(5)), and one that keeps doing it is Storož's reason 8.
-- **What he watches:** Mamka's state and events, processor 1's on her SPI (a unit's place empty) and
-  processor 2's on hers (a unit gone, a BMS alarm, the eFuses' PG, either processor silent to the
-  other); the Umnicas' PGOOD on their header GPIOs (GPIO events); the Hailo devices on the bus (a
-  `remove` from udev, HailoRT's errors); the SPIs' stream while measuring (no "data ready" for a
-  second); the SoC's and the Hailos' temperatures in sysfs; the disk when recording; and systemd
-  itself (a unit that failed twice in a minute).
+- **What he watches:** Mamka's state and events in her datagrams (a unit's place empty, a unit gone,
+  a BMS alarm, the branches' PG) and her port's link; the Umnicas' PGOOD on their header GPIOs (GPIO
+  events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's datagrams
+  while measuring (none for a second); the SoC's and the Hailos' temperatures in sysfs; the disk
+  when recording; and systemd itself (a unit that failed twice in a minute).
 - **Fatal:** an Umnica gone or her converter tripped (after the one `bind` retry of
-  [the kernel](#the-kernel)), the SPIs' stream silent, Mamka silent, a temperature over its
+  [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent, a temperature over its
   limit, a BMS alarm of the protective kind (a cell under or over its voltage, over temperature,
   a short, over-current on discharge), two modules driving the bias, a service that keeps
   dying, and a halt by hand; the second Umnica in the brutal fitting is not fatal, the cameras
@@ -148,25 +147,27 @@ fault instead of a recovery branch for each; our Tron, the program that fights f
   and keeps the network, `sshd`, Storož and nothing else, so the services fall and the terminal
   stays. Then, once a second until told otherwise: an event packet (type 5, *halted*, the reason in
   `which`) to every subscriber, Borovičok first, and to Mamka the power's command 4 with the reason
-  (her processor 2, chip 0x00, register 0x10, see
-  [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)), who plays a pattern on the headband; the
-  lines, the headband and Mamka run on without Baťa. No reboot, no automatic retry: a person
+  (0x41, chip 0x00, register 0x10, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)), who
+  notes it, and to the headband, which tells the wearer; the lines, the headband and Mamka run on
+  without Baťa. Should Baťa fall silent altogether, the headband says "unit disconnected" by
+  itself (the owner: "jednotka odpojena"). No reboot, no automatic retry: a person
   comes over SSH or from Borovičok, reads the journal, clears the cause and says `storoz resume`,
   which isolates `suit.target` again and writes the command 5; for the reasons 8–10 a long press
-  of Nataša's button resumes too.
+  of the headband's button resumes too.
 - **The Mamka link,** one small daemon outside `suit.target`, `IgnoreOnIsolate=yes`, owns the
-  spidevs and every frame to and from Mamka; Storož, the services and the status page speak
-  through it, so command 4 and the events still reach her while `storoz.target` holds. Storož
+  UDP socket to her, the spidev of the header's way and every frame to and from Mamka; Storož, the
+  services and the status page speak through it, so command 4 and the events still reach her while
+  `storoz.target` holds. The headband's link is a daemon of the same kind. Storož
   keeps the subscribers' list, and the status page stays up.
-- **Reasons** (1 B): 1 an Umnica gone, 2 an Umnica's converter (PGOOD low), 3 the SPIs' stream
+- **Reasons** (1 B): 1 an Umnica gone, 2 an Umnica's converter (PGOOD low), 3 Mamka's datagrams
   silent, 4 Mamka silent, 5 over temperature, 6 a protective BMS alarm, 7 free, 8 a service that
   keeps dying, 9 by hand, 10 an unclean start, 11 two modules driving the bias.
 
 ## Budilnik
 
-*Budilnik*, Russian for the alarm clock, wakes a wearer who has left the suit alone, and if nobody
+**Budilnik** wakes a wearer who has left the suit alone, and if nobody
 answers it puts the household to bed. A service of Baťa's: with every IMU at rest, no button
-pressed on Nataša and no subscriber, it plays a line in the headphones after a first time, and
+pressed on the headband and no subscriber, it plays a line in the headphones after a first time, and
 after a second asks Mamka for the suit shut down in order (the power's command 1, see
 [Mamka](../mamka/HARDWARE.md#on-and-off)). A movement or a press starts the count again. The
 times, the lines and the voice are settings, as many lines as anyone wants: our own, in Russian,
@@ -177,24 +178,23 @@ recorded or synthesized on Baťa.
 | cores | job |
 |---|---|
 | cpu0–3, A55 | the system and everything else, interrupts included |
-| cpu7, A76 | input: the "data ready" pin, SPI, hand-off to the Hailo |
+| cpu7, A76 | input: Mamka's datagrams, hand-off to the Hailo |
 | cpu6, A76 | output: the Hailo's results out over UDP or USB HID |
-| cpu4–5, A76 | free: sound, the assistants, learning, applications |
+| cpu4–5, A76 | free: sound, level 2 of the assistants, learning, applications |
 
-- **The assistants run on cpu4–5 alone,** with no NPU and no Hailo: Soňa's YAMNet, Taťána's
-  Parakeet, Nikita's BeatNet and Pomoščnik's OCR (see [Soňa](../sona/README.md),
-  [Taťána](../tatana/README.md), [Nikita](../nikita/README.md),
-  [Pomoščnik](../pomoscnik/README.md)). The first Umnica is the suit's; the second, in the brutal
-  fitting, is for Ďaďa Sem's cameras and Pomoščnik's "what is it" only. Without it the cameras go
-  to the RK3588's NPU and "what is it" online.
+- **The suit's level runs on cpu4–5 alone,** with no NPU and no Hailo: Taťána's Parakeet and
+  Pomoščnik's OCR (see [Taťána](../tatana/README.md), [Pomoščnik](../pomoscnik/README.md)); Soňa,
+  Nikita and Taťána's reading run on the headband (see
+  [Nataša](../natasa/README.md#her-cubs-and-the-two-levels)). The first Umnica is the suit's; the
+  second, in the brutal fitting, is for Ďaďa Sem's cameras and Pomoščnik's "what is it" only.
+  Without it the cameras go to the RK3588's NPU and "what is it" online.
 - cpu6 and cpu7 are set aside (`isolcpus`, interrupts moved to the small cores, threads pinned
   with `SCHED_FIFO`).
-- **The three SPIs read at once:** processor 1's on SPI1 and processor 2's on SPI0 and SPI3 are
-  three controllers, each with its own DMA, so a thread for each, pinned to cpu7, or `spi_async`,
-  ends a cycle's transfers ~227 µs after "data ready", against 503 µs one after another; the "data
-  ready" pins' and the controllers' interrupts on cpu7; spidev's buffer raised from its 4,096 B
-  (`spidev.bufsiz`) to 64 KB, ~60 of processor 1's cycles, so a late wake catches up in one
-  transfer.
+- **Mamka's datagrams:** her port's RTL8125B with its interrupt coalescing off (`ethtool -C`),
+  PCIe's power saving (ASPM) off on its link, its interrupt and the reader's thread on cpu7; the
+  socket's buffer (`SO_RCVBUF`) holds ~0.4 s, her ring's, so a late wake catches up from it, and a
+  cycle lost on the way is asked for again (see
+  [Porjadok](../porjadok/SOFTWARE.md#into-baťa)).
 - The clock is set per cluster: cpu0–3, cpu4–5 and cpu6–7 each have their own. cpu6–7 run at a
   fixed frequency so the response does not wander; the profiles hold cpu4–5 lower or let them go.
 - The device tree gives every core a deep idle state (`CPU_SLEEP`, `rk3588-base.dtsi`); on the
@@ -207,10 +207,10 @@ From a sample to the output:
 
 | stretch | time |
 |---|---|
-| sample to Mamka's processors, by the unit's slot | 54–249 µs; a cycle's frames of data are complete at 249 µs |
-| Mamka's processors to Baťa, the frames as they came in places by the unit's kind | processor 1's 1,064 B in 227 µs at 37.5 MHz, processor 2's 384 B over her two SPIs in 138 µs at 11.1 MHz, the three read at once; ~0.48 ms from DRDY in all |
-| a step's IMU data, carried in the frames 0–11 | ~6 ms, the step's last bytes in its twelfth frame |
-| Linux waking on the "data ready" pin | tens of µs, sometimes more; to be measured |
+| sample to Mamka, by the unit's slot | 55–250 µs; a cycle's frames of data are complete at 250 µs |
+| Mamka to Baťa, one datagram a cycle, the frames as they came in places by the unit's kind | 1,360 B in ~114 µs at 100 Mbit/s; ~0.36 ms from DRDY in all |
+| a step's IMU data, carried in the frames 0–7, 0–11 or all 16 | ~4–8 ms, the step's last bytes in its eighth to sixteenth frame |
+| Linux taking the datagram | tens to ~200 µs, now and then a few ms; to be measured |
 | the step's envelope and the model's window | 8.3 ms for the step; the window of 267 ms is history, not delay (see [signals](SIGNALS.md)) |
 | inference on the Hailo-10H | to be measured |
 | output over USB HID | 1 ms (full speed) or 0.125 ms (high speed) |
@@ -273,15 +273,15 @@ code runs on one core. The plan:
 - **The general part** is trained on a PC from recordings and compiled for the Hailo.
 - **Recordings** are made only when asked, and then perhaps only parts, in BDF, the events as BDF+
   annotations so that the profession's software reads them (see
-  [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): all the EMG, 280 channels of 24 bits at 1,920 SPS,
-  is 1.61 MB/s, ~5.8 GB an hour, and a part a fraction of it. The large ones go to Borovičok's
+  [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): all the EMG, 272 channels of 24 bits at 1,920 SPS,
+  is 1.57 MB/s, ~5.6 GB an hour, and a part a fraction of it. The large ones go to Borovičok's
   NVMe SSD, since Baťa's PCIe goes to the Hailos in the normal and brutal fittings.
 - Learning takes more battery than plain running. That is accepted.
 - **The model's shape: convolutions only,** so that one model runs on the Hailo, on the
   RK3588's own NPU and on the cores alike, and the small fitting's fallback is the same model:
-  - **The input as an image,** 1 × 32 × 928: the window of 32 steps, the 280 envelopes and the
-    108 IMUs' 6 values of each step, 928 values a step, variant A's (see [signals](SIGNALS.md)).
-    Variant B's EMG comes as 1 × 512 × 280, the raw samples, into a front of convolutions over
+  - **The input as an image,** 1 × 32 × 872: the window of 32 steps, the 272 envelopes and the
+    100 IMUs' 6 values of each step, 872 values a step, variant A's (see [signals](SIGNALS.md)).
+    Variant B's EMG comes as 1 × 512 × 272, the raw samples, into a front of convolutions over
     time with a stride of 16 down to the 32 steps, then 1 × 1 across the channels, joined to the
     IMUs' 1 × 32 × 648; the body after it is variant A's.
   - **Convolutions over time** with a kernel of 1 × k, **1 × 1 across the channels**, which also
@@ -307,9 +307,9 @@ body no unit can tell, so Baťa asks: an application over plain HTTP, minimal in
 in its graphics, opened in the browser of a phone or of Borovičok.
 
 - **What it knows without asking:** the line tells the piece of the suit, each of Mamka's headers
-  being its line's (see [Mamka](../mamka/HARDWARE.md#lines)); the kind tells the glove and the
-  sock, the fourth slot of an arm's or a leg's line; lines 5 and 6 carry one module each, line 8
-  Nataša and Míša by their numbers. A module replaced, a new
+  being its line's (see [Mamka](../mamka/HARDWARE.md#lines)); the kind tells the glove, the
+  fourth slot of an arm's line; lines 5 and 6 carry one module each, line 8
+  is a reserve. A module replaced, a new
   UID on a line where one of the map is missing, takes the missing one's place, and the
   application only confirms it.
 - **What it asks:** the order on a line, at the first fitting or when two modules of one line change
@@ -335,21 +335,21 @@ unknown place:
 
 | line | places |
 |---|---|
-| 1 | 1 the left shoulder, 2 the left upper arm, 3 the left forearm, 4 the left hand: the glove, or the sock on it |
+| 1 | 1 the left shoulder, 2 the left upper arm, 3 the left forearm, 4 the left hand: the glove; without it no unit, the hand's four IMUs on the forearm's module |
 | 2 | 5–8 the same on the right |
-| 3 | 9 the left hip, 10 the left thigh, 11 the left calf, 12 the left foot, the sock |
+| 3 | 9 the left hip, 10 the left thigh, 11 the left calf, 12 the left foot: no unit, its four IMUs on the calf's module |
 | 4 | 13–16 the same on the right |
 | 5 | 17 the head |
 | 6 | 18 the chest and abdomen |
 | 7 | 19 the neck and upper back, 20 the lower back |
-| 8 | 21 Nataša, 22 Míša |
+| 8 | a reserve, no place yet |
 
 **The joint list,** a first draft (11 Nov 2026), the numbers behind the joint table of meta 3 and
 4 (see [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): 56 joints, 96 of the snapshot's 127 values,
 each the turn of its child bone in its parent bone's frame, from the IMUs' places in Bogatyr's
 CONSTRUCTION ([the IMUs](../bogatyr/CONSTRUCTION.md#the-imus)); the bones' IMUs in the order of
 each unit's table, the glove's zones taken as index, middle, ring, little, thumb, carpus and the
-sock's four trial places guessed until their tables are fixed. The ranges are first guesses
+foot's four on the calf guessed until their tables are fixed. The ranges are first guesses
 with room to spare, set by the recordings, in the table in 2° steps; the shoulder and the hip as
 a swing and a twist (see [Porjadok](../porjadok/SOFTWARE.md#output)). In code:
 `software/map/suitmap/lists.py`.
@@ -432,7 +432,7 @@ starting point that then adapts to each next one.
 ## Open questions
 
 - the joint list's first draft: its ranges, the spine's four joints, the glove's zone order and
-  the sock's trial places, on the first recordings,
+  the foot's four places, on the first recordings,
 - the ROCK's header 3.3 V off at a poweroff, the RK806 the system-power-controller (likely):
   else the clean-shutdown mark and "pin 1 has fallen" mislead, and every start is reason 10,
 - the USB-C device role behind the ISOUSB211: Rd on CC and VBUS from the host's side, from
@@ -445,9 +445,8 @@ starting point that then adapts to each next one.
   10 Oct 2026), so the small fitting takes it from the backports, or from trixie's own by then,
 - the overlay and the driver patch written and tried on a ROCK 5T: the two regulators, the
   ports' supplies, unbind and bind with one module, then with two,
-- to measure: SPI reads and waking on the "data ready" pin (cyclictest, or
-  a PREEMPT_RT kernel), the latency of a small model on the Hailo-10H, the USB HID gadget, the
-  Ethernet to Borovičok,
+- to measure: Mamka's datagrams to the reader (cyclictest, or a PREEMPT_RT kernel), the latency of a
+  small model on the Hailo-10H, the USB HID gadget, the Ethernet to Borovičok,
 - the model's shape above tried: through Hailo's parser on the Dataflow Compiler 5.x, whose
   own list of layers sits behind Hailo's login, and through Teflon on a ROCK 5T,
 - where learning recordings go without Borovičok: an SSD on Baťa's USB 3, in the small fitting

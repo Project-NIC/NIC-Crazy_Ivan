@@ -11,12 +11,13 @@ CLASS_LEN = {CLASS_128: 128, CLASS_256: 256, CLASS_512: 512}
 HEADER_LEN, CRC_LEN = 6, 2
 KIND_ALIVE, KIND_PACKETS = 0, 1
 
-P_SNAPSHOT, P_META, P_ECG, P_SPHERE, P_EVENT, P_VITALS = 1, 2, 3, 4, 5, 6
+P_SNAPSHOT, P_META, P_ECG, P_EVENT, P_VITALS = 1, 2, 3, 5, 6   # 4 free, for the headband's results
 SNAPSHOT_LEN = 127 + 4       # the joints' bytes and the contacts' 32 bits
-META_FIXED = {2: 36, 3: 256, 4: 284, 5: 286, 7: 344, 8: 24}   # 1 and 6 grow with the map
-CHANNELS, IMUS = 280, 161     # the suit's EMG channels at most (15 × 16 + 8 + 4 × 8), and
-                              # its IMU places in meta 6: 64, the gloves' 48, the socks' 48, Míša's
-UNITS = 22                    # units in the map at most: 20 on lines 1-7, Nataša, Míša
+META_FIXED = {2: 36, 3: 256, 4: 284, 5: 278, 7: 336, 8: 24}   # 1 and 6 grow with the map
+CHANNELS, IMUS = 272, 160     # the suit's EMG channels at most (16 × 16 + 2 × 8), and its IMUs
+                              # in meta 6: the modules' 80 places, 8 on the forearms and the calves
+                              # with the extension, the gloves' 48, room to 160
+UNITS = 20                    # units in the map at most, on lines 1-7
 
 SUBSCRIBE_MARK = b"\xC1\xA1"   # C1 first
 RATE_32, RATE_64, RATE_128, RATE_256 = 0, 1, 2, 3
@@ -116,12 +117,6 @@ def ecg(first_sample: int, channels: list[list[int]], decimation: int = 1) -> Pa
     return Packet(P_ECG, decimation, data)
 
 
-def sphere(data: bytes) -> Packet:
-    if len(data) != 112:
-        raise ValueError("a sphere is 112 B")
-    return Packet(P_SPHERE, 0, data)
-
-
 (E_PRESSED, E_RELEASED, E_BMS, E_ELECTRODE, E_START, E_STOP, E_SOUND, E_HALTED,
  E_RUNNING) = range(1, 10)                          # the event's what
 
@@ -147,17 +142,18 @@ def meta(sub: int, data: bytes) -> Packet:
     return Packet(P_META, sub, data)
 
 
-# The place list (bata/SOFTWARE.md, the map), by line; 0 an unknown place.
+# The place list (bata/SOFTWARE.md, the map), by line; 0 an unknown place. 4 and 8 the gloves;
+# 12 and 16 hold no unit, a foot's IMUs riding on its calf's module, as a hand's without the glove
+# on its forearm's.
 PLACES = {
     1: "left shoulder", 2: "left upper arm", 3: "left forearm", 4: "left hand",
     5: "right shoulder", 6: "right upper arm", 7: "right forearm", 8: "right hand",
     9: "left hip", 10: "left thigh", 11: "left calf", 12: "left foot",
     13: "right hip", 14: "right thigh", 15: "right calf", 16: "right foot",
     17: "head", 18: "chest and abdomen", 19: "neck and upper back", 20: "lower back",
-    21: "Nataša", 22: "Míša",
 }
 PLACE_LINES = (range(1, 5), range(5, 9), range(9, 13), range(13, 17), range(17, 18),
-               range(18, 19), range(19, 21), range(21, 23))
+               range(18, 19), range(19, 21))             # line 8 a reserve, no place yet
 
 
 def place_line(place: int) -> int:
@@ -171,27 +167,27 @@ def place_line(place: int) -> int:
 @dataclass
 class MapUnit:
     addr: int
-    kind: int          # 1 EMG, 2 the glove and the sock, 3 Nataša, 4 Míša
+    kind: int          # 1 EMG, 2 the glove
     place: int         # from the place list
     imus: int
     firmware: int
 
 
-def meta_suit(serial: bytes, run: int, start: int, bata_ver: int, p1_ver: int, p2_ver: int,
+def meta_suit(serial: bytes, run: int, start: int, bata_ver: int, mamka_ver: int,
               rate: int, joints: int, contacts: int, ecg_ch: int, units: list[MapUnit], present: int) -> Packet:
-    """Meta 1: the suit, the run and the map, 6 B a unit, up to 22 units."""
+    """Meta 1: the suit, the run and the map, 6 B a unit, up to 20 units."""
     if len(units) > UNITS:
-        raise ValueError("up to 22 units")
-    data = serial.ljust(8, b"\0")[:8] + struct.pack("<IIHHH", run, start, bata_ver, p1_ver, p2_ver)
+        raise ValueError("up to 20 units")
+    data = serial.ljust(8, b"\0")[:8] + struct.pack("<IIHH", run, start, bata_ver, mamka_ver)
     data += bytes([rate, joints, contacts, ecg_ch, len(units)])
     data += b"".join(struct.pack("<BBBBH", u.addr, u.kind, u.place, u.imus, u.firmware) for u in units)
     return meta(1, data + struct.pack("<I", present))
 
 
 def parse_meta_suit(data: bytes) -> tuple[list[MapUnit], int]:
-    n = data[26]
-    units = [MapUnit(*struct.unpack_from("<BBBBH", data, 27 + 6 * i)) for i in range(n)]
-    return units, struct.unpack_from("<I", data, 27 + 6 * n)[0]
+    n = data[24]
+    units = [MapUnit(*struct.unpack_from("<BBBBH", data, 25 + 6 * i)) for i in range(n)]
+    return units, struct.unpack_from("<I", data, 25 + 6 * n)[0]
 
 
 def meta_bones(height_mm: int, mass_01kg: int, lengths_mm: list[int]) -> Packet:
@@ -211,30 +207,29 @@ def meta_joints(sub: int, entries: list[tuple[int, int, int, int]], contacts: li
 
 
 def meta_electrodes(channels: bytes, bias_unit: int, bias_found: int, bias_stat: int) -> Packet:
-    """Meta 5: the EMG units' channels in the map's order, 16 a module of two chips and 8 of one,
-    the glove's and the sock's 8, 280 B, zeros beyond the last; the unit driving the bias as its
+    """Meta 5: the EMG units' channels in the map's order, 16 a module, the glove's 8, 272 B, zeros beyond the last; the unit driving the bias as its
     place in the map; the bias electrodes found (u32); BIAS_STAT now."""
     if len(channels) > CHANNELS:
-        raise ValueError("280 channel bytes at most")
+        raise ValueError("272 channel bytes at most")
     return meta(5, channels.ljust(CHANNELS, b"\0") + struct.pack("<BIB", bias_unit, bias_found, bias_stat))
 
 
-def meta_temperatures(processors: list[int], imus: list[int], boards: tuple[int, int, int],
+def meta_temperatures(processors: list[int], imus: list[int], boards: tuple[int, int],
                       battery: bytes, power: int, fan_rpm: int) -> Packet:
-    """Meta 6: the units' processors (22 × i16), the IMUs as many as meta 1 says (i8), up to 161:
-    the modules' 64 places, the gloves' 48, the socks' 48 and Míša's; Mamka's two and Baťa's CPU
-    (3 × i16), the battery's 23 B, the power's bits (u16) and the fan."""
+    """Meta 6: the units' processors (20 × i16), the IMUs as many as meta 1 says (i8), up to 160:
+    the modules' 80 places and the gloves' 48 fitted at most; Mamka's processor and
+    Baťa's CPU (2 × i16), the battery's 23 B, the power's bits (u16) and the fan."""
     if len(processors) != UNITS or len(imus) > IMUS or len(battery) != 23:
-        raise ValueError("22 processors, up to 161 IMUs, 23 B of the battery")
+        raise ValueError("20 processors, up to 160 IMUs, 23 B of the battery")
     data = struct.pack(f"<{UNITS}h", *processors) + struct.pack(f"<{len(imus)}b", *imus)
-    data += struct.pack("<3h", *boards) + battery + struct.pack("<HH", power, fan_rpm)
+    data += struct.pack("<2h", *boards) + battery + struct.pack("<HH", power, fan_rpm)
     return meta(6, data)
 
 
 def meta_fatigue(groups: bytes, fatigue: bytes) -> Packet:
-    """The muscle group of each of the 280 channels in the map's order, then the fatigue of 1-64."""
+    """The muscle group of each of the 272 channels in the map's order, then the fatigue of 1-64."""
     if len(groups) != CHANNELS or len(fatigue) != 64:
-        raise ValueError("280 groups and 64 fatigue bytes")
+        raise ValueError("272 groups and 64 fatigue bytes")
     return meta(7, groups + fatigue)
 
 
@@ -263,13 +258,9 @@ def unpack_subscribe(b: bytes) -> tuple[int, int, int]:
 
 def answer_subscribe(b: bytes, largest: dict[int, int]) -> bytes:
     """Baťa's answer: the class raised to hold the largest packet of the types asked for, given as
-    {type: its largest packet's size with the header}, and the snapshot and the sphere together,
-    each on the 8 B grid, when both are asked (Porjadok: beside a snapshot the sphere wants 512)."""
+    {type: its largest packet's size with the header}."""
     types, rate, cls = unpack_subscribe(b)
     need = max((size for t, size in largest.items() if types >> t & 1), default=0)
-    if types >> P_SNAPSHOT & 1 and types >> P_SPHERE & 1:
-        both = sum(-(-largest.get(t, 0) // 8) * 8 for t in (P_SNAPSHOT, P_SPHERE))
-        need = max(need, both)
     while need > data_len(cls):
         cls += 1
         if cls not in CLASS_LEN:

@@ -24,11 +24,16 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   ~6.6 W, is short of the Hailo-10H's 8.25 W at its most (Hailo's datasheet Rev. 1.0, 3.1); the
   LMR60440 gives 4 A in a package of 2.5 × 2 mm at the same ~2 MHz, sleeps at 0.65 µA and needs no
   divider in its fixed-3.3 V variant (SNAS877).
+- **The LMR60440,** 4 A of fixed 3.3 V in 2.5 × 2 mm, until Nov 2026: its low-side limit,
+  3.4–5.5 A (SNAS877, 6.5), is short of the 7 A an M.2 card may take for 100 µs (PCI-SIG's M.2
+  rev 4.0, as Axelera's datasheet gives it), and in its limit for that long the card's 3.3 V
+  would sag. The LM62460 gives 6 A on the footprint of the 8 A and the 10 A, Mamka's 4 V on the
+  same cell (the owner).
 - **The LMR33640,** also 4 A: 400 kHz or 1 MHz only, an HSOIC-8 of 5 × 4 mm and 5 µA asleep
   (SNVSB99C), all worse for Terem than the LMR60440.
 - **Feeding the slots' 3.3 V from outside.** A second regulator on the same 3.3 V would fight the
-  board's: a synchronous buck held above its setpoint sinks current (the LMR60440's negative
-  limit is −1.0 to −2.2 A in FPWM, SNAS877 6.5). The edges' 3.3 V pins are left open instead.
+  board's: a synchronous buck held above its setpoint sinks current (the LM62460's negative
+  limit is −2.4 to −4.9 A, SNVSBZ4A). The edges' 3.3 V pins are left open instead.
 - **Two sources OR-ed through ideal diodes,** the slot's 3.3 V and Terem's, so that a module would
   run from the slot without Terem. An LM66100 is made for 1.5 A at most (SLVSEZ8A), short of the
   module's ~2.5 A; a controller with an external FET would do it, two of them, for a fallback that

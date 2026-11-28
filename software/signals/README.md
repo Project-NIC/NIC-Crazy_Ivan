@@ -25,7 +25,7 @@ python3 -m unittest discover -s tests -t .
   block LMS once a step (16 samples) against one oscillator, the notch ~0.5 Hz wide. The
   oscillator follows the mains from the turning of the fundamental's weights, within ±0.2 Hz,
   and only while half the channels or more hear the mains ten times over the noise their
-  estimate carries: the mains comes in on every lead, the heart mostly on the trunk's. On 280
+  estimate carries: the mains comes in on every lead, the heart mostly on the trunk's. On 272
   channels with a mains of 5–30 µV at 50.3 Hz (tried with the range opened) it found 50.30 Hz and
   left 0.08 µV, the EMG's power kept to 99 %.
 - **Two variants of the model's input,** both made here and trained side by side (the owner, 11
@@ -54,5 +54,5 @@ python3 -m unittest discover -s tests -t .
   across the bone's axis and a twist about it from a rest; each into a byte by its range. Not
   yet: the joint list (which two IMUs a joint), to be written with Baťa's map, and the joints'
   own constraints on the turn about the vertical, for the recordings.
-- **Speed:** the whole suit's 280 channels, 12 s of the simulator, in ~0.6 s with the reading of
-  the files, the chain alone ~0.25 s; the 108 IMUs' 6 s ~1 s with their files; one core.
+- **Speed:** the whole suit's 272 channels, 12 s of the simulator, in ~0.6 s with the reading of
+  the files, the chain alone ~0.25 s; the 100 IMUs' 6 s ~1 s with their files; one core.

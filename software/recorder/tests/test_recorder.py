@@ -18,15 +18,13 @@ def table_of(suit: Suit) -> list[Unit]:
 
 
 def run(suit: Suit, seconds: int, path: str, **kw) -> tuple[Recorder, dict, list]:
-    """The suit for whole seconds into a recording, and the transfers it sent."""
+    """The suit for whole seconds into a recording, and the datagrams it sent."""
     rec = Recorder(table_of(suit), path, start=START, **kw)
     sent = []
     for _ in range(seconds * stp.ADS_SPS):
-        t1, share = suit.cycle()
-        t2 = stp.join(*share)
-        sent.append((t1, t2))
-        rec.feed(1, t1)
-        rec.feed(2, t2)
+        suit.cycle()
+        sent.append(suit.datagrams[-1])
+        rec.feed(sent[-1])
     return rec, rec.close(), sent
 
 
@@ -72,19 +70,19 @@ class TestBDF(unittest.TestCase):
 
 class TestRecorder(unittest.TestCase):
     def test_samples_as_the_frames_carried_them(self):
-        suit = Suit.standard(2, line8=False, gloves=False, socks=False)
+        suit = Suit.standard(2, gloves=False, feet=False)
         with tempfile.TemporaryDirectory() as d:
             rec, stats, sent = run(suit, 2, os.path.join(d, "r.bdf"))
             self.assertEqual(stats["seconds"], 2)
             self.assertEqual((stats["gaps"], stats["lost cycles"]), (0, 0))
             r = bdf.read(os.path.join(d, "r.bdf"))
-        unit = suit.of(1)[0]
-        sizes = [u.place for u in suit.placed(1)]
+        unit = suit.units[0]
+        sizes = [u.place for u in suit.units]
         truth = [[] for _ in range(16)]
         steps = stp.StepAssembler(unit.imus, stp.MODULE_IMU)
         got_steps = []
-        for c, (t1, _) in enumerate(sent):
-            data, _ = stp.parse_cycle(t1, sizes)
+        for c, d in enumerate(sent):
+            data, _ = stp.parse_cycle(stp.parse_datagram(d)[2], sizes)
             _, _, channels, imu = stp.parse_data(data[0])
             for k, v in enumerate(channels):
                 truth[k].append(v)
@@ -104,7 +102,7 @@ class TestRecorder(unittest.TestCase):
         self.assertEqual(az, [stp.struct.unpack("<3h3h", s)[5] for s in first_imu])
 
     def test_gaps_held_and_marked(self):
-        suit = Suit.standard(2, line8=False, gloves=False, socks=False, bad_frame_rate=0.01)
+        suit = Suit.standard(2, gloves=False, feet=False, bad_frame_rate=0.01)
         with tempfile.TemporaryDirectory() as d:
             rec, stats, _ = run(suit, 2, os.path.join(d, "r.bdf"), imus=False)
             r = bdf.read(os.path.join(d, "r.bdf"))
@@ -129,12 +127,12 @@ class TestRecorder(unittest.TestCase):
         self.assertTrue(len(a.signals) <= MAX_SIGNALS and len(b.signals) <= MAX_SIGNALS)
         emg = [s for s in a.signals + b.signals if s.label.startswith("EMG")]
         imu = [s for s in a.signals + b.signals if not s.label.startswith("EMG")]
-        self.assertEqual(len(emg), 15 * 16 + 8 + 4 * 8)                # 280 channels
-        self.assertEqual(len(imu), 6 * (44 + 2 * 24 + 2 * 8))          # 108 IMUs
+        self.assertEqual(len(emg), 16 * 16 + 2 * 8)                    # 272 channels
+        self.assertEqual(len(imu), 6 * (44 + 8 + 2 * 24))              # 100 IMUs
 
     def test_units_asked_for(self):
-        suit = Suit.standard(4, line8=False, gloves=False, socks=False)
-        number = suit.of(1)[1].number
+        suit = Suit.standard(4, gloves=False, feet=False)
+        number = suit.units[1].number
         with tempfile.TemporaryDirectory() as d:
             run(suit, 1, os.path.join(d, "r.bdf"), units=[number], imus=False)
             r = bdf.read(os.path.join(d, "r.bdf"))
@@ -143,7 +141,7 @@ class TestRecorder(unittest.TestCase):
     @unittest.skipUnless(__import__("importlib").util.find_spec("pyedflib"), "pyedflib absent")
     def test_read_by_edflib(self):
         import pyedflib
-        suit = Suit.standard(2, line8=False, gloves=False, socks=False, bad_frame_rate=0.01)
+        suit = Suit.standard(2, gloves=False, feet=False, bad_frame_rate=0.01)
         with tempfile.TemporaryDirectory() as d:
             _, stats, _ = run(suit, 2, os.path.join(d, "r.bdf"))
             f = pyedflib.EdfReader(os.path.join(d, "r.bdf"))

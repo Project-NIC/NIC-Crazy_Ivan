@@ -2,7 +2,7 @@
 
 # Nataša: why not
 
-**The graveyard:** what was considered for the headband unit and why it is not used.
+**The graveyard:** what was considered for the headband and why it is not used.
 
 ↑ [Nataša](README.md) · [NIC-Crazy_Ivan](../README.md)
 
@@ -13,39 +13,58 @@
 Each entry says what it was and why it went, so that nobody digs it up without knowing. Where a
 thing waits in reserve, it says so.
 
-- **I2S extenders** between Baťa and the headband. Overpriced; the sound rides in line 8's
-  frames, Mamka's SAI on one end and the STM32H523's SPI in I2S mode on the other, both on the
-  suit's clock.
-- **Analog microphones and an ADC.** Digital MEMS microphones with the converter inside go
-  straight into the I2S, two on one data wire.
-- **A DAC with registers** over I2C or SPI. The TAD5142 and the TPA6132A2 are set by their pins,
-  so nothing has to be written and nothing can be left unwritten after a reset.
-- **Output capacitors on the headphones.** The TPA6132A2's DirectPath outputs are centred on
-  ground from its own charge pump; the jack's sleeve goes straight to ground.
+- **Nataša on line 8 with an STM32H562** (until Nov 2026): the sound in packets of 198 B a
+  millisecond, her buttons in her frame of data, the motors as her chip 0x03, all through Mamka.
+  The headband's cameras want a picture, far more than line 8's slot of 256 B a cycle carries; on
+  a Rockchip module with Linux she talks to Baťa over USB, the sound with it (the owner).
+- **Míša, a unit of his own on the forehead** (until Nov 2026): a 60 GHz radar, an ultrasonic
+  sensor and an IMU on an STM32 of his own on a tap of line 8, a sphere of distances round the head
+  in every frame. A unit and a line for one sensor's work; a narrow beam needs an antenna of
+  ~25 mm for 10° at 60 GHz, and a radar of zones and angles was big, hungry and dear (the owner).
+  His IMU and his eyes went into Nataša, and the radar came back in her as four
+  small modules with their antennas in the package.
+- **The Luckfox Core1106** as the module: a Cortex-A7 and an NPU of 1 TOPS, one USB 2.0. The
+  Tiny1126B has four A53, 3 TOPS, a USB 3.0 and its pins made ready for Wi-Fi and Bluetooth.
+- **GNSS in the headband,** with its antenna: a draw and a part on the head for what the phone
+  already has. The phone keeps the navigation and its maps, and she is its headset; a fix in a
+  street is metres off anyway, which no navigation for the blind trusts at a crossing.
+- **An app of our own in the phone.** The phone's navigation and assistant answer her as any
+  headset; her settings are a web page, her service SSH.
+- **A chip of Bluetooth LE alone,** Nordic's nRF or Espressif's ESP32-H2, and **Zigbee:** a
+  headset needs the classic Bluetooth. One module, the 1YN, is the headset and the internet.
+- **The TI IWRL6432** radar: scarce in stock, its firmware fixed, no SYNC_IN, its pinout under NDA.
+- **The other radars looked at:** Acconeer's A121 on the XM125, narrower; Ai-Thinker's Rd-60 and
+  Rd-61, a UART and ~8 m; Socionext's SC1240AR3, no distributor; NJR4652, a GPIO only; Calterah's
+  Rhine-Mini, ~0.8 W; KaiKuTek's K60168, made for gestures.
+- **Cameras of 4K or 5–6 Mpx.** Small sensors of that size have a rolling shutter, which skews
+  while the head bobs, and small pixels, weak at night; the detector takes 320–640 px anyway.
+- **Four cameras round the head, like a fly's eyes.** The ISP takes two at most; cameras need
+  light, give no speed straight and film everyone round, and the radars already watch the sides
+  and behind, in the dark and fog too. A thought, kept.
+- **A light under each camera.** Rain and snow right before a lens light up; one star sits between
+  them.
+- **A white light of 1–2 W,** a wide mobility light for the night-blind (retinitis pigmentosa;
+  PubMed 16320143): it wants an aluminium arc for its heat and a bigger cell. Waits as a thought,
+  for a version of its own; the white of ~0.5 W is fitted.
+- **The jack, the DAC and the amplifier** for wired headphones, a TAD5142 and a TPA6132A2 on
+  request (until Nov 2026). The speakers at the ears take their place, Bluetooth headphones beside
+  them.
+- **The nPM1300** as the charger: it takes 5.5 V at most on its input; the BQ25895 takes 3.9–14 V.
+- **I2S extenders** between Baťa and the headband. Overpriced; the sound rides on the USB.
+- **A DAC with registers** over I2C or SPI, when she had one: the TAD5142 and the TPA6132A2 were
+  set by their pins, so nothing had to be written after a reset; the MAX98357A is set by its pins
+  the same way.
 - **Three-colour LEDs at eye level,** which Nataša started with. Vibration does their job better:
   it needs no looking, and it works for the deaf and the blind alike.
 - **A linear actuator (LRA)** instead of the coin motors. It starts faster and fits the same
   board, LRA/ERM high and the driver finds its resonance itself; it waits in reserve.
-- **Bluetooth as the only headphones.** It adds 150–220 ms through SBC; the wired jack stays,
-  and Bluetooth is for whoever wants it, paired with Baťa.
-- **Míša plugged into Nataša** (to 24 Oct 2026): one socket, a UART, his frames passed on in his
-  slot by her. With Bluetooth headphones there is no Nataša, and Míša must still have somewhere
-  to plug in (the owner): he has a tap of his own on line 8, with his drivers and his slot.
-- **Four motors at once.** Two keep the current at ~0.2 A; four starting together with the rest
-  of Nataša would come close to line 8's 1 A converter.
-- **A POSCAP at the input,** the 6TPE100M, 100 µF where the cable arrives (to 31 Oct 2026). A
-  22 µF ceramic behind 0.5 Ω damps a plug into a live line as well, ≤ 4.52 V against the
-  TPS7A2033's 6.5 V, leaves line 8's converter ~26 µF to charge at start instead of ~110, and is
-  a JLCPCB Basic part; the motors' polymer behind their choke stays.
-- **The 6TPE470MAZU behind the motors' choke** (to 7 Nov 2026): 470 µF, 35 mΩ, 1.4 mm, not
-  stocked at JLCPCB; the 6TPE330MAP of the same series and footprint took its place, the filter's
-  corner ~5.8 kHz for ~5, the same ~19 dB at the drivers' 20 kHz.
-- **The STM32H523RE** (to 7 Nov 2026), the modules' family in LQFP64: none stocked at JLCPCB. The
-  STM32H562RGT6 has the same pinout name for name and the same AFs on every pin she uses, 1 MB of
-  flash, and is Mamka's family; it took the place.
+- **Bluetooth as the only sound with the suit.** It adds 150–220 ms through SBC; her speakers
+  stay, and headphones are for whoever wants them, paired with Baťa.
+- **Four motors started at once.** Their starting currents add up on the cell's rail; they start
+  50 ms apart.
 - **The microphone and the buttons on leads of their own** (to 7 Nov 2026), a microphone's small
   board and a cable of four lines and ground to each side. Both sit behind the same ear, so one
   board carries them, on one lead of nine ways (the owner).
-- **The jack, the DAC and the amplifier on every Nataša** (to 7 Nov 2026). Bluetooth headphones
-  paired with Baťa serve most, and they have one microphone where the headband has two; the
-  wired output is fitted on request (the owner).
+- **A dot projector** beside the cameras. The sun washes it out outdoors, and two cameras are a
+  stereo pair on their own; two projectors' dots would not spoil each other, only coded light and
+  time-of-flight cameras do.

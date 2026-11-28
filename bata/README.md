@@ -11,14 +11,13 @@ NPU alone. He reads the suit's data from Mamka, runs the model and gives the out
 
 ---
 
-*Baťa* is Russian for dad, and in slang for the boss. [Mamka](../mamka/README.md) runs
-the suit; Baťa does the thinking, or rather his clever daughter Umnica does, or in the small
-fitting his own NPU. When a second computer is wanted beside him, that is Borovičok, the old
-mushroom man.
+[Mamka](../mamka/README.md) runs the suit; Baťa does the thinking, or rather Umnica, the Hailo,
+does, or in the small fitting his own NPU. When a second computer is wanted beside him, that is
+Borovičok.
 
 | | what | which computer |
 |---|---|---|
-| **A: Baťa** | the suit computer, with Mamka on his header | a Radxa ROCK 5T |
+| **A: Baťa** | the suit computer, with Mamka on his Ethernet and the headband on his USB | a Radxa ROCK 5T |
 | **B: Borovičok** | a full computer beside him, if wanted | a ROCK 5T with an NVMe SSD, over Ethernet |
 | **Ďaďa Sem** | the cameras, into Baťa | two USB cameras |
 

@@ -15,9 +15,8 @@ everything sits on the body is under [Bogatyr](../bogatyr/README.md).
 
 Where each electrode sits on the body, muscle by muscle, is under
 [Bogatyr](../bogatyr/CONSTRUCTION.md); here is what the electrodes and their strips are made of and
-how they ride the body. A module of the body or the head has its 32 electrodes and a bias
-electrode, 33; the neck's 16 and a bias, 17; 512 on a suit of 16, 580 with the gloves' and the
-socks' 17 each (see [Right-leg drive](HARDWARE.md#right-leg-drive)).
+how they ride the body. Every module has its 32 electrodes and a bias electrode, 33; 528 on a
+suit of 16, 562 with the gloves' 17 each (see [Right-leg drive](HARDWARE.md#right-leg-drive)).
 
 - **The head and the neck are joined like a turtleneck,** one piece of the suit on three plugs
   (see [Babuška](../babuska/CONSTRUCTION.md#the-backpack)): the headband above, the neck's unit
@@ -107,9 +106,9 @@ slow EEG). So no DC lead-off current runs through the studs (see
   datasheet's other way, not ours (SBAS459K, 10.1.2), so the mean of a raw channel is the
   offset, and a few minutes recorded on Baťa show its drift.
 
-**The price** of the electrodes, as listed in October 2026, for 580 of them:
+**The price** of the electrodes, as listed in October 2026, for ~560 of them:
 
-| electrode | apiece | for 580 | where listed |
+| electrode | apiece | for ~560 | where listed |
 |---|---|---|---|
 | 316L discs, ASTM F138, 6 and 8 mm, with their posts | $0.99 a disc, $0.39 from 100; a post about the same | ~$600 | Painful Pleasures (US) |
 | titanium discs, ASTM F136, mostly 2–5 mm | $10–14 at retail; $1–2 at Alibaba from 10 pieces | for samples | Pierced Owl, Urban Body Jewelry; Right Grand |
@@ -235,7 +234,7 @@ wash would wear them out sooner than wearing the suit does.
   curing (general knowledge; Dow's list not read).
 - The cable bundles lie in the straps along the main axes of bending. That has to be drawn,
   tried and sewn as a prototype.
-- **The harness, Kaščej (Venom), is cut from an overall.** A whole close-fitting overall, gloves
+- **The harness, Kaščej, is cut from an overall.** A whole close-fitting overall, gloves
   included, is sewn, the bands' places are marked on the wearer, and the rest is cut away: the bands
   stay, joined by strips of fabric. The strips hold the bands to one another, so a band shifts and
   turns less than one on its own, the shift the pairs must bear. Nothing is left over the groin or
@@ -247,7 +246,7 @@ wash would wear them out sooner than wearing the suit does.
   trousers, so that the toilet asks no undressing whole, the closure a zip or hook-and-loop chosen
   with the harness's construction (a proposal, 5–6 Nov 2026); a full putting-on and taking-off
   timed on the first suit.
-- **Over it goes Strejda Al** (after South Park's Big Gay Al and his tight outfits), a tight
+- **Over it goes Strejda Al,** a tight
   compression overall, one of the clothes: it presses the bands to the body, keeps the
   electrodes' pressure and moisture, and goes into the washing machine with the rest.
 - **Tightening straps** in the harness where the electrodes want more pressure, dry contacts above
@@ -295,18 +294,14 @@ its IMUs are laid out under [Bogatyr](../bogatyr/CONSTRUCTION.md#the-gloves).
   only for a repair, as a module does. The glove is cut with the sleeve, one piece of the harness
   (see [Harness and washing](#harness-and-washing)).
 
-## The sock
+## The foot
 
-Nosok, the glove's unit on the foot (see [hardware](HARDWARE.md#the-sock)), is made as the glove is:
-a sock of two layers with a hook-and-loop closure at the ankle, the inner one carrying the foot's
-strip of sixteen electrodes and two IMU strips, a zone of four each, the outer one over it; the
-strips run along the foot's sides and over the instep, never under the sole, which is stood on. The
-board sits on the outer side of the calf a hand above the lateral malleolus in its enclosure, as a
-module sits, clear of the calf's lower IMU on the tibia's inner face, where the calf's module's
-strip crosses too, and the foot's strips come up to it across the ankle behind the lateral
-malleolus, in meanders, as the line's cable crosses the wrist. Where its electrodes and its IMUs sit
-is under [Bogatyr](../bogatyr/CONSTRUCTION.md#the-socks); it is drawn after the hand's layout is
-settled, since each version is a circuit made and thrown away.
+The foot has no unit and no electrodes: its four IMUs ride on a sock of two layers with a
+hook-and-loop closure at the ankle, two IMU strips on the inner one, the outer one over them; the
+strips run along the foot's sides and over the instep, never under the sole, which is stood on,
+and come up across the ankle behind the lateral malleolus, in meanders, as the line's cable crosses
+the wrist, to the calf's module and its extension (see [hardware](HARDWARE.md#the-extension)).
+Where the IMUs sit is under [Bogatyr](../bogatyr/CONSTRUCTION.md#the-feet).
 
 ## Open questions
 
@@ -327,8 +322,7 @@ settled, since each version is a circuit made and thrown away.
   [hardware](HARDWARE.md#the-strips-ground-layer)),
 - the units potted in the gel: rinsed with the harness again and again, and a potted module in
   the washing test beside the materials; a repair, the gel dug out and patched,
-- the sock: its strips on the foot, gripping the floor and washing; the foot's strip across the
-  ankle,
+- the foot: its IMU strips on the foot, gripping the floor and washing, and across the ankle,
 - the stud on the strip: the disc spring, the sealant, washed again and again; the contact
   through it and the offset, against a stud on a wire,
 - the ring around the electrode: its dissipative material and shape, and the contact it gives,

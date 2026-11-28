@@ -1,8 +1,8 @@
-"""Mamka's transfers in, cycle by cycle, into BDF+: every EMG channel at the chips' rate as the
+"""Mamka's datagrams in, cycle by cycle, into BDF+: every EMG channel at the chips' rate as the
 chips gave it, every IMU's step at 120 Hz, the gaps and Mamka's events as annotations.
 
-A cycle goes on once both processors' places of it are in, put together by the frames' number,
-as Baťa does it live (`suitsim.Bata`). A frame that did not come is a gap: its samples hold the
+A cycle goes on in the order of the header's full number, as Baťa's reader hands it on
+(`suitsim.Bata`); a cycle sent again comes in its place, one already past is dropped. A frame that did not come is a gap: its samples hold the
 unit's last ones, as Baťa holds them before any filter (porjadok/SOFTWARE.md), and the gap is
 written as an annotation, so nobody takes the held samples for the body's.
 """
@@ -26,29 +26,29 @@ MAX_SIGNALS = 639        # a file's signals and the annotations' one: EDFlib's l
 ANNOTATION_BYTES = 3072  # a record's room for its annotations, ~100 gaps or events a second
 
 
-def read_transfers(table: list[Unit], spi1: str, spi2: str) -> Iterator[tuple[int, bytes]]:
-    """The simulator's files, one cycle after another: processor 1's transfer from `spi1`, then
-    processor 2's from `spi2`, her two SPIs' shares one after the other and joined here."""
-    sizes = {p: sum(u.place for u in table if u.processor == p) + stp.EXTRA * stp.PLACE
-             for p in (1, 2)}
-    share = len(stp.stripe(bytes(sizes[2]))[0])
-    with open(spi1, "rb") as f1, open(spi2, "rb") as f2:
+def read_datagrams(path: str) -> Iterator[bytes]:
+    """The simulator's `ethernet.bin`: Mamka's datagrams one after another, each its header's
+    length."""
+    with open(path, "rb") as f:
         while True:
-            t1, t2 = f1.read(sizes[1]), f2.read(2 * share)
-            if len(t1) < sizes[1] or len(t2) < 2 * share:
+            head = f.read(stp.HEADER_LEN)
+            if len(head) < stp.HEADER_LEN:
                 return
-            yield 1, t1
-            yield 2, stp.join(t2[:share], t2[share:])
+            n = stp.struct.unpack_from("<H", head, 6)[0]
+            rest = f.read(n)
+            if len(rest) < n:
+                return
+            yield head + rest
 
 
 class Recorder:
     """What is recorded: the units asked for (all the sensing ones if none), their EMG and, if
     asked, their IMUs' steps, in as many files as the signals need, whole units in each.
-    `feed` takes a processor's transfer; `close` ends the files."""
+    `feed` takes one of Mamka's datagrams; `close` ends the files."""
 
     def __init__(self, table: list[Unit], path: str, start: dt.datetime | None = None,
                  units: Iterable[int] = (), imus: bool = True, rate: int = stp.ADS_SPS) -> None:
-        self.placed = {p: [u for u in table if u.processor == p and u.place] for p in (1, 2)}
+        self.table = list(table)
         wanted = set(units)
         self.units = [u for u in table if u.channels and (not wanted or u.number in wanted)]
         self.imus = imus
@@ -68,8 +68,6 @@ class Recorder:
         if group:
             self.files.append(self._writer(path, start, group))
         self.writer_of = {u.number: w for w, us in self.files for u in us}
-        self.expect = {1: 0, 2: 0}
-        self.waiting: dict[int, dict[int, list]] = {}
         self.first: int | None = None              # the first cycle recorded, a step's start
         self.emg = {u.number: [] for u in self.units}           # a row of channels a cycle
         self.held = {u.number: [0] * u.channels for u in self.units}
@@ -106,38 +104,31 @@ class Recorder:
 
     # --- in ----------------------------------------------------------------------------------
 
-    def feed(self, proc: int, stream: bytes) -> None:
-        data, extra = stp.parse_cycle(stream, [u.place for u in self.placed[proc]])
-        cycle = self.expect[proc]
-        numbers = {stp.widen(cycle, f[2] | f[3] << 8) for f in data if f is not None}
-        if numbers:
-            cycle = min(numbers)
-        self.expect[proc] = cycle + 1
-        if self.placed[proc]:
-            self.waiting.setdefault(cycle, {})[proc] = data
+    def feed(self, datagram: bytes) -> None:
+        kind, cycle, payload = stp.parse_datagram(datagram)
+        if kind == stp.D_FRAMES:
+            return                                  # the service mode's frames: nothing to record
+        if self.first is not None and cycle < self.first + self.cycles:
+            return                                  # a cycle already written or given up
+        data, extra = stp.parse_cycle(payload, [u.place for u in self.table])
         for f in extra:
             self._extra(cycle, f)
-        for c in sorted(self.waiting):
-            got = self.waiting[c]
-            if not all(p in got or not self.placed[p] for p in (1, 2)):
-                break
-            del self.waiting[c]
-            self._cycle(c, got)
+        self._cycle(cycle, data)
 
     def _extra(self, cycle: int, frame: bytes) -> None:
-        """Mamka's events from the four places, as annotations; the rest is not recorded."""
+        """Mamka's events from the eight places, as annotations; the rest is not recorded."""
         f = stp.Frame.unpack(frame)
         if f.kind != stp.K_READ | stp.ANSWER:
             return
         r = stp.Registers.unpack(frame)
-        if r.unit == stp.P2 and r.chip == stp.CHIP_UNIT and r.reg == stp.REG_EVENTS:
+        if r.unit == stp.MAMKA and r.chip == stp.CHIP_UNIT and r.reg == stp.REG_EVENTS:
             self.events += 1
             if self.first is not None:
                 for w, _ in self.files:
                     w.annotate((cycle - self.first) / self.rate,
                                f"Mamka event {r.values[0]} {r.values[1]}")
 
-    def _cycle(self, c: int, got: dict) -> None:
+    def _cycle(self, c: int, data: list) -> None:
         if self.first is None:
             if c % stp.STEP:
                 return                              # a recording starts at a step's start
@@ -145,11 +136,8 @@ class Recorder:
         elif c != self.first + self.cycles:
             for _ in range(c - (self.first + self.cycles)):       # cycles that never came
                 self.lost += 1
-                self._cycle(self.first + self.cycles, {})
-        frames = {}
-        for proc, data in got.items():
-            for u, f in zip(self.placed[proc], data):
-                frames[u.number] = f
+                self._cycle(self.first + self.cycles, [None] * len(self.table))
+        frames = {u.number: f for u, f in zip(self.table, data)}
         for u in self.units:
             f = frames.get(u.number)
             if f is None:

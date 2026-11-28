@@ -2,7 +2,8 @@
 
 # Nataša
 
-**The unit in the headband:** headphones, two microphones, vibration and buttons.
+**The headband:** four radars, two cameras, two microphones, two speakers, vibration, a light and
+buttons on one board; the phone's headset on her own, Baťa's over USB with the suit.
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 
@@ -12,29 +13,66 @@
 
 ## What it does
 
-Nataša sits on the head as part of the headband. Her processor is Mamka's family (see
-[Porjadok](../porjadok/README.md)), the **STM32H562RG** in LQFP64, 10 × 10 mm, with 49 I/Os, 1 MB of
-flash and 640 KB of RAM (DS14258, table 2). The 64-pin part lays out more easily around the sound,
-the motors and the buttons, and leaves pins to spare. Everything runs over wires:
+Nataša is the headband, a unit of her own on a **Rockchip module** with Linux. She watches where
+a white cane does not reach: **an obstacle at the head's height, and what comes fast and quietly,
+from behind and the sides too.** Otherwise she keeps quiet and leaves the ears free. She adds to
+the cane and the guide dog and replaces neither.
 
-- **two microphones:** they send what they hear to Baťa, for
-  [Soňa](../sona/README.md) and [Taťána](../tatana/README.md), each on the ear's board with its
-  four buttons, one lead to a side,
-- **vibration:** four motors in the headband, for [Soňa](../sona/README.md),
-  [Míša](../misa/README.md) and [Nikita](../nikita/README.md),
-- **buttons:** eight, four behind each ear, for what is quicker by hand than by voice,
-- **headphones:** Bluetooth ones paired with Baťa as a rule; a 3.5 mm jack for wired ones is
-  fitted on request, its DAC and amplifier with it,
-- **Míša** beside her: [Míša](../misa/README.md), the radar unit on the forehead, is a unit of
-  his own on line 8, with his own tap.
+**On her own** she is the phone's Bluetooth headset: the phone's navigation speaks through her,
+its assistant answers her button, its internet is hers; no app in the phone. **With the suit** she
+talks to [Baťa](../bata/README.md) over USB, not on the suit's lines. Her functions are her cubs
+(below). One board, made in versions by what is fitted, one
+firmware, the settings deciding what runs:
 
-**The sound goes to Bluetooth headphones,** paired with Baťa, who sends it there himself (see
-[Bluetooth headphones](SOFTWARE.md#bluetooth-headphones)). **Nataša is optional:** without her
-the headphones' own microphone and buttons stand in; Míša keeps his own place on line 8 either way.
+| version | fitted | how she tells |
+|---|---|---|
+| for the deaf | the radars, two microphones, the motors | by vibration; the radars hear what comes from behind for them |
+| for the blind | the radars, two cameras, the light, two speakers, the motors | by vibration and voice |
+| for the deafblind | the radars, the cameras, the light, the microphones, the motors | by vibration alone |
+| with the suit | all of it | as the wearer sets |
+
+- **four radars** at 60 GHz round the head: what is near and how fast it comes, in the dark, in
+  fog and snow too,
+- **two cameras** at the front: what lies ahead and what it is, a door, a step, a line's number,
+- **a star on the forehead:** an infrared light for the cameras at night, a white one to see by,
+- **two microphones,** one behind each ear, for the phone, [Soňa](../sona/README.md) and
+  [Taťána](../tatana/README.md),
+- **two speakers** at the ears, open, the ears left free,
+- **vibration:** four motors, for the warnings, Soňa and [Nikita](../nikita/README.md),
+- **buttons** behind the ears: two for every day, the rest for whoever wants them,
+- **Bluetooth and Wi-Fi** in one module, and **her own cell,** charged from the USB-C.
+
+**Why so.** Aids for the blind are left in a drawer in 30–50 % of cases, for being seen, slow,
+talking too much, hard to learn and dear (*Wearable Travel Aids for Blind and Partially Sighted
+People*, PMC9324285; T&F 10.1080/10400435.2019.1682084). Over 40 % of the blind are hurt or fall
+at the head's height every few months whatever aid they use (GuideTouch, arXiv 2601.13813). Over
+a third of the blind and partially sighted asked had a collision or a near one with an electric
+car (Monash University's MUARC). Blind users take a vibration for a quick warning, a voice for
+detail (KIT, ICCHP 2014; arXiv 2606.00025). Hence a quiet ring, radars for the head's height and
+for what comes quietly, vibration to warn and a voice to tell.
+
+## Her cubs and the two levels
+
+**Her cubs** are her functions, each of which once had a board of its own and now shares hers:
+
+| cub | what he or she does | level 1 (the small family), on Nataša | level 2 (the big family), the suit adds |
+|---|---|---|---|
+| [Míša](../misa/README.md) | watches: the head's height, what comes quietly from behind and the sides | the radars and the cameras | his objects go to Baťa too |
+| [Soňa](../sona/README.md) | listens, for the deaf: a siren, a bell, a horn, a cry, and from which side | YAMNet on her cores | — |
+| [Nikita](../nikita/README.md) | the music's beat on the motors | the room's music or the phone's | Baťa's music too |
+| [Taťána](../tatana/README.md) | reads and writes | books, a text the cameras see, dictation through the phone | dictation into a computer as a keyboard |
+
+**Two levels:** level 1 (the small family) is the headband, Nataša and her cubs, with the phone or
+without it; level 2 (the big family) is the suit, Baťa with the EMG, the motion and
+[Pomoščnik](../pomoscnik/README.md) with the glasses. A wearer in the suit may keep level 1 alone.
+
+**When Baťa falls silent** on her USB, she tells the wearer "unit disconnected" by herself (the
+owner: "jednotka odpojena"). Ďaďa Sem's cameras stay Baťa's (see
+[Baťa](../bata/HARDWARE.md#ďaďa-sem)).
 
 | file | what is in it |
 |---|---|
-| [HARDWARE.md](HARDWARE.md) | line 8, the processor's pins, the ear's boards, the microphones, the headphones' jack (fitted on request), the buttons, the motors, Míša beside her, the power |
-| [SOFTWARE.md](SOFTWARE.md) | the sound across the suit, line 8, her frames, Bluetooth headphones, the buttons' bits and their assignment, the vibration commands, Míša beside her, the clocks, the DMA and the interrupts |
+| [HARDWARE.md](HARDWARE.md) | the module, the radars, the cameras, the light, Bluetooth and Wi-Fi, the microphones, the speakers, the buttons, the motors, the IMU, the USB and the power |
+| [SOFTWARE.md](SOFTWARE.md) | what she does, the radars' and the cameras' work, the light, the head's tilt, the phone, the voice, the USB to Baťa, the buttons and the vibration |
 | [CONSTRUCTION.md](CONSTRUCTION.md) | where things sit on the head |
 | [WHY.md](WHY.md) | what is not used, and why |

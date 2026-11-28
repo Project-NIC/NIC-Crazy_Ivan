@@ -20,14 +20,14 @@ to hold now is only the interfaces: what the model takes, what goes out, and in 
 
 ## The EMG channel
 
-280 channels at 1,920 SPS, 24 bits, 39.74 nV a step at a gain of 12 on every ADS1298 (±333 mV
+272 channels at 1,920 SPS, 24 bits, 39.74 nV a step at a gain of 12 on every ADS1298 (±333 mV
 over 24 bits).
 
-- **A lost frame,** its place on the SPI zeros and its kind 0: the unit's last sample is held
-  before any filter, a flat step rather than a jump of the electrodes' offset, tens of mV, into
-  the 10 Hz high-pass, which would ring ~50–100 ms; past ~2 samples running the unit's envelopes
-  are marked absent, and the IMU step its frame carried (the frame's number mod 16) absent, so
-  the model takes nothing made up (see [Porjadok](../porjadok/SOFTWARE.md#errors)).
+- **A lost frame,** its place in Mamka's datagram zeros and its kind 0: the unit's last sample is
+  held before any filter, a flat step rather than a jump of the electrodes' offset, tens of mV, into
+  the 10 Hz high-pass, which would ring ~50–100 ms; past ~2 samples running the unit's envelopes are
+  marked absent, and the IMU step its frame carried (the frame's number mod 16) absent, so the model
+  takes nothing made up (see [Porjadok](../porjadok/SOFTWARE.md#errors)).
 - **The band:** a high-pass at ~10 Hz takes the electrodes' drift and most of the movement
   artefact; the upper edge is the chips' own, ~503 Hz at 1,920 SPS, 0.262 of the rate (SBAS459K,
   Electrical Characteristics), the 10–500 Hz band SENIAM recommends for surface EMG. The movement
@@ -43,10 +43,6 @@ over 24 bits).
   as a check Baťa asks for, at putting-on and between two recordings, never while recording (see
   [Rubaška](../rubaska/SOFTWARE.md#an-electrode-coming-off)); the samples of a check's 32
   cycles are not recorded.
-- **The radar's pattern** on the head's electrodes, aligned to each radar frame by the cycle's
-  number Míša stamps on it from the module's end-of-frame pin, not by a sphere's arrival, 10
-  frames a second, is averaged over
-  hundreds of frames and subtracted (see [Míša](../misa/HARDWARE.md#radar-and-the-emg)).
 - **The envelope:** for every channel the log of the RMS over each step of 16 samples (1/120 s),
   so the EMG arrives at the model at the IMUs' rate. Log, because muscle activity spans two
   decades and the model should see a quiet muscle as well as a straining one.
@@ -122,13 +118,13 @@ its own, not the snapshot's joints, which are the pose the IMUs measure; its inp
 channel by channel, it is trained with dropout over the channels, and the IMU steps are turned into
 each bone's frame.
 
-- **Variant A, the envelopes:** every step of 1/120 s, 280 EMG envelopes (log-RMS of the step)
-  and 108 IMU steps of 6 values, **928 values a step**; a window of **32 steps**, 267 ms, 29,696
+- **Variant A, the envelopes:** every step of 1/120 s, 272 EMG envelopes (log-RMS of the step)
+  and 100 IMU steps of 6 values, **872 values a step**; a window of **32 steps**, 267 ms, 27,904
   values. Baťa's core makes the envelopes; the heart is taken out of the trunk's channels first,
   which makes them 1 s late (open questions). Small and certain; it runs on the RK3588's NPU
   too, so the small fitting keeps it whatever is chosen.
 - **Variant B, the raw EMG** (the suit's first idea): every channel at 1,920 SPS into the Hailo,
-  280 × 16 samples a step and the same IMU steps beside them; the window the same 267 ms, 512
+  272 × 16 samples a step and the same IMU steps beside them; the window the same 267 ms, 512
   samples a channel. Baťa's core only conditions the samples, what a network does badly: the lost
   ones held, the electrode's offset taken off by the high-pass, the mains by the adaptive canceller,
   each sample then an i16 of 0.25 µV (±8.2 mV, the chip's 0.8 µVrms ~3 steps). The heart stays in;
@@ -180,10 +176,10 @@ the meta packet of fatigue. Surface EMG hears the neighbouring muscles too, so g
 ## Where it runs and what it costs
 
 - **The envelopes, the filters, the ECG and the quaternions** are ~10 MFLOP/s for the whole suit:
-  one core of Baťa, the input core, in the gaps between SPI reads; variant B's conditioning less
-  (no envelopes, no heart taken out). The model runs on the Hailo, variant B's first layers with
-  it; the personal part on a free core. The chain in Python on recordings: the whole suit's 12 s
-  in ~0.25 s on one core ([software/signals](../software/signals/README.md)).
+  one core of Baťa, the input core, in the gaps between Mamka's datagrams; variant B's conditioning
+  less (no envelopes, no heart taken out). The model runs on the Hailo, variant B's first layers
+  with it; the personal part on a free core. The chain in Python on recordings: the whole suit's 12
+  s in ~0.25 s on one core ([software/signals](../software/signals/README.md)).
 - **Latency:** the step's window adds 8.3 ms; the model's window of 267 ms is history, not delay,
   the newest step is in it. The rest is under [latency](SOFTWARE.md#latency).
 - **In code:** Python on recordings first, the same code that the simulator's files run through
@@ -199,7 +195,7 @@ the meta packet of fatigue. Surface EMG hears the neighbouring muscles too, so g
   template reaches on the limbs, the breath from the EMG against a belt,
 - the complementary filter's gains and the joint constraints' weights, on a recorded walk against
   a camera,
-- the model's window and features: 32 steps of 928 values is variant A's first guess, to be
+- the model's window and features: 32 steps of 872 values is variant A's first guess, to be
   tuned; variant B's 16-bit input on the Hailo, and which variant stays,
 - the load cell and the look-ahead's horizon for the first arm's recordings,
 - the fatigue index against a known effort, on a recording with a dynamometer.

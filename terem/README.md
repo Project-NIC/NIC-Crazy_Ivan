@@ -11,8 +11,7 @@ a supply for each.
 
 ---
 
-*Terem* is Russian for the upper chamber of an old house, where the daughters lived. Umnica,
-the clever daughter, has hers here: a Hailo-10H in each of its two sockets, each with a
+Terem carries Umnica: a Hailo-10H in each of its two sockets, each with a
 converter of its own, so neither leans on the ROCK's one 3.3 V. The board plugs into both M.2
 slots on the ROCK 5T's underside at once and takes the battery through one connector. The ROCK
 itself is fed through its eFuse on [Mamka](../mamka/HARDWARE.md#the-computers-supply), so a suit

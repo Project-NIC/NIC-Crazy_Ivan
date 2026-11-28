@@ -1,5 +1,5 @@
-"""The suit side: the limbs on lines 1-4 and processor 1, the head and the trunk on lines 5-7 and
-Nataša and Míša on line 8, all on processor 2; Mamka passing the frames to Baťa as they came."""
+"""The suit side: the limbs on lines 1-4, the head and the trunk on lines 5-7, all on Mamka's one
+processor, line 8 a reserve; Mamka passing the frames to Baťa as they came, one datagram a cycle."""
 from __future__ import annotations
 
 import math
@@ -10,17 +10,16 @@ from ci import stp
 
 ADS_SPS = stp.ADS_SPS
 LSB_PER_UV = 1 / 0.03974        # the ADS1298 at gain 12, ±333 mV over 24 bits: 39.74 nV a step
-MISA_EVERY = ADS_SPS // 10      # cycles between Míša's spheres, 10 a second
-P1_LINES = range(1, 5)          # the arms and the legs, on processor 1
+SENDER1_LINES = range(1, 5)     # the arms and the legs, on Mamka's first sender
+RING = 770                      # cycles in Mamka's ring, 1 MB, ~0.40 s
 
-# where each module sits, by line and slot, with its IMUs (Bogatyr) and its ADS1298 chips, two
-# on the body and the head and one on the neck, in the order a smaller suit
-# takes them; an arm's line is its shoulder, upper arm, forearm and glove, a leg's its hip,
-# thigh, calf and sock
+# where each module sits, by line and slot, with its IMUs (Bogatyr) and its two ADS1298, in the
+# order a smaller suit takes them; an arm's line is its shoulder, upper arm, forearm and glove, a
+# leg's its hip, thigh and calf, the foot's IMUs on the calf's extension
 PLACES = [(1, 2, "upper arm L", 4, 2), (1, 3, "forearm L", 2, 2), (2, 2, "upper arm R", 4, 2),
           (2, 3, "forearm R", 2, 2), (3, 2, "thigh L", 4, 2), (3, 3, "calf L", 2, 2),
           (4, 2, "thigh R", 4, 2), (4, 3, "calf R", 2, 2), (6, 1, "chest and abdomen", 1, 2),
-          (7, 2, "lower back", 3, 2), (7, 1, "neck and upper back", 4, 1),
+          (7, 2, "lower back", 3, 2), (7, 1, "neck and upper back", 4, 2),
           (1, 1, "shoulder L", 3, 2), (2, 1, "shoulder R", 3, 2), (3, 1, "hip L", 1, 2),
           (4, 1, "hip R", 1, 2), (5, 1, "head", 4, 2)]
 TRUNK = ("chest and abdomen", "lower back", "neck and upper back")   # where the ECG shows
@@ -56,8 +55,8 @@ class Unit:
             self.uid = bytes(self.rng.getrandbits(8) for _ in range(stp.UID_LEN))
 
     @property
-    def processor(self) -> int:
-        return 1 if self.line in P1_LINES else 2
+    def sender(self) -> int:
+        return 1 if self.line in SENDER1_LINES else 2
 
     @property
     def chips(self) -> int:
@@ -65,8 +64,7 @@ class Unit:
 
     @property
     def place(self) -> int:
-        """Its place of data a cycle: 58 B for a module of two chips and for the glove and the
-        sock, 34 B otherwise, none for Míša."""
+        """Its place of data a cycle: 60 B for a module and for the glove."""
         return stp.place_len(self.kind, self.ads)
 
     def diagnostics(self, cycle: int, temp_c: int = 32) -> bytes:
@@ -83,7 +81,7 @@ class Unit:
 
 @dataclass
 class Module(Unit):
-    """A sensing module: two ADS1298 on the body and the head, one on the neck, and its IMUs."""
+    """A sensing module: two ADS1298 and its IMUs, up to 8 with the extension."""
     trunk: bool = False         # the ECG shows strongly on the trunk's modules
     kind: int = stp.KIND_EMG
     ads: int = 2
@@ -111,8 +109,7 @@ class Module(Unit):
 @dataclass
 class Glove(Module):
     """The glove, Vešč, a unit of its own in its arm's fourth slot: one ADS1298 on the hand's 16
-    electrodes and 24 IMUs, all read by its Staršaja; the sock, Nosok,
-    the same board in a leg's fourth slot, with 8 IMUs to start."""
+    electrodes and 24 IMUs, all read by its Staršaja."""
     imus: int = stp.HAND_IMUS
     kind: int = stp.KIND_END
     ads: int = 1
@@ -123,88 +120,45 @@ class Glove(Module):
 
 
 @dataclass
-class Natasa(Unit):
-    """Line 8's first slot: her frame of data in cycle 15 of 32, her diagnostics in 31."""
-    line: int = 8
-    slot: int = 1
-    name: str = "Nataša"
-    number: int = stp.NATASA
-    kind: int = stp.KIND_NATASA
-    buttons: int = 0
-    misa: bool = True
-
-    def frames(self, cycle: int, pose: float, steps: list[bytes]) -> list[bytes | None]:
-        if cycle % stp.PERIOD != stp.LINE8_DATA_CYCLE:
-            return [None]
-        return [stp.natasa_data(cycle, self.buttons, stp.NATASA_MISA if self.misa else 0)]
-
-
-@dataclass
-class Misa(Unit):
-    """Line 8's second slot, his own: the sphere 10 times a second, no frame of data."""
-    line: int = 8
-    slot: int = 2
-    name: str = "Míša"
-    number: int = stp.MISA
-    kind: int = stp.KIND_MISA
-    imus: int = 1
-    sphere_no: int = 0
-
-    def sphere(self) -> bytes:
-        self.sphere_no += 1
-        rows = {0: (255, 0, 0x1F), 1: None, 2: (120, 0, 0x5F)}
-        fields = [rows[row] or (40 + 10 * col, 0, 0x1F) for row in range(3) for col in range(12)]
-        return stp.sphere(self.sphere_no, stp.SRC_BOTH | 0x0C, 0, 0, fields)  # IMU, levelled
-
-
-@dataclass
 class Suit:
-    """Up to 16 modules, the gloves and the socks on lines 1-7 by the body's pieces, Nataša and
-    Míša on line 8, Mamka between them and Baťa: processor 1 the limbs over SPI1, processor 2 the
-    rest over two slower SPIs, in places by the unit's kind, 58 B for a module of two chips and
-    for the glove and the sock, 34 B otherwise."""
+    """Up to 16 modules and the gloves on lines 1-7 by the body's pieces, Mamka between them and
+    Baťa: one datagram a cycle over the Ethernet, the frames in places of 60 B; a cycle lost on
+    the way sent again from her ring when Baťa asks."""
     units: list[Unit]                  # the map: by line and on each line by slot
     bad_frame_rate: float = 0.0        # how often a frame reaches Mamka with a bad CRC
+    lost_rate: float = 0.0             # how often a datagram does not reach Baťa
     rng: random.Random = field(default_factory=lambda: random.Random(3))
     cycle_no: int = 0
     phase: float = 0.0
     steps: list[bytes] = field(default_factory=lambda: imu_steps(0.0, 24))
-    queue: dict = field(default_factory=lambda: {1: [], 2: []})    # frames for the four places
-    p1: list[bytes] = field(default_factory=list)                   # processor 1's, on SPI1
-    p2: list[tuple[bytes, bytes]] = field(default_factory=list)     # processor 2's, on her two
-    last_buttons: int = 0
-    stats: dict = field(default_factory=lambda: {"frames": 0, "bad": 0, "queued": 0})
+    queue: list[bytes] = field(default_factory=list)       # frames for the eight places
+    datagrams: list[bytes] = field(default_factory=list)   # every cycle's, as she sent it
+    ring: dict = field(default_factory=dict)               # a cycle's full number -> its datagram
+    stats: dict = field(default_factory=lambda: {"frames": 0, "bad": 0, "queued": 0, "lost": 0,
+                                                 "again": 0})
 
     @classmethod
-    def standard(cls, n_modules: int = 16, line8: bool = True, gloves: bool = True,
-                 socks: bool = True, **kw) -> "Suit":
+    def standard(cls, n_modules: int = 16, gloves: bool = True, feet: bool = True,
+                 bare_hands: bool = False, **kw) -> "Suit":
+        """The suit by PLACES; `feet` puts each foot's four IMUs on its calf's module, `bare_hands`
+        each hand's four on its forearm's when there is no glove."""
         units: list[Unit] = []
         for i, (line, slot, name, imus, ads) in enumerate(PLACES[:n_modules]):
+            if (feet and name.startswith("calf")) or (bare_hands and not gloves
+                                                      and name.startswith("forearm")):
+                imus += stp.LIMB_END_IMUS
             units.append(Module(line, slot, name, imus=imus, rng=random.Random(100 + i),
                                 trunk=name in TRUNK, ads=ads))
         if gloves:
             for m in [u for u in units if u.name.startswith("forearm")]:
                 units.append(Glove(m.line, 4, "glove " + m.name[-1], rng=random.Random(m.line)))
-        if socks:
-            for m in [u for u in units if u.name.startswith("calf")]:
-                units.append(Glove(m.line, 4, "sock " + m.name[-1], imus=stp.FOOT_IMUS,
-                                   rng=random.Random(10 + m.line)))
-        if line8:
-            units += [Natasa(rng=random.Random(81)), Misa(rng=random.Random(82))]
         units.sort(key=lambda u: (u.line, u.slot))
-        counts = {stp.T_TWO: 0, stp.T_ONE: 0, stp.T_GLOVE: 0}
-        for u in [u for u in units if u.line < 8]:  # *assign*'s, the map's, by its order here
-            t = stp.T_GLOVE if u.kind == stp.KIND_END else stp.T_TWO if u.ads == 2 else stp.T_ONE
+        counts = {stp.T_TWO: 0, stp.T_GLOVE: 0}
+        for u in units:                    # *assign*'s, the map's, by its order here
+            t = stp.T_GLOVE if u.kind == stp.KIND_END else stp.T_TWO
             counts[t] += 1
             u.number = stp.address(t, counts[t])
         return cls(units, **kw)
-
-    def of(self, processor: int) -> list[Unit]:
-        return [u for u in self.units if u.processor == processor]
-
-    def placed(self, processor: int) -> list[Unit]:
-        """Her units with a place of data, in her table's order."""
-        return [u for u in self.of(processor) if u.place]
 
     def unit(self, name: str) -> Unit:
         return next(u for u in self.units if u.name == name)
@@ -224,50 +178,45 @@ class Suit:
         except ValueError:
             return None
 
-    def cycle(self) -> tuple[bytes, tuple[bytes, bytes]]:
-        """One cycle: every unit's frames in its slot, the diagnostics in cycle 31 of 32, line
-        8's frames, each processor's transfer: processor 1's on SPI1, processor 2's striped."""
+    def cycle(self) -> bytes | None:
+        """One cycle: every unit's frames in its slot, the diagnostics in cycle 31 of 32, the
+        datagram into the ring and onto the wire; None if it is lost on the way."""
         s = self.cycle_no
         if s % stp.STEP == 0:
             self.phase = 2 * math.pi * 0.5 * s / ADS_SPS     # a swing twice a second
             self.steps = imu_steps(self.phase, 24)
-        transfers = {}
-        for proc in (1, 2):
-            data = [self.arrive(f) for u in self.placed(proc)
-                    for f in u.frames(s, self.phase, self.steps)]
-            if s % stp.PERIOD == stp.DIAGNOSTICS_CYCLE:
-                for u in self.of(proc):
-                    self.put(proc, self.arrive(u.diagnostics(s)))
-            if proc == 2:
-                self.line8(s, data)
-            extra, self.queue[proc] = self.queue[proc][:stp.EXTRA], self.queue[proc][stp.EXTRA:]
-            transfers[proc] = stp.cycle_transfer(data, [u.place for u in self.placed(proc)], extra)
-        self.p1.append(transfers[1])
-        share = stp.stripe(transfers[2])
-        self.p2.append(share)
+        data = [self.arrive(f) for u in self.units for f in u.frames(s, self.phase, self.steps)]
+        if s % stp.PERIOD == stp.DIAGNOSTICS_CYCLE:
+            for u in self.units:
+                self.put(self.arrive(u.diagnostics(s)))
+        extra, self.queue = self.queue[:stp.EXTRA], self.queue[stp.EXTRA:]
+        d = stp.cycle_datagram(s, data, [u.place for u in self.units], extra)
+        self.datagrams.append(d)
+        self.ring[s] = d
+        self.ring.pop(s - RING, None)
         self.cycle_no += 1
-        return transfers[1], share
+        if self.rng.random() < self.lost_rate:
+            self.stats["lost"] += 1
+            return None
+        return d
 
-    def put(self, proc: int, frame: bytes | None) -> None:
+    def down(self, datagram: bytes) -> list[bytes]:
+        """Baťa's datagram down: *send cycles again* answered from the ring, each cycle as a
+        datagram of kind 2; a cycle gone from the ring is not sent."""
+        _, _, payload = stp.parse_datagram(datagram)
+        out = []
+        for f in stp.parse_frames(payload):
+            if f[0] != stp.MAMKA or f[1] != stp.K_AGAIN:
+                continue                   # frames for the lines: not simulated here
+            first, count = stp.parse_send_again(f)
+            start = stp.widen(self.cycle_no - 1, first)
+            for c in range(start, start + count):
+                if c in self.ring:
+                    out.append(bytes([stp.D_AGAIN]) + self.ring[c][1:])
+                    self.stats["again"] += 1
+        return out
+
+    def put(self, frame: bytes | None) -> None:
         if frame is not None:
-            self.queue[proc].append(frame)
+            self.queue.append(frame)
             self.stats["queued"] += 1
-
-    def line8(self, s: int, data: list[bytes | None]) -> None:
-        """Processor 2: an event for each change of Nataša's buttons, Míša's sphere as it came."""
-        natasa = next((u for u in self.placed(2) if u.number == stp.NATASA), None)
-        nf = None
-        if natasa is not None:
-            nf = data[self.placed(2).index(natasa)]
-        if nf is not None:
-            _, buttons, _ = stp.parse_natasa_data(nf)
-            changed = buttons ^ self.last_buttons
-            for bit in range(16):
-                if changed >> bit & 1:
-                    what = stp.EV_PRESSED if buttons >> bit & 1 else stp.EV_RELEASED
-                    self.put(2, stp.event(what, bit, s))
-            self.last_buttons = buttons
-        misa = next((u for u in self.of(2) if u.number == stp.MISA), None)
-        if misa is not None and s % MISA_EVERY == 0:
-            for piece in stp.sphere_answers(misa.sphere(), s):
-                self.put(2, self.arrive(piece))

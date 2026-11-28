@@ -2,10 +2,10 @@
 
 # Míša
 
-**The watchdog:** a radar and ultrasound watch for obstacles and warn through the headphones and
-the headband.
+**Nataša's cub who watches:** an obstacle at the head's height, and what comes fast and quietly,
+from behind and the sides too.
 
-↑ [NIC-Crazy_Ivan](../README.md)
+↑ [Nataša](../natasa/README.md) · [NIC-Crazy_Ivan](../README.md)
 
 </div>
 
@@ -13,31 +13,25 @@ the headband.
 
 ## What he does
 
-Míša, the bear, is a unit of his own on the forehead: a 60 GHz radar, an ultrasonic sensor and an
-IMU on one board, with his own processor, on a tap of his own on line 8 beside
-[Nataša](../natasa/HARDWARE.md#míša-beside-her). He builds a map of what is around the head and
-sends the whole map with every frame. When an obstacle comes near, the headband buzzes
-on that side and Baťa beeps or speaks.
+Míša is one of [Nataša](../natasa/README.md)'s cubs, a function of the headband and not a board of
+his own. He watches where a white cane does not reach, with her four radars and her two cameras, and
+keeps quiet until something is there:
 
-He serves two kinds of people:
+- **the head's height:** a branch, a sign, an open window, a lorry's mirror,
+- **what comes quietly,** from behind and the sides too: an electric car, a bicycle, a scooter,
+  its speed straight from the radar,
+- **what it is,** on request, by the cameras' detector,
+- **the crossing mode,** on command: both sides of the street watched.
 
-- **the blind,**
-- **anyone in VR glasses,** who does not see the room around them. The suit needs the sensors
-  for this anyway.
+A warning comes at once by vibration, on the side it comes from; a short word comes when asked or
+when it matters; he never says "clear", which no sensor can promise. The ground, a step down and
+the kerb are the cane's.
 
-Not every name has a board of its own: Soňa, Taťána, Nikita and Pomoščnik are software on Baťa
-only. Míša
-has one because his sensors need it, and it keeps them off Nataša, who stays with the sound,
-the buttons and the vibration.
+| level | where he runs | what he does |
+|---|---|---|
+| 1 (the small family), the headband | Nataša's radars, cameras and NPU | all of the above, with or without the phone |
+| 2 (the big family), the suit | the same, Baťa beside | his objects go to Baťa as messages too |
 
-## How much he helps
-
-A blind person finds their way by hearing very well. When the people around behave normally
-and talk, they need very little help. Míša is meant for the start, while a person learns, and
-for critical situations, not as a constant guide.
-
-| file | what is in it |
-|---|---|
-| [HARDWARE.md](HARDWARE.md) | the radar and the ultrasound, the board, the parts, the processor's pins, the radar beside the EMG |
-| [SOFTWARE.md](SOFTWARE.md) | the sphere around the head, the errors and the ghosts, the data, the clocks, the DMA and the interrupts |
-| [WHY.md](WHY.md) | what is not used, and why |
+How it is done: the radars and the cameras under [Nataša's hardware](../natasa/HARDWARE.md), the
+watch under [her software](../natasa/SOFTWARE.md#what-she-does). What he was before, a unit of his
+own, is under [Nataša's WHY](../natasa/WHY.md).

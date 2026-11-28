@@ -2,8 +2,8 @@
 
 # Rubaška: software
 
-**What the sensing module's firmware does:** the ADS1298's settings, the IMUs', the glove and
-the sock, and the rules from the errata.
+**What the sensing module's firmware does:** the ADS1298's settings, the IMUs', the glove,
+and the rules from the errata.
 
 ↑ [Rubaška](README.md) · [NIC-Crazy_Ivan](../README.md)
 
@@ -20,8 +20,8 @@ the module's own.
 
 ## The ADS129x's settings
 
-Every module carries the ADS1298: a module of the body and the head's two, chips 0x01 and 0x06,
-the neck's one, chip 0x01 (see [hardware](HARDWARE.md#sensing-module)); the firmware finds them
+Every module carries two ADS1298, chips 0x01 and 0x06 (see
+[hardware](HARDWARE.md#sensing-module)); the firmware finds them
 by the ID register, and one table of values serves every chip, the bias's bits aside.
 
 - **The clock and START** come from TIM3, the suit's clock ÷ 5 (1.96608 MHz) and START
@@ -142,7 +142,7 @@ The ADS1298 itself can tell an electrode that has come off (SBAS459K, 9.3.1.7.4)
   Either way a tone in the band the model reads, so it does not run under the recording.
 - **The check:** LOFF_SENSP = LOFF_SENSN = 0xFF for one diagnostics period of 32 cycles, every P and
   N input together, the P pulled up and the N pulled down as the datasheet pairs them, so that the
-  currents cancel in the body and nothing returns through the bias lead; the P inputs alone, 280 of
+  currents cancel in the body and nothing returns through the bias lead; the P inputs alone, 272 of
   them, would send their currents through the one bias electrode, ~1.7 µA at 6 nA and, through the
   resistors, ~70 µA, ~7 V across its 100 kΩ, past the amplifier's 75 µA of drive (Electrical
   Characteristics, the RLD amplifier at full swing). The unit leaves out the first four samples
@@ -181,8 +181,10 @@ Neurophysiol 116, 799–806, 2005, fig. 2). The DC check stays only for the bias
   (below) and sends 12 B per IMU per step, as a 120 Hz sample would take.
 - **Over I3C,** two to a bus, each given its I3C address from its static one, 0x6A or 0x6B, by
   SETDASA (DS13510 Rev 4, table 17; see [hardware](HARDWARE.md#sensing-module), *The IMUs on
-  I3C*); on the glove two to a branch, the branches switched (see [The glove](#the-glove)).
-- Each IMU's 12 B go out after the step, 4 B a frame, placed by the frame's number
+  I3C*); on the glove two to a branch, the branches switched (see [The glove](#the-glove)), and on
+  a module with the extension the same, its switch the glove's chip A on the same pins (see
+  [hardware](HARDWARE.md#the-extension)).
+- Each IMU's 12 B go out after the step, 6 B a frame, placed by the frame's number
   ([Porjadok](../porjadok/SOFTWARE.md#a-units-data)).
 
 **The registers,** from DS13510 Rev 4 (section 9, table 24 the map) and AN5763 Rev 4 (3.3 for
@@ -201,7 +203,7 @@ reset values, only the field is given, and the write is a read-modify-write.
 | 0x06 | ODR_TRIG_CFG | **0x14**, 40 samples a REF period at 24 Hz; **0x20**, 64 at 15 Hz | the samples a period, in twos (9.4; AN5763, 3.3) |
 | 0x10, 0x11 | CTRL1, CTRL2 | **0x30**, then **0x39** | first the ODR-triggered mode with both sensors still powered down (OP_MODE 011), then the 800 Hz setting (ODR 1001), **960 Hz** under REF, written after REF has started (9.14, 9.15; AN5763, 3.3, table 15); **0x06** for the 120 Hz mode, the high-performance mode at the chip's own 120 Hz (tables 52 and 55) |
 | 0x13 | CTRL4 | **0x01** | INT2_IN_LH: REF's rising edge (9.17) |
-| 0x0D | INT1_CTRL | **0x00** | no in-band interrupt on any unit, INT1 itself open on the board (9.11): every IMU is read by the schedule from REF, one way for the module, the glove and the sock, a branch switched away being unable to raise one anyway |
+| 0x0D | INT1_CTRL | **0x00** | no in-band interrupt on any unit, INT1 itself open on the board (9.11): every IMU is read by the schedule from REF, one way for the module and the glove, a branch switched away being unable to raise one anyway |
 
 - **What is read:** 12 B from 0x22, OUTX_L_G to OUTZ_H_A, the gyro's three axes and then the
   accelerometer's, little-endian, low byte first, in two's complement (DS13510, 9.30–9.35), at
@@ -254,15 +256,14 @@ reset values, only the field is given, and the write is a read-modify-write.
 
 The glove, Vešč, is a unit of its own on its arm's line, in the fourth slot: one board on the back
 of the hand with one ADS1298 and Staršaja, who reads every IMU of the hand herself (see
-[hardware](HARDWARE.md#the-glove)); the sock, Nosok, is the same board and firmware in a leg's
-fourth slot:
+[hardware](HARDWARE.md#the-glove)):
 
-- **Its frame of data** is **0x25, 58 B:** its ADS1298's eight channels in bytes 4–27 as a
-  module's first chip's, and its IMUs' steps in the 28 B after them, bytes 28–55: the glove's 24
-  IMUs, 288 B, in the frames 0–10 of the 16 after each step, zeros after them, a sock's eight in
-  four (see [Porjadok](../porjadok/SOFTWARE.md#a-units-data)); in her table's order, branch by
-  branch (see [the IMUs' settings](#the-imus-settings)). Its diagnostics are a module's with one
-  chip, ones for the second's eight, the IMUs' temperatures by turns, six a frame, the 24 in four.
+- **Its frame of data** is **0x25, 60 B:** its ADS1298's eight channels in bytes 4–27 as a module's
+  first chip's, and its IMUs' steps in the 30 B after them, bytes 28–57: the glove's 24 IMUs, 288 B,
+  in the frames 0–9 of the 16 after each step, zeros after them (see
+  [Porjadok](../porjadok/SOFTWARE.md#a-units-data)); in her table's order, branch by branch (see
+  [the IMUs' settings](#the-imus-settings)). Its diagnostics are a module's with one chip, ones for
+  the second's eight, the IMUs' temperatures by turns, six a frame, the 24 in four.
 - **Staršaja runs a module's firmware** for her line and her chip: she gets *get ready* and
   *start* as every unit, keeps the cycle from her ADS1298's DRDY and reads it as a module reads
   its first chip. Her line and her pins are a module's too (see
@@ -278,7 +279,7 @@ fourth slot:
   branch wrongly selected answers nothing and its gap shows; a write to one IMU, chip 0x10 on,
   goes to its branch, a write to every IMU (0x0F) branch by branch.
 - **No IBI:** an IMU on a branch switched away cannot raise its in-band interrupt, so the
-  glove's and the sock's IMUs have none (INT1_CTRL 0x00, see
+  glove's IMUs and those behind a module's extension have none (INT1_CTRL 0x00, see
   [the IMUs' settings](#the-imus-settings)); she reads every IMU by her schedule from REF, whose
   edges and the samples between them her TIM1 times, a sample every 1,041.7 µs.
 - **REF** for every IMU of the glove is Staršaja's, made from the suit clock on her TIM1 as a

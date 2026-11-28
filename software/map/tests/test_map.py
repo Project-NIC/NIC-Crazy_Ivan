@@ -32,12 +32,8 @@ class TestMap(unittest.TestCase):
         by_uid = {u.uid.hex(): u for u in self.suit.units}
         known = {e.place: by_uid[e.uid].name for e in self.m.units.values() if e.place}
         self.assertEqual(known[4], "glove L")
-        self.assertEqual(known[16], "sock R")
         self.assertEqual(known[17], "head")
         self.assertEqual(known[18], "chest and abdomen")
-        self.assertEqual({p: known[p] for p in (21, 22)}, {21: "Nataša", 22: "Míša"})
-        self.assertEqual(self.m.units[next(u for u, s in by_uid.items()
-                                            if s.kind == stp.KIND_MISA)].number, stp.MISA)
         asked = self.m.questions()
         self.assertEqual(len(asked), 3 * 4 + 2)           # three modules a limb, line 7's two
 
@@ -48,8 +44,7 @@ class TestMap(unittest.TestCase):
         numbers = [e.number for e in self.m.units.values()]
         self.assertEqual(len(numbers), len(set(numbers)))
         twos = sorted(n for n in numbers if n >> 5 == stp.T_TWO)
-        self.assertEqual(twos, [stp.address(stp.T_TWO, k) for k in range(1, 16)])
-        self.assertEqual([n for n in numbers if n >> 5 == stp.T_ONE], [stp.address(stp.T_ONE, 1)])
+        self.assertEqual(twos, [stp.address(stp.T_TWO, k) for k in range(1, 17)])
         again = Map(self.path)                              # kept in the JSON
         self.assertEqual({u: e.place for u, e in again.units.items()},
                          {u: e.place for u, e in self.m.units.items()})
@@ -102,7 +97,7 @@ class TestPage(unittest.TestCase):
     def test_the_page_and_an_answer(self):
         with tempfile.TemporaryDirectory() as d:
             m = Map(os.path.join(d, "map.json"))
-            m.bring_up(seen_of(Suit.standard(4, gloves=False, socks=False)))
+            m.bring_up(seen_of(Suit.standard(4, gloves=False, feet=False)))
             blinked = []
             server = serve(m, "127.0.0.1", 0, storoz=lambda: "running", blink=blinked.append)
             t = threading.Thread(target=server.serve_forever, daemon=True)
@@ -137,8 +132,6 @@ class TestLists(unittest.TestCase):
         from suitmap.lists import PLACES
         by_name = {v: k for k, v in PLACES.items()}
         for u in Suit.standard(16).units:
-            if u.line == 8:
-                continue
             name = u.name
             for short, side in ((" L", "left "), (" R", "right ")):
                 if name.endswith(short):

@@ -21,23 +21,22 @@ says so.
 
 ## What it lays out
 
-- **The EMG of 16 modules,** every chip an ADS1298: fifteen with two, 32 electrodes and a bias
-  electrode each, the neck's with one, 16 and a bias; every channel differential, P against N, no
-  reference: 512 electrodes on the modules, and the hand's and the foot's sixteen with a bias on
-  the glove's and the sock's own ADS1298, 580 in all.
+- **The EMG of 16 modules,** every chip an ADS1298, two on every module, 32 electrodes and a bias
+  electrode each; every channel differential, P against N, no reference: 528 electrodes on the
+  modules, and the hand's sixteen with a bias on the glove's own ADS1298, 562 in all.
 - **The rules** any layout keeps: on small muscles and near the heart short pairs, none across the
   sternum, across the spine only diagonally, nothing in the hair, nothing where the body is
-  pressed, no two electrodes closer than 1.5 cm, 1 cm on the hand and the foot (see
+  pressed, no two electrodes closer than 1.5 cm, 1 cm on the hand (see
   [construction](CONSTRUCTION.md#the-electrodes-rules)).
-- **The IMUs,** 44 on the body of 64 places, two or more on each segment of a limb, more where
-  the skin slides most, four in a square on the head and four down the neck and the upper back;
-  the gloves' 2 × 24 and the socks' 2 × 8, 108 in all.
+- **The IMUs,** 44 on the body, two or more on each segment of a limb, more where the skin slides
+  most, four in a square on the head and four down the neck and the upper back; the feet's 2 × 4 on
+  the calves' modules through the extension, 52 of 80 places; the gloves' 2 × 24, 100 in all.
 - **What was left out,** the muscles surface EMG cannot reach and the places the body presses
   on, and the layouts tried.
 
 | file | what is in it |
 |---|---|
-| [CONSTRUCTION.md](CONSTRUCTION.md) | the electrodes' rules; the modules and their counts; the IMUs' rules and places; the glove's and the sock's |
+| [CONSTRUCTION.md](CONSTRUCTION.md) | the electrodes' rules; the modules and their counts; the IMUs' rules and places; the glove's and the feet's |
 | [WHY.md](WHY.md) | what was left out, and why; the layouts tried |
 
 What the electrodes, the strips and the harness are made of is under
@@ -48,6 +47,5 @@ What the electrodes, the strips and the harness are made of is under
 
 | | modules | electrodes | IMUs |
 |---|---|---|---|
-| the body | 16: the head, the neck with the upper back, the two shoulders, the chest with the abdomen, the lower back, the two hips, and two on each limb | 496, 32 on a module of the body and on the head's, 16 on the neck's; a bias electrode on every module, 512 | 44 of 64 places |
+| the body | 16: the head, the neck with the upper back, the two shoulders, the chest with the abdomen, the lower back, the two hips, and two on each limb | 512, 32 on every module; a bias electrode on each, 528 | 44, and the feet's 8 on the calves: 52 of 80 places |
 | the gloves | one unit each, the hand's: an ADS1298 on the board | 2 × 17: sixteen and a bias | 2 × 24 |
-| the socks | one each, the foot's | 2 × 17 | 2 × 8 |

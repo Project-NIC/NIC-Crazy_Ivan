@@ -151,16 +151,15 @@ class TestRecording(unittest.TestCase):
         from suitsim import Suit
         from ci import stp
         from signals.run import load, process
-        suit = Suit.standard(16, gloves=False, socks=False, line8=False)
+        suit = Suit.standard(16, gloves=False, feet=False)
         table = [Unit(u.number, u.name, u.line, u.slot, u.kind, u.ads, u.imus)
                  for u in suit.units]
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "r.bdf")
             rec = Recorder(table, path, imus=False)
             for _ in range(12 * stp.ADS_SPS):
-                t1, share = suit.cycle()
-                rec.feed(1, t1)
-                rec.feed(2, stp.join(*share))
+                suit.cycle()
+                rec.feed(suit.datagrams[-1])
             rec.close()
             emg = load([path])
         r = process(emg, raw=True)

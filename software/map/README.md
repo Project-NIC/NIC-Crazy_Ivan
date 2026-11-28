@@ -17,16 +17,14 @@ python3 -m suitmap --map /tmp/map.json --sim 16 --port 8080      # a simulated s
 python3 -m unittest discover -s tests -t .
 ```
 
-- **Known without asking:** the glove and the sock by their kind in the fourth place of an arm's
-  or a leg's line; the head and the chest, lines 5 and 6; Nataša and Míša by their kinds. A new
-  UID where exactly one unit of its kind is missing takes its place, and the person confirms it;
-  a unit moved to another line is asked about again.
+- **Known without asking:** the glove by its kind in the fourth place of an arm's line; the head
+  and the chest, lines 5 and 6. A new UID where exactly one unit of its kind is missing takes its
+  place, and the person confirms it; a unit moved to another line is asked about again.
 - **Asked:** the three modules of each limb and line 7's two, at the first fitting: the page asks
   which of the line's free places, the unit's LED blinking at a button; the answer gives the
-  place and the number, the type's next free one (0x61… two chips, 0x81… one, 0xE1… gloves and
-  socks).
+  place and the number, the type's next free one (0x61… modules, 0xE1… gloves).
 - **The settings:** one module drives the bias, a second one chosen takes it over; each strip's
-  ground layer on ground or driven; the IMU mode, the glove's and the sock's too; only in the
+  ground layer on ground or driven; the IMU mode, the glove's too; only in the
   service mode, sent at the next start.
 - **Listening** on 127.0.0.1 unless given Baťa's address on the local network; never a public one.
 - **Not yet:** the Mamka link, which brings the bring-up's units, blinks the LED and sends the
@@ -37,5 +35,5 @@ python3 -m unittest discover -s tests -t .
   CONSTRUCTION: the spine in four joints, each side's scapula, clavicle, shoulder (swing and
   twist), elbow, forearm, wrist, the thumb's three and each finger's three, hip (swing and twist),
   knee, ankle, midfoot and big toe; the ranges first guesses with room to spare. The glove's zones
-  taken in the order index, middle, ring, little, thumb, carpus and the sock's four trial places
+  taken in the order index, middle, ring, little, thumb, carpus and the foot's four on the calf
   are guesses until their tables are fixed.

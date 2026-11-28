@@ -3,7 +3,7 @@
 # Rubaška: hardware
 
 **The sensing module's board,** the IMU and its board, the right-leg drive, the strip's ground
-layer, the power, and the glove's and the sock's boards.
+layer, the power, the extension and the glove's board.
 
 ↑ [Rubaška](README.md) · [NIC-Crazy_Ivan](../README.md)
 
@@ -14,24 +14,22 @@ layer, the power, and the glove's and the sock's boards.
 ## Sensing module
 
 The sensing module is the suit's basic block; a suit has 8 to 16 of them. Together they are the
-*Rebjata*, Russian for the kids: Mamka's own children, on the end of her
-[Pupovina](../porjadok/HARDWARE.md#links-between-boards); one of them is a *Rebjonok*, the child. A
+*Rebjata*, on the end of Mamka's [Pupovina](../porjadok/HARDWARE.md#links-between-boards); one
+of them is a *Rebjonok*. A
 module is one board in its piece, as small as it can be: fewer and smaller parts, fewer pads,
 smaller connectors. Its IMUs sit along the bones, each on a small board of its own, joined to the
 module by I3C, two IMUs to a bus. No SPI runs over a cable anywhere.
 
-**Two chips on the body and on the head, one on the neck.** Every module carries the ADS1298,
-one chip, one board and one firmware for all: a module of the body two, one on each side of the
-board, 16 channels on 32 electrodes; the head's two in the same places, 16 channels on 32
-electrodes; the neck's one in the first chip's place, 8 channels, the second chip's places
-empty. Every channel measures differentially, P against N; no strip carries a reference
-electrode (see [Right-leg drive](#right-leg-drive)).
+**Two chips on every module.** Every module carries the ADS1298, one chip, one board and one
+firmware for all: two, one on each side of the board, 16 channels on 32 electrodes, the body's, the
+head's and the neck's alike. Every channel measures differentially, P against N; no strip carries a
+reference electrode (see [Right-leg drive](#right-leg-drive)).
 
 | part | package | role |
 |---|---|---|
 | STM32H523CCU6 | UFQFPN48, 7 × 7 mm | the module's processor: 256 KB of flash, 272 KB of RAM; see [Porjadok](../porjadok/README.md) |
-| ADS1298, 2 | TQFP-64, 10 × 10 mm | 8 biopotential channels each, 24-bit, on 16 electrodes; on the neck one, in the first's place; JLCPCB C527440 |
-| LSM6DSV16X, 1–4 | LGA-14L, 2.5 × 3 × 0.83 mm, on its own small board | IMU: motion and orientation of the piece, see [The IMU](#the-imu) |
+| ADS1298, 2 | TQFP-64, 10 × 10 mm | 8 biopotential channels each, 24-bit, on 16 electrodes; JLCPCB C527440 |
+| LSM6DSV16X, 1–4, up to 8 with the [extension](#the-extension) | LGA-14L, 2.5 × 3 × 0.83 mm, on its own small board | IMU: motion and orientation of the piece, see [The IMU](#the-imu) |
 | LP2985-5.0 | SOT-23-5 | 6 → 5 V for the ADS1298's analog side, see [power](#power) |
 | TPS7A2033 | X2SON 1 × 1 mm, or SOT-23-5 | 4 → 3.3 V for the rest |
 | THVD1450, 3 | VSON-8 or VSSOP-8, or SOIC-8 | the line: the pair from the master and the clock, receive only; the return pair, driving it and reading it back |
@@ -50,7 +48,7 @@ RS-485 channel for the clock alongside it; see
 1. the line connector, with the RS-422/485 drivers right by it,
 2. the processor, as close to them as it can be,
 3. a gap,
-4. the two ADS1298, one on each side of the board, or the neck's one, with their input circuits,
+4. the two ADS1298, one on each side of the board, with their input circuits,
    and the strip's connector.
 
 Digital and analog parts so stay apart; the ADS1298's datasheet asks that return currents of the
@@ -253,16 +251,15 @@ whole with their connectors mated and stay on the harness (see
   SMT header 90814-0816 on the board (C17309979). 1.27 mm and feed-through, so a unit taps the
   cable anywhere along it; 30 mating cycles in tin, enough for assembly and repair; tin against
   tin, never against gold; 1.2 A a contact (Molex catalogue MX10, G-2 and G-4).
-- **The band's strip** has one footprint of **36 ways**: on a module of the body the 32
-  electrodes, the bias electrode, the strip's ground layers, one node, and a +5 V for a strip
-  that carries followers, 35; on the head's the same 35; on the neck's the sixteen, the bias,
-  the ground and the +5 V, 19, the rest empty (see [electrodes](CONSTRUCTION.md#electrodes) and
-  [The strip's ground layer](#the-strips-ground-layer)). On the first arm, while the layout
-  changes on a body, the strip goes into a **Hirose FH12**, a lever connector for
-  flexible circuits, 0.5 mm, gold, 2 mm high, ~20 matings (Hirose's FH12 catalogue, 2017). In a
-  series it is **soldered to the board** through plated holes at 1.27 mm in two staggered rows,
-  ~23 × 3.5 mm for 36 ways against the FH12-36S's 22.1 × 5.6 mm, with a plain iron, and potted
-  with the unit; a repair cuts the gel and unsolders.
+- **The band's strip** has one footprint of **36 ways**: on a module of the body the 32 electrodes,
+  the bias electrode, the strip's ground layers, one node, and a +5 V for a strip that carries
+  followers, 35; on the head's and the neck's the same 35 (see
+  [electrodes](CONSTRUCTION.md#electrodes) and [The strip's ground
+  layer](#the-strips-ground-layer)). On the first arm, while the layout changes on a body, the strip
+  goes into a **Hirose FH12**, a lever connector for flexible circuits, 0.5 mm, gold, 2 mm high, ~20
+  matings (Hirose's FH12 catalogue, 2017). In a series it is **soldered to the board** through
+  plated holes at 1.27 mm in two staggered rows, ~23 × 3.5 mm for 36 ways against the FH12-36S's
+  22.1 × 5.6 mm, with a plain iron, and potted with the unit; a repair cuts the gel and unsolders.
 - **The IMU buses** go out the same way, each on a polyimide strip of six leads, SCL, SDA,
   +3.3 V, ground, REF and a second ground: in a Hirose FH12-6S, a lever connector, on the first
   arm (JLCPCB C202118), soldered in a series (see [the IMU board](#the-imu-board)).
@@ -301,6 +298,19 @@ taken as 50 kΩ (the working figure, to be measured):
 - **Measured on a sample, with no instrument:** the same channel on the body and with its inputs
   shorted inside the chip (MUX 001 in CHnSET, SBAS459K, 9.3.1.3.1) parts the skin's noise from
   the electronics'.
+
+### The extension
+
+**On the forearms and the calves** a module reads up to eight IMUs instead of four: the foot's four
+on the calf's, a hand's without the glove on the forearm's, with no unit of their own (the owner).
+One **TI TS3USB3031**, the glove's chip A (see [the glove](#the-glove)), gives each I3C's SDA a
+second branch: its lane on I3C1's SDA and its lane on I3C2's, USB2 the module's own two IMUs, MHL
+the far branch's two, USB1 the park; SEL0 on PA1 and SEL1 on PA3, free on a module and the glove's
+chip A's pins, so the firmware's routine is the glove's. Each I3C's SCL reaches the far branch
+through an **SN74LVC1G34** as a glove's zone does, 100 kΩ before it and 22–33 Ω after. The
+footprint is on every module and fitted on four; unfitted, two 0 Ω links put the own branch
+straight on the buses. 27 of the processor's 35 I/Os. Eight IMUs' steps fill a module's frame, 6 B
+in each of the 16 (see [Porjadok](../porjadok/SOFTWARE.md#a-units-data)).
 
 ## The IMU
 
@@ -345,7 +355,7 @@ The chip takes it once it is set in the ODR-triggered mode, in the order AN5763 
 powered down, the samples a period, the mode, the edge, then REF started, then the rate (3.3; see
 [software](SOFTWARE.md#the-imus-settings)). INT1 stays open and no unit takes an in-band interrupt
 (DS13510, INT1_CTRL, 9.11): every IMU is read on its unit's schedule from REF, the module's as the
-glove's and the sock's (see [the glove](#the-glove)).
+glove's (see [the glove](#the-glove)).
 
 ### The IMU board
 
@@ -401,8 +411,8 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   a lead of its own: the first chip's RLDOUT, tied to its RLDIN, goes through 100 kΩ to it,
   not through the chip's multiplexer and through no switch. A second ADS1298's amplifier stays
   powered down, its RLDOUT and RLDINV open (see [Sensing module](#sensing-module)).
-- **Every module can be the one, and the others are its spares.** The suit has 20 bias electrodes,
-  one on every module near its band and one on each glove and sock, best over bone with little
+- **Every module can be the one, and the others are its spares.** The suit has 18 bias electrodes,
+  one on every module near its band and one on each glove, best over bone with little
   muscle under it (see [Bogatyr](../bogatyr/CONSTRUCTION.md#the-electrodes-rules)). Normally one
   module drives, PD_RLD on; the others have the amplifier powered down with PD_RLD, as the datasheet
   asks of all but one where there are several devices (9.3.1.7.6), and their electrodes hang on the
@@ -575,12 +585,11 @@ be measured on the sample.
 
 ## The glove
 
-The glove is **Vešč**, the Thing: the Addams' severed hand, which ends at the wrist as ours
-does. It is part of every suit with arms, **a unit of its own on its arm's line,** in the fourth
-slot after the shoulder's, the upper arm's and the forearm's modules (see
-[Porjadok](../porjadok/HARDWARE.md#links-between-boards)), with its own drivers: **one board on
-the back of the hand** that carries the hand's EMG and its IMUs both. What it sends, and how, is
-under [software](SOFTWARE.md#the-glove); where its electrodes and its IMUs sit on the hand, under
+The glove is **Vešč**. It is part of every suit with arms, **a unit of its own on its arm's line,**
+in the fourth slot after the shoulder's, the upper arm's and the forearm's modules (see
+[Porjadok](../porjadok/HARDWARE.md#links-between-boards)), with its own drivers: **one board on the
+back of the hand** that carries the hand's EMG and its IMUs both. What it sends, and how, is under
+[software](SOFTWARE.md#the-glove); where its electrodes and its IMUs sit on the hand, under
 [Bogatyr](../bogatyr/CONSTRUCTION.md#the-gloves); its strips and its two layers, under
 [construction](CONSTRUCTION.md#the-glove).
 
@@ -595,7 +604,7 @@ under [software](SOFTWARE.md#the-glove); where its electrodes and its IMUs sit o
   and the six zones' joints. The board sits over the bases of the second and third metacarpals,
   which hardly move against the wrist (see [Bogatyr](../bogatyr/CONSTRUCTION.md#the-gloves)); its
   size is seen when it is drawn.
-- **Its Staršaja,** the elder, is the module's own part, the **STM32H523CCU6 in UFQFPN48,** so
+- **Its Staršaja** is the module's own part, the **STM32H523CCU6 in UFQFPN48,** so
   that one processor serves the module and the glove, and she reads every IMU of the hand herself.
   Her 35 I/Os (DS14540 Rev 3, table 2) go round one way: the module's pin map, its line, its
   ADS1298's CLK and START and its DMA as they are, and six of its free pins setting the switches;
@@ -641,7 +650,7 @@ under [software](SOFTWARE.md#the-glove); where its electrodes and its IMUs sit o
   cannot raise, and each has a dynamic address of its own, so a branch wrongly selected answers
   nothing (see [software](SOFTWARE.md#the-glove)). The IMUs take ~16 % of her 49.152 MHz (250 cycles
   a read and 100 a sample's sum, estimates).
-- **The Bratiški,** the little brothers, are this part of the board, set apart from the rest: the
+- **The Bratiški** are this part of the board, set apart from the rest: the
   three switches, the gates and the fourteen pull-ups, beside the six zones' connectors. They
   take ~70 mm² of the board with their courtyards, routing not counted, and ~2.6 mA on 3.3 V, ~2.5
   of it SCL's switching (estimates).
@@ -707,19 +716,6 @@ side:
 | **the glove, 4 V** | **~0.085 A on average, ~0.15 A at worst** | |
 | the ADS1298's analog side and the TLV9001S, on 6 V | 3.1 mA and 60 µA | SBAS459K; SBOS833R |
 
-### The sock
-
-The sock is **Nosok**, Russian for a sock: the glove's board and firmware for the foot, a unit of
-the glove's kind in its leg's fourth slot, after the hip's, the thigh's and the calf's modules,
-with its own drivers and number (see [Porjadok](../porjadok/SOFTWARE.md)). The
-board sits on the calf above the ankle, where the calf's module's strip crosses too, not on the
-foot, which a shoe presses: the foot's **16 electrodes on 8 channels** come up on a strip across
-the ankle, and its IMU strips go down to the foot, **up to eight IMUs** to start of the board's
-24 places, in Staršaja's zones as the glove's, its table telling how many.
-Where they sit is under [Bogatyr](../bogatyr/CONSTRUCTION.md#the-socks); the strips and the
-layers under [construction](CONSTRUCTION.md#the-sock). Its current, counted as the glove's above
-with eight IMUs, **~0.075 A on average, ~0.14 A at worst** on 4 V (an estimate).
-
 ## Power
 
 A sensing module takes the suit's two rails, 4 V and 6 V (see
@@ -752,26 +748,26 @@ A sensing module takes the suit's two rails, 4 V and 6 V (see
   4.52 V on 4 V, under the TPS7A2033's 6.5 V (SBVS338H, 5.1), and at ≤ 7.18 V on 6 V, under the
   LP2985's 16 V (SNVS018AB), computed for a line of 0.2–1.0 µH and 0.08–0.35 Ω (the 3M 3811 ~0.44
   µH/m, an estimate). An input holds ~26 µF, which each line's converter charges at start (see
-  [Mamka](../mamka/HARDWARE.md#converters)); the driver's ~37 mA for ~30 µs, a frame of 58 B, takes
-  ~42 mV from it. The 6 V branch draws a steady ~7 mA, so its RC stores nothing worth speaking of:
-  it damps the cable and the π filter behind it. The glove and the sock take the same RC at their
-  inputs.
+  [Mamka](../mamka/HARDWARE.md#converters)); the driver's ~37 mA for ~31 µs, a frame of 60 B, takes
+  ~44 mV from it. The 6 V branch draws a steady ~7 mA, so its RC stores nothing worth speaking of:
+  it damps the cable and the π filter behind it. The glove takes the same RC at its input.
 
 **Budget of one module**
 
 | consumer | rail | current | source |
 |---|---|---|---|
 | STM32H523 at 49.152 MHz in VOS1 | 3.3 V | counted as at 200 MHz in VOS0, for margin: 24.5–53.3 mA typical, 84 mA at most (TJ 105 °C); VOS1 itself gives 21.3–46.5 mA and 72 mA | DS14540, table 26 |
-| ADS1298, 2, digital side | 3.3 V | 2 × 0.5 mA in the high-resolution mode; the neck's one 0.5 mA | SBAS459K, Power Supply |
-| LSM6DSV16X, 4 | 3.3 V | 4 × 0.65 mA, both sensors on in the high-performance mode, given at a VDD of 1.8 V | DS13510 Rev 4, table 4 |
+| ADS1298, 2, digital side | 3.3 V | 2 × 0.5 mA in the high-resolution mode | SBAS459K, Power Supply |
+| LSM6DSV16X, 4 | 3.3 V | 4 × 0.65 mA, both sensors on in the high-performance mode, given at a VDD of 1.8 V; 8 with the extension | DS13510 Rev 4, table 4 |
 | THVD receivers, 3 | 3.3 V | ~2 mA each; 2.4 mA typical with no load, given at 5 V | TI |
 | the driver while it sends | 3.3 V | ~37 mA more, ~2 V into the two 120 Ω terminations (~60 Ω; the datasheet tests with 54 Ω), ~8% of the time | estimate |
 | status LED | 3.3 V | ~2 mA | estimate |
-| ADS1298, 2, analog side | 5 V | 2 × 3.1 mA in the high-resolution mode; the neck's one 3.1 mA | SBAS459K, Power Supply |
+| ADS1298, 2, analog side | 5 V | 2 × 3.1 mA in the high-resolution mode | SBAS459K, Power Supply |
 | TLV9001S, the strip's driver | 5 V | 60 µA on, 0.5 µA shut down | SBOS833R |
 
 That makes ~68 mA on average and ~133 mA at the peak on 3.3 V, well within the TPS7A2033's
-300 mA, and ~7 mA on 5 V, the head's module too, ~4 on the neck's. The suit's totals are under
+300 mA, and ~7 mA on 5 V on every module; the extension adds ~3 mA on 3.3 V, the far branch's
+four IMUs and the switch. The suit's totals are under
 [Porjadok](../porjadok/HARDWARE.md#power).
 
 The LDOs only do the coarse separation; the filters do the rest:
@@ -866,7 +862,8 @@ section 11, Power Supply Recommendations):
   connectors; the carpus's four places, whether IMUs on its skin follow its bones or the skin
   sliding over them; the IMU's SDA pin capacitance and drive on a scope, which set the bus's clock,
   10 MHz or 8; the switches' change of channel between reads, and the branches switched away quiet;
-  the sock: the foot's strip across the ankle and its IMU strips; the IMUs' addresses by SDO/SA0 and
-  a dynamic address an IMU by SETDASA, branch by branch, tried on the bench,
+  the extension: the foot's IMU strips across the ankle, the far branch's SCL on a scope; the IMUs'
+  addresses by SDO/SA0 and a dynamic address an IMU by SETDASA, branch by branch, tried on the
+  bench,
 - the module and the glove's Staršaja at 49.152 MHz: their currents, and the glove's SCL
   switching, measured.

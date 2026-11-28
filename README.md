@@ -6,9 +6,8 @@
 
 **English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
 
-**A neural suit:** up to 580 electrodes and 108 inertial units, 64 of them in the gloves and the
-socks, on a suit you put together from pieces like a sleeve, a trouser leg, the torso or a
-headband.
+**A neural suit:** up to 562 electrodes and 100 inertial units, 48 of them in the gloves, on a
+suit you put together from pieces like a sleeve, a trouser leg, the torso or a headband.
 
 The muscles' own signals and the body's motion go to a computer in the backpack, a Radxa ROCK 5T
 with its own NPU or up to two Hailo-10H AI accelerators, and the whole body becomes the
@@ -41,7 +40,8 @@ the body alone, the muscles (EMG) and the motion (IMUs), on one time base.
 - **Second, rehabilitation.** A suit that precise can catch the signals of an injured or disabled
   person's muscles; a doctor sees them, says what they show and sets the load, this arm more,
   that less. An aid beside the doctor, not a certified medical device.
-- **Beside them, the assistants** (below), programs on Baťa that use the headband.
+- **Beside them, the headband** [Nataša](natasa/README.md) and her cubs (below), which work on
+  their own too, for the blind and the deaf.
 
 **How we know it works:** as a controller, the wearer does real work in place of a mouse and a
 keyboard, draws a part in AutoCAD, writes a message, plays a game, standing and walking alike,
@@ -74,51 +74,51 @@ it works we do not know; studies suggest it might (see [Bogatyr](bogatyr/README.
 
 | part | what it is |
 |---|---|
-| [**Rubaška**](rubaska/README.md) | the suit itself: the pieces with their sensing modules, the glove Vešč and the sock Nosok, the electrodes and the harness |
+| [**Rubaška**](rubaska/README.md) | the suit itself: the pieces with their sensing modules, the glove Vešč, the electrodes and the harness |
 | [**Bogatyr**](bogatyr/README.md) | the layout on the body: the rules, the counts and the IMUs; the electrodes' places wait for professionals' advice |
-| [**Nataša**](natasa/README.md) | the unit in the headband: headphones, two microphones, vibration and buttons |
-| [**Mamka**](mamka/README.md) | the base board: the clock for the whole suit, the sound bridge, the line drivers and the suit's power |
+| [**Nataša**](natasa/README.md) | the headband: four radars, two cameras, microphones, speakers, vibration and buttons on one board; the phone's headset on her own, Baťa's over USB with the suit |
+| [**Mamka**](mamka/README.md) | the base board: one processor for the eight lines, the clock for the whole suit, the Ethernet to Baťa and the suit's power |
 | [**Baťa**](bata/README.md) | the computer in the backpack, a Radxa ROCK 5T, with Umnica, the Hailo-10H, or its own NPU alone |
-| [**Terem**](terem/README.md) | the board under the ROCK 5T: its two Hailo-10H with a supply each |
+| [**Terem**](terem/README.md) | the board in the ROCK 5T's two M.2 slots: two accelerator cards with a supply each |
 | [**Babuška**](babuska/README.md) | the battery and its BMS, the hard-shell backpack, the power variants |
 | [**Porjadok**](porjadok/README.md) | what holds for every module: processor, firmware, links between boards |
-| [**software**](software/README.md) | the code: the protocols as Python codecs with tests, later the firmware and Baťa's programs |
+| [**software**](software/README.md) | the code: the protocols as Python codecs with tests, the simulator, the recorder and the map; later the firmware and Baťa's programs |
 
 ## The family in the backpack
 
-Mamka is Russian slang for a motherboard, and the rest of the backpack joined her family. The
-names are Russian, written in Latin letters the Czech way:
+The names are Russian words written in Latin letters the Czech way, their meaning in English
+beside them:
 
 | who | meaning | what it does |
 |---|---|---|
-| **Mamka** | mum | the base board: runs the suit and feeds her own children, the Rebjata |
-| **Baťa** | dad, and in slang the boss | computer A: a ROCK 5T, with Mamka on his header |
-| **Umnica** | the clever daughter | the Hailo-10H, who does the thinking for dad |
-| **Terem** | the daughters' upper chamber | the board in the ROCK 5T's two M.2 slots: both Umnicas with a supply each |
-| **Babuška** | grandma | the battery: she keeps the pantry, and everyone eats from her |
-| **Ključnica** | the housekeeper with the keys | the BMS: she holds the keys to Babuška's pantry, and her button switches the suit on and off |
-| **Kormilica** | the wet nurse | the suit's power on Mamka: the lines' converters and the 6 V that feed the children |
-| **Borovičok** | the old mushroom man, Babuška's husband | computer B, if wanted: a full computer beside Baťa over Ethernet, with the glasses and the programs |
-| **Ďaďa Sem** | Uncle Sam, the uncle from America | the cameras that watch everything: two USB cameras into Baťa, read by his second Umnica, in the small and normal fittings by his own NPU |
-| **Budilnik** | the alarm clock | wakes a wearer who has left the suit alone with a line in the headphones, and if nobody answers puts the household to bed |
-| **Storož** (Tron) | the night watchman | Baťa's halt daemon: on a fatal fault he stops the household's services, keeps the terminal open and says why |
-| **Kommunalka** | a communal flat | the backpack: the whole family lives in it and shares one kitchen, Babuška |
-| **Chodiki** | the wall clock with weights | the suit's clock, which the whole household lives by |
+| **Mamka** | mum | the base board: runs the suit, its lines, its clock and its power |
+| **Baťa** | dad, and in slang the boss | computer A: a ROCK 5T, Mamka beside him on a flat cable and the Ethernet |
+| **Umnica** | the clever one | the Hailo-10H, the model's accelerator |
+| **Terem** | the upper chamber | the board in the ROCK 5T's two M.2 slots: two cards with a supply each |
+| **Babuška** | grandma | the battery |
+| **Ključnica** | the housekeeper with the keys | the BMS; its button switches the suit on and off |
+| **Kormilica** | the wet nurse | the suit's power on Mamka: the lines' converters and the 6 V |
+| **Borovičok** | the old mushroom man | computer B, if wanted: a full computer beside Baťa over Ethernet, with the glasses and the programs |
+| **Ďaďa Sem** | Uncle Sam | the cameras: two USB cameras into Baťa, read by his second Umnica, in the small and normal fittings by his own NPU |
+| **Budilnik** | the alarm clock | wakes a wearer who has left the suit alone with a line in the headphones, and if nobody answers shuts the suit down |
+| **Storož** | the night watchman | Baťa's halt daemon: on a fatal fault he stops the suit's services, keeps the terminal open and says why |
+| **Kommunalka** | a communal flat | the backpack |
+| **Chodiki** | the wall clock with weights | the suit's clock |
 
-On the body, the suit is **Rubaška**, the shirt you are born in, on **Kaščej**, the harness; where
-everything sits on it is **Bogatyr**, Kaščej dressed in the meat. Mamka's own children, the
-**Rebjata** (the sensing modules), hang on the **Pupovina**, the umbilical cord: the eight lines,
-one a piece of the suit, that bring power, the clock and data to them, to the gloves and to Nataša
-and Míša. Every sensing unit's main processor is a **Staršaja**, the elder; in the glove, **Vešč**,
-and the sock, **Nosok**, she reads every IMU of the hand or the foot herself.
-The household's rules are the **Porjadok**, and its power, from Babuška down, the **Pitanije**.
+On the body the suit is **Rubaška** (the shirt) on **Kaščej** (Koschei), the harness; where
+everything sits on it is **Bogatyr** (the strongman). The sensing modules, the **Rebjata** (the
+kids), hang on the **Pupovina** (the umbilical cord): the eight lines, one a piece of the suit,
+which bring power, the clock and data to them and to the gloves. Every sensing unit's processor is
+a **Staršaja** (the elder); in the glove, **Vešč** (the Thing), she reads every IMU of the hand
+herself. The suit's rules are the **Porjadok** (order), and its power, from Babuška down, the
+**Pitanije** (food, and a power supply).
 
 The pieces combine freely:
 
 | piece | variant | what it is |
 |---|---|---|
-| Baťa | *small* | Mamka on his header, the model on his own NPU, no Terem |
-| Baťa | *normal*, *brutal* | Mamka on his header, Terem in his two slots with one or two Umnicas |
+| Baťa | *small* | Mamka beside him, the model on his own NPU, no Terem |
+| Baťa | *normal*, *brutal* | Mamka beside him, Terem in his two slots with one or two Umnicas |
 | the power | 5 A | the BMS lets out 5 A: Baťa alone |
 | the power | 10 A | the BMS lets out 10 A: Baťa and Borovičok, with room to spare |
 
@@ -131,25 +131,29 @@ The pieces combine freely:
 The details are under [Baťa](bata/README.md) and [Babuška](babuska/HARDWARE.md#power-variants), and
 why each name under [Names](NAMES.md).
 
-## Assistants
+## Nataša and her cubs
 
-Nataša is the hardware in the headband; the assistants are programs on Baťa that use it, each
-with a name of its own. They need no electrodes, so for them the headband and the backpack
-(Mamka, Baťa and Babuška) are enough, without the sensing modules. Only
-Míša adds hardware of his own: a unit on the forehead with a radar, ultrasound and an IMU, with a
-place of his own on line 8 beside Nataša.
+[Nataša](natasa/README.md) is the headband, a unit of her own on a Rockchip module with Linux: she
+watches where a white cane does not reach, listens for the deaf and reads for the blind. Her
+functions are her cubs, all on her board. **On her own** she is the phone's Bluetooth headset, the
+phone's navigation speaking through her; **with the suit** she is on Baťa's USB.
 
-| assistant | what it does |
+| cub | what it does |
 |---|---|
-| [**Soňa**](sona/README.md) | for the deaf: listens all the time and tells by vibration what is happening around |
-| [**Míša**](misa/README.md) | the watchdog: a radar and ultrasound watch for obstacles and warn through the headphones and the headband |
-| [**Taťána**](tatana/README.md) | writes and reads: types what you dictate and reads text aloud, books included |
+| [**Míša**](misa/README.md) | watches: an obstacle at the head's height, and what comes fast and quietly, from behind and the sides too, with four radars and two cameras; a warning by vibration, a short word when asked |
+| [**Soňa**](sona/README.md) | for the deaf: listens and tells by vibration a siren, a bell, a horn or a cry, and from which side |
 | [**Nikita**](nikita/README.md) | rhythm you can feel: the beat of the music as vibration |
-| [**Pomoščnik**](pomoscnik/README.md) | the helper: looks at a part, reads its marking and finds it, with the glasses and the cameras |
+| [**Taťána**](tatana/README.md) | reads and writes: books and a text the cameras see, aloud; with the suit, types what you dictate |
 
-They run as modes, switched on as needed. At a social event or anywhere with many people, and
-when walking with a companion, Míša and Soňa stay off: the companion guides, close contact would
-set Míša off all the time, and an alarm shows in how the people around react.
+**Two levels:** level 1 (the small family) is the headband alone, Nataša and her cubs; level 2 (the
+big family) is the whole suit, which adds the EMG, the motion, dictation into a computer and
+[**Pomoščnik**](pomoscnik/README.md) (the helper), who looks at a part, reads its marking and finds
+it, with the glasses and the cameras. A wearer in the suit may keep level 1 alone.
+
+The cubs run as modes, switched on as needed. At a social event or anywhere with many people, and
+when walking with a companion, Míša's warnings and Soňa go off with one button: the companion
+guides, close contact would set Míša off all the time, and an alarm shows in how the people around
+react.
 
 ## Acknowledgements
 
