@@ -112,7 +112,7 @@ Each IMU's step is its turn Δθ over 1/120 s with the coning term and its mean 
 ## The model
 
 Two variants are built and trained on the same recordings, and the better one is kept (the
-owner, 11 Nov 2026): nobody knows yet whether the Hailo carries the raw EMG. Both share the body
+owner): nobody knows yet whether the Hailo carries the raw EMG. Both share the body
 and the output below; they differ in what the EMG is when it reaches the model. Its output is
 its own, not the snapshot's joints, which are the pose the IMUs measure; its input is normalised
 channel by channel, it is trained with dropout over the channels, and the IMU steps are turned into
@@ -147,7 +147,7 @@ each bone's frame.
   learns this person and this fit of the suit (see [learning](SOFTWARE.md#learning)). The IMUs'
   joints are the targets the EMG part learns from.
 - **How the EMG is judged** (an answer on OpenBCI's forum, *How would you lay out a whole-body
-  sEMG suit?*, 4 Nov 2026): with the IMU steps among the inputs and the IMUs' joints as the
+  sEMG suit?*): with the IMU steps among the inputs and the IMUs' joints as the
   targets, a good joint score says little of the electrodes, the IMUs alone being able to give
   it. So a layout is scored on the same task three ways, the IMUs alone, the EMG alone and both,
   and ranked by the EMG alone and by what it adds to the IMUs; trained on earlier fittings and

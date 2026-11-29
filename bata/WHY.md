@@ -21,7 +21,7 @@ thing waits in reserve, it says so.
 - **Orange Pi 5 Plus, ROCK 5B+ and other RK3588 boards.** The ROCK 5T won on its two M.2 slots
   for two Hailos, its DC input that takes the battery as it is, and DisplayPort on its USB-C.
   The ROCK 5B+ shares the header but takes its power over USB-C.
-- **Another computer for fast SPIs on the header** (weighed 24 Oct 2026). Two of the ROCK 5T's
+- **Another computer for fast SPIs on the header**. Two of the ROCK 5T's
   three header SPIs pass slow translators (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)).
   By their schematics the NanoPC-T6, FriendlyElec's CM3588 NAS kit and the Orange Pi 5 Plus give
   two fast SPIs and an I2S on the header, the Orange Pi 5 Pro, the Raspberry Pi 5 and CM5, the

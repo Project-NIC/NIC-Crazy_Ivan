@@ -2,7 +2,7 @@
 
 # Status
 
-**Beta 0.62, 29 Nov 2026:** Mamka one processor, the suit to Baťa over Ethernet;
+**Beta 0.62:** Mamka one processor, the suit to Baťa over Ethernet;
 two ADS1298 on every module, up to 288 channels at 1,920 SPS on twenty units and 100 IMUs, the sock
 on a bare foot and the foot's IMUs on the calf in a boot; Nataša the headband with radars and
 cameras, on her own or with the suit, her functions her cubs; still all on paper, nothing built.
@@ -76,12 +76,12 @@ part has been bought. What is here is of four kinds, and each page says which:
 - nothing kept in a unit's flash but its firmware: the map and every setting on Baťa, keyed by the
   unit's UID ([Baťa](bata/SOFTWARE.md#the-map)); firmware broadcast in blocks of 512 B
   ([updating](porjadok/SOFTWARE.md#updating-firmware)),
-- **Nataša, the headband,** a unit of her own on a Boardcon Tiny1126B with Linux: four 60 GHz radars
-  at 45°, two global-shutter cameras toed out on a stiff arc, an infrared and a white light, two
-  microphones, two open speakers, four motors and buttons; on her own the phone's Bluetooth headset,
-  with no app in the phone; with the suit Baťa's USB device; her cubs on her board, Míša who
-  watches, Soňa who listens, Nikita with the rhythm and Taťána who reads, level 1 (the small
-  family); level 2 (the big family) the suit ([Nataša](natasa/README.md)),
+- **Nataša, the headband,** a unit of her own on a Boardcon RV1126B module with Linux, the LGA1126B
+  the aim: four 60 GHz radars at 45°, two global-shutter cameras toed out on a stiff arc, an
+  infrared and a white light, two microphones, two open speakers, four motors and buttons; on her
+  own the phone's Bluetooth headset, with no app in the phone; with the suit Baťa's USB device; her
+  cubs on her board, Míša who watches, Soňa who listens, Nikita with the rhythm and Taťána who
+  reads, level 1 (the small family); level 2 (the big family) the suit ([Nataša](natasa/README.md)),
 - **Bogatyr,** the layout on the body: the rules any layout keeps (near the heart short, across the
   spine only diagonally, nothing in the hair, nothing where the body is pressed); **the electrodes'
   places not laid out,** asked of professionals ([Bogatyr](bogatyr/README.md)),

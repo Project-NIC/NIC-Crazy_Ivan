@@ -164,8 +164,8 @@ right the line's, the top the IMUs'.
   12.5 MHz of I3C SDR, which helps over a cable.
 - **A pull-up of 2.2 kΩ on each bus's SDA** at the processor, as on the glove: I3C drives push-pull
   but runs the address's arbitration and the ACKs open-drain, and the pin's own pull-up, ~40 kΩ,
-  would leave a rise of ~2 µs against SCLL_OD's few hundred ns (the review's arithmetic, 5 Nov
-  2026; the IMU boards carry none). 2.2 kΩ is the start, 1.8 or 1.2 kΩ if the scope wants a
+  would leave a rise of ~2 µs against SCLL_OD's few hundred ns (the review's arithmetic; the IMU
+  boards carry none). 2.2 kΩ is the start, 1.8 or 1.2 kΩ if the scope wants a
   quicker rise (the owner): 1.2 kΩ is 2.75 mA at 3.3 V, under the 4 mA an IMU holds at 0.2 V
   (DS13510 Rev 4, table 4).
 - **The IMUs' rate** is held by REF, on a wire of its own into each IMU's INT2 (see
@@ -389,7 +389,7 @@ here, the glove's too. It carries only what ST asks and two parts for the addres
   module's LDO behind its π filter, and the islands on the fingers want the room.
 - **25 V or more** on every capacitor, by choice, though the board sees 3.3 V.
 - **The connector:** the module's six ways, SCL, SDA, +3.3 V, ground, REF and a second ground, **one
-  place a board** (the owner, 6 Nov 2026): a bus reaches its two IMUs by the strip's shape, a Y or
+  place a board** (the owner): a bus reaches its two IMUs by the strip's shape, a Y or
   two tails from the module's connector, drawn for its piece, so every IMU board is the same and
   every tail of a strip alike. On the first arm, while the layout changes, the strip's stiffened
   tail goes into the module's lever connector, the FH12-6S; in a series the strip is soldered to the
@@ -437,7 +437,7 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   electrode's contact: with the strips' ground layers driven at the common mode, the default, the
   strips and their leads drop out of it and the chips' own 20 pF an input stay (SBAS459K, Electrical
   Characteristics), ~11 nF for the suit's 560, ~140 Hz at a 2 kΩ contact (a lead read on a sweaty
-  hand, 5 Nov 2026, the way not recorded; 50 kΩ stays the working figure for the inputs until
+  hand, the way not recorded; 50 kΩ stays the working figure for the inputs until
   measured) and ~95 Hz at the datasheet's 51 kΩ; with the layers on ground every input's lead joins
   them, 560 × (20 + ~86) pF ≈ 59 nF before the strips' own capacitance to the skin, the pole at
   ~20–25 Hz. The two poles set the phase margin: ~35–40° with the layers driven, ~20° on ground
@@ -492,7 +492,7 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   over the air (see [Baťa](../bata/SOFTWARE.md#output-modes)). The suit is not worn while it
   charges: a bought charger is not an isolator (see [Babuška](../babuska/HARDWARE.md#charging)).
 
-**Differential everywhere** (the owner, 3 Nov 2026): each channel measures INnP − INnN, 8
+**Differential everywhere** (the owner): each channel measures INnP − INnN, 8
 channels of 16 electrodes a chip, on the head and the neck as on the body; no unit carries a
 reference electrode (see [why](WHY.md#the-sensing-module)). EEG on the head stays an open trial,
 by bipolar crossed pairs, its filters per channel on Baťa (see
@@ -631,7 +631,7 @@ back of the hand** that carries the hand's EMG and its IMUs both. What it sends,
   three on each I3C's SCL: six SN74LVC1G34 (JLCPCB C2872902; ±24 mA at 3 V, tpd 4.7 ns at most into
   50 pF, SCES519O, 5.3 and 5.8), each beside its zone's connector, or two SN74LVC3G34, triples, one
   an I3C (C130024), chosen when the board is drawn, in the smallest package JLCPCB places, a BGA too
-  (the owner, 7 Nov 2026); one kind either way, so one loading fee, and no Basic or Preferred part
+  (the owner); one kind either way, so one loading fee, and no Basic or Preferred part
   fits. A zone's SCL, four IMUs' pins and a finger's strip, is ~80 pF, its edge ~11 ns at 24 mA (an
   estimate). A branch not selected sees SCL with its SDA held high by its own pull-up, so no START.
   The gates' inputs float from reset until Staršaja drives them, so each I3C's SCL has 100 kΩ before
@@ -688,8 +688,7 @@ back of the hand** that carries the hand's EMG and its IMUs both. What it sends,
   [Porjadok](../porjadok/HARDWARE.md#cable-and-connectors-in-the-suit)).
 
 **Staršaja's pins** in the glove are the module's, pin for pin (see
-[Sensing module](#sensing-module)), so that every unit has one pin map and one DMA table (6 Nov
-2026): the second chip's CS on PA15 and DRDY on PB10 are hers to spare, and six of the module's
+[Sensing module](#sensing-module)), so that every unit has one pin map and one DMA table: the second chip's CS on PA15 and DRDY on PB10 are hers to spare, and six of the module's
 free pins set the three switches, plain outputs:
 
 | pin | name | use |
@@ -845,9 +844,9 @@ section 11, Power Supply Recommendations):
 
 ## Open questions
 
-- the pin map: checked against DS14540's pin and alternate-function tables (9 Oct 2026): every
+- the pin map: checked against DS14540's pin and alternate-function tables: every
   signal exists on its pin at the AF given, no pin or peripheral twice, and any GPDMA request
-  goes to any of the 16 channels; PA2, PA15 and PB10, given on 29 Oct 2026 as plain GPIO and
+  goes to any of the 16 channels; PA2, PA15 and PB10, given as plain GPIO and
   EXTI10, to be checked the same way; the clock tree (see [software](SOFTWARE.md#clocks)) and
   the DMA table (see [software](SOFTWARE.md#dma)), checked on the first board,
 - the two chips in cascade on one SPI: the second's select on PA15, both reads within 24 µs, the

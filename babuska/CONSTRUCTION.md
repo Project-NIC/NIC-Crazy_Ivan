@@ -59,7 +59,7 @@ set once everything is made and put together (the owner: "nejprve se musí vše 
   between the fins. Bosses reach the chips over pads, the boards sit on standoffs, and the lid
   is pressed by ~8 screws round its edge. The bottom is a plastic part with a soft seal round the
   cables: the block stands on its edge with the ports down.
-- **The block is the stack's frame** (the owner, 5 Nov 2026): Mamka screwed into it, the ROCK, its
+- **The block is the stack's frame** (the owner): Mamka screwed into it, the ROCK, its
   own heatsink taken off, pressed onto the SoC's boss over a pad and screwed down hard, Terem
   clicked on and screwed into the block, the Hailos or an SSD in, then the back laid on over
   thermal pads and closed on a soft rubber seal. **Nothing inside cools in still air:** whatever

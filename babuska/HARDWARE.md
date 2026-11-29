@@ -162,7 +162,7 @@ bought charger for 4S LiFePO4 plugs into it from outside, through the BMS; the c
 of the backpack. Its usual end is 14.6 V, 3.65 V a cell, EVE's end of charge; 5 A is 0.25 C for
 the 20 Ah pack, inside EVE's standard 0.5 C and inside its 0.25 C even at 0–5 °C. Whether the
 BMS stops at ~80%, its cell over-voltage set low (above). **The suit is taken off to charge** (the
-owner, 5 Nov 2026): a bought charger stands between the mains and the electrodes with its own
+owner): a bought charger stands between the mains and the electrodes with its own
 insulation and its filter capacitors, which may pass up to ~0.25 mA of mains current into the
 suit's ground (the touch current a Class II supply is allowed, from secondary sources), through
 the bias electrode into a wearer who touches earth; the wearable limit is 100 µA (IEC 60601-1,

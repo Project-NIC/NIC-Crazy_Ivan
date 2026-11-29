@@ -217,7 +217,7 @@ measurement.
 eight drivers, one per line. **Mamka switches the clock drivers on two pins,** lines 1–4's and
 lines 5–8's: their DE up from her start, so the clock runs on the lines from then on (see
 [Bring-up](SOFTWARE.md#bring-up)), and down only while their lines are off or asleep, ~20–25 mA a
-driver. Each line's data driver has a DE of its own, on only while Mamka sends to it (7 Nov 2026).
+driver. Each line's data driver has a DE of its own, on only while Mamka sends to it.
 The units on a line receive the clock from one pair.
 
 ## Drivers on a unit
@@ -230,7 +230,7 @@ Expected wiring: the first THVD1450 receives from the master on A/B, its driver 
 on ground). The second sits on the return pair: its driver, switched by DE from the UART, drives A/B
 in the unit's slot, and its receiver, always on (RE on ground), reads the same A/B back, the unit's
 own frame while it sends, so it gives the echo, and the others' frames between. The third receives
-the clock. **The glove's Staršaja** carries the same three (the owner, 5 Nov 2026): one set
+the clock. **The glove's Staršaja** carries the same three (the owner): one set
 of drivers, one part, for every unit of the suit. The return pair is terminated and idle between the
 slots, and the THVD145x receivers are fail-safe on an idle bus (SLLSEY3E: open, short and idle), so
 the echo reads a clean high between the frames; a receiver fail-safe on an open input alone would
@@ -243,7 +243,7 @@ resistors fitted for it, 100–120 Ω, 120 Ω until then; another cable, another
 Mamka. The end is **Marfuška**, a small board assembled at JLCPCB, the unit's Picoflex header and
 three resistors in 1206: a Picoflex receptacle is pressed onto the cable just past the last tap, as
 close as two receptacles allow, with the same tool as every tap, and Marfuška plugged into it and
-potted with it, one a line, nothing soldered by hand (6 Nov 2026). No unit carries one: a potted
+potted with it, one a line, nothing soldered by hand. No unit carries one: a potted
 unit's jumper cannot be moved, and a spare must fit any place. The cable past the last tap is line,
 not a stub, ended in its impedance: a few centimetres add a fraction of a nanosecond (4.63 ns/m,
 TS-0122); left open, 5 cm would be a stub of 0.46 ns there and back against the drivers' edges of
@@ -292,7 +292,7 @@ glove's too, the thickness Molex recommends for its pegs (90814-0816's product s
 the family is software or bought: Baťa and Borovičok, the BMS, the cables and connectors.
 
 **The connectors are chosen last,** when each board is drawn, by its shape and by where its
-cables leave it, on one edge or both (the owner, 7 Nov 2026): the net lists give the nets and the
+cables leave it, on one edge or both (the owner): the net lists give the nets and the
 order of the ways, and the connectors these pages name are candidates until then.
 
 ## Open questions

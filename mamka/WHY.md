@@ -33,27 +33,27 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   cycles for Baťa; the STM32H562's 640 KB give a ring of 512 KB, ~0.26 s. For processor 2 the
   STM32H523 might still do (no SAI, so the sound through an SPI in I2S mode); both are the
   STM32H562VG or the STM32H563VG, one footprint and one firmware base.
-- **The LQFP64** (to 24 Oct 2026). Processor 2 needs 48 I/Os of its 49, and it lacks PB9 and
+- **The LQFP64**. Processor 2 needs 48 I/Os of its 49, and it lacks PB9 and
   PB11, pins 62 and 30–32 being VCAP and the supply (ST's pin data); both processors are in
   LQFP100, 80 I/Os.
 - **The STM32H563 in its SMPS version,** the ...Q, its core fed by a converter of its own: a
   2.2 µH inductor, 4.7 µF of at most 10 mΩ, 10 µF on VCAP and 220 pF on VLXSMPS (DS14258 Rev 6,
   table 23), a converter switching beside the clock's buffers to save a fraction of a watt, and
-  JLCPCB stocks none (31 Oct 2026). The LDO version, the STM32H563VGT6, takes the STM32H562VG's
+  JLCPCB stocks none. The LDO version, the STM32H563VGT6, takes the STM32H562VG's
   place as it is.
 - **The RP1's UARTs for the lines,** on the Raspberry Pi. They reach 6.25 Mbit/s at most,
   without DMA; the lines run at 19.66 Mbaud into the STM32H562.
-- **Processor 1's UART to Baťa,** on header pins 8 and 10 until 22 Oct 2026, for the modules'
+- **Processor 1's UART to Baťa,** on header pins 8 and 10, for the modules'
   chip settings and firmware, a leftover of the Raspberry Pi. The SPIs are full duplex and carry
   those down in places of their own, ~2.9 MB/s against the UART's ~150 kB/s; the UART went to
   processor 2 instead of the I2C.
 - **The I2C control channel,** I2C7_M3 on header pins 3 and 5 with processor 2 as the slave at
-  0x5C, until 22 Oct 2026. It needed an overlay of our own with the ROCK's audio codec, the ES8316,
+  0x5C. It needed an overlay of our own with the ROCK's audio codec, the ES8316,
   turned off, which Radxa offers for the Industrial only, ran at 40–100 kB/s and needed a pin for
   "a message waiting". Processor 2's UART on pins 8 and 10 carried the same at ~150 kB/s with no
   overlay and no pin, until it went too (below).
-- **The ROCK's console as processor 2's channel,** UART2_M0 on header pins 8 and 10, from 22 to
-  24 Oct 2026. It is the ROCK 5T's debug console at 1.5 Mbaud, ~150 kB/s, and needed three rules
+- **The ROCK's console as processor 2's channel,** UART2_M0 on header pins 8 and 10. It is the ROCK
+  5T's debug console at 1.5 Mbaud, ~150 kB/s, and needed three rules
   to keep it apart from the boot loader and the kernel: processor 2 silent until Baťa spoke, a
   boot loader that never stops on a key, no console in Linux. A SPI of her own, SPI3_M0 on pins
   18, 27 and 28, carries half of processor 2's stripe at 11.1 MHz and leaves the console to the
@@ -64,21 +64,21 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   RK3588 runs them to 2.4 and 1.8 GHz (Radxa Docs, ROCK 5T Introduction), so the assistants on
   cpu4–5 would run ~1.5 times slower; its board is rated −40 to 85 °C, the V1.2's 0 to 60 °C
   (radxa.com, the ROCK 5T's page). Neither states a coating or a humidity. The V1.2 was chosen for
-  the third SPI, at the cost of the narrower range (24 Oct 2026): a start below 0 °C is not
+  the third SPI, at the cost of the narrower range: a start below 0 °C is not
   guaranteed, and the backpack worn on the body is to keep it above.
 - **Processor 2 through processor 1,** her frames over the link into processor 1's two SPIs,
-  weighed on 24 Oct 2026: no third SPI was needed then, but processor 2 could reach Baťa only
+  weighed: no third SPI was needed then, but processor 2 could reach Baťa only
   through processor 1, and processor 1 would carry DMA channels for both. Each has her own SPIs.
-- **SPI0_M2 at 37.5 MHz for processor 1,** striped with SPI1_M1 (to 24 Oct 2026). Its pins
+- **SPI0_M2 at 37.5 MHz for processor 1,** striped with SPI1_M1. Its pins
   pass a UM3204 on the ROCK's board, 24 Mbps at most (UM3204 Rev.16), so ~11 MHz. SPI1_M1, the
   one SPI straight from a 3.3 V bank, carries the limbs alone at 50 %; SPI0_M2 and SPI3_M0, both
   behind translators, are processor 2's, striped.
-- **A sender for each line,** until 24 Oct 2026, a DMA channel each. One sender drives a
+- **A sender for each line,**, a DMA channel each. One sender drives a
   processor's lines' drivers at once, since little goes down and every unit takes only what its
   address names; each line keeps a receiver and a channel of its own, all of them sending up at
   once (see [Porjadok](../porjadok/WHY.md)).
-- **A link at 19.66 Mbaud between the processors,** LPUART1 with frames of 37 B both ways (24 Oct
-  2026, the same day): the limbs' power by a register, the first *start* timed by a mark byte
+- **A link at 19.66 Mbaud between the processors,** LPUART1 with frames of 37 B both ways (the same
+  day): the limbs' power by a register, the first *start* timed by a mark byte
   polled with the interrupts masked. Four wires do it more simply: the START edge into a timer
   that triggers the DMA, the limbs' PGOOD read by both, and a UART at 115,200 Bd for a frame of
   34 B a second.
@@ -90,19 +90,19 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   processor for each. Baťa and Borovičok talk over UDP on Ethernet; Mamka stays out of it.
 
 - **Two processors, the STM32H562VG or STM32H563VG,** lines 1–4 on one and 5–8 with the
-  household on the other, until Nov 2026: their 640 KB, sixteen DMA channels and the pins of one
+  household on the other: their 640 KB, sixteen DMA channels and the pins of one
   LQFP100 did not hold all eight lines with three SPIs to Baťa. The STM32H5F4VJT6 holds them in the
   same LQFP100 with 1.5 MB, 24 channels and Ethernet (the owner: "přešel bych"), and the START wire,
   the UART and "the limbs powered" between two processors go with the second one.
-- **Three SPIs on Baťa's header for the data,** until Nov 2026: they bound Baťa to the ROCK 5T V1.2,
+- **Three SPIs on Baťa's header for the data,**: they bound Baťa to the ROCK 5T V1.2,
   two of them behind its UM3204s at ~11 MHz. The Ethernet carries the whole suit to any computer
   with a port; the header's flat cable keeps one SPI as a second way (the owner: more wires, more
   ways).
-- **Mamka on Baťa's header, over the whole ROCK,** until Nov 2026: the stack in a small Mrazík. Her
+- **Mamka on Baťa's header, over the whole ROCK,**: the stack in a small Mrazík. Her
   connectors and converters did not fit in the ROCK's 110 × 65 mm; the flat Mrazík lays her beside
   him, her converters and his SoC straight on the aluminium (the owner: "B … bude jednodušší
   konstrukce").
-- **Line 8 for Nataša and Míša,** with the sound on it, until Nov 2026: the headband now talks to
+- **Line 8 for Nataša and Míša,** with the sound on it: the headband now talks to
   Baťa by USB itself, so line 8 is a reserve and the sound bridge no longer feeds a line.
 - **The headband through Mamka,** a bridge from line 8 to the headband's UART: its pictures would
   not fit line 8's slot of 256 B a cycle, ~490 kB/s; the USB to Baťa takes them.
@@ -119,7 +119,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   The samples are taken on the suit's clock in the units, and the sound comes over I2S with the
   computer as the slave, so it does not matter.
 - **The family of 44.1 kHz,** an oscillator of 11.2896 MHz (256 × 44.1 kHz) instead of
-  9.8304 MHz, weighed on 22 Oct 2026. It holds together: one PLL (× 30, ÷ 2: 169.344 MHz), the
+  9.8304 MHz, weighed. It holds together: one PLL (× 30, ÷ 2: 169.344 MHz), the
   ADS1299 at ÷ 6 (1.8816 MHz) and 3,675 SPS, the lines at 18.816 Mbaud with 512 B a cycle as
   now, the sound straight from the HSE with exactly 12 samples a cycle. But no IMU step comes
   out at 120 Hz, only 75, 105 or 147 Hz, so the snapshots no longer fall on a screen's rates,
@@ -128,11 +128,11 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **Dividing the clock on Mamka** before it goes down the lines. The buffers hand the 9.8304 MHz
   out undivided, and every block divides it itself; one frequency on every line, one driver per
   line.
-- **The clock through processor 1,** until 11 Oct 2026: the oscillator into its HSE, its MCO1 to
+- **The clock through processor 1,**: the oscillator into its HSE, its MCO1 to
   the lines' buffers and MCO2 to processor 2, the buffers gated by one pin. A reset or a fault
   in processor 1 stopped the clock of the whole suit. The oscillator now feeds the buffers
   itself.
-- **A line's clock by its driver's DE,** a processor pin each, from 11 to 24 Oct 2026, **or the
+- **A line's clock by its driver's DE,** a processor pin each, **or the
   DE tied on** (24 Oct, afternoon). Each processor switches her own lines' clock drivers on one
   pin: the clock runs from her start until the suit is off, and ~0.3 A of the eight drivers comes
   off while her lines are off or asleep.
@@ -143,7 +143,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   with two processors and the drivers' receivers would draw ~0.3 W or more with the suit off,
   and the 256 Wh pack would be flat in a month. The BMS takes the pack off instead: its button
   wakes it, Mamka's *Shutdown* ends it (see [on and off](HARDWARE.md#on-and-off)).
-- **Budilnik's latch on Mamka and an RC on every EN** (to 5 Nov 2026): the start button lifted
+- **Budilnik's latch on Mamka and an RC on every EN**: the start button lifted
   the EN of Mamka's own 3.3 V, processor 2 held it on PB5 through a diode, and 2.2 kΩ, 2.2 µF and
   100 kΩ on every EN she drove let her reset pass. Every reset of hers held the computers' power
   in her hands. The BMS's own button and its *Shutdown* do it with no part on Mamka, the base and
@@ -151,13 +151,13 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   the computers' eFuses run by themselves behind a fuse, no wire to her.
 - **A polymer bulk at Mamka's outputs.** The lines' inputs are damped at the modules, where the
   cables arrive; one here would only add to what each converter charges at start.
-- **A polymer bulk wherever a cable arrives,** the house rule to 31 Oct 2026: a POSCAP at every
+- **A polymer bulk wherever a cable arrives,** the house rule: a POSCAP at every
   unit's input, ~110 µF on 4 V for a converter to charge at start. An RC, 22 µF behind 0.5 Ω,
   damps a module plugged into a live line under its parts' ratings and leaves ~26 µF (see
   [hardware](HARDWARE.md#filtering); the POSCAPs themselves in [Rubaška](../rubaska/WHY.md)).
   Polymers stay only where a ceramic cannot do it: the battery input, Míša's input, Nataša's
   motors.
-- **The LMR43610R3, the RT version at 2.2 MHz** (to 31 Oct 2026). With RT on ground it ran at
+- **The LMR43610R3, the RT version at 2.2 MHz**. With RT on ground it ran at
   2.2 MHz with no part and no trace, but it costs four times the MB3 version fixed at 1 MHz,
   $10.26 against $2.12 at JLCPCB, ~$75 more a suit by the thousand; at 1 MHz the chain of filters
   still takes ~59 dB a stage, and the MB3's pin 1 gives the forced PWM the 6 V converter wants.
@@ -167,11 +167,11 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **One 4 V converter for the whole suit with no branches.** A short or a faulty module would
   take every line down. One converter stands now, but behind it a TPS259474 a line keeps each
   line apart, brings them up one after another and takes each one's inrush slowly.
-- **A converter for each line,** eight LMR43610s on 4 V, until Nov 2026. The lines draw ~1.5 A
+- **A converter for each line,** eight LMR43610s on 4 V. The lines draw ~1.5 A
   together on average, ~2.3 A at worst, each a few hundred mA: eight converters with eight 6 × 6 mm
   inductors for that was most of Mamka's area. One converter and eight eFuses do the same (the
   owner: "zdroje … 4 V 3–4 A").
-- **The LMR60440 for the 4 V,** Terem's part then, until Nov 2026: 4 A, ~58 % of it at the lines'
+- **The LMR60440 for the 4 V,** Terem's part then: 4 A, ~58 % of it at the lines'
   worst. The LM62460 runs at ~38 % and is Terem's part now, one converter type fewer (the owner).
 - **A MOSFET and a diode for the fan.** A 4-pin PWM fan has its own driver inside; Mamka gives it
   5 V, a PWM and reads its speed.
@@ -181,7 +181,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   slow turn-on anyway, three or four parts with no current limit; an eFuse brings the limit, the
   soft start, the under- and overvoltage cutoffs and an enable in one part, and the branch is
   protected like every other.
-- **The TPS26630 as the ROCK's eFuse** (to 31 Oct 2026): 4.5–60 V, 6 A, 31 mΩ, in VQFN-24 of
+- **The TPS26630 as the ROCK's eFuse**: 4.5–60 V, 6 A, 31 mΩ, in VQFN-24 of
   4 × 4 mm (SLVSE94G), at $13.26 against the TPS259474L's $1.29 at JLCPCB, ~$10 more a ROCK by
   the thousand. The pack gives at most 14.6 V, and its ring on plugging in, 15.1–23.8 V by an
   estimate, stays under the TPS259474L's 28 V (see
@@ -194,17 +194,17 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 
 ## The stack
 
-- **Radxa's Heatsink 6240B on the SoC** (to 31 Oct 2026): 62 × 40 × 9 mm of aluminium with its
+- **Radxa's Heatsink 6240B on the SoC**: 62 × 40 × 9 mm of aluminium with its
   own 5 V fan, pressed by two pegs into the ROCK's board, ~13.5 mm of air between it and Mamka.
   Inside Mrazík, the closed block round the stack, its fan would only stir the air shut in with
   it; a boss of the block's top wall through a window in Mamka takes the SoC's heat to the fins
   outside (see [construction](CONSTRUCTION.md#the-stack)).
-- **TI's ISOW1412 for the BMS's link** (to 7 Nov 2026): a full-duplex isolated RS-485 with its own
+- **TI's ISOW1412 for the BMS's link**: a full-duplex isolated RS-485 with its own
   DC/DC, made half-duplex by tying its driver to its receiver on the board, its emissions the best
   documented (CISPR 32 Class B). At the BMS's 115,200 Bd inside Mrazík's aluminium the emissions
   do not count; it was out of stock at JLCPCB and four to eight times the price, so Chipanalog's
   CA-IS3092W, a half-duplex one with its own DC/DC and 5 kVrms, took its place (the owner).
-- **The dividers in E96 values** (to 7 Nov 2026): 36.5 kΩ over 12.1 kΩ for the lines' 4.02 V,
+- **The dividers in E96 values**: 36.5 kΩ over 12.1 kΩ for the lines' 4.02 V,
   60.4 and 48.7 kΩ for the 6 V and the fan, 16.5, 71.5 and 18.2 kΩ for the enables and the
   overvoltage lockout. Seven of them are Extended at JLCPCB, $3 a type an order; Basic values do
   the same (the lines at 4.00 V, ≥ 3.66 V at a module's LDO), so they went (the owner).

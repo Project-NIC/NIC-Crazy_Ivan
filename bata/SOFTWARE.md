@@ -344,7 +344,7 @@ unknown place:
 | 7 | 19 the neck and upper back, 20 the lower back |
 | 8 | a reserve, no place yet |
 
-**The joint list,** a first draft (11 Nov 2026), the numbers behind the joint table of meta 3 and 4
+**The joint list,** a first draft, the numbers behind the joint table of meta 3 and 4
 (see [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): 56 joints, 96 of the snapshot's 127 values, each
 the turn of its child bone in its parent bone's frame, from the IMUs' places in Bogatyr's
 CONSTRUCTION ([the IMUs](../bogatyr/CONSTRUCTION.md#the-imus)); the bones' IMUs in the order of each
@@ -441,8 +441,8 @@ starting point that then adapts to each next one.
 - the kernel: ours on mainline, against Rockchip's, which idled ~2 W lower than mainline 6.8.1 on
   a ROCK 5B (Thomas Kaiser, 2024); the overlay's DisplayPort on USB-C tried with the glasses,
 - Mesa's Teflon with the Rocket driver, which came in Mesa 25.3: trixie ships
-  `mesa-teflon-delegate` 25.0.7, trixie-backports 26.1.6 for arm64 (packages.debian.org,
-  10 Oct 2026), so the small fitting takes it from the backports, or from trixie's own by then,
+  `mesa-teflon-delegate` 25.0.7, trixie-backports 26.1.6 for arm64 (packages.debian.org), so the
+  small fitting takes it from the backports, or from trixie's own by then,
 - the overlay and the driver patch written and tried on a ROCK 5T: the two regulators, the
   ports' supplies, unbind and bind with one module, then with two,
 - to measure: Mamka's datagrams to the reader (cyclictest, or a PREEMPT_RT kernel), the latency of a

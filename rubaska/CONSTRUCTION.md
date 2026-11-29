@@ -29,7 +29,7 @@ of 16, 596 with the gloves' and the socks' 17 each (see
   fingers so that it hardly moves.
 
 **Material.** The first choice is a stud of conductive silicone in a ring of dissipative silicone
-that keeps the skin's own moisture from drying, both from one maker (the owner, 5 Nov 2026, a
+that keeps the skin's own moisture from drying, both from one maker (the owner, a
 proposal for the beta); stainless-steel studs and sintered Ag/AgCl are tried beside it on the first
 arm. Nothing absorbent touches the skin.
 
@@ -247,7 +247,7 @@ wash would wear them out sooner than wearing the suit does.
   where no pair of electrodes goes (see
   [Bogatyr](../bogatyr/CONSTRUCTION.md#the-electrodes-rules)), and so Strejda Al over it: a top and
   trousers, so that the toilet asks no undressing whole, the closure a zip or hook-and-loop chosen
-  with the harness's construction (a proposal, 5–6 Nov 2026); a full putting-on and taking-off
+  with the harness's construction (a proposal); a full putting-on and taking-off
   timed on the first suit.
 - **Over it goes Strejda Al,** a tight
   compression overall, one of the clothes: it presses the bands to the body, keeps the

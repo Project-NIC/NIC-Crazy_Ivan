@@ -15,120 +15,120 @@ thing waits in reserve, it says so.
 
 ## The sensing module
 
-- **3,840 SPS as the suit's rate** (to 29 Oct 2026), a band to ~1 kHz for fast movements in
+- **3,840 SPS as the suit's rate**, a band to ~1 kHz for fast movements in
   sport and the twitches of a nervous system that does not work as it should. With two chips a
   module it doubled the data, the lines at 45 % and processor 1's SPI at 87 %, for a band above
   the ~500 Hz surface EMG uses: SENIAM's 10–500 Hz, Delsys' Trigno at 1,926 SPS, Meta's band at
   2,000, OT Bioelettronica's at 2,048. 1,920 is the rate, its sinc filter's −3 dB at ~503 Hz and
   0.8 against 1.1 µVrms on the ADS1298; 3,840 stays a setting to try, a twitch of a few
   milliseconds seen at either, and the IMUs' step is 120 Hz at both, sixteen or thirty-two samples.
-- **One ADS1299 a module** (to 29 Oct 2026): 8 channels on 16 electrodes, 128 in a suit of 16.
+- **One ADS1299 a module**: 8 channels on 16 electrodes, 128 in a suit of 16.
   Two ADS1298 in cascade give 16 channels a module at 0.8 against 0.46 µVrms, under the contacts'
-  ~1 µVrms and the skin's 1–20, and cheaper, $40 against $62 a module at JLCPCB (29 Oct 2026);
+  ~1 µVrms and the skin's 1–20, and cheaper, $40 against $62 a module at JLCPCB;
   the head and the neck kept the ADS1299 two days more (below).
-- **The ADS1299 on the head and the neck** (29 to 31 Oct 2026), for its SRB1, the switch to
+- **The ADS1299 on the head and the neck**, for its SRB1, the switch to
   measure against the reference by MISC1, and its noise. That noise does not count against the
   contacts: 0.46 against the ADS1298's 0.8 µVrms at 2 kSPS and a gain of 12 (SBAS499C and
   SBAS459K, table 3), both under the contacts' ~1 µVrms, and it cost two chips, two boards and
   two firmwares, $59 against $20 a chip at JLCPCB. Every module carries the ADS1298.
-- **One ADS1299 on the head** (to 29 Oct 2026), 16 electrodes. The owner: 32 fit on the head; the
+- **One ADS1299 on the head**, 16 electrodes. The owner: 32 fit on the head; the
   module takes a second chip in the second chip's place, and line 5 keeps three slots free should
   the head ever split into two units, one a side.
-- **Against the reference on the body** (to 29 Oct 2026), a reference electrode and SRB1 on
+- **Against the reference on the body**, a reference electrode and SRB1 on
   every module. The ADS1298 has no SRB1, so the body measures differentially, the owner's layout
-  from the start, and the reference stayed on the head's and the neck's strips, wired, until
-  3 Nov 2026, when it went from them too: every channel differential (the owner; see
+  from the start, and the reference stayed on the head's and the neck's strips, wired, when it went
+  from them too: every channel differential (the owner; see
   [Bogatyr](../bogatyr/WHY.md#the-layouts-tried)).
-- **A daisy chain of the two chips** (29 Oct 2026), DOUT into DAISY_IN, one read of 432 bits.
+- **A daisy chain of the two chips**, DOUT into DAISY_IN, one read of 432 bits.
   The devices "cannot be programmed when sharing a common DIN" (SBAS499C, 10.1.4.2), and the two
   differ in their settings, the first's bias amplifier on and the second's off; the cascade
   shares DIN, DOUT and SCLK with a chip select each (10.1.4.1).
-- **A hatched ground layer on the strip** (to 29 Oct 2026), hatched so that the strip stays
+- **A hatched ground layer on the strip**, hatched so that the strip stays
   supple. A mesh stops fields from sources far beyond its pitch, and the trace lies at a tenth of
   it (our inference); 12 µm of copper on the 25 µm core stays supple solid, so the layers are
   solid (see [hardware](HARDWARE.md#the-strips-ground-layer)).
 - **One ground layer, on the strip's outer face,** the leads toward the skin, and on the module's
-  ground by default (to 31 Oct 2026). The skin's side was left open to what friction and static
+  ground by default. The skin's side was left open to what friction and static
   make there. The strip is shielded on both faces, driven at the common mode by default, so that
   what lands outside goes through the driver alike on P and N; the leads' capacitance to the
   shield about doubles, ~43 → ~86 pF on 20 cm, and thin leads and the pairs side by side win it
   back (see [hardware](HARDWARE.md#the-strips-ground-layer)).
-- **A four-layer strip** (to 28 Nov 2026), the leads between two copper grounds. A four-layer flex
+- **A four-layer strip**, the leads between two copper grounds. A four-layer flex
   costs ~2.5–3 times a single layer against ~1.4–1.5 for two (JLCPCB, *Flex PCB Cost*), so the
   strips about halve with two layers and the film; at 0.2 mm it is also ~3.8 times stiffer than
   their ~0.13 mm, the thickness cubed. The film over the coverlay lies about as far from the leads
   as the copper through the core, so both faces stay shielded and the ~86 pF stays (see
   [hardware](HARDWARE.md#the-strips-ground-layer)).
-- **A test board for the analog path** (29 Oct 2026), the strip's three levels tried on a board
+- **A test board for the analog path**, the strip's three levels tried on a board
   of its own first. A board made once, paid with the import's surcharge and its spare chips, and
   good for nothing after, is what the rules forbid (the owner); the module is drawn once so that
   all three levels are tried on it, and the first arm is the test.
-- **TVS diodes on the inputs** (29 Oct 2026). The suit floats, so a wearer's discharge into a
+- **TVS diodes on the inputs**. The suit floats, so a wearer's discharge into a
   handle leaves ~0.5 mA for 50 ns in an input, which the 4.99 kΩ and the chips' own diodes take
   (computed on a simple model, see [hardware](HARDWARE.md#sensing-module)); a TVS would add
   capacitance and leakage to every input for a case that does not come.
-- **Followers at every stud from the start,** BioSemi's active electrode (29 Oct 2026). They
+- **Followers at every stud from the start,** BioSemi's active electrode. They
   cost 32 op-amps a module, a potted strip and the chips' impedance check, for a current the
   bonded strip may not generate; their places wait under 0 Ω parts, fitted only if the dummy
   body shows the strip generating (see [hardware](HARDWARE.md#the-strips-ground-layer)).
-- **The sock as the foot's only way** (until Nov 2026): a unit in a boot hides badly and chafes
+- **The sock as the foot's only way**: a unit in a boot hides badly and chafes
   (the owner). The sock, Kurja nožka, is for a bare foot or slippers; in a boot the foot's four
   IMUs ride on the calf's module, on the extension's switch, the glove's chip A (see
   [hardware](HARDWARE.md#the-extension)).
 - **The neck's module of one ADS1298,** 8 channels on 16 electrodes, the second chip's places
-  empty (until Nov 2026): too few for the neck and the upper back (the owner); every module has
+  empty: too few for the neck and the upper back (the owner); every module has
   two.
-- **The foot's and the hand's IMUs on their module's bus** (to 29 Oct 2026), two beyond the
+- **The foot's and the hand's IMUs on their module's bus**, two beyond the
   joint on the strip. The owner: losing the hand's and the foot's detail makes no sense; the
   sock, Nosok, a unit of the glove's kind in the limb's fourth slot, carries up to eight, the
   glove 20, and the modules keep four IMUs each (see [Porjadok](../porjadok/WHY.md)).
-- **The glove as a unit of IMUs alone,** Staršaja on the sleeve with five Bratiški on the fingers
-  (to 29 Oct 2026): 22 IMUs and no EMG, the hand's three channels going across the wrist to the
+- **The glove as a unit of IMUs alone,** Staršaja on the sleeve with five Bratiški on the fingers:
+  22 IMUs and no EMG, the hand's three channels going across the wrist to the
   forearm's module. The forearm's module got its sixteen channels for the forearm, and the hand
-  its own eight on one board on the back of the hand with its IMUs, an ADS1298, Staršaja and, to
-  4 Nov 2026, four Bratiški (below), the frame 0x25 carrying both (see
+  its own eight on one board on the back of the hand with its IMUs, an ADS1298, Staršaja and, four
+  Bratiški (below), the frame 0x25 carrying both (see
   [hardware](HARDWARE.md#the-glove)).
-- **Bratiški on the fingers, one wire each across the wrist** (to 29 Oct 2026): a processor on
+- **Bratiški on the fingers, one wire each across the wrist**: a processor on
   every finger, eight wires over the wrist, each an open-drain half-duplex wire at 4 MBd with a
   470 Ω pull-up, the step in halves of 4.17 ms and the finger in every step. On the board the
   four then sat beside Staršaja, full duplex on traces, and the fingers carried passive strips of
   seven wires; nothing crosses the wrist but the line's cable.
-- **Five Bratiški and 22 IMUs** (to 29 Oct 2026), one a finger with its metacarpal, and two of
+- **Five Bratiški and 22 IMUs**, one a finger with its metacarpal, and two of
   Staršaja's own. The thumb's three and the board's own sit on Staršaja's two buses, so four
   Bratiški read the four fingers, 20 places in all, the fourth place on each finger spare for the
   palm's arch and a second on the thumb's metacarpal.
-- **SWD on the Bratiški** (to 29 Oct 2026): pads for four programmers on a board on the hand. An
+- **SWD on the Bratiški**: pads for four programmers on a board on the hand. An
   empty STM32H503 boots ST's bootloader, which listens on USART2 on the very pins to Staršaja; she
   was to program them through it and recover one by the shared BOOT0 line, the pads staying for
   her alone.
-- **A bank swap and a zero stage on a Bratiška** (29 Oct 2026): his image in frames through
+- **A bank swap and a zero stage on a Bratiška**: his image in frames through
   Staršaja into his second bank, with a trial and a swap back. With the bootloader there was
   nothing in him to update but the one image Staršaja wrote; his 128 KB were one image.
-- **Staršaja counting her cycles from *start* on a timer** (to 29 Oct 2026): with no ADS129x she
+- **Staršaja counting her cycles from *start* on a timer**: with no ADS129x she
   had no DRDY. With one she keeps the cycle from DRDY as a module does.
-- **The connector at the wrist** (to 29 Oct 2026), eight wires plugged into Staršaja on the
+- **The connector at the wrist**, eight wires plugged into Staršaja on the
   sleeve. The line's cable runs on to the board on the hand, sewn in meanders over the wrist, and
   the board takes it on its Picoflex header as any unit.
-- **One spider for the whole hand** against five strips (to 29 Oct 2026): with the board on the
+- **One spider for the whole hand** against five strips: with the board on the
   hand each finger's strip is a piece of its own, joined to the board alone, and a torn one is
   replaced alone.
-- **LQFP64 for the glove's Staršaja** (to 29 Oct 2026), for six U(S)ARTs. The module's STM32H523CCU6
+- **LQFP64 for the glove's Staršaja**, for six U(S)ARTs. The module's STM32H523CCU6
   in UFQFPN48 does it with the echo received on the LPUART and the master on USART1's RX, which
   frees UART4, and the ADS1298's CLK and START made by TIM2, which freed USART3's PB1: four
   Bratiški then on USART2, USART3, UART4 and UART5, the echo kept, 33 of its 35 I/Os, so one
   processor serves the module and the glove (the owner's wish; see
   [hardware](HARDWARE.md#the-glove)).
-- **The glove's own pin map** (to 6 Nov 2026): the master's receiver on USART1's RX at PB15, the
+- **The glove's own pin map**: the master's receiver on USART1's RX at PB15, the
   echo on LPUART1, the ADS1298's CLK and START on TIM2, left from the four processors on the
   fingers that took the module's UARTs. With them gone the glove takes the module's map pin for
   pin, one firmware's pins and one DMA table, and START's pull-down against JTDI went with it.
-- **The AM26LV32E, a quad receiver, on the glove and on Míša** (to 5 Nov 2026), taking the pair
+- **The AM26LV32E, a quad receiver, on the glove and on Míša**, taking the pair
   from the master, the echo and the clock in one package where a module has a THVD1452 and a
   THVD1450 for them, a package and a dollar saved. Its fail-safe holds on an open input alone
   (SLLS849E, since its revision D), so on the return pair, terminated and idle between the slots,
   the echo would have read noise; and the owner wants one set of drivers on every unit. Two
   THVD1452 and a THVD1450 everywhere (see [hardware](HARDWARE.md#the-glove)).
-- **The glove's line on one USART, no echo compared** (29 Oct 2026, for an hour), the fourth
+- **The glove's line on one USART, no echo compared** (for an hour), the fourth
   Bratiška on the LPUART instead. The owner: the line needs its two receivers. The echo went to
   the LPUART, which receives 19.66 MBd with room to spare, and nothing of a module's line was
   given up.
@@ -153,23 +153,23 @@ thing waits in reserve, it says so.
   IMU 960 times a second with ease, and as I2C at 400 kHz the IMUs run the chip's own 120 Hz.
 - **An LDO for every branch.** Earlier drafts had one; the π filters of the house rule do the job
   behind two LDOs, one for the 5 V analog side and one for the 3.3 V rest.
-- **The TPS7A47 for the analog side** (to 31 Oct 2026). Its ~4 µVrms bought nothing the chips
+- **The TPS7A47 for the analog side**. Its ~4 µVrms bought nothing the chips
   can use, at $7.48 against the LP2985's $0.18 (JLCPCB); TI's own front-end boards feed these
   chips from ordinary low-noise LDOs (ADS1298ECG-FE, SBAU171D). It waits in reserve: should the
   first module's inputs, shorted inside the chip (MUX 001), read worse than SBAS459K's table 3,
   it comes back.
-- **POSCAPs at the inputs,** Panasonic's 6TPE100M on 4 V and 10TPE47MAZB on 6 V (to 31 Oct 2026).
+- **POSCAPs at the inputs,** Panasonic's 6TPE100M on 4 V and 10TPE47MAZB on 6 V.
   A 22 µF ceramic behind 0.5 Ω damps the cable as well, its impedance at the peak 0.18–0.35 Ω
   against the polymers' 0.08–0.35 Ω (computed), for $0.15 against $1.09 a unit, two kinds of
   Extended part fewer, and ~26 µF an input for the line's converter to charge at start where
   they made ~110 (see [hardware](HARDWARE.md#power)).
-- **The DC lead-off** (to 5 Nov 2026): 6 nA from every input all the time, the comparators'
+- **The DC lead-off**: 6 nA from every input all the time, the comparators'
   bits in the status word. Under a few nA of DC, stainless steel polarises at once (Tallgren et
   al., Clin Neurophysiol 116, 2005, fig. 2, a pointer on OpenBCI's forum), so the 316L studs would
   drift; the AC lead-off at fDR / 4 leaves no DC through them. The register was then written
   0x00, FLEAD_OFF 00, which the datasheet forbids with lead-off on.
-- **The AC lead-off running under the recording, the P inputs and the N inputs by turns** (5 Nov
-  2026, for a day), its tone at 480 Hz taken out by Baťa and its amplitude the contact's measure,
+- **The AC lead-off running under the recording, the P inputs and the N inputs by turns** (for a
+  day), its tone at 480 Hz taken out by Baťa and its amplitude the contact's measure,
   reckoned at the 6 nA of the DC mode's current sources. Through the chip's resistors (VLEAD_OFF_EN
   1; SBAS459K, figure 39) the excitation is ~±0.25 µA, forty times that: ~27 mV pp across a pair at
   a 50 kΩ contact, ~4 % of the range at a gain of 12, and one side at a time sends 280 inputs'
@@ -182,11 +182,11 @@ thing waits in reserve, it says so.
   24 nA.
 - **The bias through channel 8's multiplexer** (MUX = BIAS_DRN, IN8N the bias electrode, IN8P
   its spare). It kept the electrode connector at 16 positions, but cost the driving module two
-  of its inputs and put the drive through the ADS1299. Reopened on 10 Oct 2026: the bias
+  of its inputs and put the drive through the ADS1299. Reopened: the bias
   electrode has a lead of its own through a resistor, every input measures, and the connector grew
-  to 20 positions, 36 since 29 Oct 2026; what changed is under
+  to 20 positions, 36; what changed is under
   [hardware](HARDWARE.md#right-leg-drive).
-- **4.99 kΩ on the bias lead, "never above 10 kΩ, the loop wanting it low"** (to 5 Nov 2026),
+- **4.99 kΩ on the bias lead, "never above 10 kΩ, the loop wanting it low"**,
   and the loop's 1.5 nF, the datasheet's typical value. A review found that only the resistor
   stands between a fault and the skin: two drivers against each other through moist contacts
   would pass ~0.36 mA of direct current, seven times what IEC 60601-1 allows under a single
@@ -194,11 +194,11 @@ thing waits in reserve, it says so.
   bought no stability either: the loop's pole at 106 Hz met the body's, 15° of phase margin in
   most corners. Now 100 kΩ, the datasheet's protection resistor of figure 42, and 47 nF (see
   [hardware](HARDWARE.md#right-leg-drive)).
-- **A current limiter of FETs on the bias lead** (5 Nov 2026, for an hour): back-to-back
+- **A current limiter of FETs on the bias lead** (for an hour): back-to-back
   depletion FETs or current-regulator diodes at ~50 µA. A limit so low needs a source resistor of
   tens of kilohms, so the pair is no more transparent to the loop than a resistor, and it adds a
   knee; the resistor alone does the same at a cent.
-- **The TMUX1101 on the bias electrode's lead** (10 to 29 Oct 2026). It parted a powered-down
+- **The TMUX1101 on the bias electrode's lead**. It parted a powered-down
   bias amplifier's output from the electrode, since nobody knew what that output does with an
   electrode on it. The datasheet's own bias lead-off check drives 6–24 nA through the pin with
   the amplifier powered down and reads the node with a comparator (SBAS499C, 9.3.2.4.4), which
@@ -211,20 +211,20 @@ thing waits in reserve, it says so.
   need a zero: a difference does not change when a constant is added to every potential.
 - **A jumper for the reference electrode.** The suit is washed and its boards potted, so nobody
   will move a jumper; a strip measuring against the reference was to be wired so, until the
-  reference went on 3 Nov 2026.
+  reference went.
 - **The BIASINV wire between the ADS1299s** that the datasheet's figure 39 draws. A
   high-impedance node on a metre of cable would pick up the mains; one module's channels sense
   the body's common voltage well enough, since the body is one conductor.
 - **Several modules driving the bias at once,** each through its own electrode, a trial against
-  one (to 28 Oct 2026). The datasheet asks for all but one bias amplifier to be powered down
+  one. The datasheet asks for all but one bias amplifier to be powered down
   (SBAS499C, 9.3.2.4.5), and TI's answer on its E2E forum, *ADS1299: BIASOUT configuration*,
   says the same; two loops driving one body would pull its voltage against each other.
 - **The glove's board on the back of the hand,** Staršaja and four Vnučata, five STM32H523CCU6 on
-  the suit clock, joined by Interconnect, one half-duplex wire on the board (10–24 Oct 2026).
-  Vešč came back to one board on the hand on 29 Oct 2026, with the hand's ADS1298 on it, small
+  the suit clock, joined by Interconnect, one half-duplex wire on the board.
+  Vešč came back to one board on the hand, with the hand's ADS1298 on it, small
   STM32H503 Bratiški on their HSI and a full-duplex U(S)ART to each; what died here is
   Interconnect, its pull-up, the five large processors and their oscillator inputs.
-- **The STM32H523CCU6 for the small processors, for its suit clock** (to 24 Oct 2026). The
+- **The STM32H523CCU6 for the small processors, for its suit clock**. The
   STM32H503KB in UFQFPN32, 5 × 5 mm, has no PH0-OSC_IN, and needs none: Staršaja makes the IMUs'
   clock from the suit clock and sends it on one wire, so the IMUs sample in step with the suit and
   a Bratiška only reads them, on its own HSI. Its bank holds an image of 64 KB (DS14053 Rev 4).
@@ -234,10 +234,10 @@ thing waits in reserve, it says so.
 - **An oscillator on the glove's boards.** The line brings the suit clock to Staršaja, as to every
   unit, and the glove runs in step with the suit.
 - **The whole glove behind the forearm's module,** on its UART across the wrist, in the line's
-  fifth slot that the module sent for it, until 24 Oct 2026. The glove is the arm's fourth unit
+  fifth slot that the module sent for it. The glove is the arm's fourth unit
   with drivers of its own (see [Porjadok](../porjadok/WHY.md)).
 - **A simple glove,** Staršaja alone behind the forearm's module with three or four IMUs, in its
-  frame as an extension (to 24 Oct 2026). It was a second way of doing the hand, with a firmware
+  frame as an extension. It was a second way of doing the hand, with a firmware
   path of its own; the whole glove is now part of every suit with arms, and a hand that takes no
   full glove wears the glove's board with fewer finger strips, 12 or 8 IMUs by its table (29 Oct
   2026; see [Bogatyr](../bogatyr/CONSTRUCTION.md#the-imus)).
@@ -246,7 +246,7 @@ thing waits in reserve, it says so.
   that bends, an underfill. The STM32H503's WLCSP25, 2.33 × 2.24 mm at 0.40 mm, was the
   Bratiška's fallback while there were Bratiški: USART2 on PA5 and PA15, the I3C pins, PA0, NRST
   and BOOT0 all on it, with VDDIO2 to feed and via-in-pad to route (DS14053 Rev 4, figure 4).
-- **Four Bratiški on the glove** (29 Oct to 4 Nov 2026), an STM32H503 a finger reading its four
+- **Four Bratiški on the glove**, an STM32H503 a finger reading its four
   IMUs, two on each of its two I3C buses, and sending Staršaja their steps on a U(S)ART of its
   own; with them their bootloader path, their firmware's kind, the BOOT0 and NRST lines and four
   of Staršaja's serial ports. Two IMUs a path keep an SDA's capacitance low, and switches do it
@@ -256,7 +256,7 @@ thing waits in reserve, it says so.
   Weighed the same day: one or two Bratiški beside Staršaja, and Staršaja alone with her clocks
   gated and every branch's SDA together, ~200 pF on a line, too close to what the IMU can drive.
   The name stayed with the switches' part of the board.
-- **SCL through a buffer channel a branch** (4 to 5 Nov 2026): three quad SN74LVC126A, twelve SCL
+- **SCL through a buffer channel a branch**: three quad SN74LVC126A, twelve SCL
   lines, two on every finger's strip of seven wires. A finger's two branches can share one SCL, so a
   plain gate a finger, an SN74LVC1G34, does it with six wires a strip in about the same area and
   less current (~80 pF a zone, but six edges instead of twelve); a finger's two branches then sit on
@@ -275,7 +275,7 @@ thing waits in reserve, it says so.
   when a piece turns about two axes at once, a few degrees by the end of a fast swing; Movella's
   MTw integrates at 1,000 Hz on the sensor for that reason. The block sums at the IMU's rate,
   960 Hz (below), and the chip's own 120 Hz stays a mode for the I2C fallback and for comparison.
-- **The IMU at 1,920 Hz, sixteen samples a step** (to 4 Nov 2026). Sixteen came from running the IMU
+- **The IMU at 1,920 Hz, sixteen samples a step**. Sixteen came from running the IMU
   at the EMG's rate, not from what movement needs: Xsens's MTw Awinda samples at 1,000 Hz inside and
   sends 120 Hz ([leaflet](https://www.xsens.com/hubfs/Downloads/Leaflets/mtw-awinda%20leaflet.pdf)),
   about eight. At 960 Hz, the 800 Hz setting under the same REF (AN5763 Rev 4, table 15), the step
@@ -283,27 +283,27 @@ thing waits in reserve, it says so.
   [hardware](HARDWARE.md#the-imu)).
 - **Bosch BMI570.** Lower noise on paper, but we found no external clock input, and the suit
   runs every sensor from one clock.
-- **TDK's ICM-45686** (the suit's IMU from 28 to 31 Oct 2026). The ICM-42688-P's newer
+- **TDK's ICM-45686** (the suit's IMU). The ICM-42688-P's newer
   sibling; it would reach 120 Hz too, but its gyro is noisier (3.8 against 2.8 mdps/√Hz) and its
-  CLKIN takes 20–40 kHz, so the noise decided for the ICM-42688-P at first. Taken on 28 Oct 2026,
+  CLKIN takes 20–40 kHz, so the noise decided for the ICM-42688-P at first. Taken,
   when the ICM-42688-P could not be had (DigiKey: none, 5,000 expected in August 2027) and the
-  gyro's offset drift was weighed above its noise, ±5 mdps/°C, with CLKIN at 38,400 Hz. It went
-  on 31 Oct 2026 for ST's LSM6DSV16X: $3.36 against $11.94 at JLCPCB, ~$840 a suit of 98, at
+  gyro's offset drift was weighed above its noise, ±5 mdps/°C, with CLKIN at 38,400 Hz. It went for
+  ST's LSM6DSV16X: $3.36 against $11.94 at JLCPCB, ~$840 a suit of 98, at
   ±6 mdps/°C and 2.8 mdps/√Hz (DS13510 Rev 4, table 3), and the LSM6DSV16X's rate held to a
   reference is documented (AN5763 Rev 4, 3.3), where the ICM-45686's 1,920 Hz under CLKIN was our
   inference, asked of TDK (see [hardware](HARDWARE.md#the-imu)).
-- **The ICM-42688-P as the suit's IMU** (to 28 Oct 2026). The family's quietest gyro, but out of
+- **The ICM-42688-P as the suit's IMU**. The family's quietest gyro, but out of
   stock everywhere, and its zero no steadier than the ICM-45686's. It fitted the ICM-45686's
-  board as a fallback until 31 Oct 2026; the LSM6DSV16X's pinout differs (DS13510, table 2).
-- **The choke filter on the IMU board** (to 31 Oct 2026): 6.8 Ω and TDK's MLF1608A4R7KTA00,
+  board as a fallback; the LSM6DSV16X's pinout differs (DS13510, table 2).
+- **The choke filter on the IMU board**: 6.8 Ω and TDK's MLF1608A4R7KTA00,
   4.7 µH, into 2 × 1 µF and 100 nF. It answered the ICM-45686's sheet, a larger capacitor on VDD
   should the supply's ripple pass 50 mV pp (DS-000489, 4.5). ST asks 100 nF at each supply pin
   (DS13510, table 2), the IMUs' 3.3 V comes from the module's LDO behind its π filter, and the
   islands on the fingers want the room: one 1 µF at the input is all.
-- **IMUs chained behind one on its sensor hub** (31 Oct 2026). The LSM6DSV16X's hub takes four
+- **IMUs chained behind one on its sensor hub**. The LSM6DSV16X's hub takes four
   sensors, but reads 18 B a trigger at up to 480 Hz (AN5763, 7.1 and 7.2.3), short of full IMUs
   at 960 Hz; each bus keeps its two IMUs, read by the processor itself.
-- **IIM-42652** (28 Oct 2026, the same day). The ICM-42688's industrial twin (DS-000440), in
+- **IIM-42652** (the same day). The ICM-42688's industrial twin (DS-000440), in
   stock and fitting without a change, but its offset drifts ±20 mdps/°C, four times the
   ICM-45686's at the same noise.
 - **The rest of the ICM-426xx family.** The ICM-42686-P is noisier, 5.3 mdps/√Hz, for a ±4000 °/s
@@ -315,7 +315,7 @@ thing waits in reserve, it says so.
   kHz (DS-000639, table 8), and the ODR follows the external clock (4.10), the 800 Hz setting then
   at 960 Hz (our inference). TDK confirmed that it takes even a period a tick longer or shorter now
   and then, with no sample lost or doubled and no noise added, while CLKIN stays within that range
-  ([zephyr.hal_tdk#40](https://github.com/tdk-invn-oss/zephyr.hal_tdk/issues/40), 5 Nov 2026).
+  ([zephyr.hal_tdk#40](https://github.com/tdk-invn-oss/zephyr.hal_tdk/issues/40)).
 
 ## The electrodes and the suit
 
@@ -324,7 +324,7 @@ thing waits in reserve, it says so.
   [Construction](CONSTRUCTION.md#electrodes)). Stainless steel has more low-frequency noise and
   drift, which EMG bears; the four, with conductive silicone, are compared on a sample, and
   Ag/AgCl goes in only if the steel drifts too far.
-- **Marine press studs in 316** (to 29 Oct 2026), the boat covers' snaps with their hand tool,
+- **Marine press studs in 316**, the boat covers' snaps with their hand tool,
   the polished cap the electrode. Their caps are ~15 mm and their studs ~10 mm, DOT's line 24,
   and nothing smaller is made in 316; body jewellery's 316L discs come in 3 to 8 mm for the same
   money, implant grade (see [construction](CONSTRUCTION.md#electrodes)).
@@ -351,7 +351,7 @@ thing waits in reserve, it says so.
   first arm shows the swell wants them. A finger's strip is cut as a meander all the same, its
   life left to a bending test (see [construction](CONSTRUCTION.md#the-glove)).
 - **Stretchable circuits, copper on TPU,** for the limbs' strips and the fingers (Würth's
-  STRETCH.flex, Murata's alike; to 31 Oct 2026). Set aside by the owner, made in China at German
+  STRETCH.flex, Murata's alike;). Set aside by the owner, made in China at German
   prices. The torso's rule holds on the limbs: the strip does not stretch, an elastic gap in the
   fabric does, two or three short polyimide strips a module meeting at it; the arm flexed against
   relaxed, 33.4 → 35.3 cm in men and 29.3 → 29.8 in women (Frontiers in Nutrition 2025, DOI
@@ -368,7 +368,7 @@ thing waits in reserve, it says so.
 - **Silver in the fabric.** Too expensive; carbon-fibre grids are sold for antistatic workwear.
 - **Taking the cables off for every wash.** It would wear them out sooner than wearing the suit
   does. The harness is rinsed with the cables on, and with the units on too (below).
-- **The units unplugged for every rinse** (to 30 Oct 2026): the line on an IDC socket of 2 × 8,
+- **The units unplugged for every rinse**: the line on an IDC socket of 2 × 8,
   the strip's lever connector potted after its last mating or the tail soldered by hot bar, and
   for a day the board's own edge as the connector, a 3M card-edge IDC on the line and a Samtec
   MEC1 on the strip. The card-edge stood 18 mm high, the MEC1 34.5 mm long and not at JLCPCB.
@@ -387,7 +387,7 @@ thing waits in reserve, it says so.
   fallback to the finger strips.
 - **A switch on the reference electrode.** It was there in case the ADS1299's own switching,
   SRB1 by MISC1, behaved otherwise than its register table says. The ADS1298 has no SRB1, and
-  the reference itself went on 3 Nov 2026. The bias lost its switch too, on 29 Oct 2026 (see
+  the reference itself went. The bias lost its switch too (see
   [The sensing module](#the-sensing-module)).
 - **Glued and suction electrodes.** They hold through a grip, but a glued one must be torn off
   with the suit, and suction, as the owner tried, left bruises that took a month to fade, and

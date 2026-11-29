@@ -22,7 +22,7 @@ GYRO_DPS = 0.070         # 70 mdps/LSB at ±2000 dps (DS13510 Rev 4, table 3)
 ACC_G = 0.000488         # 0.488 mg/LSB at ±16 g (DS13510 Rev 4, table 3)
 I16_MIN, I16_MAX = -32768, 32767
 MAX_SIGNALS = 639        # a file's signals and the annotations' one: EDFlib's limit of 640,
-                         # which pyedflib keeps (0.1.42, tried on 11 Nov 2026)
+                         # which pyedflib keeps (0.1.42, tried)
 ANNOTATION_BYTES = 3072  # a record's room for its annotations, ~100 gaps or events a second
 
 

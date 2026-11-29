@@ -13,8 +13,13 @@ Wi-Fi, the microphones, the speakers, the buttons, the motors, the IMU, the USB 
 
 ## The module
 
-A **Boardcon Tiny1126B**, the module bought and the board ours (Boardcon's *Tiny1126B Reference
-User Manual* V2.202606; Rockchip's RV1126B datasheet Rev 1.3):
+A **Boardcon RV1126B module**, the module bought and the board ours. The **Tiny1126B** is the one
+drawn so far; the board is meant for the **LGA1126B**, the same chip and memory soldered flat,
+smaller and lower, once its pins are mapped (see [WHY](WHY.md)). Boardcon's *Tiny1126B Reference
+User Manual* V2.202606 and *LGA1126B Reference User Manual* V1.202605; Rockchip's RV1126B datasheet
+Rev 1.3.
+
+**The Tiny1126B:**
 
 | | |
 |---|---|
@@ -29,6 +34,28 @@ User Manual* V2.202606; Rockchip's RV1126B datasheet Rev 1.3):
 
 The ISP takes two cameras at most, which is what she has. The CamThink NE300-MB01, an STM32N6
 board bought, stays the fallback, its code out of our repository.
+
+**The LGA1126B** has the same chip and memory, two groups of MIPI CSI, a USB 3.0 dual-role and a USB
+2.0 host (its manual); against the Tiny1126B:
+
+| | Tiny1126B | LGA1126B |
+|---|---|---|
+| size, mounting | 34 × 30 mm, two board-to-board connectors | 30 × 28.75 mm, soldered flat on pads under the module |
+| supply | VCC5V_SYS 4.5–14.2 V, 5 V typical, 620 mA typical; RK801 on the module | VCC5V_SYS 3.1–5.5 V, 5 V typical, 310 mA typical; discrete power parts on the module |
+| the rail it gives out | VCC3V3_SYS, 3.3 V, 400 mA (pin 100) | VCC_1V8, 1.8 V, 400 mA (K1) |
+| the power key | PMIC_PWRON (pin 19), 22 kΩ up to 5 V | PWR_EN (AC9), 10 kΩ up, 5 V |
+| the RTC | VBAT_RTC (pin 38) | VBAT_RTC (J2) |
+| bank GPIO3 | 1.8 V: the Wi-Fi SDIO, the Bluetooth UART, PCM | 3.3 V |
+
+- **The pins' voltage** (the two manuals' pin tables): of the 103 GPIOs both bring out, 87 have the
+  same voltage on both and the 16 that differ are the whole bank GPIO3. The bank GPIO4, the cameras'
+  I2C3 and I2C4 and their clocks, SPI0, UART5 and the PWM channels 4–7, is 1.8 V on both; the rest
+  3.3 V; six SDMMC0 pins 3.3 or 1.8 V; MIPI and USB a swing of 0.6 V. The LGA has 16 digital pins at
+  1.8 V: the six FSPI pins, which carry SAI1, and ten of GPIO4.
+- **The two typical currents** are Boardcon's, the conditions not given, so they are not set against
+  each other; VCC_RTC is 1.8–3.6 V and 1.2 µA typical on both. The LGA manual's electrical table
+  gives its 1.8 V output as 3.3 V, against its own pin table (K1, 1.8 V), a slip to ask Boardcon
+  about.
 
 ## The radars
 
@@ -49,6 +76,9 @@ is 17.7 × 12 mm, certified for FCC and CE, fed with 2.6–4.7 V (UG105041 Revis
 - **On the module's SPI,** a chip select each; each DIO4 on a GPIO, so that a detection wakes the
   sleeping module.
 - **From the cell's rail,** the charger's SYS, 3.5–4.4 V, inside the module's 2.6–4.7 V.
+- **Logic at 1.8 V:** the chip's I/O supply is 1.71–1.89 V (datasheet V1.10, operating conditions),
+  and the module's Vref is that 1.8 V, to hold RST_N up through 1 kΩ and to reference a level
+  shifter if one is used; LDO_EN follows Vin (UG105041, table 5).
 - **What a radar does not see:** a smooth surface, glass, a wall, met aslant, its wave reflected
   away. That is left to the cameras and the cane.
 
@@ -98,6 +128,25 @@ module's pins made ready for them. One chip for the headset and the internet: th
 Bluetooth for the phone's sound, calls and network, the Wi-Fi at home (see
 [software](SOFTWARE.md#on-her-own-the-phone)).
 
+- **Its levels** (Murata Type 1YN datasheet Rev. E, tables 11–13): at VDDIO = 3.3 V the SDIO pins
+  take VIH 0.625 × VDDIO and VIL 0.25 × VDDIO, and every other digital pin, which should include the
+  control and wake lines though the table names no pin, VIH 2.0 V, VIL 0.8 V and drives VOH of VDDIO
+  − 0.4 V. **The sleep clock** LPO_IN is 32.768 kHz, ±200 ppm, duty 30–70 %, 200–3,300 mV peak to
+  peak, square or sine, 100 kΩ ∥ 5 pF, and comes from the module's CLK_32K_OUT (AB8, 3.3 V, at the
+  top of that amplitude).
+- **What the host needs** (Infineon's community answers; Murata's repositories could not be fetched
+  from here): `hci_bcm` on the UART with a device-tree node `compatible = "infineon,cyw43439-bt",
+  "brcm,bcm43438-bt"`, `max-speed = <3000000>`, `shutdown-gpios` (BT_REG_ON), `device-wakeup-gpios`
+  (BT_DEV_WAKE) and `host-wakeup-gpios` (BT_HOST_WAKE); the Bluetooth patch (`.hcd`), module
+  specific, loaded over the UART, from the module's maker (Murata's cyw-bt-patch); `brcmfmac` on the
+  SDIO with `cyfmac43439-sdio.bin`, `.clm_blob` and `.txt` in `/lib/firmware/cypress/`, the 1YN's
+  NVRAM `cyfmac43439-sdio.1YN.txt` (Murata's cyw-fmac-nvram) renamed `cyfmac43439-sdio.txt`; without
+  them the log says "HT Avail timeout".
+- **The sound:** A2DP over the HCI and the call's voice over the PCM2 pins, a plan to settle on the
+  first board. A Bluetooth scan during A2DP streaming glitches the sound: no scan while it streams,
+  and the vendor HCI command Write_A2DP_Connection (OGF 0x3F, OCF 0x11A, priority A2DP) before the
+  stream (an Infineon knowledge-base article for the CYW43xxx).
+
 ## Microphones
 
 Two, one behind each ear on the ear's board with that side's four buttons (see
@@ -107,6 +156,9 @@ Two, one behind each ear on the ear's board with that side's four buttons (see
 |---|---|---|
 | ICS-43434 (TDK InvenSense) | 3.50 × 2.65 × 0.98 mm, port at the bottom | MEMS microphone with a 24-bit I2S output (DS-000069 Rev 1.2): SNR 65 dBA in high-performance mode, EIN 29 dBA SPL, sensitivity −26 dBFS ±1 dB, overload at 120 dB SPL; 1.65–3.63 V, 490 µA typical at 1.8 V (tables 1 and 2) |
 
+- **TDK marks the ICS-43434 EOL:** DigiKey's last-time-buy date has passed, LCSC holds 9,312 at
+  $3.4–4.3; a successor is chosen, TDK listing the MMICT5837-00-012 as similar (not read), or the
+  stock is bought for the first boards.
 - **Both on one data wire:** one has its LR pin on ground and takes the left channel, the other on
   3.3 V and the right; a 100 kΩ pull-down on the wire, as the sheet asks (table 8, figure 8).
 - **The clock:** 64 SCK a frame at 48 kHz, 3.072 MHz, inside the sheet's 303–2,500 ns (table 5);
@@ -191,31 +243,151 @@ Her own cell, so that she runs with no cable, charged from the USB's 5 V:
 
 | part | what it does |
 |---|---|
-| TI BQ25895 | the charger, 3.9–14 V in, its input limit set to the port's (900 mA on USB 3.0), the cell's peaks covering the rest; its SYS the board's rail, 3.5–4.4 V; its boost, OTG, 4.5–5.5 V up to 3.1 A |
+| TI BQ25895 | the charger, 3.9–14 V in, its input limit set to the port's (900 mA on USB 3.0), the cell's peaks covering the rest; its SYS the board's rail, 3.5–4.4 V (SLUSC88C) |
 | ADI MAX17055 | the fuel gauge: the cell's charge and its voltage, on I2C |
 | a Li-ion cell | its size set by the measured draw, below |
 
-- **The module's 5 V,** VCC5V_SYS 4.5–14.2 V: from the charger's boost or from a small boost of
-  its own on SYS, settled when drawn; the USB-C's VBUS never driven by her.
-- **The 3.3 V** for the microphones, the buttons and the IMU from the module's VCC3V3_SYS, or a
-  regulator of hers.
+- **The module's supply** straight from SYS: the LGA1126B takes 3.1–5.5 V, so no boost. The
+  Tiny1126B's 4.5 V minimum lies above SYS and would take a boost of her own on SYS; the charger's
+  boost (OTG) is not used, its output being on VBUS, which she never drives.
+
+- **SYS against 3.1 V:** on the cell alone SYS follows the cell, and a nearly empty cell under the
+  lights, the motors and Wi-Fi may dip below the module's minimum; measured, and a buck-boost on the
+  module's supply if it does.
+
+- **The cell's window:** the gauge shuts her down by its state of charge at ~8 %, about 3.57 V at
+  rest (an assumed curve; the chosen cell's decides), not at a fixed voltage. A cold cell has three
+  times the resistance and sags ~0.3 V under a peak of 3.4 W, so a cut at 3.4 V at rest, ~2 %, would
+  drop SYS to 3.05 V, under the module's 3.1 V, and the module would restart over and over; at 8 %
+  the cold peak leaves SYS at 3.24 V. What it costs is the last ~8 % of the charge. In that last
+  tenth the vibration is weaker, the motors' drivers wanting 3.25 V of VDD for the 3.0 V motor and
+  3.55 V for the overdrive. The 1YN's operating VBAT is 3.0–4.8 V and its specification 3.2–4.2 V
+  (Murata, Rev. E), SYS reaching 4.4 V while it charges. `calc/power_check.py` runs the curve.
+
+- **On a USB host port** the BQ25895's detection leaves 500 mA, an SDP or an unknown adapter
+  (section 8.2.3.3 of SLUSC88C): 2.5 W. The firmware raises IINLIM to 900 mA over I2C; the lower of
+  IINLIM and the ILIM pin's limit counts, so the ILIM resistor is set for 900 mA or more (the pin
+  does not support under 500 mA). With a flat cell the LGA's typical 1.55 W boots from the 2.5 W;
+  the Tiny's 3.1 W would not. SYS carries at least 20 µF at the charger (SLUSC88C, the SYS pin) and
+  more at the module for its boot peaks, measured; PMID 8.2 µF, the OTG unused.
+
+- **The charger's pins** (SLUSC88C): OTG tied low, since the boost runs when OTG_CONFIG is 1 and OTG
+  is high with no source on VBUS, and would put 5 V on the socket; CE pulled low, it must not float;
+  STAT and INT 10 kΩ up to the 3.3 V; ILIM a resistor for 900 mA or more; TS the cell's thermistor
+  (103AT-2) in its divider from REGN; QON, which resets SYS on a long press with no VBUS, a
+  candidate for the hard off.
+
+- **The module's housekeeping pins:** VBAT_RTC from the 3.3 V rail through 100 kΩ with 10 µF and 100
+  nF, as the LGA1126B manual's reference carrier does (its schematic, to check; 1.2 µA typical);
+  RESETn, pulled up inside by 1 kΩ, open or on a button; Recover and Mask-rom, 1.8 V, open.
+
+- **The logic's levels,** read in the sheets: the radars 1.8 V only (the chip's VDDIO 1.71–1.89 V);
+  the IMU (VDDIO 1.08–3.6 V, DS13510), the microphones (1.65–3.63 V), the motors' drivers (inputs
+  1.8 V compatible, 5 V tolerant, VIH 1.2 V, SLOS754C), the charger (I2C and logic pins to 7 V, VIH
+  1.3 V, SLUSC88C), the speakers' amplifiers (MAX98357A: VDD 2.5–5.5 V, inputs VIH 1.3 V and VIL 0.6
+  V, to VDD + 0.3 V) and the gauge (MAX17055: 2.3–4.9 V from the cell, SDA and SCL VIH 1.5 V, to 6
+  V, rev 0) all take 3.3 V as well as 1.8 V.
+
+- **Two rails of logic.** 1.8 V from the module's VCC_1V8 (400 mA, a few mA of load) for the
+  cameras' control. **3.3 V** from a **TPS7A2033** on SYS (300 mA, 1.6–6.0 V in, 145 mV dropout at
+  300 mA in the SOT-23, 7 µVrms noise, 95 dB PSRR at 1 kHz, SBVS338H; EN tied to its input, since
+  its smart pulldown holds it off when EN floats) for the rest: the 1YN's VDDIO (1.71–3.63 V, Murata
+  Type 1YN datasheet), the microphones, the IMU, the charger's and the gauge's I2C, the amplifiers'
+  logic, the ear boards, the module's RTC. The LGA gives no 3.3 V and the 1YN's SDIO bank is 3.3 V,
+  so the rail is needed. **A linear regulator, not a buck-boost:** the load is some tens of mA, the
+  dropout a fraction of its 145 mV at that load, and the shutdown at 8 % keeps SYS at 3.2 V or more,
+  so the rail holds 3.3 V over nearly the whole window (to be measured); with no switch there is no
+  ripple on the microphones. A buck-boost (the TPS63031 or the TPS63051, $1.0–1.3 against $0.21, and
+  an inductor) stands in reserve if the load grows.
+
+- **The regulator's ripple cut needs headroom:** the TPS7A20's PSRR (65 dB at 100 Hz, 92 dB at 1
+  kHz, 60 dB at 100 kHz, SBVS338H) is given for VIN = VOUT + 1.0 V, which SYS gives only near 4.3 V
+  and above; at 3.8 V of SYS the headroom is 0.5 V, at 3.5 V 0.2 V, and the cut shrinks with it, to
+  nothing in dropout. The only analog part on the rail is the pair of microphones, whose own supply
+  rejection is −100 dBFS (TDK's feature list), and the rest is digital, so the rail's cleanliness
+  does not drive the design; should the recordings show the supply's noise, a boost to ~4.5 V ahead
+  of the regulator gives it 1.2 V of headroom at every charge, as the suit's modules have behind
+  Mamka's converters (the LP2985 from 6 V, the TPS7A2033 from 4 V).
+
 - **The radars, the motors and the light** straight from SYS.
+
 - The nPM1300 takes 5.5 V at most on its input and stays out (see [WHY](WHY.md)).
+
+- **The cell on the head** carries 12–23 Wh for 8 h, the class of a headset (Meta Quest 2 14 Wh,
+  Quest 3
+  about 19 Wh; UploadVR, GSMArena), so it is bought and mounted as one:
+  - a cell certified to IEC 62133-2 (external short circuit, crush, thermal abuse, over-charge and
+    forced discharge) with a protection circuit against over-charge, over-discharge, over-current
+    and short circuit; a certificate for the bare cell may not cover the circuit,
+  - a thermistor on the cell, to the charger's TS pin: the BQ25895 suspends charging outside its
+    temperature window, and its safety timer is 12 h (SLUSC88C),
+  - a fuse in the cell's path, and the gauge's alert on a low voltage,
+  - a hard case round the cell, with room to swell, at the nape and not over skin or ear,
+  - LiFePO4 is not used: the BQ25895 charges only to 3.84–4.608 V (see [WHY](WHY.md)).
 
 | what | draw |
 |---|---|
-| the module | 0.5–1.97 W for Forlinx's RV1126B module (FET1126B-S); Boardcon gives 620 mA at 5 V, ~3 W, as typical |
+| the module | Boardcon's typical: 620 mA at 5 V on the Tiny1126B (~3.1 W), 310 mA on the LGA1126B (~1.55 W), the conditions not given; Forlinx's FET1126B-S, another module of the chip, 0.5–1.97 W |
 | four radars | 4 × 5.1–44 mW in configuration 1 |
-| two cameras and the detector | measured |
+| two cameras and the detector | 0.4–0.8 W for the pair, an estimate, to be measured |
 | the light | infrared ~0.3–0.5 W at night; white ~0.5 W |
-| **the cell** | **~8 Wh for 8 h at ~1 W, ~40 g; ~16 Wh at ~2 W, ~80 g: sized when measured** |
+| the 1YN | 0.1–0.3 W, an estimate |
+| **the cell** | **8 h of walking by day takes 1.5–2.9 W: ~12–23 Wh used, so ~13–25 Wh of cell with the last 8 % kept back, ~65–125 g; 8 Wh lasts ~3–5 h; colder, less; sized when measured (`calc/power_check.py` in the desk)** |
+
+## The pins and their voltages
+
+The radars and the cameras' control are the only parts fixed at 1.8 V; everything else takes 3.3 V.
+Each bus then sits on pins of its own voltage and no level shifter stands anywhere (the LGA1126B's
+pin table and the parts' sheets):
+
+| bus | voltage | pins of the LGA1126B |
+|---|---|---|
+| radars, SPI0 | 1.8 V | GPIO4_A7 CLK (AA20), A4 MOSI (W22), A5 MISO (V22), A6 CS0 (Y20), A3 CS1 (W20) |
+| radars, CS2, CS3 and the four DIO4 | 1.8 V | the six FSPI pins as GPIO: G2, H1, H2, J1, K3, L3 |
+| cameras' control, one I2C for both | 1.8 V | I2C1_M2: GPIO4_A0 SDA (Y21), A1 SCL (V21); the clocks on B0 and B1 (AA21, Y22), the trigger on A2 (W21) |
+| Wi-Fi and Bluetooth, the 1YN | 3.3 V | SDIO B17, A17, B15, B16, C16, C18; WIFI_REG_ON AA6, BT_RST AA7, BT_WAKE_HOST AA8, BT_WAKE AB5; UART2 A13, B13, A15, B14; PCM2 A7, A8, B8, C9; the sleep clock from CLK_32K_OUT AB8 |
+| microphones and amplifiers, I2S | 3.3 V | SAI0 on the GPIO7 pins |
+| the IMU, the charger, the gauge, I2C | 3.3 V | I2C2: D1 SCL, F3 SDA |
+| the motors' PWM | 3.3 V | D2 (PWM0_CH2), E3 (PWM0_CH3), H22 (PWM0_CH1), J22 (PWM2_CH4), pins of the display bus, unused |
+| the buttons, the charger's control, the interrupts | 3.3 V | GPIO pins of the 3.3 V banks, the buttons on the chip's pull-ups |
+
+- **The three devices on I2C2 must not clash:** the BQ25895 answers at 0x6A (SLUSC88C); the IMU at
+  0x6A or 0x6B by its SA0 pin (DS13510), so SA0 goes to VDDIO and it sits at 0x6B; the MAX17055's
+  address is in neither sheet we hold, to be read. The pull-ups of I2C2 go to the 3.3 V rail, those
+  of the cameras' I2C1_M2 to VCC_1V8.
+- **The cameras' I2C is not on I2C3 and I2C4:** their pins are also SPI0's, which the radars take;
+  both cameras share I2C1_M2 and need different addresses.
+- **All 16 digital pins of the 1.8 V banks are used;** the six SDMMC0 pins, 3.3 V or 1.8 V, are a
+  reserve if the module switches them by software.
+- **The radars' RST_N** is held up through 1 kΩ to the module's own Vref and their LDO_EN tied to
+  Vin, so neither takes a pin (UG105041, table 5).
+
+- **The 1YN's start:** VBAT up before or with VDDIO, VDDIO never held high before VBAT, and
+  BT_REG_ON and WL_REG_ON pulled down inside by 200 kΩ (Murata Type 1YN datasheet, pins 14 and 28,
+  section 10, Power-On Sequences). The 3.3 V rail takes SYS as its input, so it follows VBAT, and
+  the module stays off until the module's pins raise the REG_ONs.
 
 ## Open questions
 
 - the draw, measured: the module, the radars, the cameras with the detector; then the cell,
-- the module's 5 V: the charger's boost or a boost of its own,
-- the radars: their logic's voltage against the module's banks, the SPI's chip selects and the
-  DIO4 lines on the module's pins, the four frames staggered so that they do not blind each other,
+- the pin plan above, checked when the board is drawn: the AR0234 modules' I2C level and whether two
+  share a bus (their addresses, their clock), the FSPI pins at the boot ROM's look, the SDMMC0 pins'
+  switch to 1.8 V, the CLK_32K_OUT's amplitude and accuracy against the 1YN's sleep clock,
+- SYS under the load against the module's 3.1 V, measured,
+- the microphone's successor to the ICS-43434, an I2S part of 1.65–3.63 V with a bottom port,
+- the cameras' AR0234 modules: their I2C level, their addresses, their clock,
+- the cameras' supply: the AR0234 modules' rails and current, which are not on the 3.3 V regulator,
+- the BQ25895's D+ and D− on the USB socket: on the socket's data pair, so that its detection at
+  plug-in must not trouble the module's USB, with the DSEL pin and a multiplexer, or left open as an
+  unknown adapter at 500 mA,
+- the MAX17055's I2C address, against the charger's 0x6A and the IMU's 0x6B,
+- the 1YN as the phone's headset and a source for the wearer's own headphones at once, Infineon
+  stating it neither way: tried on a board with BlueZ and PipeWire,
+- Boardcon: the LGA1126B's availability in small numbers, its price and height, a reference carrier,
+  and the slip in its manual,
+- the power key (PWR_EN, or PMIC_PWRON on the Tiny1126B), what holds her off, and whether QON serves
+  as the hard off,
+- the radars: the four frames staggered so that they do not blind each other,
 - the cameras: AR0234 modules with a dual-band filter and a trigger wire, the cables of ~30 cm,
 - the light's driver, and the infrared's reach measured,
 - the 1YN's Bluetooth driver on the module's kernel (`hci_bcm`, "infineon,cyw43439-bt", 2024),

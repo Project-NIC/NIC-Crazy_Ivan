@@ -24,7 +24,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   ~6.6 W, is short of the Hailo-10H's 8.25 W at its most (Hailo's datasheet Rev. 1.0, 3.1); the
   LMR60440 gives 4 A in a package of 2.5 × 2 mm at the same ~2 MHz, sleeps at 0.65 µA and needs no
   divider in its fixed-3.3 V variant (SNAS877).
-- **The LMR60440,** 4 A of fixed 3.3 V in 2.5 × 2 mm, until Nov 2026: its low-side limit,
+- **The LMR60440,** 4 A of fixed 3.3 V in 2.5 × 2 mm: its low-side limit,
   3.4–5.5 A (SNAS877, 6.5), is short of the 7 A an M.2 card may take for 100 µs (PCI-SIG's M.2
   rev 4.0, as Axelera's datasheet gives it), and in its limit for that long the card's 3.3 V
   would sag. The LM62460 gives 6 A on the footprint of the 8 A and the 10 A, Mamka's 4 V on the
@@ -41,7 +41,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **An M.2 extender cable to Kormilica's socket** for the second Hailo (the old Kormilica, the
   Raspberry Pi's board, is retired, see [Baťa](../bata/WHY.md#the-computers)). Cables and jumpers,
   and PCIe Gen 3 over 10 cm of FPC; Terem's traces are millimetres.
-- **Sockets for 2242** (to 25 Oct 2026): Terem as long as the ROCK's slots, but a 2242 module on
+- **Sockets for 2242**: Terem as long as the ROCK's slots, but a 2242 module on
   it, the short card in the long board. Terem was meant for 2280 from the start, the 8 GB Hailo
   comes in 2280 only so far, and a 2280 card fits by reaching ~7.5 mm past the ROCK's standoffs
   (see [construction](CONSTRUCTION.md#the-board)).
@@ -79,11 +79,11 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   The ICK S 45 × 45 × 20 then screwed to Terem itself, until it went too (below).
 - **A heatsink glued across both modules,** on Fischer's adhesive foil: no holes, but neither
   module would then come out alone. Two screws with springs held it instead, until it went.
-- **The Fischer ICK S 45 × 45 × 20 over both Hailos** (to 5 Nov 2026): aluminium pins, 4.4 K/W in
+- **The Fischer ICK S 45 × 45 × 20 over both Hailos**: aluminium pins, 4.4 K/W in
   still air. Inside the closed block it would sit in the block's own warm air, ~22 K over it at
   2.5 W a module and ~73 K at 8.25 W. The modules lie on pads against the block's wall instead
   (see [construction](CONSTRUCTION.md#the-connectors-and-the-mounting)).
-- **A whole board under the cards** (to 9 Nov 2026), with two windows over the ROCK's inductors.
+- **A whole board under the cards**, with two windows over the ROCK's inductors.
   Under the cards Terem carried nothing but its plane; a frame with the front, the strip, a back
   plate, rails and a middle leg carries the same, leaves the inductors free whatever their
   height and lets air past, and a screwed stiffener keeps it flat (the owner).

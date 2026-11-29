@@ -12,15 +12,15 @@ bones, and the glove's.
 ---
 
 **The electrodes' places are not laid out yet:** we do not know how to lay them out well, and we
-are asking professionals for advice (the owner, 4 Nov 2026). What is settled is below: the rules
+are asking professionals for advice (the owner). What is settled is below: the rules
 any layout keeps, the modules and their counts, and the IMUs. Distances are estimates unless a
 source is named. What the electrodes and the strips are made of is under
 [Rubaška](../rubaska/CONSTRUCTION.md#electrodes).
 
 ## The electrodes' rules
 
-- **Every channel differential,** P against N, on every unit; no reference electrode (the owner,
-  3 Nov 2026). Every chip an ADS1298: every module two, 16 channels on 32 electrodes and a bias
+- **Every channel differential,** P against N, on every unit; no reference electrode (the owner).
+  Every chip an ADS1298: every module two, 16 channels on 32 electrodes and a bias
   electrode, 33, 528 on the modules, and the glove's and the sock's sixteen with a bias each, 596
   in all.
 - **What a pair sees.** Along the fibres a pair catches the potential running down them at two
@@ -230,7 +230,7 @@ A hand without the glove has its four on its forearm's module the same way.
 
 ## Open questions
 
-- **the electrodes' places on every module,** asked of professionals (4 Nov 2026); then checked on
+- **the electrodes' places on every module,** asked of professionals; then checked on
   a body by the first recordings, the first arm first, before a strip is drawn in a series, each
   layout ranked by what its EMG gives alone and adds to the IMUs, tested on a new putting-on of
   the sleeve (see [Baťa](../bata/SIGNALS.md#the-model));

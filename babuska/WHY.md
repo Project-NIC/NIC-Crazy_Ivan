@@ -19,8 +19,8 @@ thing waits in reserve, it says so.
   The pack is assembled from cells, with a BMS whose every threshold is set by us.
 - **Cobalt-based lithium-ion** on the body. LiFePO4 and sodium-ion carry no cobalt. A chemistry
   that may not be charged in the cold was barred too at first, but the suit charges only from 0 °C
-  anyway (below), so LiFePO4 came in on 23 Oct 2026.
-- **Sodium-ion 32140 in 4S2P as the first pack** (to 23 Oct 2026). The EVE C40, LiFePO4, gives the
+  anyway (below), so LiFePO4.
+- **Sodium-ion 32140 in 4S2P as the first pack**. The EVE C40, LiFePO4, gives the
   same energy in four cells instead of eight and ~0.74 kg lighter, 180 Wh a kilogram against 113,
   with the BMS and the chargers made for it. Sodium stays in reserve, better in the cold, and said
   to tolerate storage at 0 V.
@@ -30,13 +30,13 @@ thing waits in reserve, it says so.
 - **Five cells in series.** Full, five LiFePO4 cells give 18.25 V, and Mamka's 3.3 V from it at
   the converters' 2.2 MHz of the time was 82 ns of on-time against the LMR43610's worst-case
   minimum of 75 ns, little to spare; four gave 14.6 V and 103 ns. Five sodium cells, 20 V, came to
-  exactly 75 ns. At 1 MHz the on-time no longer pinches (31 Oct 2026), but 18.25 V lies over the
+  exactly 75 ns. At 1 MHz the on-time no longer pinches, but 18.25 V lies over the
   computers' eFuses' ~17.7 V overvoltage lockout, and its ring on plugging in, ~19–30 V by an
   estimate, past their 28 V (see [hardware](HARDWARE.md#the-battery)). A higher input also costs
   more switching loss at light load.
 - **Smaller cells, 26700 in 4S3P.** The same energy as 32140 in 4S1P with three times the cells,
   the welds and the balancing; the 32140 won among the sodium cells.
-- **The suit worn while it charges** (to 5 Nov 2026), the charger's output floating and the
+- **The suit worn while it charges**, the charger's output floating and the
   right-leg drive holding the common voltage against its noise. Floating is not isolated: a bought
   charger's filter capacitors pass mains current into the suit's ground, and the limits for a
   device on the skin are tighter than for one in the hand. A charger made for that, or the suit
@@ -69,17 +69,17 @@ thing waits in reserve, it says so.
 - **A fan on the Hailos.** The modules lie under one heatsink, as Raspberry Pi advises a heatsink
   for its AI HAT+ 2 with the same chip, inside Mrazík, whose fins the backpack's air passes; a
   measurement is to confirm that it is enough.
-- **The computers' stack bare in the insert, or in a perforated metal box** of its size (to
-  31 Oct 2026). The backpack's air passed over the boards themselves, with its dust and the
+- **The computers' stack bare in the insert, or in a perforated metal box** of its size. The
+  backpack's air passed over the boards themselves, with its dust and the
   moisture from under a jacket. Mrazík closes the stack in aluminium, IP55, and takes the heat out
   through its walls to fins outside, where the air passes (see
   [construction](CONSTRUCTION.md#mrazík)).
 - **The glasses' cable through a connector in the shell.** It passes through a grommet and plugs
   in inside, its strain held there, so it stays an ordinary cable.
 - **One connector for the whole suit,** an Amphenol PT 24-61 (MIL-DTL-26482 Series 1, 61
-  contacts, a quarter-turn bayonet, IP67), until 24 Oct 2026. It took five lines of 11 contacts;
+  contacts, a quarter-turn bayonet, IP67). It took five lines of 11 contacts;
   eight lines take 88, and a piece of the suit is better taken off by itself.
-- **A full charge to 3.65 V once a month** for the balance and the count (6–9 Nov 2026). JK's
+- **A full charge to 3.65 V once a month** for the balance and the count. JK's
   board balances from 3.0 V a cell, over the whole plateau, and its count is anchored at the low
   top itself at every charge, so the full charge is needed for neither (the owner, from his own JK
   boards); it stays a choice.
