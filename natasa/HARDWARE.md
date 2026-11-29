@@ -157,8 +157,13 @@ Two, one behind each ear on the ear's board with that side's four buttons (see
 | ICS-43434 (TDK InvenSense) | 3.50 × 2.65 × 0.98 mm, port at the bottom | MEMS microphone with a 24-bit I2S output (DS-000069 Rev 1.2): SNR 65 dBA in high-performance mode, EIN 29 dBA SPL, sensitivity −26 dBFS ±1 dB, overload at 120 dB SPL; 1.65–3.63 V, 490 µA typical at 1.8 V (tables 1 and 2) |
 
 - **TDK marks the ICS-43434 EOL:** DigiKey's last-time-buy date has passed, LCSC holds 9,312 at
-  $3.4–4.3; a successor is chosen, TDK listing the MMICT5837-00-012 as similar (not read), or the
-  stock is bought for the first boards.
+  $3.4–4.3. **A candidate is Infineon's IM69D130,** PDM, 1.62–3.6 V, 1.3 mA, 69 dB(A) SNR, AOP 130
+  dBSPL, bottom port, 4 × 3 mm, 1.3 mm high (datasheet v1.0): the RV1126B takes up to 8 PDM
+  channels, and on the LGA the data is PDM_SDI0_M0 (B5) and the clock PDM_CLK0_M0 (U20), both 3.3 V,
+  two microphones on one data line; its level is its supply, 3.3 V, so no shifter. DigiKey lists it
+  active with a lead time of 39 weeks, one page showing 308 in stock, and RS names it discontinued
+  in one region; ST's MP34DT06J is obsolete, TDK's ICS-41350 not for new designs, the Knowles
+  SPH0645LM4H-B (I2S, 1.62–3.6 V) not read further.
 - **Both on one data wire:** one has its LR pin on ground and takes the left channel, the other on
   3.3 V and the right; a 100 kΩ pull-down on the wire, as the sheet asks (table 8, figure 8).
 - **The clock:** 64 SCK a frame at 48 kHz, 3.072 MHz, inside the sheet's 303–2,500 ns (table 5);
@@ -264,12 +269,30 @@ Her own cell, so that she runs with no cable, charged from the USB's 5 V:
   3.55 V for the overdrive. The 1YN's operating VBAT is 3.0–4.8 V and its specification 3.2–4.2 V
   (Murata, Rev. E), SYS reaching 4.4 V while it charges. `calc/power_check.py` runs the curve.
 
-- **On a USB host port** the BQ25895's detection leaves 500 mA, an SDP or an unknown adapter
-  (section 8.2.3.3 of SLUSC88C): 2.5 W. The firmware raises IINLIM to 900 mA over I2C; the lower of
-  IINLIM and the ILIM pin's limit counts, so the ILIM resistor is set for 900 mA or more (the pin
-  does not support under 500 mA). With a flat cell the LGA's typical 1.55 W boots from the 2.5 W;
-  the Tiny's 3.1 W would not. SYS carries at least 20 µF at the charger (SLUSC88C, the SYS pin) and
-  more at the module for its boot peaks, measured; PMID 8.2 µF, the OTG unused.
+- **On a USB port** the charger starts at 500 mA: with D+ and D− unconnected it reads nothing and
+  takes the source for an unknown adapter, 500 mA (SLUSC88C, Table 8-3; that open pins end there is
+  our reading, the sheet does not say). A host port gives 2.5 W; the firmware raises IINLIM to 900
+  mA over I2C; the lower of IINLIM and the ILIM pin's limit counts, so the ILIM resistor is set for
+  900 mA or more (the pin does not support under 500 mA). With a flat cell the LGA's typical 1.55 W
+  boots from the 2.5 W; the Tiny's 3.1 W would not. SYS carries at least 20 µF at the charger
+  (SLUSC88C, the SYS pin) and more at the module for its boot peaks, measured; PMID 8.2 µF, the OTG
+  unused.
+
+- **The cameras take a converter of their own,** a second TPS63031 on SYS, its EN on a pin of the
+  module's 3.3 V banks with a pull-down, so that with the cameras off the rail is off: in shutdown
+  the converter disconnects its load (SLVS696D, 8.3.1). The pair's estimated 0.4–0.8 W is 120–240 mA
+  at 3.3 V, inside the 500 mA of boost mode; the modules' own supply rails are not read. Its PS/SYNC
+  is on the net of the logic converter's, so that one clock, if there is one, serves both.
+
+- **The charger's D+, D− and DSEL are not connected.** Its detection is active: BC1.2 puts a source
+  on D+ and a sink on D−, and after a DCP it starts a handshake for 9 or 12 V on the same pins,
+  HVDCP_EN and MAXC_EN being set by default (SLUSC88C, REG02, Table 8-10). In parallel with the
+  module's data pair, a quick-charge adapter would put 9 or 12 V on VBUS before Linux runs, on a
+  socket whose ESD array is for 5 V. Left open, the handshake has nothing to talk to. At every start
+  the firmware writes: the detection off (AUTO_DPDM_EN), the two quick-charge bits cleared, the
+  input limit, and the input current optimizer forced (FORCE_ICO, section 8.2.4) only when no host
+  has enumerated her, the optimizer raising the current until the source sags, which a host port's
+  own limit would meet (our reasoning); the ILIM pin stays the hardware ceiling.
 
 - **The charger's pins** (SLUSC88C): OTG tied low, since the boost runs when OTG_CONFIG is 1 and OTG
   is high with no source on VBUS, and would put 5 V on the socket; CE pulled low, it must not float;
@@ -289,25 +312,31 @@ Her own cell, so that she runs with no cable, charged from the USB's 5 V:
   V, rev 0) all take 3.3 V as well as 1.8 V.
 
 - **Two rails of logic.** 1.8 V from the module's VCC_1V8 (400 mA, a few mA of load) for the
-  cameras' control. **3.3 V** from a **TPS7A2033** on SYS (300 mA, 1.6–6.0 V in, 145 mV dropout at
-  300 mA in the SOT-23, 7 µVrms noise, 95 dB PSRR at 1 kHz, SBVS338H; EN tied to its input, since
-  its smart pulldown holds it off when EN floats) for the rest: the 1YN's VDDIO (1.71–3.63 V, Murata
-  Type 1YN datasheet), the microphones, the IMU, the charger's and the gauge's I2C, the amplifiers'
-  logic, the ear boards, the module's RTC. The LGA gives no 3.3 V and the 1YN's SDIO bank is 3.3 V,
-  so the rail is needed. **A linear regulator, not a buck-boost:** the load is some tens of mA, the
-  dropout a fraction of its 145 mV at that load, and the shutdown at 8 % keeps SYS at 3.2 V or more,
-  so the rail holds 3.3 V over nearly the whole window (to be measured); with no switch there is no
-  ripple on the microphones. A buck-boost (the TPS63031 or the TPS63051, $1.0–1.3 against $0.21, and
-  an inductor) stands in reserve if the load grows.
+  cameras' control. **3.3 V** from a **TPS63031** buck-boost on SYS, EN tied to its input, for the
+  rest (SLVS696D: 3.3 V fixed, input 1.8–5.5 V, 800 mA at 3.3 V in step-down from 3.6 V, up to 500
+  mA in boost, the change between the two automatic; 2.5 × 2.5 mm; 1.5 µH, 10 µF in and 2 × 10 µF
+  out in its typical circuit): the 1YN's VDDIO (1.71–3.63 V, Murata Type 1YN datasheet), the
+  microphones, the IMU, the charger's and the gauge's I2C, the amplifiers' logic, the ear boards,
+  the module's RTC. The LGA gives no 3.3 V and the 1YN's SDIO bank is 3.3 V, so the rail is needed.
+  **A buck-boost, not a linear regulator,** because SYS crosses 3.3 V: the cell's window is 3.2–4.4
+  V, the cold peak at the 8 % cut leaves 3.24 V, and a linear regulator has no headroom there, the
+  rail below 3.3 V and its ripple cut gone (the TPS7A20's PSRR is given for 1.0 V of headroom,
+  SBVS338H). The converter holds 3.3 V ±1 % over the whole window with PS/SYNC high.
 
-- **The regulator's ripple cut needs headroom:** the TPS7A20's PSRR (65 dB at 100 Hz, 92 dB at 1
-  kHz, 60 dB at 100 kHz, SBVS338H) is given for VIN = VOUT + 1.0 V, which SYS gives only near 4.3 V
-  and above; at 3.8 V of SYS the headroom is 0.5 V, at 3.5 V 0.2 V, and the cut shrinks with it, to
-  nothing in dropout. The only analog part on the rail is the pair of microphones, whose own supply
-  rejection is −100 dBFS (TDK's feature list), and the rest is digital, so the rail's cleanliness
-  does not drive the design; should the recordings show the supply's noise, a boost to ~4.5 V ahead
-  of the regulator gives it 1.2 V of headroom at every charge, as the suit's modules have behind
-  Mamka's converters (the LP2985 from 6 V, the TPS7A2033 from 4 V).
+- **The microphones sit on that converter behind an RC filter,** about 10 Ω and 10 µF, tuned on the
+  board: two microphones at 1.3 mA drop 26 mV, and the filter's cut at 2.5 MHz is about −60 dB in
+  theory, a ceramic's own limits aside. PS/SYNC is held high, forced PWM: in power-save the
+  converter stops while the average inductor current is under about 100 mA and restarts in bursts,
+  whose rate falls into the audio band, where the microphone's supply rejection is the only margin
+  (IM69D130 v1.0: −80 dBFS for 100 mVpp from 200 Hz to 20 kHz); the output is also −3 %/+6 % in
+  power-save against ±1 % in PWM (SLVS696D). **The converter's frequency and the PDM clock can
+  beat** (our reasoning, to be measured): the converter's typical 2.5 MHz, its tolerance not given
+  (the synchronisation range is 2.2–2.6 MHz), and the PDM clock of 3.072 MHz, the microphone taking
+  0.4–3.3 MHz. A harmonic k × f(sw) within 20 kHz of a multiple of 3.072 MHz folds into the audio
+  band, and a free converter could, sitting near 2.6 MHz: its 13th harmonic is 8 kHz off one.
+  Synchronised to 2.2 MHz through PS/SYNC (a PLL, 2.2–2.6 MHz, which tolerates missing pulses) the
+  nearest is the 7th, 40 kHz off. The first board has PS/SYNC on a pull-up and a place for a 2.2 MHz
+  clock, fitted only if a recording of a quiet room shows a tone.
 
 - **The radars, the motors and the light** straight from SYS.
 
@@ -349,7 +378,7 @@ pin table and the parts' sheets):
 | microphones and amplifiers, I2S | 3.3 V | SAI0 on the GPIO7 pins |
 | the IMU, the charger, the gauge, I2C | 3.3 V | I2C2: D1 SCL, F3 SDA |
 | the motors' PWM | 3.3 V | D2 (PWM0_CH2), E3 (PWM0_CH3), H22 (PWM0_CH1), J22 (PWM2_CH4), pins of the display bus, unused |
-| the buttons, the charger's control, the interrupts | 3.3 V | GPIO pins of the 3.3 V banks, the buttons on the chip's pull-ups |
+| the buttons, the charger's control, the interrupts, the cameras' converter's EN | 3.3 V | GPIO pins of the 3.3 V banks, the buttons on the chip's pull-ups, the EN with a pull-down |
 
 - **The three devices on I2C2 must not clash:** the BQ25895 answers at 0x6A (SLUSC88C); the IMU at
   0x6A or 0x6B by its SA0 pin (DS13510), so SA0 goes to VDDIO and it sits at 0x6B; the MAX17055's
@@ -364,8 +393,8 @@ pin table and the parts' sheets):
 
 - **The 1YN's start:** VBAT up before or with VDDIO, VDDIO never held high before VBAT, and
   BT_REG_ON and WL_REG_ON pulled down inside by 200 kΩ (Murata Type 1YN datasheet, pins 14 and 28,
-  section 10, Power-On Sequences). The 3.3 V rail takes SYS as its input, so it follows VBAT, and
-  the module stays off until the module's pins raise the REG_ONs.
+  section 10, Power-On Sequences). The 3.3 V converter takes SYS, which is the 1YN's VBAT too, so
+  VDDIO cannot rise before VBAT, and the module stays off until the module's pins raise the REG_ONs.
 
 ## Open questions
 
@@ -374,12 +403,16 @@ pin table and the parts' sheets):
   share a bus (their addresses, their clock), the FSPI pins at the boot ROM's look, the SDMMC0 pins'
   switch to 1.8 V, the CLK_32K_OUT's amplitude and accuracy against the 1YN's sleep clock,
 - SYS under the load against the module's 3.1 V, measured,
-- the microphone's successor to the ICS-43434, an I2S part of 1.65–3.63 V with a bottom port,
+- the microphone: the Infineon IM69D130 on the PDM pins, or an I2S part, its availability read,
 - the cameras' AR0234 modules: their I2C level, their addresses, their clock,
-- the cameras' supply: the AR0234 modules' rails and current, which are not on the 3.3 V regulator,
-- the BQ25895's D+ and D− on the USB socket: on the socket's data pair, so that its detection at
-  plug-in must not trouble the module's USB, with the DSEL pin and a multiplexer, or left open as an
-  unknown adapter at 500 mA,
+- the cameras' converter: the AR0234 modules' rails and current, against the 500 mA of the TPS63031
+  in boost mode,
+- the 3.3 V converters: the output's noise in the audio band, and at the change between step-down
+  and step-up near SYS 3.3 V, in the last tenth of the charge, neither given in the sheet: a
+  recording of a quiet room at several charges, the cameras on and off, and any tone against the PDM
+  clock,
+- the BQ25895 with D+, D− and DSEL open: that it ends at 500 mA as an unknown adapter, asked of TI
+  and tried on the bench,
 - the MAX17055's I2C address, against the charger's 0x6A and the IMU's 0x6B,
 - the 1YN as the phone's headset and a source for the wearer's own headphones at once, Infineon
   stating it neither way: tried on a board with BlueZ and PipeWire,

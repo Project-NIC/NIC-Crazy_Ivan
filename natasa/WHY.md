@@ -84,3 +84,14 @@ thing waits in reserve, it says so.
 - **A dot projector** beside the cameras. The sun washes it out outdoors, and two cameras are a
   stereo pair on their own; two projectors' dots would not spoil each other, only coded light and
   time-of-flight cameras do.
+- **The charger's D+ and D− in parallel with the module's data pair:** its detection is active, and
+  after a DCP it offers a handshake for 9 or 12 V on those pins, both bits on by default; a
+  quick-charge adapter would put up to 12 V on a socket drawn for 5 V before Linux runs. Left
+  unconnected, the charger takes any source for an unknown adapter at 500 mA and the firmware writes
+  the limit.
+- **A linear regulator for the 3.3 V rail (the TPS7A2033):** SYS reaches 3.24 V at the cold peak of
+  the 8 % cut, under 3.3 V and the dropout, and the regulator's ripple cut, given for 1.0 V of
+  headroom, is gone there. A buck-boost holds 3.3 V over the whole window.
+- **The microphones and the cameras on one converter:** the cameras' current steps lie in the audio
+  band, where the microphone's only margin is its own supply rejection, and a filter with its corner
+  at 1.6 kHz does not take them out. The microphones have the logic's converter, which is steady.
