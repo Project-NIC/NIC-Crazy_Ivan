@@ -500,17 +500,20 @@ by bipolar crossed pairs, its filters per channel on Baťa (see
 
 ## The strip's ground layer
 
-The band's strip is a **four-layer flexible circuit, shielded on both faces:** ground on both
-outer layers, the leads between them (see [construction](CONSTRUCTION.md#electrodes)). Vias
-along both edges every few centimetres make the two grounds one node, with no fence of them; the
-leads run a few tenths of a millimetre in from the edge (our estimate), and every stud has a
-clearance round it. The layers are **driven at the body's common mode by default** and can be
-put on the module's ground, and the strip can carry a follower at every stud: three levels, drawn
-on one board and one strip, so that the first arm tries them all with no new board. The numbers
-are estimates on a lead of 20 cm between the two grounds, ~86 pF, about twice the 43 pF one
-ground gives at 2.2 pF/cm on 25 µm polyimide, the P and N leads of a pair differing by twice as
-much as under one, with the contact at 50 kΩ ± 50 %: scaled from the one ground's figures, to
-be measured on the sample.
+The band's strip is a **two-layer flexible circuit, shielded on both faces:** the leads on one
+layer, a solid copper layer on the other, toward the skin, and JLCPCB's shielding film, 18 µm, on
+the leads' face over the coverlay (see [construction](CONSTRUCTION.md#electrodes)). Pads of the
+shield along both edges every few centimetres join the film through openings in the coverlay, 1 mm
+at least, and the copper layer through vias, one node, with no fence of them (JLCPCB, *FPC stiffener
+and EMI guide*); the leads run a few tenths of a millimetre in from the edge (our estimate), and
+every stud has a clearance round it in the copper and in the film. The layers are **driven at the
+body's common mode by default** and can be put on the module's ground, and the strip can carry a
+follower at every stud: three levels, drawn on one board and one strip, so that the first arm tries
+them all with no new board. The numbers are estimates on a lead of 20 cm between the copper and the
+film, ~86 pF: the copper gives 43 pF at 2.2 pF/cm through the 25 µm core, the film about as much
+through the coverlay's 12.5 µm of polyimide and 15 µm of adhesive, ~2.0–2.2 pF/cm (JLCPCB, *Flex PCB
+capabilities*); the P and N leads of a pair differ by twice as much as under one layer, with the
+contact at 50 kΩ ± 50 %: scaled from the one layer's figures, to be measured on the sample.
 
 | level | what it cures | what it leaves | what it costs |
 |---|---|---|---|
@@ -869,8 +872,8 @@ section 11, Power Supply Recommendations):
   having gone on the strength of that check,
 - the strip's ground layers: driven, on ground and with followers, the three levels on the first
   arm in the order [The strip's ground layer](#the-strips-ground-layer) gives; the leads'
-  capacitance to the two grounds and a pair's difference, measured; the four-layer strip against
-  two layers with JLCPCB's shielding film on the skin's side,
+  capacitance to the copper layer and the film and a pair's difference, measured; the film's hold,
+  its contact through the openings and its shielding after washing,
 - the IMU board: the strip's tail in the lever connector on the first arm, and the strip soldered
   and potted in a series, bent and pulled,
 - the glove: Staršaja's pins above checked against DS14540's tables 14 and 15, the board's size and

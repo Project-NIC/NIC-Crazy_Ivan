@@ -278,10 +278,10 @@ one impedance table and one order.
 | the glove's, Vešč, and the sock's, Kurja nožka | [Rubaška](../rubaska/HARDWARE.md#the-glove) | one board on the back of the hand, or on the calf above the ankle for the foot: an ADS1298 with its inputs on one side, Staršaja, the line's drivers and her IMUs' switches and buffers on the other; the same stack as a module's |
 | Marfuška | the far end of each line's cable | nothing but the line's three pairs, each across the cable's impedance, assembled at JLCPCB; the same stack for one order, see [Drivers on a unit](#drivers-on-a-unit) |
 
-Beside them the flexible circuits, no boards but drawn the same way, all polyimide from JLCPCB:
-the bands' strips, on the torso and the limbs alike, of four layers, a ground on both faces and
-the leads inside, and the glove's zone strips, bare flex soldered to the IMU boards (see
-[Rubaška](../rubaska/CONSTRUCTION.md#electrodes)).
+Beside them the flexible circuits, no boards but drawn the same way, all polyimide from JLCPCB: the
+bands' strips, on the torso and the limbs alike, of two layers, the leads on one and a solid copper
+layer on the other, JLCPCB's shielding film over the leads, and the glove's zone strips, bare flex
+soldered to the IMU boards (see [Rubaška](../rubaska/CONSTRUCTION.md#electrodes)).
 
 The ADS1298's own example layout is drawn for a minimum of two layers, with inner layers for power
 where there are more (SBAS459K, 12.2); it is the processor and the drivers on the same board, and

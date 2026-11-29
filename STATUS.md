@@ -2,7 +2,7 @@
 
 # Status
 
-**Beta 0.6, 31 Oct 2026, updated 28 Nov 2026:** Mamka one processor, the suit to Baťa over Ethernet;
+**Beta 0.6, 31 Oct 2026, updated 29 Nov 2026:** Mamka one processor, the suit to Baťa over Ethernet;
 two ADS1298 on every module, up to 288 channels at 1,920 SPS on twenty units and 100 IMUs, the sock
 on a bare foot and the foot's IMUs on the calf in a boot; Nataša the headband with radars and
 cameras, on her own or with the suit, her functions her cubs; still all on paper, nothing built.
@@ -44,9 +44,10 @@ part has been bought. What is here is of four kinds, and each page says which:
 - **the modules' analog supply on the LP2985,** and an RC at every input where a cable arrives
   ([Rubaška](rubaska/HARDWARE.md#power)); the inputs one 4.99 kΩ a lead and one 220 pF C0G a
   channel, no TVS,
-- **the strips polyimide everywhere:** at most two short strips a module; four layers, the leads
-  between two grounds, the layer driven at the body's common mode by a TLV9001S, a follower's place
-  at every stud under a 0 Ω part ([Rubaška](rubaska/HARDWARE.md#the-strips-ground-layer)),
+- **the strips polyimide everywhere:** at most two short strips a module; two layers, the leads
+  between a copper layer and a shielding film, both driven at the body's common mode by a TLV9001S,
+  a follower's place at every stud under a 0 Ω part
+  ([Rubaška](rubaska/HARDWARE.md#the-strips-ground-layer)),
 - **connectors for assembly and repair only:** the units potted whole in a gel on Kaščej, which is
   rinsed while the clothes are washed, Strejda Al the compression overall over it; the line on
   Picoflex in tin, a tap anywhere on the cable
@@ -133,7 +134,7 @@ Each page ends with its open questions. The largest:
   the hand, asked before any glove is made; the foot's four IMU places, the sock's trials and a bare
   hand's four; the steel discs against Ag/AgCl, titanium and conductive silicone; the polyimide
   strips, washed and worn,
-- the four-layer strip's own artifact and its ground layer on ground and driven, on the first arm;
+- the strip's own artifact, its copper layer and its film on ground and driven, on the first arm;
   on the first glove the IMU's SDA pin and drive on a scope, which set the bus's clock, the
   switches' change of channel, and the branches switched away staying quiet,
 - the backpack's heat with the *brutal* fitting, up to ~40 W; Mrazík drawn once everything is made

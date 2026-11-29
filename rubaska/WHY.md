@@ -49,10 +49,16 @@ thing waits in reserve, it says so.
   solid (see [hardware](HARDWARE.md#the-strips-ground-layer)).
 - **One ground layer, on the strip's outer face,** the leads toward the skin, and on the module's
   ground by default (to 31 Oct 2026). The skin's side was left open to what friction and static
-  make there. The strip is a four-layer flex with ground on both outer faces, driven at the
-  common mode by default, so that what lands outside goes through the driver alike on P and N;
-  the leads' capacitance to the shield about doubles, ~43 → ~86 pF on 20 cm, and thin leads and
-  the pairs side by side win it back (see [hardware](HARDWARE.md#the-strips-ground-layer)).
+  make there. The strip is shielded on both faces, driven at the common mode by default, so that
+  what lands outside goes through the driver alike on P and N; the leads' capacitance to the
+  shield about doubles, ~43 → ~86 pF on 20 cm, and thin leads and the pairs side by side win it
+  back (see [hardware](HARDWARE.md#the-strips-ground-layer)).
+- **A four-layer strip** (to 28 Nov 2026), the leads between two copper grounds. A four-layer flex
+  costs ~2.5–3 times a single layer against ~1.4–1.5 for two (JLCPCB, *Flex PCB Cost*), so the
+  strips about halve with two layers and the film; at 0.2 mm it is also ~3.8 times stiffer than
+  their ~0.13 mm, the thickness cubed. The film over the coverlay lies about as far from the leads
+  as the copper through the core, so both faces stay shielded and the ~86 pF stays (see
+  [hardware](HARDWARE.md#the-strips-ground-layer)).
 - **A test board for the analog path** (29 Oct 2026), the strip's three levels tried on a board
   of its own first. A board made once, paid with the import's surcharge and its spare chips, and
   good for nothing after, is what the rules forbid (the owner); the module is drawn once so that

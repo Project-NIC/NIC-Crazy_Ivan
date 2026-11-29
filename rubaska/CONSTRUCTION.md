@@ -126,8 +126,8 @@ electrode is Ag/AgCl right through and is renewed by rubbing its face; the maker
 stability to a chloride gel, and how it fares on sweat alone was not found.
 
 **The band's strip.** The electrodes do not hang on wires: each band is a flexible printed
-circuit that carries the studs and runs to the module, polyimide made by JLCPCB, four layers,
-on the torso and on the limbs alike.
+circuit that carries the studs and runs to the module, polyimide made by JLCPCB, two layers and
+a shielding film, on the torso and on the limbs alike.
 
 - **A piece of a cone's mantle.** A flat flexible circuit can be bent to a cylinder or a cone,
   but not to a sphere or an irregular surface (Vanfleteren et al., *Printed circuit board
@@ -157,19 +157,21 @@ on the torso and on the limbs alike.
   board in a series (see [hardware](HARDWARE.md#sensing-module)); JLCPCB makes flexible circuits
   up to 234 × 490 mm in regular orders, with stiffeners of polyimide, FR4 or steel (JLCPCB, *Flex
   PCB capabilities*).
-- **Ground on both faces:** JLCPCB's four-layer flex, 0.2 mm at the thinnest, ground on both
-  outer layers and the leads between them, vias along both edges every few centimetres that make
-  the two grounds one node, no fence of them, the leads a few tenths of a millimetre in from the
-  edge (our estimate), a clearance round every stud. It is about six times stiffer than a
-  two-layer flex of 0.11 mm, the thickness cubed, still inside JLCPCB's ten times the thickness
-  for a wrap, 2 mm; worse for any fold. A hatch would shield little, its openings far wider than
-  the trace's distance from it (our inference, to be measured). The cheaper alternative is two
-  layers and JLCPCB's 18 µm shielding film on the skin's side, joined to ground through
-  openings; copper inside polyimide is taken to bear washing better (our judgment). The layers
-  are driven at the body's common mode by default, or put on the module's ground, and every stud
-  has a follower's place beside it under a 0 Ω part, with a +5 V trace by the edge, fitted only
-  if the strip's own noise asks (see [hardware](HARDWARE.md#the-strips-ground-layer)). A
-  channel's P and N run side by side from where they meet, on thin leads, 3 mil.
+- **Shielded on both faces:** JLCPCB's two-layer flex, 0.11 mm, the leads on one layer and a solid
+  copper layer on the other, toward the skin, where the sweat is; on the leads' face JLCPCB's 18 µm
+  shielding film over the coverlay, joined through openings to pads of the shield along both edges,
+  and those through vias to the copper layer every few centimetres, one node, no fence of them; the
+  leads a few tenths of a millimetre in from the edge (our estimate), a clearance round every stud
+  in the copper and in the film. The strip is ~0.13 mm with the film; JLCPCB asks ten times the
+  thickness for a multi-layer bend, ~1.3 mm, and recommends one or two layers wherever a flex bends
+  again and again (JLCPCB, *Flex PCB capabilities*). A hatch would shield little, its openings far
+  wider than the trace's distance from it (our inference, to be measured). Copper inside polyimide
+  is taken to bear washing better than a film on its surface (our judgment), so the copper faces the
+  skin and the film's hold is tried in the washing test. The layers are driven at the body's common
+  mode by default, or put on the module's ground, and every stud has a follower's place beside it
+  under a 0 Ω part, with a +5 V trace by the edge, fitted only if the strip's own noise asks (see
+  [hardware](HARDWARE.md#the-strips-ground-layer)). A channel's P and N run side by side from where
+  they meet, on thin leads, 3 mil.
 - **Less charge from friction.** In a cable the charge is made where the insulation rubs the
   shield as it bends (US patent 6,232,789); the low-noise cables put a graphite layer there
   (PCB Piezotronics, *WPL 43, Accelerometer Signals*). In a printed circuit the layers are bonded
@@ -323,8 +325,8 @@ the wrist. Where the electrodes and the IMUs sit is under
   preload and a force trace, the normal load apart from a sideways one, the leads held still (Cömert
   and Hyttinen, PMC4242479); and with a solenoid or a motor, a run with it powered but still, for
   its own pickup,
-- the strip's ground layers: the four-layer strip against two layers with the shielding film,
-  driven and on ground, its stiffness on the limb, and what the strip generates by itself (see
+- the strip's ground layers: the copper layer and the film, driven and on ground, the film's hold
+  through washing, its stiffness on the limb, and what the strip generates by itself (see
   [hardware](HARDWARE.md#the-strips-ground-layer)),
 - the units potted in the gel: rinsed with the harness again and again, and a potted module in
   the washing test beside the materials; a repair, the gel dug out and patched,
