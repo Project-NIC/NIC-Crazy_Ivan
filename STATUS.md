@@ -2,7 +2,7 @@
 
 # Status
 
-**Beta 0.62:** Mamka one processor, the suit to Baťa over Ethernet;
+**Beta 0.63:** Mamka one processor, the suit to Baťa over Ethernet;
 two ADS1298 on every module, up to 288 channels at 1,920 SPS on twenty units and 100 IMUs, the sock
 on a bare foot and the foot's IMUs on the calf in a boot; Nataša the headband with radars and
 cameras, on her own or with the suit, her functions her cubs; still all on paper, nothing built.
@@ -24,7 +24,7 @@ part has been bought. What is here is of four kinds, and each page says which:
 | **an estimate** | a figure with no source yet, marked as such | board stacks, cable capacitances, the ROCK 5T's consumption, the headband's draw, the heat |
 | **awaiting measurement** | what only a sample or a board can tell | the open questions at the end of every page |
 
-## In 0.62
+## In 0.63
 
 - **twenty units at most:** sixteen sensing modules, two ADS1298 on every one, the head and the neck
   too, 16 channels on 32 electrodes, the two gloves and the two socks; 288 channels, 596 electrodes;
