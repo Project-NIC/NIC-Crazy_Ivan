@@ -15,13 +15,13 @@ clock, the helper functions and the whole suit's power.
 
 | part | package | count | what it does |
 |---|---|---|---|
-| STM32H5F4VJT6 | LQFP100, 14 × 14 mm | 1 | the processor: every line, the Ethernet to Baťa, the sound, the battery and the power |
+| STM32H5F4ZJT6 | LQFP144, 20 × 20 mm | 1 | the processor: every line, the Ethernet to Baťa, the sound, the battery and the power |
 | SWD pads | | 1 | for a programmer on the bench |
 | USB-C receptacle, USB 2.0 only | | 1 | the service way from a PC: her settings and her firmware without Baťa; CC1 and CC2 each 5.1 kΩ to ground, so the PC takes her as a device; VBUS feeds nothing |
 | ST USBLC6-2SC6 | SOT-23-6 | 1 | the USB's ESD protection beside the receptacle |
 | SCTF SX7M9.8304M20F30TNN | 7.0 × 5.0 mm | 1 | the suit's clock, 9.8304 MHz: a quartz oscillator, CMOS, 1.62–3.63 V, 10 mA at most, duty 45–55 %, edges ≤ 5 ns, ±20 ppm at 25 °C, ±30 ppm over −40…+85 °C, ±3 ppm the first year (SCTF's sheet, revision 05/12/2026); pin 1 its tri-state, on at 1 or open, tied to its 3.3 V; 0.1 µF at its VDD; JLCPCB C21547509, the cheapest. For whoever wants ±20 ppm in all: SiTime's SiT8008 MEMS oscillator in the same 7.0 × 5.0 mm, pins alike: SiT8008BI-81-33N-9.830400Y, a reel of 1,000, or in bulk without the Y (8 the 7.0 × 5.0 mm, 1 ±20 ppm in all, N pin 1 without function at any level or open; SiTime's SiT8008B sheet 1.08, tables 1 and 2, the ordering information) |
 | SN74LVC126A | quad buffer, 14 pins | 3 | the suit clock from the oscillator to the processor's OSC_IN and the eight lines' clock drivers, three spare gates |
-| THVD1452 | VSSOP-10 | 8 | a line's data: drives the pair to the units only while Mamka sends, its DE a pin of its own, and receives the return pair; lines 1–4 driven by one TX, lines 5–8 by another |
+| THVD1452 | VSSOP-10 | 8 | a line's data: drives the pair to the units only while Mamka sends, its DE a pin of its own, and receives the return pair; each line its own U(S)ART, its TX and the U(S)ART's own DE |
 | THVD1450 | SOIC-8, VSSOP-8 or VSON-8 | 8 | drive the lines' clock, their DE on one pin for lines 1–4 and one for lines 5–8 |
 | Microchip LAN8742A | QFN-24, 4 × 4 mm | 1 | the Ethernet's PHY, 10/100 Mbit/s on RMII, its 25 MHz crystal beside it, the 50 MHz reference to the processor's REF_CLK |
 | RJ45 with magnetics inside | | 1 | the Ethernet to Baťa's port, a short UTP inside Mrazík (see [construction](CONSTRUCTION.md#the-stack)) |
@@ -32,7 +32,7 @@ clock, the helper functions and the whole suit's power.
 | the converters' inductors | | 4 | the LM62460's 0.68 µH saturating at 12.6 A or more, as Terem's (SNVSBZ4A); the LMR43610s' SWPA6045S100MT, 10 µH, 6 × 6 × 4.5 mm |
 | π filters | | — | behind the 4 V and the 6 V, two chokes and two beads each, sized for their current; beads behind each line's branch and the processor's; chosen when she is drawn |
 | EEHZA1H470P | SMD 8 × 10.2 mm | 2 | the bulk on the battery input: 47 µF 50 V hybrid polymer, the house part |
-| 2 × 20 box header, IDC | 2.54 mm grid | 1 | a 40-way flat cable to Baťa's 40-pin header: the SPI, the I2S, two GPIOs, his 3.3 V and Terem's EN and PGOOD (see [On Baťa's header](#on-baťas-header)) |
+| 2 × 15 box header, IDC | 2.54 mm grid | 1 | a cable to the computer's header, made for it: her 24 signals and 6 grounds (see [On Baťa's header](#on-baťas-header)) |
 | the lines' connectors, a 2 × 5 IDC box header the candidate | 2.54 mm grid | 9 | one per line, for the harness to the shell: three pairs and the supply; one for Terem's flat cable; chosen when she is drawn |
 | Noctua NF-A4x10 5V PWM | 40 × 40 × 10 mm | 1 | the backpack's fan: 4 wires, 5 V, 0.07 A, its own driver inside |
 | 4-pin PC fan header | 2.54 mm grid | 1 | the fan's +5 V, ground, PWM in and speed out |
@@ -40,52 +40,72 @@ clock, the helper functions and the whole suit's power.
 | fuse, 5 × 20 mm, and its holder | Schurter OGN-SMD with the 0853 cover | 1 | on the battery input, before everything on the board: fast-acting, ceramic, sand-filled, as the pack's; its value from the measured starts (see [Babuška](../babuska/HARDWARE.md#power-variants)) |
 | Amass XT30 | | 0–1 | the battery out to Terem, behind the fuse, when Terem is fitted (see [Terem](../terem/HARDWARE.md#the-converters)) |
 | TPS259474LRPWR | QFN-10, 2 × 2 mm | 1–2 | the eFuse for each ROCK 5T, Baťa's and Borovičok's if he is fitted: the battery to its DC jack, a circuit breaker, a soft start, under- and overvoltage lockouts, EN and PG, reverse current blocked (SLVSFC9C) |
-| a fuse of 10 A in an SMD holder | | 1–2 | before each computer's eFuse: a piece of wire that burns whatever happens (the owner) |
+| a fuse of 10 A in an SMD holder | | 1–2 | before each computer's eFuse: a piece of wire that burns whatever happens |
 | DC cable with a 5.5 × 2.1 mm plug | | 1–2 | from each eFuse to its ROCK's jack |
 
-The STM32H5F4VJT6 (datasheet DS14972 Rev 1) in LQFP100 has 80 I/Os, 1.5 MB of SRAM, 4 MB of
+The STM32H5F4ZJT6 (datasheet DS14972 Rev 1) in LQFP144 has 112 I/Os, 1.5 MB of SRAM, 4 MB of
 flash, two GPDMA controllers of twelve channels each (section 3.16), an Ethernet MAC with its own
 DMA, six USARTs, six UARTs and an LPUART reaching 20 Mbaud by DMA, up to six SPIs and two SAIs
 (table 2); the T6 is its LDO version, −40 to 85 °C (chapter 7). One processor holds all eight
-lines: each line's RX on a U(S)ART of its own, lines 1–4 sent by one TX and lines 5–8 by another,
-since what goes down is little; the Ethernet carries the whole suit's data to Baťa, ~1.45 kB a
-cycle, ~23 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and its connector stay.
+lines: **each line has a U(S)ART of its own,** its RX, its TX and the U(S)ART's own DE, so a line
+needs no pin switched by the firmware; the Ethernet carries the whole suit's data to Baťa, ~1.45 kB
+a cycle, ~23 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and its connector stay.
 
 **The processor's pins**
 
 | what | pins | where |
 |---|---|---|
-| the suit clock in | 1 | PH0-OSC_IN, the HSE in bypass, from the clock buffer |
-| lines 1–8: from the units | 8 | RX at 19.66 Mbaud, a line each in this order: USART1 on PB7, USART2 on PD6, USART3 on PD9, USART6 on PC7 (AF7); UART4 on PD0, UART5 on PD2 (AF8); UART7 on PA8 (AF11); UART8 on PE0 (AF8) |
-| lines 1–4: to the units, one TX for all four | 1 | USART1's TX on PB6 (AF7), into the four THVD1452s' driver inputs |
-| lines 5–8: to the units, one TX for all four | 1 | USART6's TX on PC6 (AF7) |
-| lines 1–8: the data drivers' DE | 8 | plain GPIOs, a line each, chosen when the board is drawn |
-| the lines' clock drivers' DE | 2 | plain GPIOs, one for lines 1–4 and one for 5–8, chosen when the board is drawn |
+| the suit clock in | 1 | PH0-OSC_IN (23), the HSE in bypass, from the clock buffer |
+| lines 1–8 | 24 | at 19.66 Mbaud, each its RX, its TX into its THVD1452 and its DE from the U(S)ART: 1 USART3 (AF7) RX PD9, TX PD8, DE PD12; 2 USART6 (AF7) RX PC7, TX PC6, DE PG8; 3 UART4 (AF8) RX PC11, TX PC10, DE PA15; 4 UART5 (AF8) RX PD2, TX PC12, DE PC8; 5 USART2 (AF7) RX PD6, TX PD5, DE PD4; 6 USART10 (AF6) RX PG9, TX PG12, DE PG14; 7 UART7 (AF7) RX PF6, TX PF7, DE PF8; 8 UART12 (AF6) RX PE9, TX PE10, DE PE7 |
+| a U(S)ART in reserve | 3 | USART11 (AF7): RX PF4, TX PF3, DE PG11 |
+| EN and PG of the eight branches | 16 | plain GPIOs beside each line's pins: 1 PD10, PD11; 2 PC9, PA8; 3 PD0, PD3; 4 PD1, PG15; 5 PG10, PB5; 6 PG13, PB6; 7 PF9, PF5; 8 PE8, PG1; every EN with 100 kΩ to ground (see [on and off](#on-and-off)) |
+| the lines' clock drivers' DE | 2 | PG7 for lines 1–4, PB7 for lines 5–8 |
+| EN and PG of the 4 V and of the 6 V | 4 | 4 V: EN PH1, PG PF10; 6 V: EN PF2, PG PF1 |
 | the Ethernet's RMII to the LAN8742A | 9 | AF11: REF_CLK on PA1, MDIO on PA2, MDC on PC1, CRS_DV on PA7, RXD0 on PC4, RXD1 on PC5, TX_EN on PA5, TXD0 on PB12, TXD1 on PB15 |
 | the SAI to Baťa, as the I2S master | 4 | SAI1 (AF6): SD_B on PE3, FS_A on PE4, SCK_A on PE5, SD_A on PE6; block A the master and transmitting, SD_A to header pin 38 (I2S2_SDI_M1); block B synchronous to it and receiving, SD_B from pin 40 (I2S2_SDO_M1) |
 | the SPI to Baťa, as the slave | 4 | SPI4 (AF5): NSS on PE11, SCK on PE12, MISO on PE13, MOSI on PE14 — on the flat cable, a way straight to her and a firmware's update |
+| the header's two other SPIs, as slaves | 8 | kept on the flat cable, not used: SPI1 (AF5) to SPI0_M2, SCK PB3, MISO PA6, MOSI PD7, NSS PA4; SPI2 (AF5) to SPI3_M0, SCK PB10, MISO PC2, MOSI PC3, NSS PA3 (see [On Baťa's header](#on-baťas-header)) |
+| a spare UART on the header | 2 | UART8 (AF8): TX on PE2 (1), RX on PE0 (141), to her connector's 24 and 25, high-impedance until her firmware is told |
 | "data ready" to Baťa | 1 | PB1 |
 | Baťa's 3.3 V from header pin 1 | 1 | PC0, read as "Baťa is up" |
-| the BMS | 3 | UART9 at 115,200 Bd (AF11): RX on PD14, TX on PD15, DE a plain GPIO, through the CA-IS3092W |
-| EN and PG of the eight branches, of the 4 V and of the 6 V | 20 | plain GPIOs, chosen when the board is drawn; every EN with 100 kΩ to ground (see [on and off](#on-and-off)) |
-| the GPS, if fitted: UART and PPS | 0–3 | LPUART1 at 9,600 Bd (AF3): TX on PA9, RX on PA10; the PPS on PA15 into TIM2_CH1 (AF1), a 32-bit timer |
+| the BMS | 3 | UART9 (AF11) at 115,200 Bd: RX on PD14, TX on PD15, DE on PD13 from the UART, through the CA-IS3092W |
+| the GPS, if fitted: UART and PPS | 0–3 | LPUART1 at 9,600 Bd (AF3): TX on PA9, RX on PA10; the PPS on PA0 into TIM2_CH1 (AF1), a 32-bit timer |
 | the backpack's fan | 2 | the PWM at 25 kHz on PB8, TIM4_CH3 (AF2), open-drain on a 5 V-tolerant pin (FT); the speed on PB4 into TIM3_CH1 (AF2), pulled up to 3.3 V |
 | SWD | 2 | PA13 SWDIO, PA14 SWCLK |
-| the USB for service | 2 | OTG_FS at 12 Mbit/s: DM on PA11, DP on PA12 (pins 70 and 71); its 48 MHz from the HSI48, trimmed by the CRS on the PC's SOF (DS14972, 3.13), nothing from the suit's clock |
+| the USB for service | 2 | OTG_FS at 12 Mbit/s: DM on PA11, DP on PA12 (pins 103 and 104); its 48 MHz from the HSI48, trimmed by the CRS on the PC's SOF (DS14972, 3.13), nothing from the suit's clock |
 | status LED | 1 | PB0 |
-| **total** | **70–73** | 7–10 I/Os free |
+| **total** | **89–92** | of 112, 20–23 free, PC13–PC15 among them |
 
-- **Checked against ST's pin data** for the STM32H5F4VJTx, the STM32_open_pin_data that CubeMX
-  reads (its `mcu/STM32H5F4VJTx.xml` and `GPIO-STM32H5(E-F)x_gpio_v1_0`): every pin in the package,
-  its signal on it, its AF, no pin twice. **PB11 is not a pin of this package** (pin 48 is VCAP),
-  so TX_EN is on PA5.
-- **The plain GPIOs named here stay named,** data ready, the LED and Baťa's 3.3 V; a plain GPIO
-  added later is chosen when the board is drawn, as the drivers' DEs and the branches' ENs and PGs
-  are.
-- **PB13 and PB14 stay free:** they are FT_c pins with slow outputs (DS14972, table 67).
+- **Checked against DS14972 Rev 1** for the STM32H5F4ZJT6, the LDO part: every pin by table 14's
+  LQFP144 column, every AF by tables 15 and 16, no pin twice; the USB's DM and DP are additional
+  functions, with no AF (`calc/mamka_pins144.py` in the desk lays them out). **PB11 is not a pin of
+  this package** (pin 70 is VCAP), so TX_EN is on PA5.
+- **The sides:** lines 1 and 2, the BMS, the GPS, the USB and SWD on the right; lines 3–6, the
+  fan and the clock drivers' DE on the top; lines 7 and 8, the SAI, the suit clock and the 4 V's
+  and 6 V's EN and PG on the left; the RMII, the SPIs and Baťa's pins on the bottom and the left.
+  Each line's RX, TX and DE lie together, its EN and PG beside them where a pin was left.
+- **A second life for the header's wires,** by firmware alone, the connector the same: SPI4's SCK
+  and MISO (PE12, PE13) carry FDCAN3's TX and RX as well, and SPI1's and SPI2's SCK (PB3, PB10)
+  I2C2's or I3C2's SDA and SCL; the I2S's pins have no free bus, and no free UART shares a pin with
+  an SPI or the SAI, so UART8 has two pins of its own (`calc/header_second_life.py` in the desk
+  searched them). **Which header pin meets which pin of the computer the cable decides:** her box
+  header is hers, a cable made for a computer wires it to his.
+- **No DE through the firmware:** every line's driver and the BMS's take their DE from their
+  U(S)ART, which raises it for a frame and drops it after, by its own timing (DEAT and DEDT).
+- **PB13 and PB14 stay free:** they are FT_c pins with slow outputs (DS14972, table 67; table 14
+  calls them FT_h, with UCPD1_CC1 and CC2).
+- **The suit clock** comes into PH0-OSC_IN in the HSE's digital bypass: 4–50 MHz, VIH at least
+  0.7 VDD (DS14972, table 40); the SN74LVC126A drives it from her 3.3 V.
 - PC13 to PC15 hang on the backup domain's power switch and stay free.
-- PB8 drives the fan's PWM at 5 V, and above 4 V its internal pull-up and pull-down must stay off.
-- VDDUSB (pin 73), the USB transceiver's supply, on her 3.3 V (3.0–3.6 V, DS14972).
+- **The USB Type-C dead-battery behaviour** is on after reset and may pull CC1 and CC2 down, so ST's
+  HAL advises switching it off in every case (`stm32h5xx_hal_pwr_ex.c`, its note to
+  HAL_PWREx_DisableUCPDDeadBattery): the firmware sets PWR_UCPDR.UCPD_DBDIS first. CC1 and CC2 are
+  PB13 and PB14 (DS14972, table 14), free on her; PA9 and PC9, UCPD1_DB1 and DB2, are the GPS's TX
+  and line 2's EN, which its 100 kΩ holds low, so neither minds a pull before that.
+- PB8 drives the fan's PWM at 5 V: an FT pin takes at most min(VDD + 4.0 V, 6.0 V), and above 4 V
+  its internal pull-up and pull-down must stay off (DS14972, table 17, notes 2 and 4). So the fan's
+  5 V never stands while her 3.3 V is down: both converters start with the pack.
+- VDDUSB (pin 106), the USB transceiver's supply, on her 3.3 V (3.0–3.6 V, DS14972).
 - The slow UARTs, to the BMS and the GPS, run on interrupts with their FIFOs and no DMA channel
   (see [software](SOFTWARE.md#dma)).
 
@@ -96,10 +116,27 @@ low on the board; nothing on the header resets her (see [firmware](SOFTWARE.md#f
 
 Mamka lies beside Baťa in the flat Mrazík (see [construction](CONSTRUCTION.md#the-stack)), and his
 data come over **Ethernet**: a short UTP from her RJ45 to one of his ports, the whole suit's data in
-one frame a cycle (see [Porjadok](../porjadok/SOFTWARE.md#into-baťa)). His 40-pin header is kept as
-well, on **a 40-way flat cable** to her 2 × 20 box header: the I2S, an SPI and a GPIO as a second
-way straight to her processor and for a firmware's update, his 3.3 V, and Terem's EN and PGOOD.
-She takes no 5 V and no 3.3 V from it, since she feeds herself.
+one frame a cycle (see [Porjadok](../porjadok/SOFTWARE.md#into-baťa)). His 40-pin header is reached
+as well, by **a cable from her 2 × 15 box header**, 30 pins: her 24 signals and 6 grounds, a ground
+beside every clock and no pin she does not use. The cable is made for the computer and wires her
+pins to his, so her connector follows no computer's layout. It carries the SPIs and the I2S as other
+ways straight to her processor and a firmware's update, a spare UART, "data ready", his 3.3 V, and
+Terem's EN and PGOOD. She takes no 5 V and no 3.3 V from it, since she feeds herself.
+
+| her pin | signal | on the cable to the ROCK 5T, his header pin |
+|---|---|---|
+| 1 | his 3.3 V, read on PC0 as "Baťa is up"; the PGOODs' pull-ups hang on it | 1 |
+| 2, 7, 12, 17, 22, 26 | ground | six of his eight grounds, 6, 9, 14, 20, 25, 30, 34, 39 |
+| 3, 4, 5, 6 | SPI4: SCK, MOSI, MISO, NSS, the way in use | 11, 13, 15, 7 (SPI1_M1) |
+| 8, 9, 10, 11 | SAI1: SCK, FS, SD_A out, SD_B in | 12, 35, 38, 40 (I2S2_M1) |
+| 13, 14, 15, 16 | SPI1: SCK, MOSI, MISO, NSS, not used | 23, 19, 21, 24 (SPI0_M2) |
+| 18, 19, 20, 21 | SPI2: SCK, MOSI, MISO, NSS, not used | 27, 28, 18, 29 (SPI3_M0, its chip select his GPIO1_A3) |
+| 23 | "data ready" | 36 |
+| 24, 25 | UART8: TX, RX, high-impedance unless told | 10, 8 (his console, so left off on the ROCK) |
+| 27, 28 | Terem's Umnica A and B: EN, traces only | 16, 32 |
+| 29, 30 | Terem's Umnica A and B: PGOOD, traces only | two of 3, 5, 26, 33, 37 |
+
+His header in detail:
 
 | header pins | Radxa ROCK 5T | to Mamka |
 |---|---|---|
@@ -111,46 +148,53 @@ She takes no 5 V and no 3.3 V from it, since she feeds herself.
 | 6, 9, 14, 20, 25, 30, 34, 39 | ground | ground |
 | 16, 32 | GPIO3_A4, GPIO3_C2 | EN of Umnica A and B to Terem's cable: traces only, the ROCK's PCIe driver drives them (see [Terem](../terem/HARDWARE.md#the-converters)) |
 | two of 3, 5, 26, 33, 37 | chosen when the boards are drawn, each pin's path on the schematic checked: 37 is GPIO1_A7 through a MOSFET shifter with 10 kΩ to 3.3 V, 33 GPIO3_A7 | PGOOD of Umnica A and B from Terem's cable: traces only, with 10 kΩ pull-ups from pin 1; no processor pin |
-| 8, 10 | UART2_M0, its debug console | not taken: the console stays the ROCK's |
+| 8, 10 | UART2_M0, its debug console | her UART8, high-impedance unless told: the console stays the ROCK's |
 | 2, 4, 17 | his 5 V and 3.3 V | not taken |
-| the rest | SPI0_M2, SPI3_M0 and the GPIOs behind the UM3204s | not taken |
+| 19, 21, 23, 24 | SPI0_M2: MOSI, MISO, SCLK, chip select 0, through a UM3204 | her SPI1, as the slave, through 33 Ω; kept on the cable, not used |
+| 18, 27, 28, 29 | SPI3_M0: MISO, CLK, MOSI, and GPIO1_A3 as its chip select, through UM3204s; the V1.2 only | her SPI2, as the slave, through 33 Ω; kept on the cable, not used |
+| the rest | the GPIOs behind the UM3204s | not taken |
 
-- **The Ethernet carries the data;** the SPI on the cable is a second way, at a low clock: a flat
-  cable of ~20 cm with the header's grounds where the Pi's layout puts them takes ~10 MHz well (an
-  estimate, to try), not the 37.5 MHz of a board on the header. The I2S's bit clock of 3.072 MHz
-  takes it easily.
+- **The Ethernet carries the data and is the main way;** the SPI on the cable is a second way, at
+  a low clock: a cable of ~20 cm with a ground beside every clock takes ~10 MHz well (an estimate,
+  to try), not the 37.5 MHz of a board on the header. The I2S's bit clock of 3.072 MHz takes it
+  easily. All the ways stay on the cable; which of them a given computer uses is a setting in
+  software, found by what the board is connected to.
 - **The 33 Ω** in the SPI are the house rule for a line that leaves the board.
 - **Pin 1:** Mamka runs from the battery and could feed a switched-off computer through the
   protection diodes of its pins. Until pin 1 shows Baťa's 3.3 V, she keeps her lines to him quiet,
   and every pull-up on the header, the PGOODs' among them, hangs on pin 1, the computer's own 3.3 V,
   never on Mamka's, so it vanishes with him.
 - **Every pin's path on the ROCK** is from its schematic V1.2 (sheet 36, CON1) and Radxa Docs'
-  Hardware Interface page; the pins taken are straight from his 3.3 V bank, none behind the
-  UM3204s. Neither SPI0_M2 nor SPI3_M0 is used, so the Industrial V2.01 serves as well as the V1.2.
+  Hardware Interface page; the pins in use are straight from his 3.3 V bank, none behind the
+  UM3204s. SPI0_M2 and SPI3_M0, behind them, are wired but not used, so the Industrial V2.01, with
+  GPIOs where the V1.2 has SPI3_M0, serves as well as the V1.2.
 - **Another computer:** the Ethernet is what Mamka needs; the I2S on 12, 35, 38 and 40 sits where
   the Raspberry Pi's layout puts it; the SPI and the PGOODs' pins are the ROCK's.
 
 ## Lines
 
-Eight lines leave Mamka, a line a piece of the suit, at most four units a line: lines 1–4 for the
-limbs, an arm's its shoulder, upper arm, forearm and glove, a leg's its hip, thigh, calf and sock,
-in a boot the foot's IMUs on the calf; lines 5–7 for the head, the chest and the back; **line 8 a
-reserve** for a piece to come, its driver, its branch and its connector fitted. They end at Mamka's
-processor, which hands their frames to Baťa over Ethernet. Details under
+Eight lines leave Mamka, each on a port of its own, at most four units a line. A piece of the suit
+a line is the default: line 1 the left arm with its shoulder, upper arm, forearm and glove, 2 the
+right arm, 3 the left leg with its hip, thigh, calf and sock (in a boot the foot's IMUs on the
+calf), 4 the right leg, 5 the head, 6 the chest, 7 the back and the neck; **line 8 a reserve** for a
+piece to come, or for a simple headband, its driver, its branch and its connector fitted. The
+wiring does not fix which piece sits on which line: Baťa's map says it, set by hand where the
+default is not wanted, and a glove or a sock found on a line already tells that it is a limb (see
+[Baťa](../bata/SOFTWARE.md#the-map)). The lines end at Mamka's processor, which hands their
+frames to Baťa over Ethernet. Details under
 [Porjadok](../porjadok/HARDWARE.md#links-between-boards).
 
 Each line has on Mamka:
 
-- **a THVD1452** for its data: its driver on the pair to the units, where Mamka is
-  the only one that sends, enabled by a DE of its own only while she sends, the pair otherwise
-  resting on its terminator, which the units' receivers read as a fail-safe high (SLLSEY3E); its
-  receiver takes the return pair, RE on ground. The pairs the units drive are terminated here and at
-  the cable's far end, the pairs Mamka drives at the far end alone, by Marfuška (see
+- **a THVD1452** for its data: its driver on the pair to the units, where Mamka is the only one that
+  sends, enabled by a DE of its own only while she sends, the pair otherwise resting on its
+  terminator, which the units' receivers read as a fail-safe high (SLLSEY3E); its receiver takes the
+  return pair, RE on ground. The pairs the units drive are terminated here and at the cable's far
+  end, the pairs Mamka drives at the far end alone, by Marfuška (see
   [Porjadok](../porjadok/HARDWARE.md#drivers-on-a-unit)). Between the units' frames nobody drives
-  the return pair, and the receiver's failsafe then reads high. **The drivers of a processor's lines
-  with modules take one input,** her one TX, the lines' DEs choosing which a frame goes down, all of
-  them for a broadcast; lines 1–4 have one TX and lines 5–8 another; each receiver has a U(S)ART
-of its own;
+  the return pair, and the receiver's failsafe then reads high. **Each line's driver and receiver
+  take a U(S)ART of their own,** its TX into the driver and its DE from the U(S)ART, its RX from the
+  receiver; a broadcast goes down every line at once;
 - **a THVD1450** that drives its clock: DE on one pin for lines 1–4 and one for lines 5–8, the
   receiver off;
 - **a 2 × 5 IDC box header** for the flat cable, the pairs side by side as the cable has them:
@@ -164,10 +208,10 @@ of its own;
   | 9, 10 | +6 V and its ground |
 
 The 4 V comes from one converter through the line's own branch, the 6 V from another (see
-[Converters](#converters)). Each header belongs to its line, so to its piece of the suit, and is
-marked with it, as the shell's connector is: the wiring tells the piece, the map only the order on a
-line. Eight 2 × 5 box headers, ~20 mm each, ~162 mm and Terem's ~20 mm more, along her edges beside
-Baťa in the flat Mrazík, decided when she is drawn (see [construction](CONSTRUCTION.md#the-stack)).
+[Converters](#converters)). Each header is marked with its line's number, as the shell's connector
+is; which piece a line carries is the map's to say (see [Lines](#lines)). Eight 2 × 5 box headers,
+~20 mm each, ~162 mm and Terem's ~20 mm more, along her edges beside Baťa in the flat Mrazík,
+decided when she is drawn (see [construction](CONSTRUCTION.md#the-stack)).
 Inside the backpack a short harness, ~10–20 cm (see [Porjadok](../porjadok/HARDWARE.md#end-to-end)),
 joins them to the connectors in the shell, one a piece of the suit (see
 [Babuška](../babuska/CONSTRUCTION.md#the-backpack)). The harness carries a header's ten wires; the
@@ -199,7 +243,7 @@ Every rate in the suit is the base multiplied or divided by a whole number, apar
   line's THVD1450, their nine OE tied on, and three spare with their OE on ground. One short trace
   takes the oscillator to the three buffers' inputs.
 - **The processor switches the lines' clock drivers on two pins,** lines 1–4 on one and 5–8 on the
-  other, plain ones chosen when the board is drawn: DE up at her start, so the clock goes out on the
+  other, PG7 and PB7 (see the pins above): DE up at her start, so the clock goes out on the
   lines from then on, and down only while their lines are off or asleep, which takes ~20–25 mA a
   driver off. A unit that sees a quiet pair, its receiver holding the clock input high (fail-safe,
   SLLSEY3E), waits for the clock (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)).
@@ -261,7 +305,7 @@ in auto mode.
 
 | consumer | current |
 |---|---|
-| STM32H5F4VJT6 at 197 MHz with every peripheral clocked | 67.8 mA typical at 200 MHz in VOS1, up to 136 mA in the table's 85 °C column (DS14972, table 28) |
+| STM32H5F4ZJT6 at 197 MHz with every peripheral clocked | 67.8 mA typical at 200 MHz in VOS1, up to 136 mA in the table's 85 °C column (DS14972, table 28) |
 | LAN8742A at 100 Mbit/s | ~45–50 mA: its family's LAN8710A takes 48 mA typical with traffic (its datasheet, table 5.1); the LAN8742A's own figure to read |
 | 8 × THVD1452, each driver on only while Mamka sends to its line, into the far end's terminator | ~20–25 mA each while it sends, little on average, an estimate |
 | 8 × THVD1450 driving the clock, the same load, DE up while the lines run | ~20–25 mA each |
@@ -308,7 +352,7 @@ nothing draws from the battery in between but the BMS itself. The button and the
   the 6 V,
   and writes the BMS its *Shutdown*, 0x1604 (JK's RS485 Modbus protocol V1.1, the commands from
   0x1600): the pack goes off, Mamka with it. Held, the button switches the BMS off at once, a
-  choice in JK's settings (the owner, from an earlier JK BMS; not in the documents read): the
+  choice in JK's settings (from experience with an earlier JK BMS; not in the documents read): the
   emergency stop, the computers unwarned.
 - **A reset** of the processor, by the watchdog or by her own update, drops only what she drives,
   the lines and the 6 V; her own 3.3 V and the computers stay up on their dividers. She comes back
@@ -364,6 +408,11 @@ VCC; BIAS on the output with 100 nF; SPSP on ground, no spread spectrum; the div
 43.2 kΩ, 1.00 V ± 1 % at FB, 4.24 V; SYNC/MODE on Mamka's 3.3 V for forced PWM. Its EN and its
 RESET, the power good, on the processor.
 
+The rows take the default fitting, a piece a line. A line with other pieces draws by the same
+figures for each unit, and a line of four units, whatever they are, draws at most what an arm's
+does, ~0.45 A at worst (see [Porjadok](../porjadok/HARDWARE.md#power)), so every branch is sized
+for a full line.
+
 | rail | load | capacitance it charges at start | start |
 |---|---|---|---|
 | 4 V, an arm's line, 1 or 2: three modules and the glove | ~0.29 A on average, ~0.45 A at worst | ~400 µF, an estimate: four units' inputs, each an RC beside its ceramics (see [Filtering](#filtering)), the π filter | through its branch, the slope set by the branch's dVdt |
@@ -371,7 +420,7 @@ RESET, the power good, on the processor.
 | 4 V, lines 5 and 6, a module each; line 7, two modules | ~0.07 A on average, ~0.14 A at worst; ~0.14 and ~0.23 A | ~140 µF, an estimate; ~230 µF with two | the same |
 | 4 V, line 8 | a reserve, nothing yet | — | — |
 | 4 V, all the lines | ~1.5 A on average, ~2.3 A at worst | the converter's own C_OUT; the lines come through their branches | the LM62460's soft start, 1.7–2.7 ms (SNVSBZ4A) |
-| 6 V, the whole suit | ~0.10 A, ~7 mA a module | ~0.8–1.0 mF, an estimate: the units' inputs, each an RC beside its ceramics | at the current limit, ~5–6 ms |
+| 6 V, the whole suit | ~0.10 A, ~7 mA a module | ~0.3 mF, an estimate: the units' inputs, ~15 µF each at 6 V, an RC of 10 µF beside the input's ceramics | at the current limit, ~2 ms |
 
 - **A branch a line:** a **TPS259474LRPWR** (SLVSFC9C) from the 4 V to the line's connector — its
   current limit set by a resistor (ILIM, 0.5–6 A) to ~1 A, above a line's worst 0.45 A; its
@@ -379,14 +428,15 @@ RESET, the power good, on the processor.
   sees it at once; its EN and PG on the processor, the PG's threshold set on PGTH; the reverse
   current blocked. Its values from SLVSFC9C's equations when she is drawn.
 - **The lines come up one after another:** the processor raises the 4 V, then the branches'
-  ENs one by one, each when the last one's PG is up or after 5 ms, the limbs' four first, so the
+  ENs one by one, each when the last one's PG is up or after 5 ms, in the order of the lines, so the
   converter takes one line's start at a time.
 - **Each line on its own:** a short or a faulty module trips only its own branch, and its PG tells
   the processor which; the others stand, as with a converter a line.
 - **The 6 V at the current limit** holds the inductor's current between its high-side peak and
   low-side valley limits, cycle by cycle, at least ~1.13 A on average (SNVSBY5B, 7.5 and 8.3.9),
-  so its large capacitance only charges more slowly; TI asks for under ~1000 µF on the output or a
-  study of the start and the loop (9.2.2.4), and the 6 V stands at its edge — to be checked by
+  so its capacitance only charges more slowly; TI asks for the output capacitance under about ten
+  times the design value, 30 µF here, or 1000 µF, whichever is smaller, so ~300 µF, or a study of
+  the start and the loop (9.2.2.4), and the 6 V stands at its edge with ~0.3 mF — to be checked by
   simulation and measurement; should it fail, the 6 V gets a TPS259474 branch of its own as well.
 - **The battery input** at Mamka's terminals carries the house input bank, doubled: two 47 µF
   50 V hybrid polymers, Panasonic **EEHZA1H470P** (ZA series, SMD 8 × 10.2 mm, 30 mΩ, 1.8 A of
@@ -474,7 +524,7 @@ fuse → the computers' fuses and eFuses, Terem's cable and Mamka's own converte
   branch its own limit: Mamka's converters have theirs, Terem a chip fuse at its input and its
   converters' limits, and each ROCK, which has no converter and no fuse of its own (the
   schematic V1.2 has a bead and a TVS at its jack), gets a fuse of 10 A in an SMD holder, a
-  piece of wire that burns whatever happens (the owner), and its eFuse.
+  piece of wire that burns whatever happens, and its eFuse.
 - **Its values:** R(ILM) 1.10 kΩ for a breaker at ~3.0 A (R = 3,334 Ω·A / I, equation 5, ±10 %
   above 1 A); C(dVdt) 1 nF for a rise of ~2 V/ms (C = 2,000 pF / SR in V/ms, equation 4), ~5–7.3
   ms over 10–14.6 V with the typical 2.21 µA on the pin, so the ROCK's input capacitors charge
@@ -516,11 +566,10 @@ fuse → the computers' fuses and eFuses, Terem's cable and Mamka's own converte
 
 ## Open questions
 
-- the processor's pins checked against ST's pin data for the STM32H5F4VJTx (the STM32_open_pin_data
-  that CubeMX reads): every signal on its pin at the AF given, no pin twice, PB11 absent (VCAP),
-  nothing on PB13, PB14 or PC13–PC15; the clock tree (see [software](SOFTWARE.md#clocks)) and the
-  DMA table, 14 of 24 channels (see [software](SOFTWARE.md#dma)), to check on the first board,
-- the STM32H5F4VJT6 to be had: not on LCSC; RS sells it,
+- the clock tree (see [software](SOFTWARE.md#clocks)) and the DMA table, 24 of 24 channels (see
+  [software](SOFTWARE.md#dma)), to check on the first board,
+- the STM32H5F4ZJT6 to be had, and its price: not yet looked for (the LQFP100's VJT6 is not on LCSC,
+  RS sells it),
 - the LAN8742A's own current and its strap pins for RMII with the 50 MHz out, from its datasheet,
 - the flat cable from the header: the SPI's clock it takes, tried,
 - the USB for service: how her bootloader is entered over it (a pad for BOOT0, or her firmware's
@@ -530,12 +579,15 @@ fuse → the computers' fuses and eFuses, Terem's cable and Mamka's own converte
   measured, and ITIMER's capacitor from them; the jack's pin, 2.0 mm by the model, checked with a
   calliper on the board,
 - the branches' ILIM and dVdt against each line's load and capacitance, from SLVSFC9C's equations,
+  the 4 V rising at 1–2 V/ms (C(dVdt) 1–2 nF by equation 4): at least 1 V/ms because a unit's LDO
+  follows a slower rise and its TS3USB3031s want their 3.3 V within 100–1000 µs/V (SCDS348D, 5.3),
+  at most ~2 V/ms because ~400 µF then takes 0.8 A of the ~1 A limit,
 - the converters' ripple in the ADS1298 data: confirm by measurement; a converter running near
   983.04 kHz, inside its 0.9–1.1 MHz, would fold its ripple close to DC,
-- the 6 V converter's start into ~0.8–1.0 mF and its loop's stability: simulation and
-  measurement; SNVSBY5B lists a hiccup time (tHICCUP, 30–75 ms) that its section 8.3.9 does not
-  describe, so when the part hiccups, and whether a long start at the current limit triggers it,
-  is to be found out first,
+- the 6 V converter's start into ~0.3 mF, at the edge of TI's ~300 µF, and its loop's stability:
+  simulation and measurement; SNVSBY5B lists a hiccup time (tHICCUP, 30–75 ms) that its section
+  8.3.9 does not describe, so when the part hiccups, and whether a long start at the current limit
+  triggers it, is to be found out first,
 - the BMS's button after a *Shutdown*, and held as an off, tried on the BMS bought,
 - no other helper function is planned; the clock, the I2S, the BMS's link and the GPS are all the
   board carries.

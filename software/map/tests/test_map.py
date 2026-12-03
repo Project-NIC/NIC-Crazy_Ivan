@@ -83,6 +83,42 @@ class TestMap(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.m.forget(self.suit.units[1].uid.hex())
 
+    def test_a_line_is_a_port_and_the_piece_is_set_by_hand(self):
+        by_uid = {u.uid.hex(): u for u in self.suit.units}
+        self.assertEqual(self.m.lines[1], 1)
+        self.assertEqual(self.m.lines[8], 0)                # a reserve
+        # line 1 and line 2 swapped by hand: the glove of line 1 is the right hand now
+        self.m.set_piece(1, 2)
+        self.m.set_piece(2, 1)
+        known = {e.place: by_uid[e.uid].name for e in self.m.units.values() if e.place}
+        self.assertEqual(known[8], "glove L")               # the unit of line 1, a limb whatever
+        self.assertEqual(known[4], "glove R")               # its number
+        self.assertEqual(self.m.free_places(1), [5, 6, 7])
+        with self.assertRaises(ValueError):
+            self.m.set_piece(1, 9)
+        again = Map(self.path)                              # the lines kept in the JSON
+        self.assertEqual(again.lines[1], 2)
+        # a piece set where the units' places do not fit places them again
+        self.m.set_piece(1, 3)                      # the left leg, where line 3's sock already is
+        self.assertTrue(all(e.place == 0 for e in self.m.units.values()
+                            if e.line == 1 and e.kind == stp.KIND_EMG))
+        glove = next(e for e in self.m.units.values() if e.line == 1 and e.kind == stp.KIND_END)
+        self.assertEqual(glove.place, 0)            # its place, 12, is the sock's: asked
+        self.assertIn(glove.uid, [q.uid for q in self.m.questions()])
+        self.assertEqual(self.m.free_places(1), [9, 10, 11])
+        placed = next(e for e in self.m.units.values() if e.place)
+        self.m.unplace(placed.uid)                  # "place again", by hand
+        self.assertEqual(placed.place, 0)
+        self.assertIn(placed.uid, [q.uid for q in self.m.questions()])
+
+    def test_a_simple_headband_on_line_8(self):
+        self.m.bring_up(seen_of(self.suit) + [Seen("bb" * 12, 8, stp.KIND_EMG, 1, 0x0100)])
+        band = self.m.units["bb" * 12]
+        self.assertEqual(band.place, 0)                      # asked: line 8 carries no piece
+        self.assertIn(band.uid, [q.uid for q in self.m.questions()])
+        self.assertEqual(self.m.free_places(8), sorted(set(range(1, 21)) -
+                         {e.place for e in self.m.units.values() if e.place}))
+
     def test_one_bias_and_the_service_mode(self):
         a, b = [s.uid.hex() for s in self.suit.units[:2]]
         self.m.set(a, bias=True)

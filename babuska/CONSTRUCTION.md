@@ -21,16 +21,18 @@ along the spine (see [Bogatyr](../bogatyr/CONSTRUCTION.md#the-electrodes-rules))
 two halves that open apart when it is unzipped.
 
 - **A 3D-printed insert** holds everything in its place: the battery at the bottom, above it
-  [Mrazík](#mrazík), the closed block round Baťa with Terem or a plate under him and Mamka beside
+  [Mrazík](#mrazík), the block round Baťa with Terem or a plate under him and Mamka beside
   him (see [Mamka](../mamka/CONSTRUCTION.md#the-stack)), with a fan blowing over its
   fins. A home printer prints an insert; a whole backpack would take a large one.
-- **A connector for each piece of the suit,** eight in the shell, one a line: the arms with
-  their shoulders, the legs, the head's module, the chest, the back, and the headband (see
-  [Porjadok](../porjadok/HARDWARE.md#links-between-boards)), so a piece comes off by itself; the
-  head takes two, line 5's and line 8's, and the turtleneck sewn to the headband (see
+- **A connector for each line,** eight in the shell, so a piece of the suit comes off by itself:
+  by default the arms with their shoulders, the legs, the head's module, the chest and the back
+  take one each (see [Porjadok](../porjadok/HARDWARE.md#links-between-boards)); the map says
+  which piece is on which line, and line 8 is kept for a simple headband, its connector fitted
+  only then. The turtleneck sewn to the headband (see
   [Rubaška](../rubaska/CONSTRUCTION.md#harness-and-washing)) carries the neck's module on line 7
   with the back, so line 7's cable has a branch connector at the neck's foot, the Weipu SP21 of
-  the branches, and the headband with the turtleneck comes off as one piece on three plugs. A
+  the branches, and the headband with the turtleneck comes off as one piece on three plugs: line
+  5's, line 7's branch and Nataša's USB cable (see [Nataša](../natasa/CONSTRUCTION.md)). A
   line's 16 wires (see [Porjadok](../porjadok/HARDWARE.md#cable-and-connectors-in-the-suit)) take
   10 contacts: the six of the three pairs and four for the supply, 4 V, 6 V and two grounds, the
   doubled wires sharing a contact, which a contact carries easily at the line's fraction of an
@@ -38,28 +40,33 @@ two halves that open apart when it is unzipped.
   The connector is the **Weipu SP21 of 12 pins,** IP68, 5 A, screwed on, two pins spare; the
   GX16 of 10 pins for the first trials. Inside, a short harness joins each to its IDC header on
   Mamka.
-- **One opening with a grommet** for other cables: the cable of the glasses passes through it
-  and plugs in inside, its strain held there, so it stays an ordinary cable.
+- **One opening with a grommet** for other cables: the cable of the glasses and Nataša's USB
+  cable pass through it and plug in inside, their strain held there, so they stay ordinary
+  cables.
 - The shell keeps the boards out of reach and the rain off. A plastic shell does not shield;
   the filtering rests on the boards (see [Mamka](../mamka/HARDWARE.md#filtering)).
 
 
 ## Mrazík
 
-*Mrazík* is the inner construction of the cooling: a closed aluminium block, **IP55** (IEC 60529:
-protected against dust, and against water jets), round the ROCK 5T with either Terem or a plain
-aluminium plate under it, so that one block serves every fitting, and Mamka beside it: a flat cable
-from his header in her place on it, so the block is a few mm thinner (the owner; see
-[Mamka](../mamka/CONSTRUCTION.md#the-stack)). Borovičok's is the same block with the plate, or an
-SSD's card, and no Mamka: his power and its switching come from Mamka on his DC cable, and his link
-to Baťa is Ethernet (see [Baťa](../bata/HARDWARE.md#borovičok)). Its dimensions and its layout are
-set once everything is made and put together (the owner: "nejprve se musí vše vyrobit a sesadit").
+*Mrazík* is the inner construction of the cooling: an aluminium block round the ROCK 5T with
+either Terem or a plain aluminium plate under it, so that one block serves every fitting, and
+Mamka beside it: a flat cable from his header in her place on it, so the block is a few mm thinner
+(see [Mamka](../mamka/CONSTRUCTION.md#the-stack)). Borovičok's is the same block with the plate,
+or an SSD's card, and no Mamka: his power and its switching come from Mamka on his DC cable, and
+his link to Baťa is Ethernet (see [Baťa](../bata/HARDWARE.md#borovičok)).
+
+**Its form is open.** For now it is flat, the boards side by side, the cables leaving at the
+bottom through a rubber strip, closed to dust and damp to about IP44; the other form is a block
+closed all round, **IP55** (IEC 60529: protected against dust, and against water jets). Its form,
+dimensions, layout and class of protection are set once everything is made and put together. The
+points below describe the closed form.
 
 - **The walls** are finned aluminium blocks screwed together over thermal paste, the sides
   between the fins. Bosses reach the chips over pads, the boards sit on standoffs, and the lid
   is pressed by ~8 screws round its edge. The bottom is a plastic part with a soft seal round the
   cables: the block stands on its edge with the ports down.
-- **The block is the stack's frame** (the owner): Mamka screwed into it, the ROCK, its
+- **The block is the stack's frame:** Mamka screwed into it, the ROCK, its
   own heatsink taken off, pressed onto the SoC's boss over a pad and screwed down hard, Terem
   clicked on and screwed into the block, the Hailos or an SSD in, then the back laid on over
   thermal pads and closed on a soft rubber seal. **Nothing inside cools in still air:** whatever
@@ -140,7 +147,7 @@ Worked out from the parts' own figures; with the ROCK 5T it is still open:
   BMS allows for charging and discharging, our margins under the 55 °C and 60 °C of EVE's sheet
   (RD-C40-S01-LF rev. A, see [software](SOFTWARE.md#the-bmss-settings)).
 - **Dust and rain:** the intake behind fine mesh, the outlet under an overhang; Mrazík itself is
-  IP55.
+  closed against dust and damp, to IP44 flat or IP55 closed.
 
 
 ## Open questions
@@ -148,11 +155,12 @@ Worked out from the parts' own figures; with the ROCK 5T it is still open:
 - the backpack: which shell, the insert with its channel, the vents and the fan's real flow
   through them; the converters' losses from their datasheets,
 - the backpack's heat with the ROCK 5T: the channel around both of Mrazík's faces,
-- Mrazík: its dimensions, its walls and fins, the bosses and their pads, the lid's seal and the
-  plastic bottom's round the cables, drawn from Radxa's 3D model V1.2 and Mamka's and Terem's
-  boards; the SoC's temperature through its boss at full load, measured; the Hailos' temperature
-  on their pads against the wall; whether the
-  backpack's fan does for Baťa's block or the block takes a fan of its own on a second PWM of
-  hers; condensation after switching off and at a cold start, tried,
+- Mrazík: flat (IP44) or closed all round (IP55), and its dimensions, its walls and fins, the
+  bosses and their pads, the lid's seal and the plastic bottom's round the cables, drawn from
+  Radxa's 3D model V1.2 and Mamka's and Terem's boards once everything is made and put together;
+  the SoC's temperature through its boss at full load, measured; the Hailos' temperature on their
+  pads against the wall; whether the backpack's fan does for Baťa's block or the block takes a fan
+  of its own on a second PWM of hers; condensation after switching off and at a cold start,
+  tried,
 - the pieces' connectors, the Weipu SP21: their contacts against our 28 AWG wire, which contact
   carries what, and where the eight sit on the shell.

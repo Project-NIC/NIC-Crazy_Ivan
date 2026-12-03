@@ -99,7 +99,7 @@ beside them:
 | **Babuška** | grandma | the battery |
 | **Ključnica** | the housekeeper with the keys | the BMS; its button switches the suit on and off |
 | **Kormilica** | the wet nurse | the suit's power on Mamka: the lines' converters and the 6 V |
-| **Borovičok** | the old mushroom man | computer B, if wanted: a full computer beside Baťa over Ethernet, with the glasses and the programs |
+| **Borovičok** | grandfather mushroom | computer B, if wanted: a full computer beside Baťa over Ethernet, with the glasses and the programs |
 | **Ďaďa Sem** | Uncle Sam | the cameras: two USB cameras into Baťa, read by his second Umnica, in the small and normal fittings by his own NPU |
 | **Budilnik** | the alarm clock | wakes a wearer who has left the suit alone with a line in the headphones, and if nobody answers shuts the suit down |
 | **Storož** | the night watchman | Baťa's halt daemon: on a fatal fault he stops the suit's services, keeps the terminal open and says why |

@@ -55,7 +55,7 @@ ear and behind it least of all.
   headband is one piece with the head's band of 16 on its front half (see
   [Bogatyr](../bogatyr/CONSTRUCTION.md#the-modules)).
 - **The USB-C socket** at the back, its cable down into the turtleneck and through the backpack's
-  grommet; not watertight with a USB-C (the owner), a magnetic adapter the wearer's choice.
+  grommet; not watertight with a USB-C, a magnetic adapter the wearer's choice.
 
 ## Open questions
 

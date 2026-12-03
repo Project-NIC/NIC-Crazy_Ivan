@@ -11,5 +11,5 @@ _PROTOCOL = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path
 if _PROTOCOL not in sys.path:
     sys.path.insert(0, _PROTOCOL)
 
-from .lists import PLACES, JOINTS, IMU_PLACES, place_of_line   # noqa: E402,F401
-from .core import Map, Seen                                       # noqa: E402,F401
+from .lists import PLACES, PIECES, JOINTS, IMU_PLACES   # noqa: E402,F401
+from .core import Map, Seen                               # noqa: E402,F401

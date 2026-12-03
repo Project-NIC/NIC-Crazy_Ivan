@@ -7,23 +7,29 @@ codecs and simulator beside it.
 
 | file | what is in it |
 |---|---|
-| `suitmap/core.py` | a bring-up put against the map: the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the settings in the service mode |
-| `suitmap/web.py` | the page: the questions with the line's free places and the LED to blink, the table by line, the settings as buttons; reloading every 2 s, no JavaScript |
-| `suitmap/lists.py` | the place list; the IMUs' places on the bones and the joint list, a first draft |
-| `tests/` | the known places, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the page over HTTP, the lists against the simulator |
+| `suitmap/core.py` | a bring-up put against the map: the piece each line carries, set by hand, the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the settings in the service mode |
+| `suitmap/web.py` | the page: the lines' pieces, the questions with the free places and the LED to blink, the table by line, the settings as buttons; reloading every 2 s, no JavaScript |
+| `suitmap/lists.py` | the place list and the pieces of the suit; the IMUs' places on the bones and the joint list, a first draft |
+| `tests/` | the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the page over HTTP, the lists against the simulator |
 
 ```
 python3 -m suitmap --map /tmp/map.json --sim 16 --port 8080      # a simulated suit brought up
 python3 -m unittest discover -s tests -t .
 ```
 
-- **Known without asking:** the glove and the sock by their kind in the fourth place of an arm's or
-  a leg's line; the head and the chest, lines 5 and 6. A new UID where exactly one unit of its kind
-  is missing takes its place, and the person confirms it; a unit moved to another line is asked
-  about again.
-- **Asked:** the three modules of each limb and line 7's two, at the first fitting: the page asks
-  which of the line's free places, the unit's LED blinking at a button; the answer gives the
-  place and the number, the type's next free one (0x61… modules, 0xE1… gloves and socks).
+- **A line is a port:** by default it carries the piece of its own number (1 the left arm, 2 the
+  right arm, 3 the left leg, 4 the right leg, 5 the head, 6 the chest, 7 the back and neck), line 8
+  none, a reserve; the page sets any other piece by hand, at any time.
+- **Known without asking:** the glove and the sock by their kind in the last place of an arm's or
+  a leg's piece, so a line that carries one carries a limb; a piece of one place, the head or the
+  chest, takes its one module. A new UID where exactly one unit of its kind is missing takes its
+  place, and the person confirms it; a unit moved to another line is asked about again, and a
+  unit can be asked about again by hand.
+- **Asked:** the three modules of each limb and line 7's two, at the first fitting, and whatever
+  a line carries that is not the default: the page asks which of the free places of the piece
+  (of every piece, for a line that carries none), the unit's LED blinking at a button; the answer
+  gives the place and the number, the type's next free one (0x61… modules, 0xE1… gloves and
+  socks).
 - **The settings:** one module drives the bias, a second one chosen takes it over; each strip's
   ground layer on ground or driven; the IMU mode, the glove's and the sock's too; only in the
   service mode, sent at the next start.

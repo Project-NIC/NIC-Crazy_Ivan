@@ -12,14 +12,14 @@ bones, and the glove's.
 ---
 
 **The electrodes' places are not laid out yet:** we do not know how to lay them out well, and we
-are asking professionals for advice (the owner). What is settled is below: the rules
+are asking professionals for advice. What is settled is below: the rules
 any layout keeps, the modules and their counts, and the IMUs. Distances are estimates unless a
 source is named. What the electrodes and the strips are made of is under
 [Rubaška](../rubaska/CONSTRUCTION.md#electrodes).
 
 ## The electrodes' rules
 
-- **Every channel differential,** P against N, on every unit; no reference electrode (the owner).
+- **Every channel differential,** P against N, on every unit; no reference electrode.
   Every chip an ADS1298: every module two, 16 channels on 32 electrodes and a bias
   electrode, 33, 528 on the modules, and the glove's and the sock's sixteen with a bias each, 596
   in all.

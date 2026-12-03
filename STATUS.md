@@ -57,11 +57,13 @@ part has been bought. What is here is of four kinds, and each page says which:
   ([Rubaška](rubaska/HARDWARE.md#right-leg-drive)),
 - **Mamka, one STM32H5F4** for the eight lines and the household; the suit to Baťa over Ethernet,
   one UDP datagram a cycle, 1,446 B with the whole suit and seven places more, ~23 Mbit/s, a ring of
-  ~0.38 s for a cycle asked again; her USB for service only; the lines' 4 V from an LM62460 behind
+  ~0.38 s for a cycle asked again; the header's SPI and I2S kept as another way, chosen in
+  software; her USB for service only; the lines' 4 V from an LM62460 behind
   eight TPS259474 branches ([Mamka](mamka/README.md)),
-- **eight lines, one a piece of the suit,** all on Mamka's one processor at 19.66 Mbaud, four slots
-  of 128 B: the limbs on lines 1–4, the head and the trunk on lines 5–7, line 8 a reserve
-  ([Porjadok](porjadok/HARDWARE.md#links-between-boards)),
+- **eight lines, each a port,** all on Mamka's one processor at 19.66 Mbaud, four slots of 128 B:
+  by default a piece of the suit a line, the limbs on lines 1–4, the head and the trunk on lines
+  5–7, and the map says which piece is on which line, by hand too; line 8 a reserve, open for a
+  simple headband ([Porjadok](porjadok/HARDWARE.md#links-between-boards)),
 - **1,920 SPS the rate,** the professionals', 3,840 the setting to try; the step 16 samples,
   120 Hz; one frame of data a unit, 60 B, a module's 0x24 with 6 B of IMU steps, the glove's and the
   sock's 0x25;
@@ -90,8 +92,9 @@ part has been bought. What is here is of four kinds, and each page says which:
 - the units' cores at 49.152 MHz, the lines on a PLL of their own
   ([Porjadok](porjadok/SOFTWARE.md#the-clock-tree)); three THVD1450 on every unit
   ([Porjadok](porjadok/HARDWARE.md#drivers-on-a-unit)),
-- **Mrazík,** the cooling: flat, Mamka beside Baťa on a flat cable, its size and layout set once
-  everything is made and put together ([Babuška](babuska/CONSTRUCTION.md#mrazík)),
+- **Mrazík,** the cooling: flat for now, Mamka beside Baťa on a flat cable; its form, size,
+  layout and class of protection set once everything is made and put together
+  ([Babuška](babuska/CONSTRUCTION.md#mrazík)),
 - the battery on LiFePO4, the EVE C40 in 4S1P the first candidate ([Babuška](babuska/HARDWARE.md)),
 - **Terem** for two 2280 cards, the Hailo-10H with 8 GB or a card such as Axelera's Metis M.2, a
   supply each from an LM62460 ([Terem](terem/README.md)),
@@ -137,8 +140,8 @@ Each page ends with its open questions. The largest:
 - the strip's own artifact, its copper layer and its film on ground and driven, on the first arm;
   on the first glove the IMU's SDA pin and drive on a scope, which set the bus's clock, the
   switches' change of channel, and the branches switched away staying quiet,
-- the backpack's heat with the *brutal* fitting, up to ~40 W; Mrazík drawn once everything is made
-  ([Babuška](babuska/CONSTRUCTION.md#mrazík)),
+- the backpack's heat with the *brutal* fitting, up to ~40 W; Mrazík, flat or closed all round,
+  drawn once everything is made ([Babuška](babuska/CONSTRUCTION.md#mrazík)),
 - the model itself: its window and features are a first guess.
 
 ## What anyone can check

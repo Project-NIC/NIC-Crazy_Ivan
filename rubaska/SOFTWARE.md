@@ -96,7 +96,7 @@ The 25 registers 0x01 to 0x19 go in one frame of 34 B.
 Trigno 1,926, Meta's band 2,000, OT's 2,048, and the band SENIAM recommends is 10–500 Hz: the
 filter's −3 dB lies at ~503 Hz on the suit's clock (SBAS459K, Electrical Characteristics, 0.262
 fDR). 3,840 is the setting to try, CONFIG1 0xC3: the band to ~1 kHz, for twitches a trained eye
-might want to see whole, at twice the data and processor 1's SPI at 87 % with two chips a module
+might want to see whole, at twice the data and the Ethernet to Baťa at ~46 % of its 100 Mbit/s
 (see [Porjadok](../porjadok/SOFTWARE.md#into-baťa)); the step then counts 32 samples instead of
 16. The rate is set only before the first start, since the cycle, the step and the first DRDY's
 place after START all follow it (SBAS459K, 9.4.1.1.1, table 12; see

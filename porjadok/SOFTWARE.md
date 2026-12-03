@@ -20,15 +20,16 @@ under [hardware](HARDWARE.md#links-between-boards). Two protocols live here:
   519 B for firmware, on the lines and in Mamka's datagrams to Baťa;
 - **CI-BTP,** the Big one, out of Baťa to any computer (see [Output](#output)).
 
-The lines follow the body's pieces (see [hardware](HARDWARE.md#links-between-boards)), at most
-four units a line, all eight on Mamka's one processor: lines 1–4 carry the limbs, an arm's line
-its shoulder, upper arm, forearm and glove, a leg's its hip, thigh, calf and sock, or without
-the sock the foot's IMUs on the calf's module; lines 5–7 the
-head, the chest and the back; line 8 is a reserve. The headband is no unit of the lines: it talks
-to Baťa over USB. **The map** is the suit's table of what is fitted:
-what sits on which line and in which slot, what each unit has and where on the body. It lives
-on Baťa, keyed by each unit's UID, and from it Mamka and Baťa agree at the start on a table of
-what each unit's number is and how its frames run.
+The lines go by the body's pieces by default (see [hardware](HARDWARE.md#links-between-boards)), at
+most four units a line, all eight on Mamka's one processor: lines 1–4 carry the limbs, an arm's line
+its shoulder, upper arm, forearm and glove, a leg's its hip, thigh, calf and sock, or without the
+sock the foot's IMUs on the calf's module; lines 5–7 the head, the chest and the back; line 8 is a
+reserve, open for a simple headband. Which piece sits on which line the map says, set by hand where
+the default is not wanted. The headband with the Rockchip module is no unit of the lines: it talks
+to Baťa over USB. **The map** is the suit's table of what is fitted: what sits on which line and in
+which slot, what each unit has and where on the body. It lives on Baťa, keyed by each unit's UID,
+and from it Mamka and Baťa agree at the start on a table of what each unit's number is and how its
+frames run.
 
 ## The modes
 
@@ -51,7 +52,7 @@ no number stays silent but for *discover*.
 **The ADS1298 run on idle through the whole active mode.** The active mode has two states,
 *stopped* and *measuring*, and a later *stop* or *start* leaves START alone: it only says from
 which cycle the data count. Idle costs what a chip costs converting, 17.5 mW typical in its
-high-resolution mode at 5 V (SBAS459K, Electrical Characteristics), ~0.61 W for the suit's 35;
+high-resolution mode at 5 V (SBAS459K, Electrical Characteristics), ~0.63 W for the suit's 36;
 what START low would save the datasheet does not give. Only the lines' power off and on ends the
 sync,
 Mamka's power command 3 (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)): every unit
@@ -208,7 +209,7 @@ slots take the cycle's first half; its second half is quiet.
 | slot 3 | 154.2–219.3, the frame 154.2–184.7 |
 | slot 4 | 219.3–284.4, the frame 219.3–249.8 |
 | free in a slot after the frame of data | 34.6 µs, 68 B behind 60 B |
-| the line busy | an arm's, or a leg's with the sock, four units, 23 %, 37 % in the diagnostics' cycle; a leg's without it, three, 18 % and 31 % |
+| the line busy | an arm's, or a leg's with the sock, four units, 23 %, 37 % in the diagnostics' cycle; a leg's without it, three, 18 % and 28 % |
 
 - **Four units a line:** an arm's line is full, its shoulder, upper arm, forearm and glove, and a
   leg's with its hip, thigh, calf and sock; without the sock its fourth slot is free, and the
@@ -225,7 +226,7 @@ slots take the cycle's first half; its second half is quiet.
 - **At 3,840 SPS,** the setting to try (see
   [Rubaška](../rubaska/SOFTWARE.md#the-ads129xs-settings)), the cycle is 260.4 µs: the same
   slots, filling the cycle, the IMU step and the envelope counted in 32 samples instead of 16, at
-  120 Hz as before; a full line at 47 %, Mamka's Ethernet at ~44 % (see [Into Baťa](#into-baťa)).
+  120 Hz as before; a full line at 47 %, Mamka's Ethernet at ~46 % (see [Into Baťa](#into-baťa)).
 
 The ADS1298 takes SCLK at most at 20 MHz (a 50 ns period, SBAS459K, 7.6), and the STM32H523's SPI
 kernel clock at most 100 MHz in VOS1 (DS14540, table 20), so the line's 196.608 MHz cannot feed it.
@@ -236,16 +237,16 @@ two 24.0 with the first's tSCCS between them (4 tCLK, SBAS459K 7.6).
 
 ### Line 8
 
-**Line 8 is a reserve:** its drivers, its branch and its connector are on Mamka, on the second
-sender with lines 5–7, and nothing is planned on it. A unit put on it runs as on lines 1–7, by the
+**Line 8 is a reserve:** its drivers, its branch and its connector are on Mamka, and nothing is
+planned on it, but a simple headband may sit there. A unit put on it runs as on lines 1–7, by the
 same slots and rules.
 
 ## The commands
 
 Mamka's pair down is hers alone: she sends a frame whenever she has one, for the whole system, a
-line, one unit or one chip, in the service mode and the active mode alike. **Four lines share a
-sender:** Mamka's one TX drives lines 1–4's drivers at once, her second lines 5–8's, 1,024 B a
-cycle, 29 frames of 34 B, and every unit takes what its number names and drops the rest. Little
+line, one unit or one chip, in the service mode and the active mode alike. **Every line has a
+sender of its own,** a U(S)ART with its own DE on Mamka, 1,024 B a cycle, 29 frames of 34 B, and
+every unit takes what its number names and drops the rest. Little
 goes down: the heartbeat once a second, commands and the settings at the start; firmware goes to
 all at once anyway.
 
@@ -396,7 +397,7 @@ answer, a question of 8 B and its answer of 34 B in ~22 µs.
   its reset and only then sets its peripherals (see [the clock tree](#the-clock-tree)). A unit whose
   pair is quiet sees its receiver hold the clock input high (the receiver's fail-safe, SLLSEY3E) and
   waits, silent. Mamka runs from her oscillator.
-- ***Discover*** (0x01) to every unit (0): the body's lines share one sender, and a unit with no
+- ***Discover*** (0x01) to every unit (0), down every line at once: a unit with no
   number knows no line yet. Every unit with no number answers once, 0x81 with its whole UID, on its
   own line's return pair, so the receiver it comes in on tells Mamka the line; she writes it into
   the byte after the UID and makes the CRC again, so Baťa has it too. It waits first by
@@ -415,11 +416,12 @@ answer, a question of 8 B and its answer of 34 B in ~22 µs.
 - **The order:** Mamka runs the lines' bring-up herself, by Baťa's map: *discover* in its
   two rounds, then *assign* unit by unit, then the tables; an *assign* given again with the same
   UID and number changes nothing and answers again.
-- **Where a unit sits** its line tells by the piece of the suit, each of Mamka's headers being its
-  line's (see [Mamka](../mamka/HARDWARE.md#lines)); the order on a line no unit can tell. For
-  that and the map Baťa has an application (see [Baťa](../bata/SOFTWARE.md#the-map)), which
-  blinks a module's LED and asks; a module replaced takes the place of the one missing on its
-  line.
+- **Where a unit sits** the line it answers on tells only the port it is plugged into; the piece of
+  the suit that line carries is the map's, by default a piece a line (see
+  [Mamka](../mamka/HARDWARE.md#lines)), and a glove or a sock found on a line tells it is a limb;
+  the order on a line no unit can tell. For that and the map Baťa has an application (see
+  [Baťa](../bata/SOFTWARE.md#the-map)), which blinks a module's LED and asks; a module replaced
+  takes the place of the one missing on its line.
 - **Asleep:** a unit in the service mode sleeps after ~10 s of silence, in Stop mode, its ADS1298 in
   standby by the STANDBY command (04h, 4 mW at 5 V; WAKEUP, 02h, on waking; SBAS459K, 9.5.2.1–2 and
   Electrical Characteristics), its IMUs asleep. A byte on its line wakes it, every USART and UART of
@@ -470,8 +472,8 @@ Every ADS1298 in the suit should start converting at the same moment:
    CONFIG1 resets a chip's digital filter (SBAS459K, 9.3.2.3), which while running would break the
    sync.
 2. *Get ready* to each unit, as above.
-3. **The first *start*** (0x11) goes down lines 1–4 on Mamka's one sender and down lines 5–7 on
-   her second at the same moment: one timer's trigger starts both senders' DMA channels (see
+3. **The first *start*** (0x11) goes down every line on its own sender at the same moment: one
+   timer's trigger starts the senders' DMA channels (see
    [Mamka](../mamka/SOFTWARE.md#the-first-start)). Each unit takes the START pin
    of its chips high after a fixed number of suit-clock ticks (below) and leaves it there.
 
@@ -488,7 +490,7 @@ The spread between units, an estimate:
 | cause | estimate |
 |---|---|
 | a unit's reaction | a few cycles, 20.3 ns a cycle at 49.152 MHz |
-| lines 5–7 on the other sender | both DMA channels started by one trigger, a few of Mamka's cycles of 5.1 ns |
+| the lines' senders | a U(S)ART and its DMA channel a line, all started by one timer's trigger, a few of Mamka's cycles of 5.1 ns |
 | difference between the drivers and the receivers | 20–30 ns |
 | difference in cable length | under 10 ns |
 | path from the processor pin to the ADS pin | the same on every unit, same boards |
@@ -542,11 +544,12 @@ source of false resets.
 | the independent watchdog, IWDG | started by hardware (IWDG_SW = 0, see [Updating firmware](#updating-firmware)), set to ~100 ms first thing after the start, ten times the longest erase of a flash sector, 10 ms; frozen in Stop (IWDG_STOP = 0), where a unit sleeps | RM0481 Rev 5, 7.4.4; DS14540 Rev 3, table 49 |
 | the supply's floor | the brownout reset at level 3 (BOR_LEV = 10, BORH_EN = 1): a reset below 2.54–2.68 V, so the processor never runs where its flash could misread | RM0481, 7.11.20; DS14540, table 23 |
 | the supply's warning | the PVD at level 6 (PVDE, PLS = 110): an interrupt below 2.69–2.83 V, after which no flash write starts until the supply is back, so a block not written stays missing in the update's map | RM0481, 10.6.3 and 10.11.12; DS14540, table 23 |
-| the memory | the flash's ECC always on, a double error an NMI; the SRAM's switched on in the option bytes, off as delivered: SRAM2 on the STM32H523, SRAM2 and SRAM3 on the STM32H562; the stacks and the state in it, a double error an NMI (ECCNMI) | RM0481, 6.3.2, 7.9.10 and 7.11.24 |
+| the memory | the flash's ECC always on, a double error an NMI; the SRAM's switched on in the option bytes, off as delivered: SRAM2 on the STM32H523, SRAM2 and SRAM3 on Mamka's STM32H5F4; the stacks and the state in it, a double error an NMI (ECCNMI) | RM0481, 6.3.2, 7.9.10 and 7.11.24 |
 | the stack | MSPLIM at the stack's end: an overflow is a UsageFault (STKOF), not a silent overwrite | PM0264 Rev 8, 2.1.3.3 and 4.3.12.3 |
 | the clock | the clock security, as under [the clock tree](#the-clock-tree): the clock lost, the unit falls silent and resets | RM0481, 11.4.10 |
 
-The same thresholds stand in DS14258 Rev 6 (tables 25 and 51).
+The same thresholds stand in Mamka's DS14972 Rev 1 (tables 25 and 51); her SRAM2 and SRAM3 have
+their ECC bits in the user options (DS14972, 3.x memories).
 
 - **The inner loop:** each task a unit must run, in the active mode the ADS1298's reads, the IMUs'
   samples, the slot's frame and Mamka's frames read, sets its bit as it runs; the main loop feeds
@@ -628,7 +631,7 @@ The way is made so that no unit is ever lost and a bad version returns to the ol
 **Two banks.** Every STM32H5 here has its flash in two banks and reads one while writing the other
 (DS14540 Rev 3, 3.4; DS14972 Rev 1), so a failed update never leaves a unit without a firmware. An
 image is at most one bank: 128 KB on a module's STM32H523CC (two equal banks of its 256 KB, RM0481
-Rev 5, table 53), the glove's Staršaja's too, 2 MB on Mamka's STM32H5F4VJT6. The map of the blocks
+Rev 5, table 53), the glove's Staršaja's too, 2 MB on Mamka's STM32H5F4ZJT6. The map of the blocks
 received shows 256 at a time, 128 KB, through a window: a module's image in one, Mamka's in as many
 as it takes, sixteen at most. A bank is erased in 64 ms, 320 ms at most, and 16 B are written in
 31 µs, 100 µs at most, so a block of 512 B in ~1 ms, 3.2 ms at most, against the 0.26 ms it takes to
@@ -764,9 +767,8 @@ for example 0–140° for the knee.
 
 **Out of the suit: CI-BTP,** the Big Crazy Ivan Transport Protocol, a transport and nothing more.
 Baťa sends over UDP frames in three classes, **128, 256 or 512 B**, and **32, 64, 128 or 256
-frames a second**; the client picks both. The frame of 512 B in blocks of 8 B comes from the
-owner's design of March 2026; CI-BTP keeps packet types of its own, apart from the frames inside
-the suit.
+frames a second**; the client picks both. The frame of 512 B in blocks of 8 B is the project's
+own design; CI-BTP keeps packet types of its own, apart from the frames inside the suit.
 
 | B | the frame |
 |---|---|
@@ -792,7 +794,7 @@ else does, so that a listener knows the suit is still there.
 | 2 | meta | one of the eight meta packets below | which of the eight, 1–8 |
 | 3 | ECG | the ECG separated from the EMG, **2 B a sample** a channel, i16 little-endian, 1 µV a step (±32.8 mV), as the profession's systems keep 16 bits or more: the first sample's number (2 B), the count (1 B), the channels (1 B), then the bytes, channel by channel; 480 SPS by default (see [Baťa](../bata/SIGNALS.md#the-ecg-and-the-breath)) | the decimation, 1–32 |
 | 4 | free | kept for the headband's results, laid out with her software (see [Nataša](../natasa/SOFTWARE.md#the-cameras-work)) | |
-| 5 | event | 8 B: a running count of events (1 B), what (1 B: 1 a button pressed, 2 released, 3 a BMS alarm, 4 an electrode off, 5 start, 6 stop, 7 a sound Soňa heard, 8 *halted* by [Storož](../bata/SOFTWARE.md#storož), 9 running again), which (1 B: the button 0–15, the alarm's bit, the place 1–22, Storož's reason, else 0), 5 B by kind (3 the pack's voltage, u16 in 10 mV, and its current, i16 in 10 mA; 4 the pairs' mask, u16; 5 and 6 the cycle, u32; 7 YAMNet's class, u16, and its confidence, u8; else zeros); the event's time is the frame's sample | |
+| 5 | event | 8 B: a running count of events (1 B), what (1 B: 1 a button pressed, 2 released, 3 a BMS alarm, 4 an electrode off, 5 start, 6 stop, 7 a sound Soňa heard, 8 *halted* by [Storož](../bata/SOFTWARE.md#storož), 9 running again), which (1 B: the button 0–15, the alarm's bit, the place 1–20, Storož's reason, else 0), 5 B by kind (3 the pack's voltage, u16 in 10 mV, and its current, i16 in 10 mA; 4 the pairs' mask, u16; 5 and 6 the cycle, u32; 7 YAMNet's class, u16, and its confidence, u8; else zeros); the event's time is the frame's sample | |
 | 6 | vitals | 8 B once a second: the heart rate (bpm), its variability (RMSSD, ms), the breathing rate, the module temperature (°C, the trunk modules' processors, not the skin), the ECG's quality in bits 7–4, 0–15, and the breath's source in bits 3–0 (0 none, 1 the EMG, 2 the trunk IMUs, 3 both agreeing, 4 unsure), 3 B zeros (see [Baťa](../bata/SIGNALS.md#the-ecg-and-the-breath)) | |
 | 7–255 | reserved | | |
 
@@ -802,7 +804,7 @@ none. The meta packets 3, 4, 5 and 7 want the class of 512 B.
 
 | `sub` | packet | data | B |
 |---|---|---|---|
-| 1 | the suit, the run and the map | the suit's serial (8 B), the run's number (u32) and its start (u32, Unix time), Baťa's software version (u16), Mamka's firmware (u16), the snapshot rate's code (u8), the numbers of joint values, contacts and ECG channels in use (3 × u8), the units in the map (u8, up to 20, on lines 1–7), then 6 B a unit: its number, the kind (1 a module, 2 the glove and the sock), the place on the body (from the place list), the IMUs (how many), the firmware's version (u16); then the units present (u32, a bit a unit in the map's order) | ~149 |
+| 1 | the suit, the run and the map | the suit's serial (8 B), the run's number (u32) and its start (u32, Unix time), Baťa's software version (u16), Mamka's firmware (u16), the snapshot rate's code (u8), the numbers of joint values, contacts and ECG channels in use (3 × u8), the units in the map (u8, up to 20, on the lines), then 6 B a unit: its number, the kind (1 a module, 2 the glove and the sock), the place on the body (from the place list), the IMUs (how many), the firmware's version (u16); then the units present (u32, a bit a unit in the map's order) | ~149 |
 | 2 | the bones | the wearer's height (u16, mm) and mass (u16, 0.1 kg), then the lengths in mm (u16 each): the neck, the torso from the shoulders to the hips, the shoulder width, the pelvis width, and left then right the upper arm, the forearm, the hand, the thigh, the shin and the foot | 36 |
 | 3 | the joint table, values 0–63 | 4 B a value: the joint (u8, from the joint list), the axis (u8: 1 flexion, 2 abduction, 3 rotation, 4 swing forward, 5 swing out, 6 twist), the range's low and high ends (2 × i8, in 2°); the value's place in the snapshot is its index | 256 |
 | 4 | the joint table, values 64–126, and the contacts | 63 values as above, then the 32 contact areas (u8 each, from the area list) | 284 |
@@ -829,7 +831,7 @@ for, the snapshot wanting 256, the meta packets 3, 4, 5 and 7 512.
 
 | frames a second | snapshots | the rest | the whole set of meta packets every |
 |---|---|---|---|
-| 256 | 120 Hz | 136: meta packets and bulk, the trunk's 40 channels of ECG unprocessed at 480 SPS, say | 1 s |
+| 256 | 120 Hz | 136: meta packets and bulk, the ECG of the trunk's three channels at 480 SPS, say | 1 s |
 | 128 | 120 Hz | 8: meta packets | 1 s |
 | 64 | 60 Hz | 4 | 2 s |
 | 32 | 30 Hz | 2 | 4 s |
@@ -843,10 +845,11 @@ for, the snapshot wanting 256, the meta packets 3, 4, 5 and 7 512.
 - **Ties to time.** The frame's sample is the suit's clock, so the snapshot, the ECG and an event
   in one frame share one time; the meta packets carry the UTC label for it. A lost frame shows as
   a jump in the sample; a lost event would not, so the event packet counts its events.
-- **The ECG at one byte.** Cheap ECG recorders resolve about as much, and a doctor reads it. What
-  matters is the sample number: every ADS1298 in the suit samples in the same instant on the same
-  clock, so the ECG bytes of the trunk's electrodes line up to the sample, and a picture of how
-  the current passes through the chest can be put together from them later.
+- **The ECG at two bytes a sample,** 1 µV a step, as the profession's systems keep 16 bits or
+  more, and a doctor reads a rhythm from it. What matters is the sample number: every ADS1298 in
+  the suit samples in the same instant on the same clock, so the ECG samples of the trunk's
+  electrodes line up to the sample, and a picture of how the current passes through the chest
+  can be put together later from a recording with all channels.
 - **Recordings** are made only when asked, and then perhaps only parts: the EMG of a few
   channels, the IMUs, the snapshots. Nothing is compressed and no format of our own is made:
   Perevodčica writes them like any other output, into a file, in the simplest format someone
@@ -890,8 +893,8 @@ share these rules:
 - **The CRC unit** is fed by the core, its data register taking words and bytes alike: for a frame
   of 34 B the 32 B before its CRC as eight words, for one of 60 B the 58 as fourteen words and a
   half-word, for a frame of 8 B the six as a word and two bytes.
-- **Counted per processor:** Mamka takes 14 of her 24 channels, eight lines receiving, their two
-  senders, the SPI both ways and the SAI's two; a module and the glove's Staršaja nine of 16.
+- **Counted per processor:** Mamka takes 24 of her 24 channels: the eight lines receiving and
+  sending, the SAI's two and the three SPIs' six; a module and the glove's Staršaja nine of 16.
 
 ## The clock tree
 
@@ -990,5 +993,5 @@ processor's table is on its page ([the module and the glove](../rubaska/SOFTWARE
 - the contact points: how well the model learns them, tried on recordings,
 - a cycle's time to Baťa over the Ethernet, Linux's part with it, measured on the first ROCK (see
   [Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)),
-- the first *start* on both senders: the head's and the trunk's first DRDY against a limb's, on
+- the first *start* on the eight senders: the head's and the trunk's first DRDY against a limb's, on
   a scope.

@@ -56,11 +56,22 @@ service mode: a second way straight to her and a firmware's update when the Ethe
 ## The first *start*
 
 The first *start* for the whole system Baťa sends once every unit has answered *get ready*. TIM12
-counts the suit clock (PSC = 19); its TRGO at a tick T triggers both senders' GPDMA channels, the
-one for lines 1–4 and the one for lines 5–8, each holding the *start* frame, so the frame leaves
-on all eight lines together, a DMA's start apart, within what the start allows (see
-[Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)). No wire and no second processor take
+counts the suit clock (PSC = 19); its TRGO at a tick T triggers the eight lines' sending GPDMA
+channels, each holding the *start* frame, so the frame leaves on all eight lines together, the
+channels' starts apart, within what the start allows (see
+[Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)); TIM12_TRGO is a hardware trigger of
+both GPDMAs, trigger 36, which each channel picks in its own CTR2.TRIGSEL (ST's LL driver,
+`stm32h5xx_ll_dma.h`), so all eight take it. No wire and no second processor take
 part. Later *stop* and *start* only mark the cycle.
+
+## The header's ways, switched on by use
+
+Every way on the header stays off, its pins high-impedance and no DMA channel armed, until it is
+used: an SPI's channels are armed when its NSS first falls, caught on its pin's interrupt, and stay
+so; the I2S and UART8 come on when Baťa asks for them over the Ethernet, in her settings table.
+Nothing waits on a timer or tries again: a computer that starts later than she does finds the ways
+as she left them, and a way nobody uses costs nothing. The bits that switch the I2S and UART8 get
+their places in her registers when those are next shown and agreed.
 
 ## Mamka's own registers
 
@@ -89,7 +100,7 @@ result, and what comes by itself an answer to a read sent unasked. The address 0
 
 | event, what | which |
 |---|---|
-| 1 a button pressed, 2 released | the button, 0–15 |
+| 1 a button pressed, 2 released, of a simple headband should one sit on line 8 | the button, 0–15 |
 | 3 free | |
 | 4 a BMS alarm | the alarm's bit |
 | 5, 6 and 7 free | |
@@ -145,7 +156,7 @@ vibration through the headband, and at 20% shuts the suit down in order.
 
 ## Memory
 
-The STM32H5F4VJT6 has 1,536 KB of contiguous SRAM, 384 KB of it with ECC, and 4 KB of backup SRAM
+The STM32H5F4ZJT6 has 1,536 KB of contiguous SRAM, 384 KB of it with ECC, and 4 KB of backup SRAM
 (DS14972 Rev 1, its features), two GPDMAs of twelve channels and the Ethernet's own DMA on the bus.
 
 - **The bus is no limit.** She moves ~1.45 kB every 521 µs, ~2.8 MB/s in from the lines and as much
@@ -165,7 +176,7 @@ scale and the flash's wait states from the H5F's reference manual (see [firmware
 
 | what | setting |
 |---|---|
-| lines 1–8, 19,660,800 Bd | the lines' setting: OVER8 = 1, BRR = 0x0012; USART1 receives line 1 and sends for lines 1–4, USART6 receives line 4 and sends for lines 5–8, the other six only receive |
+| lines 1–8, 19,660,800 Bd | the lines' setting: OVER8 = 1, BRR = 0x0012; each line's U(S)ART receives and sends, its DE raised by the U(S)ART itself (DEM, its timing in DEAT and DEDT); USART11, the reserve, the same |
 | SAI1, the I2S to Baťa | PLL1Q ÷ 32: 12.288 MHz; the SAI's ÷ 4 to a bit clock of 3.072 MHz |
 | SPI4, the slave on the header | a slave in the Motorola mode shifts on Baťa's SCK, ~10 MHz |
 | the Ethernet | the 50 MHz reference from the LAN8742A on REF_CLK |
@@ -178,28 +189,27 @@ scale and the flash's wait states from the H5F's reference manual (see [firmware
 | TIM3, the fan's speed | input capture |
 | OTG_FS, the USB for service | the HSI48, trimmed by the CRS on the PC's SOF |
 
-She raises the lines' clock drivers' DE at her start, on two plain pins, lines 1–4 and lines 5–8,
+She raises the lines' clock drivers' DE at her start, on PG7 and PB7, lines 1–4 and lines 5–8,
 and lowers them while their lines are off or asleep; a line's data driver's DE only while she sends
-to it, all of a sender's four for a broadcast (see [hardware](HARDWARE.md#clock) and
+to it, raised by its U(S)ART, every line's for a broadcast (see [hardware](HARDWARE.md#clock) and
 [lines](HARDWARE.md#lines)).
 
 ## DMA
 
 By the suit's rules (see [Porjadok](../porjadok/SOFTWARE.md#the-gpdma)); the request numbers from
-the H5F's reference manual. **14 of 24 channels:**
+the H5F's reference manual. **24 of 24 channels:**
 
 | channel | what | priority | how |
 |---|---|---|---|
-| GPDMA1 0–7 | USART1, USART2, USART3, USART6, UART4, UART5, UART7, UART8 RX: lines 1–8 | 3 | circular, into the receive buffers |
-| GPDMA2 0 | USART1 TX: the frames down lines 1–4, the first *start* on TIM12's TRGO | 3 | one block a frame |
-| GPDMA2 1 | USART6 TX: the frames down lines 5–8, the first *start* on TIM12's TRGO | 3 | one block a frame |
-| GPDMA2 2 | SAI1 block A, the master, transmitting: sound to Baťa | 2 | circular |
-| GPDMA2 3 | SAI1 block B, synchronous, receiving: sound from Baťa | 2 | circular |
-| GPDMA2 4, 5 | SPI4 RX and TX: the header's way, both directions | 3 | a block a transfer |
+| GPDMA1 0–7 | the eight lines' RX: USART3, USART6, UART4, UART5, USART2, USART10, UART7, UART12 | 3 | circular, into the receive buffers |
+| GPDMA2 0–7 | the eight lines' TX, the same U(S)ARTs: the frames down, the first *start* on TIM12's TRGO | 3 | one block a frame |
+| GPDMA1 8, 9 | SAI1 block A, the master, transmitting, and block B, synchronous, receiving: the sound both ways | 2 | circular |
+| GPDMA1 10, 11 | SPI4 RX and TX: the header's way, both directions | 3 | a block a transfer |
+| GPDMA2 8–11 | SPI1 and SPI2, RX and TX: the header's other two SPIs, wired, not used | 3 | a block a transfer |
 
-The Ethernet's MAC has a DMA of its own and takes no GPDMA channel. Free: GPDMA1 8–11 and GPDMA2
-6–11. The slow UARTs, to the BMS and the GPS, take no channel: their FIFO and an interrupt are
-enough. The places are laid by the core.
+The Ethernet's MAC has a DMA of its own and takes no GPDMA channel. None is free. The slow UARTs, to
+the BMS and the GPS, and the reserve take no channel: their FIFO and an interrupt are enough. The
+places are laid by the core.
 
 ## Interrupts
 
@@ -212,11 +222,30 @@ from the H5F's reference manual.
 | 2 | TIM5 | the cycle's end: its places laid, the datagram handed to the Ethernet |
 | 2 | ETH | a datagram from Baťa; a send done |
 | 4 | SPI4 | a transfer on the header's way: the next one made ready |
-| 4 | GPDMA2 channels 2 and 3 | the sound's halves, both ways |
+| 4 | GPDMA1 channels 8 and 9 | the sound's halves, both ways |
 | 8 | UART9, LPUART1, TIM2, TIM3, ADC1, FLASH | the BMS, the GPS and its PPS, the fan's speed, her temperature, the update |
 
-The first *start* takes no interrupt: TIM12's TRGO starts both senders' DMA (see
+The first *start* takes no interrupt: TIM12's TRGO starts the eight senders' DMA (see
 [the first *start*](#the-first-start)).
+
+## The core's load
+
+The suit's 20 units, however its pieces are spread over the eight lines, 20 frames of data a
+cycle: estimates (`calc/mamka_load.py` in the desk), the cost of a frame in her core measured on the
+first board.
+
+| | 1,920 SPS, 520.8 µs | 3,840 SPS, 260.4 µs |
+|---|---|---|
+| a cycle, lean: ~300 core cycles a frame | 36 µs, 7 % | 14 % |
+| a cycle, pessimistic: ~1,000 a frame | 117 µs, 22 % | 45 % |
+| the diagnostics' cycle, a frame of 34 B more a unit, lean / pessimistic | 12 % / 38 % | 23 % / 76 % |
+
+- **Each slot's burst,** a frame at once on every line that has a unit in that slot, at most eight,
+  takes 12–41 µs against the 65.1 µs to the next slot.
+- **The bound,** all eight lines of four units, 32: 34 % of a cycle pessimistic at 1,920 SPS, and a
+  pessimistic diagnostics' cycle past its cycle at 3,840; the suit has no such count.
+- **One datagram:** the 20 units' places fit the 1,472 B of an Ethernet frame (see
+  [Porjadok](../porjadok/SOFTWARE.md#into-baťa)).
 
 ## Firmware
 
@@ -230,13 +259,13 @@ The first *start* takes no interrupt: TIM12's TRGO starts both senders' DMA (see
   Ethernet, the GPDMA, the SAI or the U(S)ARTs as she uses them (2.13: auto baud rate and ONEBIT,
   neither used).
 - **Updates:** the way is one for the whole suit, under
-  [Porjadok](../porjadok/SOFTWARE.md#updating-firmware): *begin*, the blocks of 512 B into the
-  other bank, the missing ones again by the map's four windows, the CRC-32 checked, SWAP_BANK, and
-  the confirm within 30 s, written by Mamka once Baťa has tried the new version, or the unit swaps
-  back by itself. Here the two banks are 2 MB each (4 MB in two banks, read while write, DS14972);
-  her image comes over the Ethernet, or the header's SPI should the Ethernet fail; the kind 6,
-  chip 0x00 of 0x41. Her restart on SWAP_BANK leaves her own supply and the computers up, so the
-  confirm can come; her lines fall and rise again (see [on and off](HARDWARE.md#on-and-off)).
+  [Porjadok](../porjadok/SOFTWARE.md#updating-firmware): *begin*, the blocks of 512 B into the other
+  bank, the missing ones again by the map's windows, sixteen at most, the CRC-32 checked, SWAP_BANK,
+  and the confirm within 30 s, written by Mamka once Baťa has tried the new version, or the unit
+  swaps back by itself. Here the two banks are 2 MB each (4 MB in two banks, read while write,
+  DS14972); her image comes over the Ethernet, or the header's SPI should the Ethernet fail; the
+  kind 6, chip 0x00 of 0x41. Her restart on SWAP_BANK leaves her own supply and the computers up, so
+  the confirm can come; her lines fall and rise again (see [on and off](HARDWARE.md#on-and-off)).
 - **The units' firmware** goes down the lines in the service mode, in the firmware's frames, all
   eight lines from her, out of the Ethernet's way down: a module's 128 KB in ~1 s, all lines at
   once, the flash's write setting the pace. She does not look inside; Baťa drives the update and
@@ -253,12 +282,14 @@ The first *start* takes no interrupt: TIM12's TRGO starts both senders' DMA (see
 
 ## Open questions
 
+- the cost of a frame in her core, measured on the first board (see [the core's
+  load](#the-cores-load)),
 - the ring's size against Baťa's real gaps, measured under load; how he asks for a missed cycle
   again (Porjadok),
 - RM0517, the H5F's reference manual: the GPDMA's request numbers, the vectors, the flash's wait
   states,
 - the I2S slave with a dummy codec, tried on the board,
-- the first *start* on both senders at once, tried: lines 1 and 5's first DRDY on a scope,
+- the first *start* on the eight senders at once, tried: lines 1 and 5's first DRDY on a scope,
 - the SPI on the flat cable at ~10 MHz, tried,
 - the BMS's byte order and its SOC registers, on a sample,
 - what she shows on the USB: her bootloader's DFU alone, or a small web page of her settings as a

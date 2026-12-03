@@ -34,7 +34,7 @@ thing waits in reserve, it says so.
 - **The hand's other three dorsal interossei**: thin, under the extensors' tendons;
   the first, between the thumb and the index, is larger than the other three (Gray's, the
   Interossei). Taken back as a trial when the glove's eight channels were all laid out by the main
-  muscle groups (the owner): what they tell under the tendons the recordings show.
+  muscle groups: what they tell under the tendons the recordings show.
 
 ## The layouts tried
 
@@ -42,7 +42,7 @@ thing waits in reserve, it says so.
   main muscle groups on MakeHuman's average body, with its pictures and the script that drew them;
   then on Z-Anatomy's atlas two rows of 8 oblique pairs round each limb, and on the trunk rows of
   pairs, chords from one muscle to its neighbour, and chords scattered by a search over shifts of
-  the suit. None convinced the owner: each try came out different, and the searches bunched the
+  the suit. None convinced us: each try came out different, and the searches bunched the
   pairs where several muscles meet. We do not know how to judge a layout better without recordings
   or someone who measures EMG for a living, so the places wait for advice; what the tries taught is
   in the entries below.
@@ -62,14 +62,14 @@ thing waits in reserve, it says so.
 - **One band of 16 a segment**: 16 pairs side by side round each limb, their places
   closer over narrow muscles, the band tilted ~30° on the thigh, each limb's places and chord its
   own, written for the thigh, the calf and the upper arm with a table of sixteen chords each. The
-  same day the owner's two rows of 8 took its place: one shape for every limb, which met the same
+  two rows of 8 took its place: one shape for every limb, which met the same
   muscles on the atlas and meets them however it is turned, so that how it sits on the limb does
   not matter.
 
 - **The thigh's two rows 2 cm apart, then 16 cm apart**. 2 cm apart at 16–23 cm above
   the knee, as on the other limbs, they reached the adductors longus and magnus one turn in three
   or two; set at 10 and 26 cm, rings of their own, they did better but were not the shape meant.
-  The owner kept the two rows together and moved the upper 3 cm up: 5 cm apart from 16 cm, they
+  The two rows were kept together, the upper moved 3 cm up: 5 cm apart from 16 cm, they
   reach the adductors in two turns of three. Lower down they lose them.
 
 - **The band's electrodes in a zigzag or interleaved**, tried on the forearm to keep
@@ -93,7 +93,7 @@ thing waits in reserve, it says so.
 - **Pairs from one muscle each**: the first eight on named muscles at
   SENIAM's spots, each N 4–8 cm along the fibres or across by turns, the second eight as rings and
   crossings on the same muscles. Half the channels were long pairs on one muscle, half oblique,
-  neither the classic pair nor the network the suit was meant for (the owner). The model by regions
+  neither the classic pair nor the network the suit was meant for. The model by regions
   took its place: networks of crossed chords on the limbs and across the trunk's regions, scaled to
   the body, short pairs on muscles only on the hand, the foot and the head.
 
@@ -111,32 +111,32 @@ thing waits in reserve, it says so.
   obliquely through the limb, the crossing called "tomography" in quotes, and the torso's units as
   areas whose chords crossed from one half to the other. Long pairs gather more crosstalk (De Luca
   et al., J Biomech 45, 2012) and, on the trunk, more of the heart (Nedios et al., J Electrocardiol
-  47, 2014); the owner's layout of 25 Oct keeps the pairs at 4–8 cm and crosses only the spine,
+  47, 2014); the layout in use keeps the pairs at 4–8 cm and crosses only the spine,
   diagonally. That layout's picture and its script went with it.
 - **A single ring of sixteen,** scored by a script of ours, gone with it, over every pairing on a
   model limb: neighbours told the muscles apart best but changed by half when the band moved ~1 cm,
   chords across the limb least. The model was a sketch, not anatomy; the ring gave way to two rings,
-  and those to the owner's layout.
+  and those to the layout in use.
 - **A reference electrode not fitted on the suit**, the room for one kept on
   every module; then one on every module. The body's ADS1298 have no SRB1, so
   the reference stayed on the head and the neck, where an ADS1299's SRB1, switched by its MISC1,
   gave both ways on one strip. With the ADS1298 there too (see
   [Rubaška](../rubaska/WHY.md#the-sensing-module)), the strip wires the reference to the
   channels' negative inputs itself, and which way serves the model better was to be tried there.
-  Dropped: the owner measures differentially everywhere, a reference being too crude
-  for the suit, and the head and the neck lose their reference electrode, 580 electrodes in all. A
+  Dropped: every channel is measured differentially, a reference being too crude
+  for the suit, and the head and the neck lose their reference electrode, 596 electrodes in all. A
   module wired against a reference on the first arm, to form every pair in software from one
-  recording, went with it the same day; two strips are compared instead.
+  recording, went with it; two strips are compared instead.
 - **The sock as the foot's only way**: a unit in a boot hides badly and chafes
-  (the owner). The sock, Kurja nožka, is for a bare foot or slippers; in a boot the foot's four
+  The sock, Kurja nožka, is for a bare foot or slippers; in a boot the foot's four
   IMUs ride on the calf's module through the extension, the glove's switch (see
   [Rubaška](../rubaska/HARDWARE.md#the-extension)).
 - **The neck's module of one ADS1298,** 16 electrodes and a bias: too few for the
-  neck and the upper back (the owner); it has two, as every module.
+  neck and the upper back; it has two, as every module.
 - **The foot behind the calf's module and the hand behind the forearm's,** an extension of up to
   four IMUs on a processor of its own, then **two IMUs beyond the joint on the
   calf's and the forearm's module's strip**. The hand and the foot want more than
-  a module's four places, losing their detail making no sense (the owner), so the sock, Nosok, a
+  a module's four places, losing their detail making no sense, so the sock, Kurja nožka, a
   unit of the glove's kind in the limb's fourth slot, carried up to eight and the glove 20 (see
   [Rubaška](../rubaska/WHY.md#the-sensing-module)).
 

@@ -1,5 +1,5 @@
-"""The lists behind the numbers (porjadok/SOFTWARE.md, *CI-BTP*): the place list as Baťa's
-SOFTWARE has it; the IMUs' places on the bones and the joint list, a first draft from Bogatyr's
+"""The lists behind the numbers (porjadok/SOFTWARE.md, *CI-BTP*): the place list and the
+pieces of the suit as Baťa's SOFTWARE has them; the IMUs' places on the bones and the joint list, a first draft from Bogatyr's
 CONSTRUCTION (*The IMUs*), to be tuned on the recordings.
 
 A joint's value is the turn of its child bone in its parent bone's frame; `axes` the joint
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-# --- the place list: line → places ------------------------------------------------------------
+# --- the place list and the pieces of the suit --------------------------------------------------
 
 PLACES = {
     1: "left shoulder", 2: "left upper arm", 3: "left forearm", 4: "left hand",
@@ -20,13 +20,14 @@ PLACES = {
     13: "right hip", 14: "right thigh", 15: "right calf", 16: "right foot",
     17: "head", 18: "chest and abdomen", 19: "neck and upper back", 20: "lower back",
 }
-LINE_PLACES = {1: [1, 2, 3, 4], 2: [5, 6, 7, 8], 3: [9, 10, 11, 12], 4: [13, 14, 15, 16],
-               5: [17], 6: [18], 7: [19, 20], 8: []}
-ENDS = {1: 4, 2: 8, 3: 12, 4: 16}   # the glove's or the sock's place on a line
-
-
-def place_of_line(place: int) -> int:
-    return next(line for line, ps in LINE_PLACES.items() if place in ps)
+# A piece of the suit is a set of places. A line is a port: by default it carries the piece of
+# its own number (1 to 7), and line 8 none, a reserve; the map says otherwise, set by hand.
+PIECES = {1: [1, 2, 3, 4], 2: [5, 6, 7, 8], 3: [9, 10, 11, 12], 4: [13, 14, 15, 16],
+          5: [17], 6: [18], 7: [19, 20]}
+PIECE_NAMES = {1: "left arm", 2: "right arm", 3: "left leg", 4: "right leg", 5: "head",
+               6: "chest", 7: "back and neck"}
+LIMBS = (1, 2, 3, 4)                # their last place is the glove's or the sock's
+DEFAULT_PIECE = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 0}     # 0 none: open
 
 
 # --- the IMUs' places: a unit's IMU k sits on this bone ----------------------------------------

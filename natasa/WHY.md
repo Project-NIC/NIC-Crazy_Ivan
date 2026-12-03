@@ -16,18 +16,18 @@ thing waits in reserve, it says so.
 - **Nataša on line 8 with an STM32H562**: the sound in packets of 198 B a
   millisecond, her buttons in her frame of data, the motors as her chip 0x03, all through Mamka.
   The headband's cameras want a picture, far more than line 8's slot of 256 B a cycle carries; on
-  a Rockchip module with Linux she talks to Baťa over USB, the sound with it (the owner).
+  a Rockchip module with Linux she talks to Baťa over USB, the sound with it.
 - **Míša, a unit of his own on the forehead**: a 60 GHz radar, an ultrasonic
   sensor and an IMU on an STM32 of his own on a tap of line 8, a sphere of distances round the head
   in every frame. A unit and a line for one sensor's work; a narrow beam needs an antenna of
-  ~25 mm for 10° at 60 GHz, and a radar of zones and angles was big, hungry and dear (the owner).
+  ~25 mm for 10° at 60 GHz, and a radar of zones and angles was big, hungry and dear.
   His IMU and his eyes went into Nataša, and the radar came back in her as four
   small modules with their antennas in the package.
 - **The Luckfox Core1106** as the module: a Cortex-A7 and an NPU of 1 TOPS, one USB 2.0. The
   Tiny1126B has four A53, 3 TOPS, a USB 3.0 and its pins made ready for Wi-Fi and Bluetooth.
 - **The Tiny1126B as the final module:** two board-to-board connectors, 34 × 30 mm and
   thick, and a supply of 4.5–14.2 V that needs a boost on a cell of 3.5–4.4 V. The headband must be
-  small and low (the owner); the LGA1126B of the same chip is 30 × 28.75 mm, soldered flat, and
+  small and low; the LGA1126B of the same chip is 30 × 28.75 mm, soldered flat, and
   takes 3.1–5.5 V straight from the cell's rail. The Tiny1126B stays on paper while the pins are
   mapped and for the first trials.
 - **RV1126B modules with half-holes:** Graperain's GR1126B, 42 × 42 mm with 160 holes
@@ -79,8 +79,8 @@ thing waits in reserve, it says so.
 - **Four motors started at once.** Their starting currents add up on the cell's rail; they start
   50 ms apart.
 - **The microphone and the buttons on leads of their own**, a microphone's small
-  board and a cable of four lines and ground to each side. Both sit behind the same ear, so one
-  board carries them, on one lead of nine ways (the owner).
+  board and a cable of its own to each side. Both sit behind the same ear, so one
+  board carries them, on one lead of eight ways.
 - **A dot projector** beside the cameras. The sun washes it out outdoors, and two cameras are a
   stereo pair on their own; two projectors' dots would not spoil each other, only coded light and
   time-of-flight cameras do.

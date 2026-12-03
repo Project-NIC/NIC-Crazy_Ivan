@@ -18,8 +18,8 @@ thing waits in reserve, it says so.
 - **M-LVDS** for the lines. Considered for its speed; classic RS-422/485 stayed because of what
   the drivers and the parts around them consume, and the THVD145x reach 50 Mbit/s anyway.
 - **The RP1's UARTs for the lines,** on the Raspberry Pi. They reach 6.25 Mbit/s at most,
-  without DMA; the lines end at Mamka's STM32H562s at up to 19.66 Mbaud, and Baťa gets whole
-  cycles over SPI.
+  without DMA; the lines end at Mamka's processor at up to 19.66 Mbaud, and Baťa gets whole
+  cycles over Ethernet.
 - **The Raspberry Pi as the SPI slave.** The Linux driver did not support it; the
   computer is the master and Mamka raises "data ready" when a cycle waits.
 - **Category 5e or 6 Ethernet cable** for the lines, with 100 Ω terminations. It would do; a
@@ -35,12 +35,12 @@ thing waits in reserve, it says so.
   module, wherever the units sat on the body, all at 19.66 Mbaud. A line then crossed the
   suit's pieces, so a suit in pieces would have needed connectors along it; eight short lines, a
   line a piece, go straight to the backpack.
-- **The body's six lines on processor 1, the head alone on processor 2** (the same
-  day). The limbs are processor 1's and the head and the trunk processor 2's, a suit for the head
-  and the trunk needing processor 2 alone.
+- **The body's six lines on one processor, the head alone on another.** The limbs were on one and
+  the head and the trunk on the other, a suit for the head and the trunk needing the second alone;
+  Mamka is one processor now, with a U(S)ART a line.
 - **The shoulders on the trunk's line in front**. They go with the arms now, the
   arm's cable running from the backpack over the shoulder and down the arm, which chains the
-  units along it and eases processor 2, whose work is the most varied.
+  units along it and eases the trunk's lines, whose work is the most varied.
 - **Three units a line at 9.83 Mbaud**, the half rate for margin on the cable. A
   driver draws its ~37 mA only while it sends, so a frame in half the time costs half: every
   line is at 19.66 Mbaud again, four slots of 128 B, ~75 % of a line free in a usual cycle.
@@ -65,22 +65,21 @@ thing waits in reserve, it says so.
   each supply pin, so the cable has 14 wires and four grounds: on a metre at ~0.38 A the drop is
   ~57 mV against 51 mV, and a unit sits ≤ ~30 mV off Mamka's ground at the worst line. Taken
   again with the 3811/16: a ground between the pairs and two in the supply.
-- **The clock drivers' DE on a pin a line** (morning, and once more on 7 Nov) **or tied
-  on** (24 Oct, the afternoon): one pin a processor switches her lines' clocks together, which is
-  enough (the owner).
+- **The clock drivers' DE on a pin a line or tied on:** two pins switch the lines' clocks
+  together, lines 1–4 on one and 5–8 on the other, which is enough.
 - **Mamka's data drivers with no DE,** always on: ~20–25 mA a line into the far
-  terminator whatever was sent. Since 7 Nov each is a THVD1452 with a DE of its own, on only while
-  Mamka sends to its line (the owner: every RS-485 its own DE).
+  terminator whatever was sent. Each is now a THVD1452 with a DE of its own, on only while
+  Mamka sends to its line: every RS-485 its own DE.
 - **Two THVD1452 on a unit**: the first received from the master and drove the
   return pair on its own Y/Z, the second only received the return pair for the echo. A THVD1450
   on the return pair does both on the same A/B, its receiver always on, and another receives from
-  the master: three THVD1450, one part on every unit, smaller and cheaper (the owner).
-- **The digital rail at 3.7 V**. It saved ~0.3 W across the suit against 4 V, but
-  at the worst corner the cable, the filters and the connectors left the modules' TPS7A2033 ~3.35 V,
-  under the 3.45 V its dropout (at most 145 mV) needs and the 3.6 V its ±1.5% asks (SBVS338H, 5.5),
-  and the head's motors ~3.5–3.6 V, short of the 3.55 V their overdrive needs (SLOS754C). 4 V gives
-  both room for ~0.3 W. The analog rail stays at 6 V: 5.5 V would save only ~0.06 W, and the
-  headroom helps the analog LDO reject ripple.
+  the master: three THVD1450, one part on every unit, smaller and cheaper.
+- **The digital rail at 3.7 V**. It saved ~0.3 W across the suit against 4 V, but at the worst
+  corner the cable, the filters and the connectors left the modules' TPS7A2033 ~3.35 V, under the
+  3.45 V its dropout (at most 145 mV) needs and the 3.6 V its ±1.5% asks (SBVS338H, 5.5), and, while
+  the head's motors ran from the line, those motors ~3.5–3.6 V, short of the 3.55 V their overdrive
+  needs (SLOS754C). 4 V gives room for ~0.3 W. The analog rail stays at 6 V: 5.5 V would save only
+  ~0.06 W, and the headroom helps the analog LDO reject ripple.
 
 ## The frame and the output
 
@@ -95,7 +94,7 @@ thing waits in reserve, it says so.
   the head or the back.
 - **A second number in the output frame.** RTP carries a sequence number and a timestamp, the
   one to see a loss, the other to place the data in time. CI-BTP carries the sample number
-  alone, at the owner's wish: a lost snapshot frame shows as a jump in it, a lost event is caught
+  alone: a lost snapshot frame shows as a jump in it, a lost event is caught
   by the event packet's own counter, and a meta packet comes again within a second.
 - **Signing the firmware.** MCUboot checks a SHA-256 and a signature on every image. The suit
   takes images from Baťa alone, and whoever has Baťa has the suit with or without a signature,
@@ -106,11 +105,11 @@ thing waits in reserve, it says so.
 - **Labelling the contact points by hand.** The rule that marks them, a limb that neither hangs
   nor is held must rest on something, marks the recordings as well, so nobody labels.
 - **Three SPIs into Baťa,** Mamka's two processors as slaves of his header, the limbs on one at
-  37.5 MHz, the head and the trunk striped over two at 11.1 MHz through the ROCK's translators
- . One Ethernet carries the whole suit, ~23 % of it, its frames as they came in
-  one datagram a cycle (see [Mamka](../mamka/WHY.md)).
-- **A START wire between Mamka's processors** for the first *start* on both halves of the suit
- . One processor starts both senders by one timer's trigger.
+  37.5 MHz, the head and the trunk striped over two at 11.1 MHz through the ROCK's translators.
+  One Ethernet carries the whole suit, ~23 % of it, its frames as they came in
+  one datagram a cycle; the header's SPIs stay wired as other ways (see [Mamka](../mamka/WHY.md)).
+- **A START wire between Mamka's processors** for the first *start* on both halves of the suit.
+  One processor starts every line's sender by one timer's trigger.
 
 ## The frames and the modes
 
@@ -122,15 +121,15 @@ What was tried for the frames and the modes and left:
 - **A control frame of 6 B and containers of eleven types.** Two frames, 34 B and 8 B, now
   carry the data and the whole setting both ways, a command, a chip and its registers; firmware
   has a frame of its own, 519 B.
-- **A universal list of container types for the whole suit**: the owner wanted no
-  universal protocol grown out of it, but the bytes link by link, alike where they can be. A new
-  sensor takes a chip's number and a map of registers, and no command of its own.
+- **A universal list of container types for the whole suit**: no universal protocol was wanted grown
+  out of it, but the bytes link by link, alike where they can be. A new sensor takes a chip's number
+  and a map of registers, and no command of its own.
 - **A mailbox of 1–64 B** for the answers. An answer is a frame of 8 or 34 B in
   the free part of the unit's slot.
 - **The cycle packed by the map on the lines,** as EtherCAT packs its process data, the units one
-  after another and one shared window at the cycle's end (a misreading of the
-  owner's map). The map is the table of what is fitted and says what the bytes mean; the fixed
-  slots stay on the lines and say who sends when.
+  after another and one shared window at the cycle's end (a misreading of what the map is for). The
+  map is the table of what is fitted and says what the bytes mean; the fixed slots stay on the lines
+  and say who sends when.
 - **A unit's number and tables in its flash,** also in two copies, A and B, in
   the flash's high-cycle area, with a *save* command. A unit keeps nothing in flash but its
   firmware: the map and every setting live on Baťa, keyed by the UID, and go down at every
@@ -146,8 +145,8 @@ What was tried for the frames and the modes and left:
 - **Two frames of 34 B for a module of two chips**, the second chip's channels in a
   frame of their own, 0x24, back to back with the first in the slot. Sixteen bytes of header and CRC
   and four empty IMU bytes on every module every cycle, a fifth of the limbs' data to Baťa; one
-  frame of 58 B, a kind of its own, carries both chips with six, the kind telling the length as with
-  every frame (the owner).
+  frame of 60 B, a kind of its own, carries both chips with six, the kind telling the length as with
+  every frame.
 - **3,840 SPS as the suit's rate**, a band to ~1 kHz for fast movements and the
   twitches of a nervous system that does not work as it should. With two chips a module it doubled
   the data, the lines at 45 %, for a band above the ~500 Hz that
@@ -158,27 +157,27 @@ What was tried for the frames and the modes and left:
 - **The IMUs at 1,920 Hz, sixteen samples a step**, a sample every cycle, read as
   it came. Eight a step at 960 Hz, the 800 Hz setting under the same REF, is what Xsens's MTw does,
   sampling at 1,000 Hz and sending 120 (its leaflet), and halves the I3C's load and the units'
-  work (the owner); the step, its 12 B and the frames stay.
-- **The sock as the foot's only way**: a unit in a boot hides badly and chafes
-  (the owner). The sock, Kurja nožka, is for bare feet or slippers; in a boot the foot's four IMUs
+  work; the step, its 12 B and the frames stay.
+- **The sock as the foot's only way**: a unit in a boot hides badly and chafes.
+  The sock, Kurja nožka, is for bare feet or slippers; in a boot the foot's four IMUs
   ride on the calf's module, whose extension's switch gives it eight places. A hand without the
   glove is done the same on its forearm's.
 - **Eight places more in the datagram**: twenty units of 60 B and eight would be
   1,480 B, past the 1,472 B one Ethernet frame holds; seven carry the twenty diagnostics over three
   cycles.
 - **The neck's module of one ADS1298**: eight channels are too few for the neck and
-  the upper back (the owner); every module has two, 36 in the suit with the gloves' and the socks'.
+  the upper back; every module has two, 36 in the suit with the gloves' and the socks'.
 - **4 B of IMU steps a frame**: five IMUs a step, where a calf with its foot has
   six; 6 B carry eight, a module's frame 60 B and the glove's with it.
-- **The foot's and the hand's IMUs on their module's bus**, two beyond the joint
-  on the strip that crosses it. The hand and the foot want more than a module's four places (the
-  owner: losing their detail makes no sense), so a unit of the glove's kind in the limb's fourth
-  slot carries them, the sock Nosok up to eight and the glove 20, in frames of 58 B with the hand's
-  eight channels; the modules keep four IMUs each.
+- **The foot's and the hand's IMUs on their module's bus**, two beyond the joint on the strip that
+  crosses it. The hand and the foot want more than a module's four places, losing their detail
+  making no sense, so a unit of the glove's kind in the limb's fourth slot carries them, the sock
+  Kurja nožka up to eight and the glove 20, in frames of 60 B with the hand's eight channels; the
+  modules keep four IMUs each.
 - **The glove's frame of 34 B of steps alone, and the Bratiški as units behind their Staršaja**,
   with numbers of their own from *discover* passed on down their wires and
   "IMUs alone" as a kind of unit. The hand got its own eight channels on the glove's board, so the
-  glove and the sock send 0x25, 58 B, eight channels and 28 B of steps, and the Bratiški became
+  glove and the sock send 0x25, 60 B, eight channels and 30 B of steps, and the Bratiški became
   Staršaja's chips.
 - **The Bratiški as Staršaja's chips**: 0x07–0x0A, a part of their own, their
   image a firmware's kind of its own kept in her RAM and written through ST's bootloader, her
@@ -199,15 +198,15 @@ What was tried for the frames and the modes and left:
   a CRC each. Each processor sends one transfer in places of 34 B, processor 2's striped in words
   of 4 B over her two SPIs.
 - **The frame of data of 37 B in the active mode**: the address,
-  an IMU multiplex of 4 B, a rotation of 4 B and a sample number of 16 bits in each. The owner's
+  an IMU multiplex of 4 B, a rotation of 4 B and a sample number of 16 bits in each. A
   frame of 34 B took its place, the unit's number and the cycle's in every frame, the IMUs'
-  steps sent at once after the step (evening).
-- **The trimmed frames of data** (afternoon): 30 B a module, 13 B the glove, 7 B
+  steps sent at once after the step.
+- **The trimmed frames of data:** 30 B a module, 13 B the glove, 7 B
   Nataša, the address left to the CRC, the IMUs and a rotation of 128 B spread a byte at a time
   over 32 and 128 frames, the sample's low byte. A frame that says neither whose it is nor which
   cycle, and slow data spread over a hundred frames, are hard to check and to mend; one frame of
   34 B for every unit's data, and the slow data in the diagnostics every 32 cycles, replaced them.
-- **The cycle repacked by the map on the SPIs** (afternoon): the units' payloads
+- **The cycle repacked by the map on the SPIs:** the units' payloads
   under one CRC-32, a header of 8 B, late frames 0x20 for the repeats, ~30 % less on the SPIs.
   The frames go as they came again, their CRC guarding the way to Baťa too, in places sized by
   their kind; the data have no repeat on the lines.
@@ -227,10 +226,11 @@ What was tried for the frames and the modes and left:
 - **Line 8 for the headband,** Nataša and Míša in two slots of 256 B, the sound both ways in
   packets of 198 B, each keeping the cycle on its own timer from the suit clock, Mamka's heartbeat
   the correction. The headband is one unit now and talks to Baťa over USB, its
-  pictures too big for a slot (see [Mamka](../mamka/WHY.md)); line 8 is a reserve.
+  pictures too big for a slot (see [Mamka](../mamka/WHY.md)); line 8 is a reserve, kept open for a
+  simple headband.
 - **Nataša's raw frame to disk,** CI-BTP's packet 17. Her microphones' frames come to 296 kB/s
   against the 150 kB/s of processor 2's UART of the time, and all the frame held reaches Baťa
-  anyway: the sound over the I2S, the buttons and the state as events.
+  anyway: the sound over her USB, the buttons and the state as events.
 - **The raw recording,** CI-BTP's packet 16, a processor's cycle to disk, ~2 MB/s,
   and an archive of our own, compressed, weighed as an example. Nothing
   is recorded unless asked, and then perhaps only parts, uncompressed, in a format someone

@@ -69,7 +69,7 @@ RAM.
   **8 GB 2280**, HM22HB1C2FAE; distributors list the 2242 with 4 GB (a starter kit,
   HM22HB2C2XBE, at EBV) and 8 GB only in 2280 so far. It has PCIe Gen 3 ×4; the ROCK 5T gives
   each slot two lanes, so the link comes up ×2, which is room enough: the suit's envelopes in
-  and the model's answers out are a trickle beside it (the owner).
+  and the model's answers out are a trickle beside it.
 - **What it runs beside the suit's model:** Hailo's list of generative models for the 10H has the
   vision-language models Qwen2-VL-2B and Qwen3-VL-2B and the language models Qwen2-1.5B and Llama
   3.2-1B; Hailo gives under 1 s to the first token and over 10 tokens a second for models of 2
@@ -100,7 +100,7 @@ RAM.
   never rises; what a Hailo-10H takes at rest while running its datasheet does not give.
 - **A supply of their own.** The slots' 3.3 V cannot be fed from outside: a second regulator in
   parallel with the board's SY8113B would fight it. So the Hailos sit on
-  [Terem](../terem/HARDWARE.md), one board in both slots with a 2280 socket and a 4 A converter
+  [Terem](../terem/HARDWARE.md), one board in both slots with a 2280 socket and an LM62460 of 6 A
   for each, the edges' 3.3 V pins left open, and the SY8113B feeds nothing.
 
 ## Borovičok

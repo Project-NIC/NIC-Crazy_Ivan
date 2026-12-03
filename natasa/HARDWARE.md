@@ -28,7 +28,7 @@ Rev 1.3.
 | size, mounting | 34 × 30 mm, two board-to-board connectors, DF40 of 2 × 100 |
 | USB | USB 3.0 dual-role (pins 79–87) and a USB 2.0 host (91, 93) |
 | cameras | MIPI CSI, two of 4 lanes or four of 2 |
-| sound | I2S, three channels |
+| sound | I2S, three channels; PDM, up to 8 channels |
 | Wi-Fi and Bluetooth | pins made ready: SDIO 64–76 at 1.8 V, UART2 for Bluetooth, BT_WAKE 84, BT_WAKE_HOST 86, WIFI_REG_ON 90, WIFI_WAKE_HOST 92, BT_RST 94 |
 | supply | VCC5V_SYS 4.5–14.2 V, 5 V typical, 620 mA typical (the manual, 3.1) |
 
@@ -154,29 +154,33 @@ Two, one behind each ear on the ear's board with that side's four buttons (see
 
 | part | package | what it does |
 |---|---|---|
-| ICS-43434 (TDK InvenSense) | 3.50 × 2.65 × 0.98 mm, port at the bottom | MEMS microphone with a 24-bit I2S output (DS-000069 Rev 1.2): SNR 65 dBA in high-performance mode, EIN 29 dBA SPL, sensitivity −26 dBFS ±1 dB, overload at 120 dB SPL; 1.65–3.63 V, 490 µA typical at 1.8 V (tables 1 and 2) |
+| IM69D130 (Infineon) | 4 × 3 × 1.3 mm, port at the bottom | MEMS microphone with a PDM output (datasheet v1.0): SNR 69 dB(A), AOP 130 dBSPL; 1.62–3.6 V, 1.3 mA; the clock 0.4–3.3 MHz |
 
-- **TDK marks the ICS-43434 EOL:** DigiKey's last-time-buy date has passed, LCSC holds 9,312 at
-  $3.4–4.3. **A candidate is Infineon's IM69D130,** PDM, 1.62–3.6 V, 1.3 mA, 69 dB(A) SNR, AOP 130
-  dBSPL, bottom port, 4 × 3 mm, 1.3 mm high (datasheet v1.0): the RV1126B takes up to 8 PDM
-  channels, and on the LGA the data is PDM_SDI0_M0 (B5) and the clock PDM_CLK0_M0 (U20), both 3.3 V,
-  two microphones on one data line; its level is its supply, 3.3 V, so no shifter. DigiKey lists it
-  active with a lead time of 39 weeks, one page showing 308 in stock, and RS names it discontinued
-  in one region; ST's MP34DT06J is obsolete, TDK's ICS-41350 not for new designs, the Knowles
-  SPH0645LM4H-B (I2S, 1.62–3.6 V) not read further.
-- **Both on one data wire:** one has its LR pin on ground and takes the left channel, the other on
-  3.3 V and the right; a 100 kΩ pull-down on the wire, as the sheet asks (table 8, figure 8).
-- **The clock:** 64 SCK a frame at 48 kHz, 3.072 MHz, inside the sheet's 303–2,500 ns (table 5);
-  the clocks come from the board's own 3.3 V, so they never run into an unpowered microphone.
-- **0.1 µF X7R** at each VDD, closest to the ground pin (figure 12); the port at the bottom, the
-  sound through a hole in the board under the microphone.
-- **16 bits are enough:** the microphone spans ~91 dB, 120 dB SPL down to its 29 dBA of noise.
+- **A part that is still made:** the RV1126B takes up to 8 PDM channels, and on the LGA the data
+  is PDM_SDI0_M0 (B5) and the clock PDM_CLK0_M0 (U20), both 3.3 V, two microphones on one data
+  line; the PDM level is the supply's, 3.3 V, so no shifter. TDK marks the ICS-43434, an I2S
+  part, EOL: DigiKey's last-time-buy date has passed, LCSC holds 9,312 at
+  $3.4–4.3. The IM69D130 is listed active by DigiKey (a lead time of 39 weeks, one page showing
+  308 in stock) and by Future Electronics, discontinued by RS in one region, and no status was
+  found on Infineon's own pages; ST's MP34DT06J is obsolete, TDK's ICS-41350 not for new designs,
+  the Knowles SPH0645LM4H-B (I2S, 1.62–3.6 V) not read further. The IM69D130 is the
+  type; its status in production is read again when the board is drawn.
+- **Both on one data wire,** as PDM microphones do: the SELECT pins of the two, one on ground and
+  one on 3.3 V, put one on each clock edge; the sheet's pin table and the data line's
+  termination to be read when the board is drawn.
+- **The clock:** 3.072 MHz, 64 times 48 kHz, inside the 0.4–3.3 MHz the microphone takes; it comes
+  from the board's own 3.3 V, so it never runs into an unpowered microphone.
+- **0.1 µF X7R** at each VDD, closest to the ground pin; the port at the bottom, the sound
+  through a hole in the board under the microphone (the sheet's layout figure to be read).
+- **16 bits are enough:** the microphone spans ~105 dB, 130 dB SPL down to ~25 dB(A) SPL (94
+  dB SPL less its 69 dB(A) SNR); the 16 bits of the sound card (see [software](SOFTWARE.md))
+  cover 96 dB of it, from the noise up to ~121 dB SPL.
 
 ## Speakers
 
 Two small speakers at the ears, **open, beside the ear and not over it,** so that the wearer
 hears the street; each behind a **MAX98357A**, an I2S amplifier of class D, mono, its channel and
-its gain set by its pins, on the module's I2S beside the microphones. The speakers' size and the
+its gain set by its pins, on the module's I2S. The speakers' size and the
 gain are chosen with the ear piece; the amplifier's figures from Maxim's datasheet, read when
 drawn.
 
@@ -195,8 +199,8 @@ own, for a deaf wearer too. Two serve every day; the rest are for whoever wants 
 - **Each button between a GPIO of the module and ground,** on the pin's pull-up, with 33 Ω at the
   module, the house rule for a line that leaves the board. Eight pins.
 - **The ear's board,** one behind each ear: the four buttons and the microphone on one small
-  board, one lead to the main board: 3.3 V, ground, the I2S's SCK, WS and SD, the four buttons, nine
-  ways; the same board left and right, a 0 Ω choosing the microphone's channel.
+  board, one lead to the main board: 3.3 V, ground, the PDM's clock and data, the four buttons,
+  eight ways; the same board left and right, a 0 Ω choosing the microphone's channel.
 
 ## Vibration
 
@@ -240,7 +244,7 @@ array at the socket. With the suit an ordinary cable runs from it to one of Bať
 through the backpack's grommet with the glasses' cable (see
 [Baťa](../bata/HARDWARE.md#which-computer)), USB 3.0 on the module's dual-role port. On her own
 the socket charges her, and a computer reaches her through it for service. With a USB-C she is not
-watertight (the owner); a magnetic adapter is the wearer's choice.
+watertight; a magnetic adapter is the wearer's choice.
 
 ## Power
 
@@ -375,7 +379,8 @@ pin table and the parts' sheets):
 | radars, CS2, CS3 and the four DIO4 | 1.8 V | the six FSPI pins as GPIO: G2, H1, H2, J1, K3, L3 |
 | cameras' control, one I2C for both | 1.8 V | I2C1_M2: GPIO4_A0 SDA (Y21), A1 SCL (V21); the clocks on B0 and B1 (AA21, Y22), the trigger on A2 (W21) |
 | Wi-Fi and Bluetooth, the 1YN | 3.3 V | SDIO B17, A17, B15, B16, C16, C18; WIFI_REG_ON AA6, BT_RST AA7, BT_WAKE_HOST AA8, BT_WAKE AB5; UART2 A13, B13, A15, B14; PCM2 A7, A8, B8, C9; the sleep clock from CLK_32K_OUT AB8 |
-| microphones and amplifiers, I2S | 3.3 V | SAI0 on the GPIO7 pins |
+| microphones, PDM | 3.3 V | PDM_CLK0_M0 U20, PDM_SDI0_M0 B5 |
+| amplifiers, I2S | 3.3 V | SAI0 on the GPIO7 pins |
 | the IMU, the charger, the gauge, I2C | 3.3 V | I2C2: D1 SCL, F3 SDA |
 | the motors' PWM | 3.3 V | D2 (PWM0_CH2), E3 (PWM0_CH3), H22 (PWM0_CH1), J22 (PWM2_CH4), pins of the display bus, unused |
 | the buttons, the charger's control, the interrupts, the cameras' converter's EN | 3.3 V | GPIO pins of the 3.3 V banks, the buttons on the chip's pull-ups, the EN with a pull-down |
@@ -403,7 +408,8 @@ pin table and the parts' sheets):
   share a bus (their addresses, their clock), the FSPI pins at the boot ROM's look, the SDMMC0 pins'
   switch to 1.8 V, the CLK_32K_OUT's amplitude and accuracy against the 1YN's sleep clock,
 - SYS under the load against the module's 3.1 V, measured,
-- the microphone: the Infineon IM69D130 on the PDM pins, or an I2S part, its availability read,
+- the microphone: the Infineon IM69D130 on the PDM pins, its status in production read when the
+  board is drawn, a PDM part still made if not,
 - the cameras' AR0234 modules: their I2C level, their addresses, their clock,
 - the cameras' converter: the AR0234 modules' rails and current, against the 500 mA of the TPS63031
   in boost mode,

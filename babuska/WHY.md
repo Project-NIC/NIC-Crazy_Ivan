@@ -57,8 +57,13 @@ thing waits in reserve, it says so.
   It went with the sodium pack; LiFePO4's chargers stop at 14.6 V, EVE's 3.65 V a cell.
 - **An LED driver as the charger,** a constant-voltage and constant-current one with trimmers
   (Mean Well HLG-60H-15A: 13.5–17 V, 2.4–4 A, HLG-60H-SPEC). It is sold for LEDs, not for
-  batteries, the owner's experience of such drivers on batteries is poor, and a bought charger
+  batteries, such drivers do poorly on batteries in our experience, and a bought charger
   for LiFePO4 does the job.
+- **A full charge to 3.65 V once a month** for the balance and the count. JK's board balances
+  from 3.0 V a cell, over the whole plateau, and its count is anchored to 100% just under the
+  voltage the charge ends at, so it is set right at every charge: the full charge is needed for
+  neither (see [software](SOFTWARE.md#the-bmss-settings); that it is not needed is from
+  experience with JK boards, not in the documents read). It stays a choice.
 
 ## The backpack
 
@@ -71,15 +76,11 @@ thing waits in reserve, it says so.
   measurement is to confirm that it is enough.
 - **The computers' stack bare in the insert, or in a perforated metal box** of its size. The
   backpack's air passed over the boards themselves, with its dust and the
-  moisture from under a jacket. Mrazík closes the stack in aluminium, IP55, and takes the heat out
-  through its walls to fins outside, where the air passes (see
+  moisture from under a jacket. Mrazík closes the stack in aluminium (IP44 flat, IP55 closed) and
+  takes the heat out through its walls to fins outside, where the air passes (see
   [construction](CONSTRUCTION.md#mrazík)).
 - **The glasses' cable through a connector in the shell.** It passes through a grommet and plugs
   in inside, its strain held there, so it stays an ordinary cable.
 - **One connector for the whole suit,** an Amphenol PT 24-61 (MIL-DTL-26482 Series 1, 61
   contacts, a quarter-turn bayonet, IP67). It took five lines of 11 contacts;
   eight lines take 88, and a piece of the suit is better taken off by itself.
-- **A full charge to 3.65 V once a month** for the balance and the count. JK's
-  board balances from 3.0 V a cell, over the whole plateau, and its count is anchored at the low
-  top itself at every charge, so the full charge is needed for neither (the owner, from his own JK
-  boards); it stays a choice.

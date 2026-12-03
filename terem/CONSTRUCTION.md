@@ -20,9 +20,10 @@ under the ROCK, and what to watch when it is drawn.
   far face, so a 2280 card on Terem has its screw ~7.5 mm past the ROCK's (the chosen socket's
   drawing decides). Across, the two cards lie 25.5 mm apart on their axes, 2 mm more than the ROCK's
   slots, with a gap of 3.5 mm between them, kept or closed to the slots' 23.5 mm when Mrazík is
-  drawn; 48.5 mm in all. The L's foot is a strip ~14 mm wide along the cards' far half, on the long
-  side away from the ROCK's 40-pin header, for the converters and the connectors.
-- **A frame, not a plate** (the owner): Terem carries nothing under the cards but its
+  drawn; 47.5 mm over the two cards' outer edges, 22 mm wide each. The L's foot is a strip ~14 mm
+  wide along the cards' far half, on the long side away from the ROCK's 40-pin header, for the
+  converters and the connectors.
+- **A frame, not a plate:** Terem carries nothing under the cards but its
   plane, so it is solid only where something is: the front, with the edges, the pairs and the
   sockets; the strip; and a back plate ~10 mm deep with the ROCK's screws and the cards'
   standoffs. Rails ~5 mm wide join them along both long sides, and a middle leg ~5 mm wide runs

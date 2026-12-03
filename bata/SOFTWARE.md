@@ -150,7 +150,7 @@ fault instead of a recovery branch for each.
   (0x41, chip 0x00, register 0x10, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)), who
   notes it, and to the headband, which tells the wearer; the lines, the headband and Mamka run on
   without Baťa. Should Baťa fall silent altogether, the headband says "unit disconnected" by
-  itself (the owner: "jednotka odpojena"). No reboot, no automatic retry: a person
+  itself. No reboot, no automatic retry: a person
   comes over SSH or from Borovičok, reads the journal, clears the cause and says `storoz resume`,
   which isolates `suit.target` again and writes the command 5; for the reasons 8–10 a long press
   of the headband's button resumes too.
@@ -304,16 +304,18 @@ The map, the suit's table of what is fitted, and every unit's settings live here
 unit's UID; a unit keeps nothing in its flash but its firmware, and Mamka sends the settings at
 every start (see [Porjadok](../porjadok/SOFTWARE.md#the-registers)). Where a unit sits on the
 body no unit can tell, so Baťa asks: an application over plain HTTP, minimal in what it needs and
-in its graphics, opened in the browser of a phone or of Borovičok.
+in its graphics, opened in the browser of a phone, of Borovičok or of the glasses.
 
-- **What it knows without asking:** the line tells the piece of the suit, each of Mamka's headers
-  being its line's (see [Mamka](../mamka/HARDWARE.md#lines)); the kind tells the glove and the
-  sock, the fourth slot of an arm's or a leg's line; lines 5 and 6 carry one module each, line 8
-  is a reserve. A module replaced, a new
-  UID on a line where one of the map is missing, takes the missing one's place, and the
-  application only confirms it.
-- **What it asks:** the order on a line, at the first fitting or when two modules of one line change
-  at once. The module's status LED blinks (register 0x02, see
+- **What it knows without asking:** the line a unit answers on tells only the port it is plugged
+  into. By default a piece of the suit is a line, so a first fitting is read that way: 1 the left
+  arm with its shoulder, 2 the right arm, 3 the left leg, 4 the right leg, 5 the head, 6 the
+  chest, 7 the back with the neck, 8 a reserve (see [Mamka](../mamka/HARDWARE.md#lines)); the
+  kind tells the glove and the sock, so a line that carries one of them carries a limb, whatever
+  its number. A module replaced, a new UID on a line where one of the map is missing, takes the
+  missing one's place, and the application only confirms it.
+- **What it asks:** the order on a line, at the first fitting or when two modules of one line
+  change at once, and the piece a line carries wherever it is not the default. The module's
+  status LED blinks (register 0x02, see
   [Porjadok](../porjadok/SOFTWARE.md#the-registers)) and the application asks which place it is,
   offering the line's free places; the map gives it its number, its type's next free one. A unit of
   the map missing at a bring-up stays in it, shown as missing, until the person forgets it.
@@ -322,18 +324,20 @@ in its graphics, opened in the browser of a phone or of Borovičok.
   its strip's ground layer; from the diagnostics, the electrodes off by the last check, the
   temperature, the lowest 3.3 V and the last reset's cause; and Storož's state, running or
   halted and why, with no button: resuming stays over SSH.
-- **What it sets:** which module drives the bias, the strips' ground layers on ground or driven,
-  the IMU mode; only in the service mode, in effect from the next start, since Mamka sends the
+- **What it sets by hand,** at any time: which piece of the suit each line carries (any piece
+  on any line, or none) and the place of every unit, a unit's place asked again at a button.
+- **What it sets in the service mode only:** which module drives the bias, the strips' ground
+  layers on ground or driven, the IMU mode, in effect from the next start, since Mamka sends the
   settings at every start.
 - **How:** one Python program, the standard library only; plain HTML forms with no JavaScript,
   the page reloading itself every 2 s; the map one JSON file keyed by the UID, which can be edited
   over SSH too; listening on Baťa's local network only.
 
 **The place list,** the numbers behind meta 1's places (see
-[Porjadok](../porjadok/SOFTWARE.md#ci-btp)), by line, so the line follows from the place; 0 an
-unknown place:
+[Porjadok](../porjadok/SOFTWARE.md#ci-btp)), twenty at most, with the line each takes by default;
+the line does not fix the place, the map does; 0 an unknown place:
 
-| line | places |
+| by default on line | places |
 |---|---|
 | 1 | 1 the left shoulder, 2 the left upper arm, 3 the left forearm, 4 the left hand: the glove; without it no unit, the hand's four IMUs on the forearm's module |
 | 2 | 5–8 the same on the right |
@@ -342,7 +346,7 @@ unknown place:
 | 5 | 17 the head |
 | 6 | 18 the chest and abdomen |
 | 7 | 19 the neck and upper back, 20 the lower back |
-| 8 | a reserve, no place yet |
+| 8 | a reserve, no place yet; open for a simple headband |
 
 **The joint list,** a first draft, the numbers behind the joint table of meta 3 and 4
 (see [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): 56 joints, 96 of the snapshot's 127 values, each

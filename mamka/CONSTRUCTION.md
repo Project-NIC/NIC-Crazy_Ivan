@@ -13,12 +13,12 @@ other, the SoC's boss, where her connectors and parts go, and the cables between
 
 ## The stack
 
-**Mrazík is flat** (the owner): the boards side by side in it, the cables leaving at the bottom
-through a rubber strip, pressed into it and screwed down, held against pulling and moving, closed to
-dust and damp to about IP44 (see [Babuška](../babuska/CONSTRUCTION.md#mrazík)). Its size and its
-layout are set once everything is made and put together (the owner). On it lie **the ROCK 5T with
-Terem under him**, a pair, since the Umnicas sit in his M.2 slots, or a plain plate in Terem's place
-where there are no Hailos, and **Mamka beside them**.
+**Mrazík is flat for now:** the boards side by side in it, the cables leaving at the bottom
+through a rubber strip, pressed into it and screwed down, held against pulling and moving, closed
+to dust and damp to about IP44 (see [Babuška](../babuska/CONSTRUCTION.md#mrazík)). Its form, size,
+layout and class of protection are set once everything is made and put together. On it lie
+**the ROCK 5T with Terem under him**, a pair, since the Umnicas sit in his M.2 slots, or a plain
+plate in Terem's place where there are no Hailos, and **Mamka beside them**.
 
 The ROCK's heights come from Radxa's 3D model of the ROCK 5T V1.2 (read for the bounds of every
 face): the ports along the board's far edge stand up to 16.4 mm over its top, the 40-pin header
@@ -35,7 +35,7 @@ Terem; Terem with the Hailos ~10 mm under it, the modules on pads against the pl
   its inductor first, and her eFuses face the lid, bosses of it over pads taking their heat; her
   tall parts, the hybrid polymers' 10.2 mm, where no boss goes.
 - **Between them,** inside the block, held so that they do not move: the short UTP from her RJ45
-  to his port; the 40-way flat cable from his header to her 2 × 20 box header, ~20 cm at most;
+  to his port; the cable from his header to her 2 × 15 box header, ~20 cm at most;
   the DC cable from her eFuse to his jack (see [hardware](HARDWARE.md#the-computers-supply));
   Terem's flat cable to her.
 - **Screws:** four M2.5 through the stack at the ROCK's four corner holes, Ø2.7 mm, which are not
@@ -48,7 +48,7 @@ Terem; Terem with the Hailos ~10 mm under it, the modules on pads against the pl
   toward the bottom, where the cables leave; their places decided when she is drawn. Inside the
   backpack a short harness joins them to the connectors in the shell, one a piece of the suit (see
   [Babuška](../babuska/CONSTRUCTION.md#the-backpack)).
-- **The processor,** one STM32H5F4VJT6 in LQFP100, 14 × 14 mm, by her RJ45 and the LAN8742A, the
+- **The processor,** one STM32H5F4ZJT6 in LQFP144, 20 × 20 mm, by her RJ45 and the LAN8742A, the
   RMII's nine traces short.
 - **The converters** sit on one side of the board with copper poured under them, away from the
   clock and the processor (see [hardware](HARDWARE.md#filtering)).

@@ -1,6 +1,6 @@
 """The map's page: plain HTTP and HTML forms, no JavaScript, the page reloading itself every 2 s
-(bata/SOFTWARE.md, *The map*). One page: the questions first, then a table by line; the settings
-only in the service mode. Storož's state shown, with no button: resuming stays over SSH.
+(bata/SOFTWARE.md, *The map*). One page: the lines' pieces, the questions, then a table by line;
+the settings only in the service mode. Storož's state shown, with no button: resuming stays over SSH.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 from .core import Map
-from .lists import PLACES
+from .lists import PIECE_NAMES, PLACES
 
 STYLE = ("body{font-family:sans-serif;margin:1em}table{border-collapse:collapse}"
          "td,th{border:1px solid #888;padding:.2em .5em}.missing{color:#a00}"
@@ -23,6 +23,12 @@ def page(m: Map, storoz: str) -> str:
     out = [f"<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=2>"
            f"<title>The suit's map</title><style>{STYLE}</style><h1>The suit's map</h1>",
            f"<p>Storož: {e(storoz)}. Mode: {'service' if m.service else 'measuring'}.</p>"]
+    pieces = "".join(f"<option value={k}>{k} {e(v)}</option>" for k, v in PIECE_NAMES.items())
+    out.append("<p>Lines: " + " ".join(
+        f"<form method=post action=/line><input type=hidden name=line value={n}>{n}: "
+        f"{e(PIECE_NAMES.get(m.lines.get(n, 0), 'open'))} "
+        f"<select name=piece><option value=0>open</option>{pieces}</select>"
+        f"<button>set</button></form>" for n in sorted(m.lines)) + "</p>")
     for q in m.questions():
         places = "".join(f"<option value={p}>{p} {e(PLACES[p])}</option>"
                          for p in m.free_places(q.line))
@@ -65,8 +71,10 @@ def page(m: Map, storoz: str) -> str:
         d = r["diagnostics"]
         diag = ", ".join(f"{e(str(k))} {e(str(v))}" for k, v in d.items()) if d else ""
         cls = "" if r["present"] else " class=missing"
+        again = (f" <form method=post action=/unplace><input type=hidden name=uid "
+                 f"value={e(r['uid'])}><button>place again</button></form>" if r["place"] else "")
         out.append(f"<tr{cls}><td>{r['line']}</td><td>{r['place'] or ''} "
-                   f"{e(r['place_name'])}</td><td>{e(r['uid4'])}"
+                   f"{e(r['place_name'])}{again}</td><td>{e(r['uid4'])}"
                    f"{' (blinking)' if r['blinking'] else ''}</td><td>{e(r['kind'])}</td>"
                    f"<td>{r['number']:#04x}</td><td>{r['firmware'] or ''}</td><td>{state}</td>"
                    + "".join(f"<td>{s}</td>" for s in settings) + f"<td>{diag}</td></tr>")
@@ -103,9 +111,17 @@ def serve(m: Map, host: str = "127.0.0.1", port: int = 8080,
             uid = form.get("uid", "")
             try:
                 with lock:
+                    if self.path == "/line":
+                        m.set_piece(int(form["line"]), int(form["piece"]))
+                        self.send_response(303)
+                        self.send_header("Location", "/")
+                        self.end_headers()
+                        return
                     if uid not in m.units:
                         raise ValueError("no such unit")
-                    if self.path == "/answer":
+                    if self.path == "/unplace":
+                        m.unplace(uid)
+                    elif self.path == "/answer":
                         m.answer(uid, int(form["place"]))
                         blink(None)
                     elif self.path == "/ask":

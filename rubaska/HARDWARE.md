@@ -38,9 +38,9 @@ reference electrode (see [Right-leg drive](#right-leg-drive)).
 The smallest packages of a part come first. Leadless packages (QFN, X2SON, VSON) need machine
 assembly, which the boards get anyway.
 
-The modules sit on lines 1–7, a line a piece of the body, up to four units on each. They are joined
-by a full-duplex (four-wire) RS-485 bus with time-division multiple access (TDMA), with a one-way
-RS-485 channel for the clock alongside it; see
+The modules sit on lines 1–7, by default a line a piece of the body, up to four units on each. They
+are joined by a full-duplex (four-wire) RS-485 bus with time-division multiple access (TDMA), with a
+one-way RS-485 channel for the clock alongside it; see
 [Porjadok](../porjadok/HARDWARE.md#links-between-boards).
 
 **Layout.** The board is long and narrow, in this order:
@@ -80,9 +80,9 @@ right the line's, the top the IMUs'.
 | 7 | NRST | to the SWD pads; 100 nF to ground | |
 | 8, 9 | VSSA, VDDA | | |
 | 10 | PA0 | ADS1298 RESET, both chips | GPIO |
-| 11 | PA1 | free | |
+| 11 | PA1 | free; the extension's switch SEL0 where it is fitted (see [The extension](#the-extension)) | GPIO |
 | 12 | PA2 | the strip's ground layer's driver, TLV9001S SHDN, with a pull-down of 4.7 kΩ (see [The strip's ground layer](#the-strips-ground-layer)) | GPIO |
-| 13 | PA3 | free | |
+| 13 | PA3 | free; the extension's switch SEL1 where it is fitted | GPIO |
 | 14 | PA4 | the first ADS1298's CS: SPI1_NSS | AF5 |
 | 15 | PA5 | ADS1298 SCLK: SPI1_SCK, both chips | AF5 |
 | 16 | PA6 | ADS1298 DOUT: SPI1_MISO, both chips | AF5 |
@@ -135,7 +135,8 @@ right the line's, the top the IMUs'.
   current to source, so not for the LED (table 13, note 2).
 - Each VCAP takes 2.2 µF with an ESR under 100 mΩ (table 21), and the two are joined; NRST takes
   100 nF to ground (ST's reference design for the H523, AN5711 Rev 5, figure 16 and its note).
-- Ten I/Os stay free: PC13–PC15, PH1, PA1, PA3, PB8 and PB13–PB15. PA15 is JTDI after reset, an
+- Ten I/Os stay free: PC13–PC15, PH1, PA1, PA3, PB8 and PB13–PB15; the extension takes PA1
+  and PA3 where it is fitted. PA15 is JTDI after reset, an
   alternate function with its pull-up on (RM0481 Rev 5, GPIOx_MODER reset values), which holds the
   second chip deselected until the firmware takes the pin, as a select should be, rising with the
   chip's own 3.3 V, not before it (our reading of 11.1); PA2 comes up analog, and its pull-down
@@ -166,7 +167,7 @@ right the line's, the top the IMUs'.
   but runs the address's arbitration and the ACKs open-drain, and the pin's own pull-up, ~40 kΩ,
   would leave a rise of ~2 µs against SCLL_OD's few hundred ns (the review's arithmetic; the IMU
   boards carry none). 2.2 kΩ is the start, 1.8 or 1.2 kΩ if the scope wants a
-  quicker rise (the owner): 1.2 kΩ is 2.75 mA at 3.3 V, under the 4 mA an IMU holds at 0.2 V
+  quicker rise: 1.2 kΩ is 2.75 mA at 3.3 V, under the 4 mA an IMU holds at 0.2 V
   (DS13510 Rev 4, table 4).
 - **The IMUs' rate** is held by REF, on a wire of its own into each IMU's INT2 (see
   [The IMU](#the-imu)). I3C has a clock over the bus too (synchronous timing control,
@@ -303,11 +304,12 @@ taken as 50 kΩ (the working figure, to be measured):
 
 **On the forearms and the calves** a module reads up to eight IMUs instead of four: the foot's four
 on the calf's in a boot, where no sock is worn, a hand's without the glove on the forearm's, with no
-unit of their own (the owner).
+unit of their own.
 One **TI TS3USB3031**, the glove's chip A (see [the glove](#the-glove)), gives each I3C's SDA a
 second branch: its lane on I3C1's SDA and its lane on I3C2's, USB2 the module's own two IMUs, MHL
-the far branch's two, USB1 the park; SEL0 on PA1 and SEL1 on PA3, free on a module and the glove's
-chip A's pins, so the firmware's routine is the glove's. Each I3C's SCL reaches the far branch
+the far branch's two, USB1 the park; SEL0 on PA1 and SEL1 on PA3,
+which are free otherwise and are the glove's chip A's pins, so the firmware's routine is the
+glove's. Each I3C's SCL reaches the far branch
 through an **SN74LVC1G34** as a glove's zone does, 100 kΩ before it and 22–33 Ω after. The
 footprint is on every module and fitted on four; unfitted, two 0 Ω links put the own branch
 straight on the buses. 27 of the processor's 35 I/Os. Eight IMUs' steps fill a module's frame, 6 B
@@ -389,7 +391,7 @@ here, the glove's too. It carries only what ST asks and two parts for the addres
   module's LDO behind its π filter, and the islands on the fingers want the room.
 - **25 V or more** on every capacitor, by choice, though the board sees 3.3 V.
 - **The connector:** the module's six ways, SCL, SDA, +3.3 V, ground, REF and a second ground, **one
-  place a board** (the owner): a bus reaches its two IMUs by the strip's shape, a Y or
+  place a board:** a bus reaches its two IMUs by the strip's shape, a Y or
   two tails from the module's connector, drawn for its piece, so every IMU board is the same and
   every tail of a strip alike. On the first arm, while the layout changes, the strip's stiffened
   tail goes into the module's lever connector, the FH12-6S; in a series the strip is soldered to the
@@ -426,7 +428,7 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   powered-down output leaks far less than that. It is not a stated parameter; the first module
   confirms it with that very check, RLD_STAT through a 50 kΩ resistor.
 - **All channels measure** on every module, the driving one too, so every input of every chip is
-  an electrode: 496 in a suit of 16 modules.
+  an electrode: 512 in a suit of 16 modules.
 - **The loop:** 1 MΩ ∥ 47 nF between RLDINV and RLDOUT, the resistor the datasheet's (figure 43,
   "typical values"), the capacitor ours, C0G, changed with a soldering iron. Each selected input
   reaches RLDINV through 220 kΩ (figure 43; the electrical table says "internal 200-kΩ", the
@@ -436,10 +438,10 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   only ~5 at 50 Hz. The body node has a pole of its own through the lead's 100 kΩ and the bias
   electrode's contact: with the strips' ground layers driven at the common mode, the default, the
   strips and their leads drop out of it and the chips' own 20 pF an input stay (SBAS459K, Electrical
-  Characteristics), ~11 nF for the suit's 560, ~140 Hz at a 2 kΩ contact (a lead read on a sweaty
+  Characteristics), ~11.5 nF for the suit's 576, ~140 Hz at a 2 kΩ contact (a lead read on a sweaty
   hand, the way not recorded; 50 kΩ stays the working figure for the inputs until
   measured) and ~95 Hz at the datasheet's 51 kΩ; with the layers on ground every input's lead joins
-  them, 560 × (20 + ~86) pF ≈ 59 nF before the strips' own capacitance to the skin, the pole at
+  them, 576 × (20 + ~86) pF ≈ 61 nF before the strips' own capacitance to the skin, the pole at
   ~20–25 Hz. The two poles set the phase margin: ~35–40° with the layers driven, ~20° on ground
   (computed, the leads an estimate; see [The strip's ground layer](#the-strips-ground-layer)). The
   capacitor is tuned on a sample, module by module, between 22 nF (a gain of ~10 at 50 Hz, less
@@ -447,7 +449,7 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   *bias shield drive*, as the search summarised it).
 - **The 100 kΩ** is there for a fault's sake, the datasheet's own "patient protection resistor" of
   figure 42; the drive's currents are nanoamps to a microamp (the inputs' bias currents, ±1 nA each
-  at most, 560 of them), tens of millivolts across it at the worst, nothing against the chips'
+  at most, 576 of them), tens of millivolts across it at the worst, nothing against the chips'
   common-mode range. The lead-off check excites every P and N input together, so its currents cancel
   in the body and none returns through this lead; the P inputs alone would send ~1.7 µA through it
   at 6 nA and, through the resistors, ~70 µA, ~7 V (see
@@ -492,7 +494,7 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   over the air (see [Baťa](../bata/SOFTWARE.md#output-modes)). The suit is not worn while it
   charges: a bought charger is not an isolator (see [Babuška](../babuska/HARDWARE.md#charging)).
 
-**Differential everywhere** (the owner): each channel measures INnP − INnN, 8
+**Differential everywhere:** each channel measures INnP − INnN, 8
 channels of 16 electrodes a chip, on the head and the neck as on the body; no unit carries a
 reference electrode (see [why](WHY.md#the-sensing-module)). EEG on the head stays an open trial,
 by bipolar crossed pairs, its filters per channel on Baťa (see
@@ -630,8 +632,8 @@ back of the hand** that carries the hand's EMG and its IMUs both. What it sends,
 - **SCL** goes to each zone through a plain gate of its own, always on, a non-inverting LVC buffer,
   three on each I3C's SCL: six SN74LVC1G34 (JLCPCB C2872902; ±24 mA at 3 V, tpd 4.7 ns at most into
   50 pF, SCES519O, 5.3 and 5.8), each beside its zone's connector, or two SN74LVC3G34, triples, one
-  an I3C (C130024), chosen when the board is drawn, in the smallest package JLCPCB places, a BGA too
-  (the owner); one kind either way, so one loading fee, and no Basic or Preferred part
+  an I3C (C130024), chosen when the board is drawn, in the smallest package JLCPCB places, a BGA
+  too; one kind either way, so one loading fee, and no Basic or Preferred part
   fits. A zone's SCL, four IMUs' pins and a finger's strip, is ~80 pF, its edge ~11 ns at 24 mA (an
   estimate). A branch not selected sees SCL with its SDA held high by its own pull-up, so no START.
   The gates' inputs float from reset until Staršaja drives them, so each I3C's SCL has 100 kΩ before
@@ -688,8 +690,9 @@ back of the hand** that carries the hand's EMG and its IMUs both. What it sends,
   [Porjadok](../porjadok/HARDWARE.md#cable-and-connectors-in-the-suit)).
 
 **Staršaja's pins** in the glove are the module's, pin for pin (see
-[Sensing module](#sensing-module)), so that every unit has one pin map and one DMA table: the second chip's CS on PA15 and DRDY on PB10 are hers to spare, and six of the module's
-free pins set the three switches, plain outputs:
+[Sensing module](#sensing-module)), so that every unit has one pin map and one DMA table: the
+second chip's CS on PA15 and DRDY on PB10 are hers to spare, and six of the module's free pins set
+the three switches, plain outputs:
 
 | pin | name | use |
 |---|---|---|
@@ -756,7 +759,7 @@ A sensing module takes the suit's two rails, 4 V and 6 V (see
 - **TPS7A2033:** fixed 3.3 V, 300 mA, input 1.6–6 V, dropout at most 145 mV at 300 mA in the SOT-23,
   and its ±1.5% from an input of 3.6 V up (SBVS338H, 5.5), low noise without a bypass capacitor. 3.3
   V on DVDD also lets the chips be read at 20 MHz, an SCLK period of 50 ns at a DVDD of 2.7–3.6 V
-  (SBAS459K, 7.6). From 4 V the cable, the filters and the connectors leave it at least ~3.66 V at
+  (SBAS459K, 7.6). From 4 V the cable, the filters and the connectors leave it at least ~3.72 V at
   the worst corner (see [Porjadok](../porjadok/HARDWARE.md#end-to-end)).
 - **At the inputs,** where the cable arrives, an RC each, no polymer: a **22 µF 25 V X5R 1206**
   (Samsung CL31A226KAHNNNE, JLCPCB C12891, Basic) behind **0.5 Ω**, two 1 Ω 0603 side by side,

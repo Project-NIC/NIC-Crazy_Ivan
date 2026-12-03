@@ -1,9 +1,11 @@
 """The map's logic (bata/SOFTWARE.md, *The map*): what a bring-up found, set against the map kept
 by UID; what is known without asking, what is asked, the numbers given, the settings.
 
-- **Known without asking:** the line tells the piece; the kind tells the glove and the sock,
-  the fourth place of an arm's or a leg's line; lines 5 and 6 carry one module each; line 8
-  is a reserve.
+- **A line is a port;** the piece of the suit it carries is the map's: by default the piece of
+  its own number, line 8 none, and by hand any other, at any time.
+- **Known without asking:** the kind tells the glove and the sock, the last place of an arm's or
+  a leg's piece, so a line that carries one carries a limb; a piece of one place, the head or the
+  chest, takes its one module.
 - **A module replaced,** a new UID on a line where exactly one unit of the map of that kind is
   missing, takes the missing one's place, waiting for the person's confirmation.
 - **Asked:** the order on a line, the module's LED blinking while the question stands; the
@@ -12,7 +14,7 @@ by UID; what is known without asking, what is asked, the numbers given, the sett
 - **The settings,** which module drives the bias (one), each strip's ground layer and the IMU
   mode, the glove's and the sock's too, are set only in the service mode and go to the units at
   the next start.
-- **A unit moved** to another line is placed again.
+- **A unit moved** to another line is placed again, and so is a unit asked to be, by hand.
 """
 from __future__ import annotations
 
@@ -22,7 +24,7 @@ from dataclasses import asdict, dataclass, field
 
 from ci import stp
 
-from .lists import ENDS, LINE_PLACES, PLACES
+from .lists import DEFAULT_PIECE, LIMBS, PIECES, PLACES
 
 KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove or sock"}
 
@@ -60,17 +62,21 @@ class Map:
     def __init__(self, path: str) -> None:
         self.path = path
         self.units: dict[str, Entry] = {}
+        self.lines: dict[int, int] = dict(DEFAULT_PIECE)    # line → the piece it carries, 0 none
         self.present: dict[str, Seen] = {}
         self.service = True                       # the settings only in the service mode
         self.blinking: str | None = None          # the UID whose LED blinks, asked about
         if os.path.exists(path):
             with open(path) as f:
-                self.units = {u: Entry(**e) for u, e in json.load(f)["units"].items()}
+                kept = json.load(f)
+            self.units = {u: Entry(**e) for u, e in kept["units"].items()}
+            self.lines.update({int(k): v for k, v in kept.get("lines", {}).items()})
 
     def save(self) -> None:
         tmp = self.path + ".tmp"
         with open(tmp, "w") as f:
-            json.dump({"units": {u: asdict(e) for u, e in sorted(self.units.items())}}, f,
+            json.dump({"lines": {str(k): v for k, v in sorted(self.lines.items())},
+                       "units": {u: asdict(e) for u, e in sorted(self.units.items())}}, f,
                       indent=1, ensure_ascii=False)
         os.replace(tmp, self.path)
 
@@ -83,22 +89,24 @@ class Map:
             e = self.units.get(s.uid)
             if e is None:
                 e = self.units[s.uid] = Entry(s.uid, s.line, s.kind, s.ads)
-            if e.line != s.line:                       # moved to another piece: placed again
-                e.place, e.confirmed, e.replaces = 0, False, ""
+            if e.line != s.line:                       # moved to another line: placed again
+                self._unplace(e)
             e.line, e.kind, e.ads = s.line, s.kind, s.ads
             if not e.place:
                 self._known(e)
-        for line in LINE_PLACES:
+        for line in sorted({e.line for e in self.units.values()}):
             self._replacements(line)
         self.save()
 
     def _known(self, e: Entry) -> None:
         """The places no one needs to be asked about."""
+        piece = self.lines.get(e.line, 0)
+        places = PIECES.get(piece, [])
         place = 0
-        if e.kind == stp.KIND_END and e.line in ENDS:
-            place = ENDS[e.line]
-        elif e.line in (5, 6) and e.kind == stp.KIND_EMG:
-            place = LINE_PLACES[e.line][0]
+        if e.kind == stp.KIND_END and piece in LIMBS:
+            place = places[-1]
+        elif e.kind == stp.KIND_EMG and len(places) == 1:
+            place = places[0]
         if place and not self._taken(place, e.uid):
             self._give(e, place, confirmed=True)
 
@@ -140,7 +148,33 @@ class Map:
                       key=lambda e: e.line)
 
     def free_places(self, line: int) -> list[int]:
-        return [p for p in LINE_PLACES[line] if not self._taken(p)]
+        """The free places of the piece the line carries; of every piece when it carries none."""
+        piece = self.lines.get(line, 0)
+        return [p for p in (PIECES[piece] if piece in PIECES else sorted(PLACES))
+                if not self._taken(p)]
+
+    def set_piece(self, line: int, piece: int) -> None:
+        """By hand: the piece a line carries (0 none). The units of the line whose place is not
+        in the new piece are placed again."""
+        if piece and piece not in PIECES:
+            raise ValueError(f"no piece {piece}")
+        self.lines[line] = piece
+        for e in self.units.values():
+            if e.line == line and e.place and piece and e.place not in PIECES[piece]:
+                self._unplace(e)
+        for e in self.units.values():                  # a place just freed may be another's
+            if not e.place and e.uid in self.present:
+                self._known(e)
+        self.save()
+
+    def unplace(self, uid: str) -> None:
+        """By hand: a unit's place is asked again."""
+        self._unplace(self.units[uid])
+        self.save()
+
+    @staticmethod
+    def _unplace(e: Entry) -> None:
+        e.place, e.confirmed, e.replaces = 0, False, ""
 
     def ask(self, uid: str | None) -> None:
         """The LED of the unit asked about blinks (chip 0x00 register 0x02), the others not."""

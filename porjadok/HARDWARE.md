@@ -63,18 +63,19 @@ that is 36 ADS1298, two on every module and one on each glove and sock, 288 chan
 places on a module, eight on the forearms and the calves with the extension, the foot's four on
 its calf in a boot; two gloves of 24 and two socks of four to eight.
 
-| line | Mamka's sender | the piece | slots 1–4 |
-|---|---|---|---|
-| 1, 2 | 1 | the left arm, the right: the sleeve with its shoulder, and the glove | the shoulder, the upper arm, the forearm, the glove |
-| 3, 4 | 1 | the left leg, the right: the trouser leg, and the sock | the hip, the thigh, the calf, the sock; in a boot no sock, the foot's four IMUs on the calf |
-| 5 | 2 | the headband: the head's EMG | the head's module |
-| 6 | 2 | the trunk in front | the chest and abdomen |
-| 7 | 2 | the trunk behind | the neck and upper back, the lower back |
-| 8 | 2 | a reserve | — |
+| line | the piece, an example | slots 1–4 |
+|---|---|---|
+| 1, 2 | the left arm, the right: the sleeve with its shoulder, and the glove | the shoulder, the upper arm, the forearm, the glove |
+| 3, 4 | the left leg, the right: the trouser leg, and the sock | the hip, the thigh, the calf, the sock; in a boot no sock, the foot's four IMUs on the calf |
+| 5 | the headband: the head's EMG | the head's module |
+| 6 | the trunk in front | the chest and abdomen |
+| 7 | the trunk behind | the neck and upper back, the lower back |
+| 8 | a reserve | — |
 
-Which unit is on which line and in which slot the map says, not the wiring. All eight lines end
-at [Mamka](../mamka/README.md)'s one processor, which hands their frames to Baťa over Ethernet;
-lines 1–4, the limbs, share one sender, lines 5–8 the other. The shoulders ride with the arms. The
+Any piece may go on any line, up to four units a line, and which unit is on which line and in
+which slot the bring-up finds and the map says, not the wiring. All eight lines end at
+[Mamka](../mamka/README.md)'s one processor, which hands their frames to Baťa over Ethernet; every
+line has a sender of its own. The shoulders ride with the arms in the example. The
 headband is no unit of the lines: it talks to Baťa over USB.
 
 A line has three pairs: two for data and one for the clock. The cable has 16 wires (see
@@ -230,7 +231,7 @@ Expected wiring: the first THVD1450 receives from the master on A/B, its driver 
 on ground). The second sits on the return pair: its driver, switched by DE from the UART, drives A/B
 in the unit's slot, and its receiver, always on (RE on ground), reads the same A/B back, the unit's
 own frame while it sends, so it gives the echo, and the others' frames between. The third receives
-the clock. **The glove's Staršaja** carries the same three (the owner): one set
+the clock. **The glove's Staršaja** carries the same three: one set
 of drivers, one part, for every unit of the suit. The return pair is terminated and idle between the
 slots, and the THVD145x receivers are fail-safe on an idle bus (SLLSEY3E: open, short and idle), so
 the echo reads a clean high between the frames; a receiver fail-safe on an open input alone would
@@ -292,7 +293,7 @@ glove's too, the thickness Molex recommends for its pegs (90814-0816's product s
 the family is software or bought: Baťa and Borovičok, the BMS, the cables and connectors.
 
 **The connectors are chosen last,** when each board is drawn, by its shape and by where its
-cables leave it, on one edge or both (the owner): the net lists give the nets and the
+cables leave it, on one edge or both: the net lists give the nets and the
 order of the ways, and the connectors these pages name are candidates until then.
 
 ## Open questions
@@ -303,7 +304,7 @@ order of the ways, and the connectors these pages name are candidates until then
   Picoflex receptacle pressed onto its 26 AWG, and its resistance against the ~151 Ω/km taken,
 - should the flat cable fail the sample's reflections or crosstalk: loose twisted pairs of 26 AWG,
   stranded, with a long lay of 3–5 cm, which press into the same Picoflex receptacle untwisted
-  (the owner's trial with a Cat5e pair), laid in their order in a comb, insulation within the
+  (tried with a Cat5e pair), laid in their order in a comb, insulation within the
   receptacle's 1.00 mm (Molex's product sheet for 90327-0316); a twisted pair is ~100 Ω, so
   Marfuška would take 100 Ω,
 - the Picoflex parts' drawings: the header's length and the mated height, and the contact's

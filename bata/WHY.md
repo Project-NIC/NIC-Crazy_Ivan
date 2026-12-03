@@ -27,8 +27,9 @@ thing waits in reserve, it says so.
   two fast SPIs and an I2S on the header, the Orange Pi 5 Pro, the Raspberry Pi 5 and CM5, the
   BeagleBone AI-64 and NXP's FRDM-IMX93 three; each gives up a Hailo's slot, the battery's DC
   input, DisplayPort on USB-C or the cores and the NPU. Boards on 1.8 V processors, the Jetsons,
-  Qualcomm's and MediaTek's, put translators on their headers too. The ROCK 5T's one fast SPI and
-  two at 11.1 MHz carry the suit with room.
+  Qualcomm's and MediaTek's, put translators on their headers too. The suit's data go over
+  Ethernet, so the SPI is only a second way and the firmware's update, and the ROCK 5T's one
+  fast SPI and two at 11.1 MHz do for that.
 - **The Raspberry Pi 5,** Baťa's other computer at first, on the old Kormilica (the name now Mamka's
   power section), the board that fed it and carried its one Hailo. With no NPU of its own it needs a
   Hailo for any model, and its one PCIe lane takes only one; Kormilica's stack over its Active

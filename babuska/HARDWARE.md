@@ -41,7 +41,7 @@ ROCK 5T's share is an estimate from others' measurements, not ours:
   governor in Rockchip's kernel, ~0.5–0.6 W in idle; unused parts off in the device tree (Kaiser:
   2.5GbE instead of Gigabit ~0.3 W, a display ~0.35 W).
 - Glasses on the ROCK 5T's USB-C come on top, a few watts, by model.
-- 47 W from the pack at its nominal 12.8 V is ~3.7 A, under the BMS's limit of 5 A. The Hailos'
+- 45 W from the pack at its nominal 12.8 V is ~3.5 A, under the BMS's limit of 5 A. The Hailos'
   share is the datasheet's 8.25 W each at most; under a typical load they take 2.5 W.
 
 **Chemistry.** No cobalt-based lithium-ion on the body, and no charging in the cold: the BMS
@@ -80,7 +80,7 @@ depend on which.
 
 **Charged between 20 and 80%,** for the cells' life. That leaves 154 Wh, ~10 h at 15 W. The top
 is not the charger's: **the BMS stops the charge itself,** its cell over-voltage set low, at the
-cell voltage that ends our charger's 5 A at ~80%, ~3.3–3.4 V (the owner's practice with JK's
+cell voltage that ends our charger's 5 A at ~80%, ~3.3–3.4 V (from experience with JK's
 boards; the exact value from a measurement on a sample). The same charger every time puts that
 end at much the same place, though LiFePO4's curve is flat over the middle. The BMS's count is
 anchored to 100% just under that voltage, so it is set right at every charge, and its active
@@ -118,8 +118,8 @@ The BMS is *Ključnica*: she decides what goes into the battery and what comes o
 - In its family (B1A8S20P / B2A8S20P) cell voltages are measured from 1 to 5 V, and over- and
   under-voltage protection is adjustable from 1.2 to 4.35 V, which covers LiFePO4's 2.5–3.65 V;
   the settings are below.
-- 100 A is far more than the suit's ~1.5–2.3 A in the *normal* fitting at the nominal 12.8 V
-  (~3.7 A at most with one ROCK 5T, ~5.0 A with two computers, see
+- 100 A is far more than the suit's ~1.3–2.1 A in the *normal* fitting at the nominal 12.8 V
+  (~3.5 A at most with one ROCK 5T, ~4.8 A with two computers, see
   [Power variants](#power-variants)); it is the smallest of the family with these figures
   confirmed.
 - It talks over RS485 (or CAN) only in its variant **JK-B1A8S-10PR**, the one to buy (-10PHR
@@ -134,7 +134,8 @@ The BMS is *Ključnica*: she decides what goes into the battery and what comes o
   specification V19.3.1, the interfaces' table and 6.2: no power switch of its own, the charger,
   the button or a display activates it); Mamka's write to 0x1604, *Shutdown*, switches it off
   (JK's RS485 Modbus protocol V1.1, the commands from 0x1600); held, the button switches it off
-  too, a choice in JK's settings (the owner, from an earlier JK BMS).
+  too, a choice in JK's settings (from experience with an earlier JK BMS; not in the documents
+  read).
 
 **The cell's limits,** the EVE C40, from EVE's specification RD-C40-S01-LF rev. A (10 Mar 2022,
 the datasheet attached at mivvyenergy.cz; where the shop's own page differs, the sheet counts):
@@ -160,9 +161,9 @@ What is written into the BMS, threshold by threshold, is under [software](SOFTWA
 No USB-C: the connector is small and fragile. The backpack has one sturdy charging connector, and a
 bought charger for 4S LiFePO4 plugs into it from outside, through the BMS; the charger is not part
 of the backpack. Its usual end is 14.6 V, 3.65 V a cell, EVE's end of charge; 5 A is 0.25 C for
-the 20 Ah pack, inside EVE's standard 0.5 C and inside its 0.25 C even at 0–5 °C. Whether the
-BMS stops at ~80%, its cell over-voltage set low (above). **The suit is taken off to charge** (the
-owner): a bought charger stands between the mains and the electrodes with its own
+the 20 Ah pack, inside EVE's standard 0.5 C and inside its 0.25 C even at 0–5 °C. The
+BMS stops the charge at ~80%, its cell over-voltage set low (above). **The suit is taken off to
+charge:** a bought charger stands between the mains and the electrodes with its own
 insulation and its filter capacitors, which may pass up to ~0.25 mA of mains current into the
 suit's ground (the touch current a Class II supply is allowed, from secondary sources), through
 the bias electrode into a wearer who touches earth; the wearable limit is 100 µA (IEC 60601-1,
@@ -181,7 +182,7 @@ limit is one of its settings.
 |---|---|---|
 | for | one computer, Baťa: the ROCK 5T in any fitting | two computers, Baťa and Borovičok beside him (see [Baťa](../bata/README.md)) |
 | the BMS's discharge limit, 0x1038 | 5,000 mA | 10,000 mA |
-| the most the suit takes | ~47 W: ~3.7 A at 12.8 V, ~4.7 A at the 10 V end; the ROCK 5T in its brutal fitting | ~64 W: ~5.0 A at 12.8 V, ~6.4 A at the 10 V end, past 5 A; both computers at full load |
+| the most the suit takes | ~45 W: ~3.5 A at 12.8 V, ~4.5 A at the 10 V end; the ROCK 5T in its brutal fitting | ~62 W: ~4.8 A at 12.8 V, ~6.2 A at the 10 V end, past 5 A; both computers at full load |
 | each cell of the 4S1P pack | 5 A at most, 0.25 C | 10 A at most, 0.5 C, EVE's standard discharge |
 | the fuse, the wires and the connector from the pack through the BMS to Mamka | rated for 5 A; the wire 2.5 mm² in both, more than the electrician's 1.5 mm² for wire not specially chosen and held | rated for 10 A |
 | the parts | a 5 × 20 mm fast-acting ceramic sand-filled fuse in the pack, before the BMS (Littelfuse 216 series or the like: IEC 60127-2 sheet 1, 1,500 A of breaking capacity at 250 V AC by Littelfuse's product page), its value the lowest that survives the measured start currents; 2.5 mm² flexible PVC wire, CYA (H07V-K); an Amass XT60 pair at the pack | the same, the fuse sized for both computers' starts |

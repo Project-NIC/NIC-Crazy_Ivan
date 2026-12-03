@@ -65,7 +65,7 @@ The IMU gives the head's tilt from gravity, the accelerometer measuring it strai
 smoothing the jolts of walking; nothing drifts there. Only the heading, the turn about the
 vertical, drifts, and the picture corrects it: the lines and the things a built place is full of,
 rails, lamps, roofs, stand upright or level, and a recognized thing sets the head's turn against
-it (the owner). Where the picture fails, at night, in fog, before a bare wall, the IMU goes on
+it. Where the picture fails, at night, in fog, before a bare wall, the IMU goes on
 alone.
 
 ## On her own: the phone
@@ -111,7 +111,7 @@ With the suit she is a USB device of two functions at once, through Linux's USB 
 [Baťa](../bata/SOFTWARE.md#storož)): her buttons, her state, the radars' and the cameras' results
 up, his commands, the motors' patterns and her settings down, a heartbeat each way once a second.
 **When Baťa falls silent** for 3 s she tells the wearer "unit disconnected" by herself, by voice
-and on the motors (the owner: "jednotka odpojena"), and goes on alone: her own warnings, her
+and on the motors, and goes on alone: her own warnings, her
 buttons' taps. When Storož halts Baťa, he tells her the reason and she says it.
 
 ## Buttons and vibration

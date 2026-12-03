@@ -18,7 +18,7 @@ The units in the suit each have an **STM32H523** processor: the sensing modules 
 and the sock's Staršaja. [Mamka](../mamka/README.md) has one of the more capable, an
 **STM32H5F4**, for all eight lines and the household, next to Baťa, the computer in the backpack, a
 Radxa ROCK 5T, to whom she hands the suit over Ethernet. The packages: UFQFPN48 on a module and on
-the glove's and the sock's Staršaja, LQFP100 on Mamka.
+the glove's and the sock's Staršaja, LQFP144 on Mamka.
 
 ## Firmware
 

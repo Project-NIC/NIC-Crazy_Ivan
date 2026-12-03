@@ -93,7 +93,7 @@ Jména jsou ruská slova psaná latinkou po česku, vedle nich jejich význam:
 | **Babuška** | babička | baterie |
 | **Ključnica** | klíčnice | BMS; jejím tlačítkem se oblek zapíná a vypíná |
 | **Kormilica** | kojná | napájení obleku na Mamce: měniče linek a 6 V |
-| **Borovičok** | stařeček hříbeček | počítač B, je-li chtěn: plný počítač vedle Bati přes Ethernet, s brýlemi a programy |
+| **Borovičok** | dědeček hříbeček | počítač B, je-li chtěn: plný počítač vedle Bati přes Ethernet, s brýlemi a programy |
 | **Ďaďa Sem** | strýček Sam | kamery: dvě USB kamery do Bati, čte je jeho druhá Umnica, v osazení small a normal jeho vlastní NPU |
 | **Budilnik** | budík | hláškou do sluchátek probudí toho, kdo nechal oblek být, a když se nikdo neozve, oblek vypne |
 | **Storož** | noční hlídač | Baťův zastavovací démon: při fatální chybě zastaví služby obleku, nechá otevřený terminál a řekne proč |

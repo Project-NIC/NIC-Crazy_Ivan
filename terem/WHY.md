@@ -28,7 +28,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   3.4–5.5 A (SNAS877, 6.5), is short of the 7 A an M.2 card may take for 100 µs (PCI-SIG's M.2
   rev 4.0, as Axelera's datasheet gives it), and in its limit for that long the card's 3.3 V
   would sag. The LM62460 gives 6 A on the footprint of the 8 A and the 10 A, Mamka's 4 V on the
-  same cell (the owner).
+  same cell.
 - **The LMR33640,** also 4 A: 400 kHz or 1 MHz only, an HSOIC-8 of 5 × 4 mm and 5 µA asleep
   (SNVSB99C), all worse for Terem than the LMR60440.
 - **Feeding the slots' 3.3 V from outside.** A second regulator on the same 3.3 V would fight the
@@ -47,7 +47,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   (see [construction](CONSTRUCTION.md#the-board)).
 - **One hole for two screws,** the card's and Terem's into the same standoff of the ROCK, which
   would have needed a split hole. The card's screw falls ~7.5 mm past the ROCK's, so each has its
-  own hole (the owner).
+  own hole.
 - **One adapter a slot,** two boards each with a socket and a 3.3 V input of its own. One
   board in both slots takes the battery once, and the slots are coplanar (Radxa's 2D drawing,
   see [HARDWARE](HARDWARE.md#the-two-slots)), so the fallback is not needed.
@@ -86,4 +86,4 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **A whole board under the cards**, with two windows over the ROCK's inductors.
   Under the cards Terem carried nothing but its plane; a frame with the front, the strip, a back
   plate, rails and a middle leg carries the same, leaves the inductors free whatever their
-  height and lets air past, and a screwed stiffener keeps it flat (the owner).
+  height and lets air past, and a screwed stiffener keeps it flat.

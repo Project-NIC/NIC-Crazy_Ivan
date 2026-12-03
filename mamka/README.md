@@ -19,16 +19,16 @@ Mamka rides in the backpack with [Babuška](../babuska/CONSTRUCTION.md#the-backp
 battery, in the flat Mrazík beside Baťa's Radxa ROCK 5T, and feeds him and Borovičok, if he is
 fitted, through an eFuse each.
 
-**One processor, one board.** An STM32H5F4VJT6 runs all eight lines and the household:
+**One processor, one board.** An STM32H5F4ZJT6 runs all eight lines and the household:
 
 | | |
 |---|---|
-| to the suit | lines 1–7, the arms with their shoulders, the legs, the head, the chest and the back; line 8 a reserve; a sender for lines 1–4 and one for lines 5–8, a receiver a line |
+| to the suit | eight lines, a piece of the suit a line by default (the arms with their shoulders, the legs, the head, the chest, the back), the map says which; line 8 a reserve; a U(S)ART a line, its sender, its receiver and its DE |
 | to Baťa | **Ethernet**, 100 Mbit/s on a short UTP: a datagram a cycle up, the whole suit's frames, her own registers (the battery, the power, the GPS, the events); the settings and the firmware down |
-| on his header | a flat cable: an SPI as a second way and for a firmware's update, "data ready", the I2S for sound, his 3.3 V, Terem's EN and PGOOD |
+| on his header | a flat cable: an SPI as a second way and for a firmware's update, two SPIs more wired but not used, "data ready", the I2S for sound, his 3.3 V, Terem's EN and PGOOD |
 | the power | one 4 V converter for every line behind eight eFuses, the 6 V for the suit, her own 3.3 V, the fan's 5 V; the computers' fuses and eFuses; the BMS and its *Shutdown* |
 | the rest | the fan, the GPS if fitted |
-| DMA | 14 of 24: the lines 10, the SAI 2, the SPI 2 |
+| DMA | 24 of 24: the lines 16, the SAI 2, the three SPIs 6 |
 
 What is on the board, pin by pin, is under [hardware](HARDWARE.md); what the processor does
 under [software](SOFTWARE.md); how the board lies beside the computer under

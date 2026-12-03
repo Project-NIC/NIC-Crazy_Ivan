@@ -66,8 +66,8 @@ for what comes quietly, vibration to warn and a voice to tell.
 without it; level 2 (the big family) is the suit, Baťa with the EMG, the motion and
 [Pomoščnik](../pomoscnik/README.md) with the glasses. A wearer in the suit may keep level 1 alone.
 
-**When Baťa falls silent** on her USB, she tells the wearer "unit disconnected" by herself (the
-owner: "jednotka odpojena"). Ďaďa Sem's cameras stay Baťa's (see
+**When Baťa falls silent** on her USB, she tells the wearer "unit disconnected" by herself.
+Ďaďa Sem's cameras stay Baťa's (see
 [Baťa](../bata/HARDWARE.md#ďaďa-sem)).
 
 | file | what is in it |

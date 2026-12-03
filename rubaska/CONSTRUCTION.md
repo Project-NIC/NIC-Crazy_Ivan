@@ -29,7 +29,7 @@ of 16, 596 with the gloves' and the socks' 17 each (see
   fingers so that it hardly moves.
 
 **Material.** The first choice is a stud of conductive silicone in a ring of dissipative silicone
-that keeps the skin's own moisture from drying, both from one maker (the owner, a
+that keeps the skin's own moisture from drying, both from one maker (a
 proposal for the beta); stainless-steel studs and sintered Ag/AgCl are tried beside it on the first
 arm. Nothing absorbent touches the skin.
 
@@ -55,8 +55,8 @@ arm. Nothing absorbent touches the skin.
   by the area (an inference); in the same paper an ECG through bare 6 cm² electrodes could not be
   read in 7 of 10 people, and a swab of alcohol between electrode and skin, filling the air gaps and
   wetting the skin, brought its SNR to 13–15 dB in the one subject the paper shows (its figure 9;
-  no group figure is given). Moist skin is another matter: a first try on the
-  owner's hand, slightly sweaty, read a lead on the order of 2 kΩ (how it was read is not recorded).
+  no group figure is given). Moist skin is another matter: a first try on a
+  slightly sweaty hand read a lead on the order of 2 kΩ (how it was read is not recorded).
   Tens of kilohms stay the working figure, on the safe side, until the bench measures it. The ring
   is of dissipative silicone, ~1 GΩ, the stud's skin-safe base mixed to the dissipative range
   (10⁴–10¹¹ Ω by ANSI/ESD S541, from memory, to be checked), not plain plastic, which would charge
@@ -107,7 +107,8 @@ slow EEG). So no DC lead-off current runs through the studs (see
   datasheet's other way, not ours (SBAS459K, 10.1.2), so the mean of a raw channel is the
   offset, and a few minutes recorded on Baťa show its drift.
 
-**The price** of the electrodes, as listed in October 2026, for ~560 of them:
+**The price** of the electrodes, as listed in October 2026, figured roughly for ~560 of them
+(the suit has 596):
 
 | electrode | apiece | for ~560 | where listed |
 |---|---|---|---|
@@ -138,8 +139,8 @@ a shielding film, on the torso and on the limbs alike.
   pulling sideways.
 - **The polyimide does not stretch; an elastic gap in the fabric does.** The strip only wraps round
   the body, a static bend, which polyimide bears well. A band of it is **at most two short strips**
-  to a module's connector, from its opposite sides, the gap off the module's side, ~20 cm at most
-  (the owner), meeting at a gap of elastic fabric that takes the wearer's size and the swell of a
+  to a module's connector, from its opposite sides, the gap off the module's side, ~20 cm at most,
+  meeting at a gap of elastic fabric that takes the wearer's size and the swell of a
   working muscle: after contractions an arm measured 0.4–1.0 cm more (Journal of Sports Science and
   Medicine 2008, 7, table 2), and the arm flexed against relaxed 33.4 → 35.3 cm in men and 29.3 →
   29.8 cm in women (Frontiers in Nutrition 2025, DOI 10.3389/fnut.2025.1534453, 139 players; flexed
@@ -225,8 +226,8 @@ under the clothes. The harness is rinsed in clean water with everything on it; t
 into the washing machine. Taking the cables and the units off and putting them back for every
 wash would wear them out sooner than wearing the suit does.
 
-- **The units stay on.** Each sits in a 3D-printed shell with a red star, the project's logo (the
-  owner), potted whole in Dow SYLGARD 527, a silicone dielectric gel, its connectors mated, so a
+- **The units stay on.** Each sits in a 3D-printed shell with a red star, the project's logo,
+  potted whole in Dow SYLGARD 527, a silicone dielectric gel, its connectors mated, so a
   connector opens only at assembly and repair. For a repair the gel comes out, Dow's OS fluids
   helping, and the place is cleaned, dried and patched with more gel (Dow, SYLGARD 527). The gel is
   soft, so the shell holds it (our inference); Dow gives it no IP rating. The shells are printed by
