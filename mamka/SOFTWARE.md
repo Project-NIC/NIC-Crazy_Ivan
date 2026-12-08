@@ -148,7 +148,10 @@ the cells' voltages, the current, the temperatures and the state of charge (see
   (0.1 °C), the alarms 0x12A0 (one bit each: over- and under-voltage, over-current, short
   circuit, temperatures, the MOSFETs), the state of charge in 0x12A6 and the remaining capacity
   0x12A8 (mAh). At 115,200 Bd the ~0.18 kB take ~16 ms.
-- The byte order of the 32-bit values is to be confirmed on a sample.
+- The byte order of the 32-bit values is to be confirmed on a sample: JK's Modbus protocol puts a
+  register's high byte first (V1.1, 5) and does not say which word of a 32-bit value comes first;
+  a working configuration of syssi's `esphome-jk-bms` (its Modbus example) reads them high word
+  first.
 
 She keeps what she read as her chip 0x04 (see [her registers](#mamkas-own-registers)), which
 Baťa reads over [the Ethernet](#the-ethernet-to-baťa). Baťa tells the wearer, by voice or

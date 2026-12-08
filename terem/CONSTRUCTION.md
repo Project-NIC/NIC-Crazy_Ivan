@@ -166,7 +166,9 @@ suit's lines are filtered on Mamka, and the battery cable here is 10 cm inside a
 - **The heat:** two modules at their typical 2.5 W, 5 W in all, 16.5 W at the datasheet's 8.25 W
   each, go through the pads into the block's wall and its fins; the computer runs the fan by the
   Hailos' temperature and lowers their load if it stops (see
-  [Babuška](../babuska/CONSTRUCTION.md#heat)).
+  [Babuška](../babuska/CONSTRUCTION.md#heat)). A Hailo too hot slows itself, from 600 MHz in
+  steps to 525, 450 and 300 MHz (the chip's datasheet, 3.4.3.1, table 16, as quoted on Hailo's
+  forum, topic 19560; the chip's sheet not read here).
 - **The height:** ~10 mm under the ROCK's board to the block's wall, an estimate until the
   sockets are chosen: the ROCK's sockets 4.2 mm, Terem 0.8 mm, Terem's socket, the module and the
   pad ~5 mm. The stack is ~48 mm (see [Mamka](../mamka/CONSTRUCTION.md#the-stack)).

@@ -51,8 +51,11 @@ the suit she also types into a computer.
 ## Open questions
 
 - Piper's Czech voice on Nataša's Cortex-A53 in real time, and the OCR model on her NPU with Czech,
-  measured,
-- Parakeet on Baťa's two A76 cores beside Pomoščnik: how long a sentence takes, and how well it
-  takes spoken Czech in practice,
+  measured: the tightest of her tasks, Piper's medium voices taking a real-time factor of ~0.8 on
+  one thread of a Raspberry Pi 4's A72 and ~0.35 on four (sherpa-onnx's page of models), the A53
+  slower,
+- Parakeet on Baťa's two A76 cores beside Pomoščnik, how well it takes spoken Czech in practice:
+  the v2 model in int8 takes a real-time factor of 0.22 on one A76 of an RK3588 and 0.088 on four
+  (sherpa-onnx's NeMo transducer page), v3 of the same size not measured there,
 - voice commands for the library,
 - the link to a second computer for reading its screen.

@@ -102,7 +102,7 @@ Worked out from the parts' own figures; with the ROCK 5T it is still open:
 |---|---|
 | the ROCK 5T | ~4–17 W |
 | Hailo-10H, none, one or two | 0–16.5 W, 8.25 W each at most (Hailo's datasheet) |
-| Mamka's own 3.3 V: the processor, the Ethernet's PHY and the line drivers, ~0.3–0.4 A | ~1.1–1.5 W from the battery, through her converter |
+| Mamka's own 3.3 V: the processor, the Ethernet's PHY and the line drivers, ~0.35–0.5 A | ~1.3–1.9 W from the battery, through her converter |
 | the fan, the BMS, the eFuses | under 1 W |
 | the converters (Mamka's LM62460 and three LMR43610, Terem's two LM62460) | ~1–3 W, an estimate from their efficiency, to check in their datasheets |
 | **total** | **~7–39 W** |

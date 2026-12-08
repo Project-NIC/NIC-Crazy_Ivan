@@ -58,7 +58,7 @@ for what comes quietly, vibration to warn and a voice to tell.
 | cub | what he or she does | level 1 (the small family), on Nataša | level 2 (the big family), the suit adds |
 |---|---|---|---|
 | [Míša](../misa/README.md) | watches: the head's height, what comes quietly from behind and the sides | the radars and the cameras | his objects go to Baťa too |
-| [Soňa](../sona/README.md) | listens, for the deaf: a siren, a bell, a horn, a cry, and from which side | YAMNet on her cores | — |
+| [Soňa](../sona/README.md) | listens, for the deaf: a siren, a bell, a horn, a cry, and from which side | YAMNet on her NPU | — |
 | [Nikita](../nikita/README.md) | the music's beat on the motors | the room's music or the phone's | Baťa's music too |
 | [Taťána](../tatana/README.md) | reads and writes | books, a text the cameras see, dictation through the phone | dictation into a computer as a keyboard |
 

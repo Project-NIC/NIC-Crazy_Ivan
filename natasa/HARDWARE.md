@@ -52,10 +52,14 @@ board bought, stays the fallback, its code out of our repository.
   I2C3 and I2C4 and their clocks, SPI0, UART5 and the PWM channels 4–7, is 1.8 V on both; the rest
   3.3 V; six SDMMC0 pins 3.3 or 1.8 V; MIPI and USB a swing of 0.6 V. The LGA has 16 digital pins at
   1.8 V: the six FSPI pins, which carry SAI1, and ten of GPIO4.
-- **The two typical currents** are Boardcon's, the conditions not given, so they are not set against
-  each other; VCC_RTC is 1.8–3.6 V and 1.2 µA typical on both. The LGA manual's electrical table
-  gives its 1.8 V output as 3.3 V, against its own pin table (K1, 1.8 V), a slip to ask Boardcon
-  about.
+- **The two typical currents** are Boardcon's, the conditions not given, so they are not set
+  against each other; VCC_RTC is 1.8–3.6 V and 1.2 µA typical on both. The LGA manual's electrical
+  table gives its 1.8 V output as 3.3 V, a slip: its feature list and pin table give K1 as the
+  1.8 V output for IO, 400 mA. The LGA's page gives VCC5V_SYS 180 mA idle, 70 mA asleep and
+  600 mA loaded.
+- **The LGA's height** by Boardcon's 3D model (`LGA1126B_V1_3D.stp`): a board of 28.75 × 30 mm and
+  1.03 mm, the tallest part 1.80 mm above it, 2.83 mm in all; 3.7 g, eight layers (its manual). Its
+  reference carrier is Boardcon's KIT1126B, Linux 6.1 (its hardware manual).
 
 ## The radars
 
@@ -85,8 +89,11 @@ is 17.7 × 12 mm, certified for FCC and CE, fed with 2.6–4.7 V (UG105041 Revis
 ## The cameras
 
 Two colour cameras with a **global shutter**, so that the picture does not skew while the head
-bobs. The candidate is the **onsemi AR0234**: 1920 × 1200, pixels of 3.0 µm, 120 frames a second,
-MIPI of 1, 2 or 4 lanes (onsemi's product page), in modules with an M12 lens.
+bobs. The sensor is the **onsemi AR0235**: 1/2.8″, 1920 × 1200, pixels of 2.8 µm, 120 frames a
+second at full resolution, MIPI of 1, 2 or 4 lanes at 850 Mbps a lane, a trigger mode on the chip
+for synchronizing, ~252 mW at 120 frames (AR0235CS-PD/D Rev. 8, table 1), in modules with an M12
+lens. Neither Rockchip's kernel nor the mainline has a driver for it, so the driver and the ISP's
+tuning file are ours to write (see [why](WHY.md)).
 
 - **The resolution is set over I2C** on the camera's own cable: lower for the detector, whose
   input is 320–640 px in any case, full for reading a text.
@@ -136,16 +143,23 @@ Bluetooth for the phone's sound, calls and network, the Wi-Fi at home (see
   top of that amplitude).
 - **What the host needs** (Infineon's community answers; Murata's repositories could not be fetched
   from here): `hci_bcm` on the UART with a device-tree node `compatible = "infineon,cyw43439-bt",
-  "brcm,bcm43438-bt"`, `max-speed = <3000000>`, `shutdown-gpios` (BT_REG_ON), `device-wakeup-gpios`
-  (BT_DEV_WAKE) and `host-wakeup-gpios` (BT_HOST_WAKE); the Bluetooth patch (`.hcd`), module
-  specific, loaded over the UART, from the module's maker (Murata's cyw-bt-patch); `brcmfmac` on the
-  SDIO with `cyfmac43439-sdio.bin`, `.clm_blob` and `.txt` in `/lib/firmware/cypress/`, the 1YN's
-  NVRAM `cyfmac43439-sdio.1YN.txt` (Murata's cyw-fmac-nvram) renamed `cyfmac43439-sdio.txt`; without
-  them the log says "HT Avail timeout".
+  "brcm,bcm4329-bt"`, as the mainline binding gives it (`brcm,bluetooth.yaml`; `hci_bcm` has no
+  entry of the CYW43439's own and matches it by the bcm4329's), `max-speed = <3000000>`,
+  `shutdown-gpios` (BT_REG_ON), `device-wakeup-gpios` (BT_DEV_WAKE) and `host-wakeup-gpios`
+  (BT_HOST_WAKE); the Bluetooth patch (`.hcd`), module specific, loaded over the UART, from the
+  module's maker (Murata's cyw-bt-patch); `brcmfmac` on the SDIO with `cyfmac43439-sdio.bin`,
+  `.clm_blob` and `.txt` in `/lib/firmware/cypress/`, the 1YN's NVRAM `cyfmac43439-sdio.1YN.txt`
+  (Murata's cyw-fmac-nvram) renamed `cyfmac43439-sdio.txt`; without them the log says "HT Avail
+  timeout".
 - **The sound:** A2DP over the HCI and the call's voice over the PCM2 pins, a plan to settle on the
   first board. A Bluetooth scan during A2DP streaming glitches the sound: no scan while it streams,
   and the vendor HCI command Write_A2DP_Connection (OGF 0x3F, OCF 0x11A, priority A2DP) before the
   stream (an Infineon knowledge-base article for the CYW43xxx).
+- **The phone's headset and a source for headphones at once:** two ACL links in opposite roles work,
+  the 1YN the master on both (`hciconfig hci0 lm accept,master`, role switch on, she connects to the
+  headphones), SBC's bitpool capped at ~35; heavy Wi-Fi can make the sound drop, which the
+  coexistence parameters in the NVRAM handle; a call relayed to the headphones over HFP is the
+  tightest case (Infineon's accepted answer on its community, the CYW43439 on BlueZ and PipeWire).
 
 ## Microphones
 
@@ -301,8 +315,10 @@ Her own cell, so that she runs with no cable, charged from the USB's 5 V:
 - **The charger's pins** (SLUSC88C): OTG tied low, since the boost runs when OTG_CONFIG is 1 and OTG
   is high with no source on VBUS, and would put 5 V on the socket; CE pulled low, it must not float;
   STAT and INT 10 kΩ up to the 3.3 V; ILIM a resistor for 900 mA or more; TS the cell's thermistor
-  (103AT-2) in its divider from REGN; QON, which resets SYS on a long press with no VBUS, a
-  candidate for the hard off.
+  (103AT-2) in its divider from REGN; QON the button on: a press of 1.25–2.25 s (tSHIPMODE) brings
+  her out of ship mode, and a hold of 12–18 s (tQON_RST) with no VBUS turns the BATFET off for
+  350–550 ms and on, a reset of SYS and not an off (8.2.10). Off is ship mode, BATFET_DIS written
+  over I2C, at once or after 10–15 s (BATFET_DLY).
 
 - **The module's housekeeping pins:** VBAT_RTC from the 3.3 V rail through 100 kΩ with 10 µF and 100
   nF, as the LGA1126B manual's reference carrier does (its schematic, to check; 1.2 µA typical);
@@ -386,9 +402,9 @@ pin table and the parts' sheets):
 | the buttons, the charger's control, the interrupts, the cameras' converter's EN | 3.3 V | GPIO pins of the 3.3 V banks, the buttons on the chip's pull-ups, the EN with a pull-down |
 
 - **The three devices on I2C2 must not clash:** the BQ25895 answers at 0x6A (SLUSC88C); the IMU at
-  0x6A or 0x6B by its SA0 pin (DS13510), so SA0 goes to VDDIO and it sits at 0x6B; the MAX17055's
-  address is in neither sheet we hold, to be read. The pull-ups of I2C2 go to the 3.3 V rail, those
-  of the cameras' I2C1_M2 to VCC_1V8.
+  0x6A or 0x6B by its SA0 pin (DS13510), so SA0 goes to VDDIO and it sits at 0x6B; the MAX17055 at
+  0x36 (0x6C in 8 bits; ADI's EngineerZone FAQ, its datasheet not reachable from here). The
+  pull-ups of I2C2 go to the 3.3 V rail, those of the cameras' I2C1_M2 to VCC_1V8.
 - **The cameras' I2C is not on I2C3 and I2C4:** their pins are also SPI0's, which the radars take;
   both cameras share I2C1_M2 and need different addresses.
 - **All 16 digital pins of the 1.8 V banks are used;** the six SDMMC0 pins, 3.3 V or 1.8 V, are a
@@ -404,30 +420,35 @@ pin table and the parts' sheets):
 ## Open questions
 
 - the draw, measured: the module, the radars, the cameras with the detector; then the cell,
-- the pin plan above, checked when the board is drawn: the AR0234 modules' I2C level and whether two
-  share a bus (their addresses, their clock), the FSPI pins at the boot ROM's look, the SDMMC0 pins'
-  switch to 1.8 V, the CLK_32K_OUT's amplitude and accuracy against the 1YN's sleep clock,
+- the pin plan above, checked when the board is drawn: the AR0235 modules' I2C level and whether two
+  share a bus (their addresses, their clock); the FSPI pins at the boot ROM's look, the TRM giving
+  the media it boots from (SPI NOR and NAND, eMMC, SD; RV1126B TRM Part 1, 1.2) but not their order;
+  the SDMMC0 pins' switch to 1.8 V, by a GPIO regulator in software as on Rockchip's own boards; the
+  CLK_32K_OUT, off at reset and turned on by the device tree (TRM Part 1, 23.3.3), its 3.3 V inside
+  the 1YN's 200–3,300 mV, its accuracy the module's crystal's, asked of Boardcon,
 - SYS under the load against the module's 3.1 V, measured,
-- the microphone: the Infineon IM69D130 on the PDM pins, its status in production read when the
-  board is drawn, a PDM part still made if not,
-- the cameras' AR0234 modules: their I2C level, their addresses, their clock,
-- the cameras' converter: the AR0234 modules' rails and current, against the 500 mA of the TPS63031
-  in boost mode,
+- the microphone: the Infineon IM69D130V01XTSA1 on the PDM pins, stocked and listed active by the
+  distributors (the V11XTSA2 variant obsolete), its status at Infineon read when the board is drawn,
+- the cameras' AR0235 modules: their I2C level, their addresses, their clock, the trigger brought
+  out,
+- the cameras' converter: the AR0235 modules' rails and current, against the 500 mA of the TPS63031
+  in boost mode (a module with its own ISP, TechNexion's TEVS-AR0235, gives ≤ 589 mW at 1920 × 1200
+  and 60 frames: two at ~360 mA from 3.3 V, an estimate),
 - the 3.3 V converters: the output's noise in the audio band, and at the change between step-down
   and step-up near SYS 3.3 V, in the last tenth of the charge, neither given in the sheet: a
   recording of a quiet room at several charges, the cameras on and off, and any tone against the PDM
   clock,
-- the BQ25895 with D+, D− and DSEL open: that it ends at 500 mA as an unknown adapter, asked of TI
-  and tried on the bench,
-- the MAX17055's I2C address, against the charger's 0x6A and the IMU's 0x6B,
-- the 1YN as the phone's headset and a source for the wearer's own headphones at once, Infineon
-  stating it neither way: tried on a board with BlueZ and PipeWire,
-- Boardcon: the LGA1126B's availability in small numbers, its price and height, a reference carrier,
-  and the slip in its manual,
-- the power key (PWR_EN, or PMIC_PWRON on the Tiny1126B), what holds her off, and whether QON serves
-  as the hard off,
-- the radars: the four frames staggered so that they do not blind each other,
-- the cameras: AR0234 modules with a dual-band filter and a trigger wire, the cables of ~30 cm,
+- the BQ25895 with D+, D− and DSEL open: an unknown adapter at 500 mA by its sheet (SLUSC88C,
+  8.2.3.3, table 8-3), tried on the bench,
+- the 1YN as the phone's headset and a source for headphones at once, and a call relayed to them:
+  tried on a board with BlueZ and PipeWire,
+- Boardcon: the LGA1126B's availability in small numbers and its price,
+- the power key (PWR_EN, or PMIC_PWRON on the Tiny1126B) and what holds her off,
+- the radars: the four frames staggered so that they do not blind each other, each frame started by
+  the host's write over SPI (the SEQ0_TRIG field of CLK_WUC in Infineon's driver
+  `sensor-xensiv-bgt60cutrxx`), so the staggering is the host's; Infineon gives nothing on several
+  modules' interference,
+- the cameras: AR0235 modules with a dual-band filter and a trigger wire, the cables of ~30 cm,
 - the light's driver, and the infrared's reach measured,
 - the 1YN's Bluetooth driver on the module's kernel (`hci_bcm`, "infineon,cyw43439-bt", 2024),
 - the speakers: their size, the MAX98357A's gain, and their place at the ear with the glasses,

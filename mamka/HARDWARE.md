@@ -23,7 +23,7 @@ clock, the helper functions and the whole suit's power.
 | SN74LVC126A | quad buffer, 14 pins | 3 | the suit clock from the oscillator to the processor's OSC_IN and the eight lines' clock drivers, three spare gates |
 | THVD1452 | VSSOP-10 | 8 | a line's data: drives the pair to the units only while Mamka sends, its DE a pin of its own, and receives the return pair; each line its own U(S)ART, its TX and the U(S)ART's own DE |
 | THVD1450 | SOIC-8, VSSOP-8 or VSON-8 | 8 | drive the lines' clock, their DE on one pin for lines 1–4 and one for lines 5–8 |
-| Microchip LAN8742A | QFN-24, 4 × 4 mm | 1 | the Ethernet's PHY, 10/100 Mbit/s on RMII, its 25 MHz crystal beside it, the 50 MHz reference to the processor's REF_CLK |
+| Microchip LAN8742A | QFN-24, 4 × 4 mm | 1 | the Ethernet's PHY, 10/100 Mbit/s on RMII, its 25 MHz crystal beside it, the 50 MHz reference to the processor's REF_CLK, chosen by nINTSEL (LED2) pulled to ground, which gives up its nINT (DS00001989, 3.7.4) |
 | RJ45 with magnetics inside | | 1 | the Ethernet to Baťa's port, a short UTP inside Mrazík (see [construction](CONSTRUCTION.md#the-stack)) |
 | Chipanalog CA-IS3092W | SOIC-16, wide | 1 | the BMS's RS-485, half-duplex, isolated with its own DC/DC (5 kVrms, 500 kbps): JK switches the pack's negative side (P− and B−, the JK-B1A8S10P specification V19.3.1, 6.2), so with its MOSFETs open Mamka's ground stands up to the pack's 14.6 V off the BMS's; its SEL on the isolated ground for 3.3 V, VCC and VISO each 100 nF and at least 10 µF (CA-IS309x Version 1.11, table 6-1); A and B to the BMS's P6 (A1254WF-4A) pins 3 RS485_A and 4 RS485_B, the isolated ground to its P2 pin 3 GND, P6 having none (JK-B1A8S10P product specification V19.3.1, the interfaces' table); JLCPCB C2890051 |
 | TI LM62460, LM62460RPHR | VQFN-HR 16, 4.5 × 3.5 mm | 1 | the 4 V for all eight lines, 6 A for their ~2.3 A at worst: Terem's part, its FB on a divider for 4.24 V, the shared π filter's drop made up (SNVSBZ4A) |
@@ -147,7 +147,7 @@ His header in detail:
 | 1 | its 3.3 V | read as "Baťa is up" |
 | 6, 9, 14, 20, 25, 30, 34, 39 | ground | ground |
 | 16, 32 | GPIO3_A4, GPIO3_C2 | EN of Umnica A and B to Terem's cable: traces only, the ROCK's PCIe driver drives them (see [Terem](../terem/HARDWARE.md#the-converters)) |
-| two of 3, 5, 26, 33, 37 | chosen when the boards are drawn, each pin's path on the schematic checked: 37 is GPIO1_A7 through a MOSFET shifter with 10 kΩ to 3.3 V, 33 GPIO3_A7 | PGOOD of Umnica A and B from Terem's cable: traces only, with 10 kΩ pull-ups from pin 1; no processor pin |
+| two of 3, 5, 26, 33, 37 | chosen when the boards are drawn, each pin's path on the schematic checked: 37 is GPIO1_A7 through a MOSFET shifter with 10 kΩ to 3.3 V, and also goes to pin 3 of the MIPI-DSI display's connector U90074 (schematic v1.24, page 19), 33 GPIO3_A7 | PGOOD of Umnica A and B from Terem's cable: traces only, with 10 kΩ pull-ups from pin 1; no processor pin |
 | 8, 10 | UART2_M0, its debug console | her UART8, high-impedance unless told: the console stays the ROCK's |
 | 2, 4, 17 | his 5 V and 3.3 V | not taken |
 | 19, 21, 23, 24 | SPI0_M2: MOSI, MISO, SCLK, chip select 0, through a UM3204 | her SPI1, as the slave, through 33 Ω; kept on the cable, not used |
@@ -306,11 +306,11 @@ in auto mode.
 | consumer | current |
 |---|---|
 | STM32H5F4ZJT6 at 197 MHz with every peripheral clocked | 67.8 mA typical at 200 MHz in VOS1, up to 136 mA in the table's 85 °C column (DS14972, table 28) |
-| LAN8742A at 100 Mbit/s | ~45–50 mA: its family's LAN8710A takes 48 mA typical with traffic (its datasheet, table 5.1); the LAN8742A's own figure to read |
+| LAN8742A at 100 Mbit/s | 59 mA typical with traffic, 102 mA with the magnetics' centre taps, REF_CLK out and its own regulator on (its datasheet, DS00001989, table 5.5) |
 | 8 × THVD1452, each driver on only while Mamka sends to its line, into the far end's terminator | ~20–25 mA each while it sends, little on average, an estimate |
 | 8 × THVD1450 driving the clock, the same load, DE up while the lines run | ~20–25 mA each |
 | the receivers, the buffers, the LED | a few mA |
-| **total** | **~0.3–0.4 A of the 1 A** |
+| **total** | **~0.35–0.5 A of the 1 A** |
 
 - Every branch sits behind the house π filter, and the processor's branch has the bead too
   (see [Rubaška](../rubaska/HARDWARE.md#power)).
@@ -585,9 +585,10 @@ fuse → the computers' fuses and eFuses, Terem's cable and Mamka's own converte
 - the converters' ripple in the ADS1298 data: confirm by measurement; a converter running near
   983.04 kHz, inside its 0.9–1.1 MHz, would fold its ripple close to DC,
 - the 6 V converter's start into ~0.3 mF, at the edge of TI's ~300 µF, and its loop's stability:
-  simulation and measurement; SNVSBY5B lists a hiccup time (tHICCUP, 30–75 ms) that its section
-  8.3.9 does not describe, so when the part hiccups, and whether a long start at the current limit
-  triggers it, is to be found out first,
+  simulation and measurement. Its hiccup comes only in the current limit, with FB under ~0.4 V (the
+  sibling LMR43606-Q1's sheet, SNVSCM5A, 8.3.x; SNVSBY5B gives tHICCUP 30–75 ms without the
+  condition); a start to 90 % of 6 V in 2–4.6 ms takes ~0.35–0.81 A and ~0.11 A of load, under the
+  lowest limit of ~1.12 A, so no hiccup at the start by the sheets' own numbers,
 - the BMS's button after a *Shutdown*, and held as an off, tried on the BMS bought,
 - no other helper function is planned; the clock, the I2S, the BMS's link and the GPS are all the
   board carries.

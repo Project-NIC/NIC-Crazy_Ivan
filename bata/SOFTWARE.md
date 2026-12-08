@@ -94,7 +94,10 @@ driver. Both are small and both are kept in `software/`.
   version in use and re-applied on each kernel.
 - **Off and on, one Umnica at a time:** off is `unbind` of her port in
   `/sys/bus/platform/drivers/rockchip-dw-pcie/`, after the Hailo's own driver has let her go:
-  PERST# falls, the port goes, the regulator and with it her 3.3 V. On is `bind`: the regulator,
+  PERST# falls, the port goes, the regulator and with it her 3.3 V. PERST# stays low while she is
+  off, as M.2 has it asserted whenever the power is off (PCI Express M.2 Specification Rev 1.0,
+  3.1.3.4); the pin's level once the driver has let it go is seen on the first board. On is
+  `bind`: the regulator,
   its 4 ms, the PHY, PERST# held 100 ms (`PCIE_T_PVPERL_MS`) and released, the link trained and
   the device enumerated, the same sequence as at boot. A Hailo whose converter tripped (PGOOD
   low) is taken off that way, and tried again once.
@@ -234,8 +237,12 @@ can show in the EMG before the leg moves, which wins back part of the recognitio
   - Between Baťa and the other computer sits a USB isolator, TI **ISOUSB211** (SLLSFC5D): a USB 2.0
     repeater at low, full and high speed (1.5, 12 and 480 Mbit/s), 5,700 Vrms of isolation,
     SSOP-28, no crystal, and automatic role reversal, so the ROCK 5T's dual-role USB-C works
-    through it. Each side is fed on its own: side 1, the suit's, from Baťa's 5 V on VBUS1 (4.25
-    to 5.5 V, an LDO inside makes its 3.3 V), side 2 from the other computer's VBUS; ~10–15 mA
+    through it. It carries D+ and D− alone; CC and VBUS are the board's (SLLSFC5D, 7.3.3). Each
+    side is fed on its own: side 1, the suit's, from the suit's 5 V on VBUS1 (4.25 to 5.5 V, an LDO
+    inside makes its 3.3 V), since Baťa as a device gives no VBUS ("The upstream-facing
+    (peripheral) port does not provide power to the USB VBUS", TI's SLYT822). So the board is a
+    host to Baťa's USB-C, Rp on its CC and a switched, limited 5 V on its VBUS from the suit, and a
+    device to the other computer, Rd on its CC; side 2 from the other computer's VBUS; ~10–15 mA
     a side plus up to ~96 mA on the transmitting side at high speed. V1OK and V2OK tell each
     side the other is up. It sits in the backpack between Baťa's USB-C and the shell's socket,
     so the suit and the wearer stay apart from the other computer's ground, and its 5 V never
@@ -437,10 +444,13 @@ starting point that then adapts to each next one.
 
 - the joint list's first draft: its ranges, the spine's four joints, the glove's zone order and
   the foot's four places, on the first recordings,
-- the ROCK's header 3.3 V off at a poweroff, the RK806 the system-power-controller (likely):
-  else the clean-shutdown mark and "pin 1 has fallen" mislead, and every start is reason 10,
-- the USB-C device role behind the ISOUSB211: Rd on CC and VBUS from the host's side, from
-  SLLSFC5D when drawn,
+- the ROCK's header 3.3 V off at a poweroff, tried on the first ROCK: on paper it goes off, pins 1
+  and 17 being VCC_3V3_S3 from the RK806's BUCK8 (schematic v1.24, pages 29 and 31), the RK806 the
+  mainline's `system-power-controller`, whose power-off writes DEV_OFF (`rk8xx-core.c`), and its
+  shutdown powering down the whole system (Rockchip's RK806 Developer Guide, 1.4); else the
+  clean-shutdown mark and "pin 1 has fallen" mislead, and every start is reason 10,
+- the USB-C behind the ISOUSB211 drawn: the Rp and the switched 5 V toward Baťa, the Rd toward the
+  other computer,
 - the system measured: its RAM and its boot time; Armbian gives no figure for its minimal image,
 - the kernel: ours on mainline, against Rockchip's, which idled ~2 W lower than mainline 6.8.1 on
   a ROCK 5B (Thomas Kaiser, 2024); the overlay's DisplayPort on USB-C tried with the glasses,

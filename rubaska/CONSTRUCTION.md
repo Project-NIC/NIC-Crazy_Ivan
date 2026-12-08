@@ -353,7 +353,8 @@ the wrist. Where the electrodes and the IMUs sit is under
   padded,
 - body hair: the bands' path trimmed against untrimmed, on the first arm;
 - a module's face on the skin under the compression, ~0.3 W a module and ~0.35 W the glove, against
-  ~43 °C for 10 minutes and more (IEC 60601-1, from memory, to read),
+  43 °C on the skin, which IEC 60601-1:2005 holds an absolute maximum for an applied part (its
+  Annex A, the rationale of 11.1.2; the times in its Table 24 not yet read),
 - a prototype of the harness, cut from an overall; how much stretch the cotton may carry,
 - the glove: the finger strips' meanders in a bending test, their shape and life, gripping and
   washing; the risk the soldered islands carry, one IMU lost costing a piece of strip; the

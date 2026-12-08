@@ -37,7 +37,11 @@ ear and behind it least of all.
   cameras keep their calibration and the radars their angles (see
   [hardware](HARDWARE.md#the-cameras)); the rest of the band is soft and is set to the head.
 - **The cameras' cables,** flat, ~30 cm, run along the band to the board at the back.
-- **The radars** sit outside the band behind a plastic cover, which a 60 GHz wave must cross.
+- **The radars** sit outside the band behind a plastic cover, which a 60 GHz wave must cross:
+  low-loss plastic (PC, ABS, PP, PMMA), no metal or metallic paint, smooth and whole over the field
+  of view and not tilted, ~2.5 mm (λ/2) from the radar or a multiple, and half a wavelength in the
+  material thick, c / (2 f √εr) (UG105041 r1.10, 5.2): ~1.5 mm of PC (εr 2.75), ~1.7 mm of PP
+  (εr 2.2), by Acconeer's table of materials at 60 GHz.
 - **The microphones,** one behind each ear, for stereo, where hearing aids sit; their ports at the
   bottom, the sound through a hole in the board under each, on the ear's board with that side's
   four buttons; what covers the holes against sweat and wind is still open.
@@ -61,11 +65,11 @@ ear and behind it least of all.
 
 - the stiff arc: its material and shape; an aluminium one would also spread the heat of a stronger
   white light (a thought, see [WHY](WHY.md)),
-- the radars' plastic cover: its material and thickness for 60 GHz, by Infineon's guidance,
+- the radars' plastic cover: its plastic chosen, and its loss tried on a sample,
 - what a radar's frame and a running motor show in the head's EMG, tried on a sample,
 - where the microphones sit, and what covers their holes against sweat and wind: the hole in the
-  board at least 0.5 mm (DS-000069, *PCB design and land pattern layout*), and InvenSense's
-  AN-1124 on sealing bottom-port microphones still to read,
+  board at least 0.5 mm (DS-000069, *PCB design and land pattern layout*), and a soft rubber or
+  silicone seal on the board's outer side over the hole (InvenSense AN-1124-00 Rev 1.0),
 - the speakers at the ear beside the glasses' own,
 - the board's and the cell's size and weight at the back of the head,
 - the glasses' temple measured, and the gap the headband leaves above the ear and behind it.

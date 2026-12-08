@@ -58,8 +58,9 @@ be read over USB. Nothing of it is drawn; it is only an option.
 
 ## Open questions
 
-- how long PP-OCRv5 mobile takes for one still on the A76 cores: PaddleOCR gives ~1.75 s an
-  image on a server's Xeon, so a few seconds here (an estimate),
+- how long PP-OCRv5 mobile takes for one still on the A76 cores, measured: on a Raspberry Pi 5's
+  A76 at 2.4 GHz the detection takes ~460 ms and a line's recognition ~86 ms (LiteRT's
+  PP-OCRv5 model card, FP16), so ~0.5–1 s a still here (an estimate),
 - whether the camera's full resolution reads a chip's marking at arm's length,
 - the internet connection, and what the search uses,
 - what the glasses show, which waits on DisplayPort over the ROCK 5T's USB-C in mainline.

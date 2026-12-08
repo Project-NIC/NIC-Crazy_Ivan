@@ -16,23 +16,28 @@ charging and the two power variants.
 The pack is described here and assembled from cells, not bought: in a bought pack the cells,
 the welds and the protection cannot be checked.
 
-**Energy.** Besides the computer and its Hailos the suit takes ~10.4–11.2 W from the battery, with
+**Energy.** Besides the computer and its Hailos the suit takes ~10.4–12.8 W from the battery, with
 Mamka's converters at an estimated 85–90 %: the modules, the gloves and the socks on lines 1–7
-~1.4 A at 4 V and ~0.13 A at 6 V, ~7.2–7.6 W; the headband on Baťa's USB ~1.6 W, an estimate until
-Nataša's draw is measured (see [Nataša](../natasa/HARDWARE.md#power)); Mamka's own 3.3 V ~0.3–0.4 A,
-~1.1–1.5 W (see [Mamka](../mamka/HARDWARE.md#mamkas-own-supply)); the fan and the BMS ~0.5 W. The
-ROCK 5T's share is an estimate from others' measurements, not ours:
+~1.4 A at 4 V and ~0.13 A at 6 V, ~7.1–7.5 W; the headband on Baťa's USB by her own range by day,
+1.5–2.9 W, her light adding 0.3–0.5 W at night (see [Nataša](../natasa/HARDWARE.md#power)); Mamka's
+own 3.3 V ~0.35–0.5 A, ~1.3–1.9 W (see [Mamka](../mamka/HARDWARE.md#mamkas-own-supply)); the fan and
+the BMS ~0.5 W. The ROCK 5T's share is an estimate from others' measurements, not ours; the sums
+and the hours by the desk's script, not by hand:
 
 | fitting | the computer | Hailo-10H | the whole suit | on 154 Wh (20–80%) |
 |---|---|---|---|---|
-| ROCK 5T, *small*: no Hailo, the model on its own NPU | ~4–8 W | none | ~14–19 W | ~8.0–10.7 h |
-| ROCK 5T, *normal*: one Hailo, the big cores held lower | ~4–8 W | 2.5–8.25 W | ~17–27 W | ~5.6–9.1 h |
-| ROCK 5T, *brutal*: both Hailos, every core | ~4–17 W | 5–16.5 W | ~19–45 W | ~3.4–7.9 h |
-| two computers: Baťa in any fitting, Borovičok on a ROCK 5T with no Hailo | ~4–17 W and ~4–17 W | 0–16.5 W | ~18–62 W | ~2.5–8.4 h |
+| ROCK 5T, *small*: no Hailo, the model on its own NPU | ~4–8 W | none | ~14–21 W | ~7.4–10.7 h |
+| ROCK 5T, *normal*: one Hailo, the big cores held lower | ~4–8 W | 2.5–8.25 W | ~17–29 W | ~5.3–9.1 h |
+| ROCK 5T, *brutal*: both Hailos, every core | ~4–17 W | 5–16.5 W | ~19–46 W | ~3.3–7.9 h |
+| two computers: Baťa in any fitting, Borovičok on a ROCK 5T with no Hailo | ~4–17 W and ~4–17 W | 0–16.5 W | ~18–63 W | ~2.4–8.4 h |
 
 - **The run time asked for** is a working day, ~8 h, in the small and the normal fittings at an
-  ordinary load; the brutal fitting and two computers may run shorter.
-- The ROCK 5T idles at 3.9 W (LinuxLinks, its conditions not known). A ROCK 5B idled under
+  ordinary load; the brutal fitting and two computers may run shorter. With every estimate at its
+  top the small fitting gives ~7.4 h, short of it; Nataša's and the ROCK 5T's measured draw settle
+  it.
+- The ROCK 5T takes 3.9 W idle with no screen, 5.9 W in light use and 11 W with every core under
+  stress, the whole board measured (LinuxLinks: Radxa OS on Debian 12, Wi-Fi and Bluetooth on, the
+  cores idling at 408 MHz; nothing on the NPU, the GPU or the USB-C). A ROCK 5B idled under
   1.4 W at the wall with Rockchip's kernel and only Gigabit Ethernet, and all eight cores at full
   load (7-zip) took ~6 W more (Thomas Kaiser); with mainline 6.8.1 it idled ~2 W higher (2024).
   Under stress-ng Jeff Geerling measured RK3588 boards at 10.9 W (Orange Pi 5 Max) to 17 W
@@ -41,7 +46,7 @@ ROCK 5T's share is an estimate from others' measurements, not ours:
   governor in Rockchip's kernel, ~0.5–0.6 W in idle; unused parts off in the device tree (Kaiser:
   2.5GbE instead of Gigabit ~0.3 W, a display ~0.35 W).
 - Glasses on the ROCK 5T's USB-C come on top, a few watts, by model.
-- 45 W from the pack at its nominal 12.8 V is ~3.5 A, under the BMS's limit of 5 A. The Hailos'
+- 46 W from the pack at its nominal 12.8 V is ~3.6 A, under the BMS's limit of 5 A. The Hailos'
   share is the datasheet's 8.25 W each at most; under a typical load they take 2.5 W.
 
 **Chemistry.** No cobalt-based lithium-ion on the body, and no charging in the cold: the BMS
@@ -182,20 +187,25 @@ limit is one of its settings.
 |---|---|---|
 | for | one computer, Baťa: the ROCK 5T in any fitting | two computers, Baťa and Borovičok beside him (see [Baťa](../bata/README.md)) |
 | the BMS's discharge limit, 0x1038 | 5,000 mA | 10,000 mA |
-| the most the suit takes | ~45 W: ~3.5 A at 12.8 V, ~4.5 A at the 10 V end; the ROCK 5T in its brutal fitting | ~62 W: ~4.8 A at 12.8 V, ~6.2 A at the 10 V end, past 5 A; both computers at full load |
+| the most the suit takes | ~46 W: ~3.6 A at 12.8 V, ~4.6 A at the 10 V end; the ROCK 5T in its brutal fitting | ~63 W: ~4.9 A at 12.8 V, ~6.3 A at the 10 V end, past 5 A; both computers at full load |
 | each cell of the 4S1P pack | 5 A at most, 0.25 C | 10 A at most, 0.5 C, EVE's standard discharge |
 | the fuse, the wires and the connector from the pack through the BMS to Mamka | rated for 5 A; the wire 2.5 mm² in both, more than the electrician's 1.5 mm² for wire not specially chosen and held | rated for 10 A |
-| the parts | a 5 × 20 mm fast-acting ceramic sand-filled fuse in the pack, before the BMS (Littelfuse 216 series or the like: IEC 60127-2 sheet 1, 1,500 A of breaking capacity at 250 V AC by Littelfuse's product page), its value the lowest that survives the measured start currents; 2.5 mm² flexible PVC wire, CYA (H07V-K); an Amass XT60 pair at the pack | the same, the fuse sized for both computers' starts |
+| the parts | a 5 × 20 mm fast-acting ceramic sand-filled fuse in the pack, before the BMS (Optifuse FCD: tested to IEC 60127, 250 V AC and DC, 1,000 A of breaking capacity at 250 V DC, 250 mA–16 A; its datasheet, Rev O 12/2025), its value the lowest that survives the measured start currents; 2.5 mm² flexible PVC wire, CYA (H07V-K); an Amass XT60 pair at the pack | the same, the fuse sized for both computers' starts |
 
 - EVE's sheet gives 0.5 C, 10 A, as the standard discharge and 3 C, 60 A, as the most
   continuous, so the 10 A variant is the cell's standard rate.
 - The charging limit (0x102C, 6 A over the charger's 5 A) is the same in both.
+- The XT60 by Amass's own sheets: the XT60PW 45 A rated and 60 A for a moment, 500 V DC, 0.50 mΩ
+  (its specification V1.2); the XT60W 35 A with 12 AWG, 80 V DC (its specification of 2025), both
+  far above either variant; the pair's variant named when it is bought.
 
 
 ## Open questions
 
 - the pack's 256 Wh cannot fly: airlines take 100 Wh freely and 160 Wh with their consent (IATA's
-  rule, from memory, to read); a smaller pack for travel, if ever wanted,
+  rule from 2026 as the UK CAA gives it: up to 100 Wh free, 100–160 Wh with the operator's
+  approval, carried on, two spares at most, over 160 Wh not on a passenger aircraft); a smaller
+  pack for travel, if ever wanted,
 - the top at ~80%: the cell voltage at which our charger's 5 A has put ~80% in, and the voltage a
   cell relaxes to after it, measured on a sample charged by EVE's standard charge and discharged at
   0.2 C while its voltage is logged; they set the over-voltage, its recovery and SOC-100%,
@@ -205,8 +215,7 @@ limit is one of its settings.
 - the fuses' values, the pack's, Mamka's and Terem's: the start currents measured, plugging the
   pack in with Mamka's and Terem's input banks and starting the converters and the eFuses, and
   the lowest fast-acting value that survives them taken for each; whatever wants several amps
-  more at 12 V is already burning. The 216's DC rating to be read in its own sheet,
-- the XT60's rating from Amass's own sheet: its distributors give 30 A continuous and 60 A for
-  under a minute, far above both variants, but the sheet itself was not read,
+  more at 12 V is already burning; and the pack's short-circuit current against the FCD's 1,000 A,
+  rated at 250 V DC, its sheet giving no figure at 13 V,
 - from JK: the BMS's own lowest supply voltage, 10 V for 4S at the 2.5 V backstop, inside what it
   is sold for, LiFePO4 from 4S.

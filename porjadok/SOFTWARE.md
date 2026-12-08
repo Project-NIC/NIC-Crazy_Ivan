@@ -174,7 +174,9 @@ and a zero is looked into only when found.
 - **An IMU's temperature** is the LSM6DSV16X's OUT_TEMP (20h and 21h), a 16-bit word in two's
   complement, 256 LSB/°C and 0 at 25 °C, typical, so °C = value / 256 + 25, the offset within
   ±15 °C (DS13510 Rev 4, table 6 and its note 3; 9.29).
-- **The lowest 3.3 V** is measured by the processor's own ADC against its VREFINT, no part added.
+- **The lowest 3.3 V** is measured by the processor's own ADC against its VREFINT, no part added:
+  VDDA = 3.3 V × VREFINT_CAL / the reading, VREFINT 1.180–1.216–1.255 V sampled for at least 4.3 µs,
+  VREFINT_CAL at 0x08FF F810–11, taken at 30 °C and VDDA 3.3 V (DS14540 Rev 3, tables 24 and 25).
 - **More than six IMUs** go by turns, which six told by the frame's number: the diagnostics of
   cycle c carry the IMUs from 6 × ((c div 32) mod ⌈n / 6⌉) on, the glove's 24 in four
   diagnostics, ~67 ms, a module's 8 in two. A temperature once a minute would do.
@@ -452,9 +454,11 @@ carries the sequence's bytes 28n to 28n + 27, running on from frame to frame and
 B. Down, the unit compares the bytes with the sequence and counts the errors; up, it sends the same
 back and Mamka counts. The result per unit and direction Mamka reads from the unit's counters, chip
 0x00 registers 0x30–0x33: the test's frames received (u16) and the bytes in error (u16), cleared
-when a test begins. The PRBS is PRBS-9 of ITU-T O.150, x⁹ + x⁵ + 1, as Osmocom's libosmocore
-implements it (the Recommendation's own text not read). While measuring, the diagnostics watch the
-cables, so no test runs then.
+when a test begins. The PRBS is PRBS-9 of ITU-T O.150 (05/96, 5.1), x⁹ + x⁵ + 1: nine stages, the
+fifth's and the ninth's outputs added and fed back to the first, 511 bits. Our `stp.prbs9`, seeded
+0x1FF, gives the same sequence rotated by nine bits, its nine ONEs at bit 502 where the
+Recommendation starts with them; one code makes and checks it, so the rotation is harmless. While
+measuring, the diagnostics watch the cables, so no test runs then.
 
 ***Get ready*** (0x10) goes to each unit by itself, well under a millisecond for the whole body.
 The unit sets its ADS1298, holds START low, turns off its other interrupts and waits only for
@@ -982,14 +986,13 @@ processor's table is on its page ([the module and the glove](../rubaska/SOFTWARE
   period's 25.4 ns and tsu(MI)'s 3.5 ns leaving ~4.9 ns for the path, read as the reads' errors at
   the board's hot end, the slots' 1 µs guards and the time a
   unit takes to build its frame after the reads, seen on the first board,
-- the ADS1298: its datasheet does not say which CLK edge reads START (SBAS459K, 9.4.1.1); confirm
-  by measurement, and every chip's first DRDY together,
-- the PRBS-9's polynomial against ITU-T O.150's own text,
+- the ADS1298: its datasheet does not say which CLK edge reads START, asking only START high for at
+  least 2 tCLK and the delay from START to DRDY fixed for a data rate (SBAS459K, 9.4.1.1 and the
+  multiple-device section); confirm by measurement, and every chip's first DRDY together,
 - how a byte at the line's rate wakes a unit from Stop: an edge on RX through the EXTI, or the
   USART's kernel clock on the HSI for the sleep alone, which the wake-up from Stop needs
   (RM0481 Rev 5, 11.4.9 and 56.5.22); tried on the first board,
 - whether a unit's number is split into a line and a unit on it,
-- the lowest 3.3 V by VREFINT, to verify in DS14540,
 - the contact points: how well the model learns them, tried on recordings,
 - a cycle's time to Baťa over the Ethernet, Linux's part with it, measured on the first ROCK (see
   [Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)),

@@ -84,3 +84,7 @@ thing waits in reserve, it says so.
 - **One connector for the whole suit,** an Amphenol PT 24-61 (MIL-DTL-26482 Series 1, 61
   contacts, a quarter-turn bayonet, IP67). It took five lines of 11 contacts;
   eight lines take 88, and a piece of the suit is better taken off by itself.
+- **The Littelfuse 216 as the pack's fuse.** A fast-acting ceramic 5 × 20 mm, 1,500 A at
+  250 V AC, but its sheet (revised 06/18/15) gives no DC rating at all, and the pack is DC. The
+  Optifuse FCD of the same size is rated 250 V AC and DC; Littelfuse's own 487, rated for DC,
+  starts at 8 A.

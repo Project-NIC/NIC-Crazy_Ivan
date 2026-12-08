@@ -127,9 +127,9 @@ Each page ends with its open questions. The largest:
 - every figure marked *to be measured*: the pack's voltage at 20 and 80%, the ROCK 5T's
   consumption, the cable at 20 Mbaud, the electrodes' contact; the headband's draw with its radars,
   its cameras and its cubs, which sets its cell,
-- Mamka's pins on the STM32H5F4 checked in CubeMX before she is drawn, a frame's time in the cycle
-  and her core's load; her eight line headers, two rows or a smaller IDC; the extension's switch
-  drawn into the module's netlist,
+- a frame's time in Mamka's cycle and her core's load, her pins being checked against the
+  STM32H5F4's datasheet ([Mamka](mamka/HARDWARE.md)); her eight line headers, two rows or a
+  smaller IDC; the module's netlist with the extension's switch, to be checked,
 - the clock trees and the DMA tables of the processor designs, written on paper, checked on the
   first board,
 - the electrodes' places on the body, asked of professionals, then checked by the first recordings,

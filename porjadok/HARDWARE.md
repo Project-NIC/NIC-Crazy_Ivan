@@ -195,7 +195,7 @@ worst, a margin over the ~0.45 A a body line draws at most (an arm's three modul
 | the line's two beads side by side | ≤ 0.1 Ω | 54 mV |
 | Mamka's IDC, +4 V and ground on one contact each | ~2 × 20 mΩ, an estimate (3M's sheet not read) | 22 mV |
 | the harness in the backpack, 20 cm of 28 AWG, one wire each way | 2 × 48 mΩ | 52 mV |
-| the backpack's Weipu SP21, +4 V on one contact, ground on two | ~10 mΩ, taken as 7 mΩ a contact, Weipu's figure not read | 6 mV |
+| the backpack's Weipu SP21, +4 V on one contact, ground on two | ≤ 7.5 mΩ, ≤ 5 mΩ a contact (RS PRO's sheet of the same SP21 of 12 pins) | 4 mV |
 | a metre of the cable at ~151 Ω/km (above), +4 V on two wires, ground on six | 0.10 Ω | 54 mV |
 | the unit's Picoflex, two contacts for +4 V, six for ground | ~13 mΩ at ~20 mΩ a contact, an estimate (Molex's figure not read) | 7 mV |
 | **at the LDO** | | **≥ 3.72 V** |
@@ -309,7 +309,6 @@ order of the ways, and the connectors these pages name are candidates until then
   Marfuška would take 100 Ω,
 - the Picoflex parts' drawings: the header's length and the mated height, and the contact's
   resistance against the ~20 mΩ taken,
-- the Weipu SP21's contact resistance, from its sheet or measured,
 - the 4 V at 4.24 V against the shared π filter, measured at a module's LDO on the first board,
 - the cable's two tests: the eye at 20 Mbaud over 2 m, and a band's strip alongside, read by a
   module; first on an old 40-wire IDE cable (1.27 mm, 28 AWG), the sleeve only if the strip

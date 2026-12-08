@@ -200,7 +200,7 @@ reset values, only the field is given, and the write is a read-modify-write.
 | 0x16 | CTRL7 | **0x01** | LPF1_G_EN, the gyro's first filter on; the analog hub off (9.20) |
 | 0x17 | CTRL8 | **0x23** | ±16 g (FS_XL 11); HP_LPF2_XL_BW 001, the accelerometer's filter at ODR / 10, ~96 Hz; **0x03** for the 120 Hz mode, ODR / 4, 30 Hz (9.21, table 69) |
 | 0x18 | CTRL9 | **0x08** | LPF2_XL_EN, the accelerometer's second filter in the path (9.22) |
-| 0x06 | ODR_TRIG_CFG | **0x14**, 40 samples a REF period at 24 Hz; **0x20**, 64 at 15 Hz | the samples a period, in twos (9.4; AN5763, 3.3) |
+| 0x06 | ODR_TRIG_CFG | **0x14**, 40 samples a REF period at 24 Hz; **0x20**, 64 at 15 Hz | the samples a period, in twos, 8 to 510 (9.4; AN5763 Rev 2, 3.3) |
 | 0x10, 0x11 | CTRL1, CTRL2 | **0x30**, then **0x39** | first the ODR-triggered mode with both sensors still powered down (OP_MODE 011), then the 800 Hz setting (ODR 1001), **960 Hz** under REF, written after REF has started (9.14, 9.15; AN5763, 3.3, table 15); **0x06** for the 120 Hz mode, the high-performance mode at the chip's own 120 Hz (tables 52 and 55) |
 | 0x13 | CTRL4 | **0x01** | INT2_IN_LH: REF's rising edge (9.17) |
 | 0x0D | INT1_CTRL | **0x00** | no in-band interrupt on any unit, INT1 itself open on the board (9.11): every IMU is read by the schedule from REF, one way for the module and the glove, a branch switched away being unable to raise one anyway |
@@ -370,8 +370,11 @@ ES0621 Rev 3; the STM32H523 exists only as revision A.
 - the IMUs' FIFO read once a step, eight samples, against a read a sample: ~25 % less bus time
   and eight times fewer interrupts on the glove, if the FIFO runs in the ODR-triggered mode
   (AN5763, 3.3), tried on the first module,
-- INT2 as REF's input while I3C runs, CTRL5's INT_EN_I3C: asked of ST or tried on the first
-  module,
+- INT2 as REF's input while I3C runs, CTRL5's INT_EN_I3C: neither allowed nor forbidden by the
+  sheet, which puts no interface limit on the ODR-triggered mode (DS13510 Rev 4, 6.6) and speaks
+  of INT_EN_I3C for the pins as outputs (AN5763 Rev 2, 5); asked of ST in
+  [issue 14 of lsm6dsv16x-pid](https://github.com/STMicroelectronics/lsm6dsv16x-pid/issues/14),
+  and tried on the first module,
 - the lead-off check: what the AC excitation switches, resistors from the rails as figure 39
   draws it or the current sources, and its current, measured on the first module; the tone's
   threshold and what a poor contact looks like against an open one; the steel's offset beside

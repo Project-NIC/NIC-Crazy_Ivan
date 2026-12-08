@@ -34,6 +34,17 @@ thing waits in reserve, it says so.
   at 1 mm, and Forlinx's FET1126Bx-S, 40 × 40 mm with 140 holes and 97 LGA pads. They solder by hand
   and show their joints, but they take twice the area of the LGA1126B and both want 5 V (Forlinx
   4.75–5.25 V), a boost again; neither gives its price or height.
+- **A stronger module, Boardcon's LGA3576:** an RK3576, four Cortex-A72 and four A53, an NPU of
+  6 TOPS, 45 × 30 mm, 3.4–5.5 V. Its typical input is 1720 mA, ~6.9 W at 4 V, the conditions not
+  given (its hardware manual V1.202610, 3.1), and a whole board of the chip idles at 2.7 W
+  (LinuxLinks, the Radxa ROCK 4D), against 1.5–2.9 W for the whole headband; each watt more is
+  ~8 Wh of cell for a day, ~40 g, and heat on the skin. It wants 3.4 V, which SYS undershoots at
+  the cold peak, and the other RK3576, RK3588S and Genio 510 modules are bigger still. The work
+  beyond the RV1126B goes to Baťa with the suit.
+- **A helper board beside the module,** such as the NanoPi NEO Core2 (Allwinner H5): the same
+  Cortex-A53 without an NPU, its only camera input an 8-bit parallel YUV422 one that the board does
+  not bring out (H5 datasheet V1.0, 2.1.7.1), and a supply of 5 V. A second Linux and a board on the
+  head for no gain.
 - **The charger's own boost for the module's 5 V:** the BQ25895's OTG boost puts its
   output on VBUS, which she never drives; a boost of her own would be a part for a supply the
   LGA1126B does not need.
@@ -52,6 +63,9 @@ thing waits in reserve, it says so.
 - **The other radars looked at:** Acconeer's A121 on the XM125, narrower; Ai-Thinker's Rd-60 and
   Rd-61, a UART and ~8 m; Socionext's SC1240AR3, no distributor; NJR4652, a GPIO only; Calterah's
   Rhine-Mini, ~0.8 W; KaiKuTek's K60168, made for gestures.
+- **The onsemi AR0234,** the first sensor: onsemi lists it as Last Shipments, its variants
+  lifetime buys (its product page). The AR0235 keeps its format, resolution, rate and wiring, and is
+  in production.
 - **Cameras of 4K or 5–6 Mpx.** Small sensors of that size have a rolling shutter, which skews
   while the head bobs, and small pixels, weak at night; the detector takes 320–640 px anyway.
 - **Four cameras round the head, like a fly's eyes.** The ISP takes two at most; cameras need

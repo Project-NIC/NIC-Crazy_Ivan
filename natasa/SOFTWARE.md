@@ -16,8 +16,8 @@ head's tilt, the phone, the voice, the USB to Baťa, the buttons and the vibrati
 Linux of the module's maker, our daemon on it: the radars, the cameras' pipeline on the NPU, the
 light, the voice, the buttons, the motors' patterns, the Bluetooth to the phone and the link to
 Baťa. **Her cubs share the board** (see [Nataša](README.md#her-cubs-and-the-two-levels)): Míša's
-radars on a core and his detector on the NPU, Soňa's YAMNet and Nikita's BeatNet on a core each,
-Taťána's Piper on a core and her OCR on the NPU when asked; four Cortex-A53 and the NPU, each
+radars on a core and his detector on the NPU, Soňa's YAMNet on the NPU too, Nikita's BeatNet on a
+core, Taťána's Piper on a core and her OCR on the NPU when asked; four Cortex-A53 and the NPU, each
 measured first. Nothing of the suit's lines runs here; the suit's frames are
 [Porjadok](../porjadok/SOFTWARE.md)'s and Mamka's.
 
@@ -105,7 +105,9 @@ With the suit she is a USB device of two functions at once, through Linux's USB 
 - **a sound card,** USB Audio Class 2: the microphones up and the speakers down, 48 kHz, 16 bits,
   stereo, so Baťa's PipeWire takes her as any sound card;
 - **a network card,** CDC NCM: her messages to Baťa and his to her over UDP, and her settings'
-  web page.
+  web page. Her NCM function carries Microsoft's OS descriptor (configfs `os_desc`, the
+  compatible ID `WINNCM`), so that Windows 11 loads its own UsbNcm driver with no INF file
+  (Microsoft's list of supported USB classes: CDC subclass 0Dh to `UsbNcm.sys`).
 
 **The link:** one daemon on each side, Baťa's outside `suit.target` as his Mamka link is (see
 [Baťa](../bata/SOFTWARE.md#storož)): her buttons, her state, the radars' and the cameras' results
@@ -172,5 +174,6 @@ together.
 - "navigate on foot to …" in Czech through Gemini, tried with a headset; the word's recognizer in
   Czech,
 - the settings page reached from an iPhone over the Bluetooth network,
-- the gadget's two functions on the module's kernel, and Windows taking the network card,
+- the gadget's two functions on the module's kernel, and Windows taking the network card by its
+  `WINNCM` (Windows 10 reported to want the driver picked by hand),
 - her heartbeat's 3 s against Baťa's real gaps.
