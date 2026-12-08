@@ -372,9 +372,7 @@ ES0621 Rev 3; the STM32H523 exists only as revision A.
   (AN5763, 3.3), tried on the first module,
 - INT2 as REF's input while I3C runs, CTRL5's INT_EN_I3C: neither allowed nor forbidden by the
   sheet, which puts no interface limit on the ODR-triggered mode (DS13510 Rev 4, 6.6) and speaks
-  of INT_EN_I3C for the pins as outputs (AN5763 Rev 2, 5); asked of ST in
-  [issue 14 of lsm6dsv16x-pid](https://github.com/STMicroelectronics/lsm6dsv16x-pid/issues/14),
-  and tried on the first module,
+  of INT_EN_I3C for the pins as outputs (AN5763 Rev 2, 5); tried on the first module,
 - the lead-off check: what the AC excitation switches, resistors from the rails as figure 39
   draws it or the current sources, and its current, measured on the first module; the tone's
   threshold and what a poor contact looks like against an open one; the steel's offset beside

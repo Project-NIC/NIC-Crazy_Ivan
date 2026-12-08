@@ -174,7 +174,10 @@ right the line's, the top the IMUs'.
   SETXTIME), and ST's documents disagree on whether the STM32H5's controller has it: AN5879
   Rev 6, table 3, says no, DS14540 Rev 3, table 8, and RM0481 Rev 5, table 598, say yes. The
   LSM6DSV16X lists SETXTIME and a synchronous mode (DS13510, 5.2.1 and table 17), but documents
-  its rate held to an outside clock only from INT2 (AN5763 Rev 4, 3.3): the wire stays.
+  its rate held to an outside clock only from INT2 (AN5763 Rev 4, 3.3): the wire stays. Whether
+  its synchronous mode holds the rate in frequency and phase as INT2 does, which would spare the
+  wire, and at which tick period and rates, is asked of ST in
+  [issue 14 of lsm6dsv16x-pid](https://github.com/STMicroelectronics/lsm6dsv16x-pid/issues/14).
 - **I3C2 has no Fm+:** PB4 and PB5 are FT_h pins, and only FT_f pins drive Fm+ (DS14540,
   5.3.32). Should the IMUs fall back to I2C, I3C2's bus runs at 400 kHz; I3C1 on PB6 and PB7
   (FT_f, FT_fa) could run 1 MHz. At 400 kHz two IMUs at 960 Hz would want ~0.65 of the bus,
