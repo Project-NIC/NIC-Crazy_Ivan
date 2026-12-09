@@ -7,10 +7,10 @@ codecs and simulator beside it.
 
 | file | what is in it |
 |---|---|
-| `suitmap/core.py` | a bring-up put against the map: the piece each line carries, set by hand, the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the settings in the service mode |
+| `suitmap/core.py` | a bring-up put against the map: the piece each line carries, set by hand, the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the settings in the service mode and the writes they make at a start |
 | `suitmap/web.py` | the page: the lines' pieces, the questions with the free places and the LED to blink, the table by line, the settings as buttons; reloading every 2 s, no JavaScript |
 | `suitmap/lists.py` | the place list and the pieces of the suit; the IMUs' places on the bones and the joint list, a first draft |
-| `tests/` | the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the page over HTTP, the lists against the simulator |
+| `tests/` | the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the suit's settings and a start's writes, the page over HTTP, the lists against the simulator |
 
 ```
 python3 -m suitmap --map /tmp/map.json --sim 16 --port 8080      # a simulated suit brought up
@@ -31,8 +31,10 @@ python3 -m unittest discover -s tests -t .
   gives the place and the number, the type's next free one (0x61… modules, 0xE1… gloves and
   socks).
 - **The settings:** one module drives the bias, a second one chosen takes it over; each strip's
-  ground layer on ground or driven; the IMU mode, the glove's and the sock's too; only in the
-  service mode, sent at the next start.
+  ground layer driven, the default, or on ground; for the whole suit the IMU mode and the
+  ADS1298's 25 registers a chip, first and second; only in the service mode, and `start_writes`
+  gives what Mamka sends a unit at its next start. The file's fields are tabled in
+  [Baťa](../../bata/SOFTWARE.md#the-map).
 - **Listening** on 127.0.0.1 unless given Baťa's address on the local network; never a public one.
 - **Not yet:** the Mamka link, which brings the bring-up's units, blinks the LED and sends the
   settings; until it exists, `--sim` brings the simulator's suit up once. Storož's state is

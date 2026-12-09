@@ -567,6 +567,7 @@ REG_CHECK = 0x04                               # the lead-off check: 1 one in th
 REG_TABLE = 0x40                               # the unit's table, read only, 0x40-0x7F
 REG_FIRMWARE = 0x80                            # the firmware's update, 0x80-0xBF
 REG_EVENTS = 0xC0                              # Mamka's, 0xC0-0xFF
+REG_BOOT_ASK, REG_BOOT_KEPT, REG_BOOT = 0xC0, 0xC1, 0xD0   # a sensing unit's boot log, below
 
 KIND_EMG, KIND_END = 1, 2       # a module, the glove and the sock; 3 and 4 free
 
@@ -887,3 +888,87 @@ class Battery:
 
 
 BATTERY_LEN = struct.calcsize("<4HHh3hHBH")
+
+
+# --- a sensing unit's boot log (porjadok/SOFTWARE.md, *The boot log*) -----------------------------
+
+BOOT_LEN, BOOT_HALF, BOOT_KEPT = 32, 16, 32    # a record a start, two halves, the last 32 kept
+BOOT_STEPS = 7
+STEPS_MODULE = ("the clock", "the ADS1298s' power-up and reset", "chip 0x01's ID", "chip 0x06's ID",
+                "I3C1's IMUs", "I3C2's IMUs", "the extension's branches")
+STEPS_END = ("the clock", "the ADS1298's power-up and reset", "chip 0x01's ID", "chip A's IMUs",
+             "chip B's IMUs", "chip C's IMUs", "")
+# the reset's causes: RCC_RSR bits 26-31 (ST's stm32h523xx.h) as bits 0-5
+CAUSE_PIN, CAUSE_BOR, CAUSE_SOFTWARE, CAUSE_IWDG, CAUSE_WWDG, CAUSE_LOW_POWER = (1 << i for i in
+                                                                                range(6))
+# the last reset, as the diagnostics' byte 31 codes it (porjadok/SOFTWARE.md, *Watchdogs*): the
+# start's in the start's half, how the run ended in the run's half
+LAST_SUPPLY, LAST_IWDG, LAST_FAULT, LAST_ECC, LAST_CLOCK, LAST_ASKED, LAST_PIN = range(7)
+STEP_LONG, STEP_NOT_REACHED = 0xFE, 0xFF       # 254 ms or more; not reached
+MINUTES_UNKNOWN = 0xFFFF
+
+
+def causes(rsr: int) -> int:
+    """RCC_RSR as read at the start into the record's byte: PINRSTF (26) to LPWRRSTF (31)."""
+    return (rsr >> 26) & 0x3F
+
+
+def step_ms(ms: int) -> int:
+    """A step's time in the record: 1 ms, 0xFE for 254 ms or more."""
+    return min(max(ms, 0), STEP_LONG)
+
+
+@dataclass
+class BootRecord:
+    """32 B a start: the start's half written as the start ends, the run's half at the next start
+    from the backup registers, each a flash quad-word written once; a half never written reads
+    0xFF throughout (`run` None)."""
+    number: int                    # the start's, over the unit's life, wrapping
+    causes: int = 0                # the reset's causes, `causes()`
+    last: int = LAST_SUPPLY        # the start's reset as the diagnostics code it
+    version: int = 0               # the firmware's, as the unit's table
+    image: int = 0                 # bit 0 the bank it runs from (SWAP_BANK), bit 1 on trial
+    failed: int = 0                # bit n: step n failed
+    steps: bytes = bytes([STEP_NOT_REACHED] * BOOT_STEPS)
+    imus: int = 0                  # a module: bits 0-3 its own branches, 4-7 the far; else a count
+    run: tuple | None = None       # (end, tasks, minutes, pc, cfsr), None not yet written
+
+    def start_half(self) -> bytes:
+        if len(self.steps) != BOOT_STEPS:
+            raise ValueError("seven steps")
+        return struct.pack("<HBBHBB", self.number & 0xFFFF, self.causes, self.last,
+                           self.version, self.image, self.failed) + bytes(self.steps) + \
+            bytes([self.imus])
+
+    def run_half(self) -> bytes:
+        if self.run is None:
+            return b"\xff" * BOOT_HALF
+        end, tasks, minutes, pc, cfsr = self.run
+        return struct.pack("<BBHII", end, tasks, minutes, pc, cfsr) + b"\xff" * 4
+
+    def pack(self) -> bytes:
+        return self.start_half() + self.run_half()
+
+    @classmethod
+    def unpack(cls, b: bytes) -> "BootRecord":
+        if len(b) != BOOT_LEN:
+            raise ValueError("a record is 32 B")
+        number, cs, sw, ver, image, failed = struct.unpack_from("<HBBHBB", b)
+        run = None if b[16:] == b"\xff" * BOOT_HALF else struct.unpack_from("<BBHII", b, 16)
+        return cls(number, cs, sw, ver, image, failed, bytes(b[8:15]), b[15], run)
+
+    def power_gone(self) -> None:
+        """The next start found no backup registers kept: the run's half says only that."""
+        self.run = (LAST_SUPPLY, 0, MINUTES_UNKNOWN, 0, 0)
+
+
+def boot_ask(unit: int, record: int, run_half: bool = False, number: int = 0) -> bytes:
+    """Which record 0xD0-0xDF shows: 0 the newest, the start's half or the run's."""
+    if not 0 <= record < BOOT_KEPT:
+        raise ValueError("records 0-31")
+    return write(unit, CHIP_UNIT, REG_BOOT_ASK, record | (0x40 if run_half else 0), number)
+
+
+def boot_read(unit: int, number: int = 0) -> bytes:
+    """The half asked, 16 B in one read."""
+    return read(unit, CHIP_UNIT, REG_BOOT, BOOT_HALF, number)

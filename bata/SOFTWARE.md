@@ -333,12 +333,28 @@ in its graphics, opened in the browser of a phone, of Borovičok or of the glass
   halted and why, with no button: resuming stays over SSH.
 - **What it sets by hand,** at any time: which piece of the suit each line carries (any piece
   on any line, or none) and the place of every unit, a unit's place asked again at a button.
-- **What it sets in the service mode only:** which module drives the bias, the strips' ground
-  layers on ground or driven, the IMU mode, in effect from the next start, since Mamka sends the
-  settings at every start.
+- **What it sets in the service mode only:** which module drives the bias and each unit's strip's
+  ground layer, driven by default; for the whole suit the IMU mode and the ADS1298's registers; in
+  effect from the next start, since Mamka sends them at every start.
 - **How:** one Python program, the standard library only; plain HTML forms with no JavaScript,
   the page reloading itself every 2 s; the map one JSON file keyed by the UID, which can be edited
   over SSH too; listening on Baťa's local network only.
+
+**The map's file,** as a configuration manager keeps its nodes' settings and writes them at every
+boot, each node found by its identity (CANopen's concise DCF, CiA 302-3; EtherCAT's network
+information file with each slave's init commands):
+
+| field | what |
+|---|---|
+| `lines` | the piece each line carries, line 1 to 8: 1 the left arm with its shoulder … 7 the back with the neck, 0 none |
+| `imu_mode` | register 0x01 of every unit, one for the suit: 0 eight samples at 960 Hz summed, 1 the chip's 120 Hz |
+| `ads1298` | `first` and `second`, registers 0x01–0x19 of chip 0x01 and of a module's chip 0x06, 25 B each, as [Rubaška](../rubaska/SOFTWARE.md#the-ads129xs-settings) gives them; the second's RLD_SENSP and RLD_SENSN 0x00 |
+| `units` | an entry a unit, keyed by its UID, 24 hex digits: `line`, `kind` and `ads` as the last bring-up found them; `place` 0–20, 0 not known; `number`, the one *assign* gives; `confirmed`; `bias`, 1 on the one module that drives; `shield`, register 0x03, 1 the strip's ground layers driven; `replaces`, a missing unit whose place a new one takes until confirmed |
+
+At every start Mamka writes each unit, to its number: chip 0x00's registers 0x00 (`bias`), 0x01
+(`imu_mode`) and 0x03 (`shield`), then the ADS1298's 25 registers a chip in one write each. Not in
+the file: what a unit reports at each start (its firmware, its chips) and what its firmware fixes
+(the IMUs' registers by the mode, PD_RLD and the lead-off check's bits).
 
 **The place list,** the numbers behind meta 1's places (see
 [Porjadok](../porjadok/SOFTWARE.md#ci-btp)), twenty at most, with the line each takes by default;

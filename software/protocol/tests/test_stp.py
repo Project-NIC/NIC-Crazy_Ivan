@@ -338,3 +338,39 @@ class TestMamka(unittest.TestCase):
         bat = stp.Battery((3300, 3301, 3302, 3303), 13206, -1500, (250, 260, 270), 0, 55, 6600)
         self.assertEqual(stp.BATTERY_LEN, 23)
         self.assertEqual(stp.Battery.unpack(bat.pack()), bat)
+
+
+class TestBootLog(unittest.TestCase):
+    def test_a_record_and_its_halves(self):
+        r = stp.BootRecord(513, stp.causes(1 << 26 | 1 << 27), stp.LAST_SUPPLY, 0x0102, 0b01, 0b100,
+                           bytes([3, 128, 1, 1, 9, stp.step_ms(400), stp.STEP_NOT_REACHED]), 0x24)
+        b = r.pack()
+        self.assertEqual(len(b), stp.BOOT_LEN)
+        self.assertEqual(b[:8], bytes([0x01, 0x02, 0x03, 0x00, 0x02, 0x01, 0x01, 0x04]))
+        self.assertEqual(b[13:16], bytes([0xFE, 0xFF, 0x24]))
+        self.assertEqual(b[16:], b"\xff" * 16)              # the run's half not yet written
+        self.assertIsNone(stp.BootRecord.unpack(b).run)
+        r.run = (stp.LAST_FAULT, 0x05, 42, 0x0800_1234, 0x0000_0100)
+        again = stp.BootRecord.unpack(r.pack())
+        self.assertEqual(again, r)
+        self.assertEqual(r.pack()[28:], b"\xff" * 4)
+        r.power_gone()
+        self.assertEqual(stp.BootRecord.unpack(r.pack()).run,
+                         (stp.LAST_SUPPLY, 0, stp.MINUTES_UNKNOWN, 0, 0))
+
+    def test_the_causes_and_the_steps(self):
+        self.assertEqual(stp.causes(0xFC00_0000), 0x3F)
+        self.assertEqual(stp.causes(1 << 29), stp.CAUSE_IWDG)
+        self.assertEqual(stp.causes(1 << 23), 0)               # RMVF is no cause
+        self.assertEqual([stp.step_ms(ms) for ms in (0, 128, 254, 9999)], [0, 128, 254, 254])
+        self.assertEqual(len(stp.STEPS_MODULE), stp.BOOT_STEPS)
+        with self.assertRaises(ValueError):
+            stp.BootRecord(1, steps=bytes(6)).pack()
+
+    def test_read_out_on_the_line(self):
+        f = stp.Frame.unpack(stp.boot_ask(0x61, 3, run_half=True))
+        self.assertEqual(f.body, bytes([stp.CHIP_UNIT, stp.REG_BOOT_ASK, 0x43]))
+        with self.assertRaises(ValueError):
+            stp.boot_ask(0x61, 32)
+        f = stp.Frame.unpack(stp.boot_read(0x61))
+        self.assertEqual(f.body[:3], bytes([stp.CHIP_UNIT, stp.REG_BOOT, stp.BOOT_HALF]))

@@ -11,22 +11,33 @@ by UID; what is known without asking, what is asked, the numbers given, the sett
 - **Asked:** the order on a line, the module's LED blinking while the question stands; the
   answer gives the unit its place and its number, its type's next free one.
 - **Missing** units stay in the map until the person forgets them.
-- **The settings,** which module drives the bias (one), each strip's ground layer and the IMU
-  mode, the glove's and the sock's too, are set only in the service mode and go to the units at
-  the next start.
+- **The settings,** which module drives the bias (one) and each strip's ground layer, the glove's
+  and the sock's too; the IMU mode and the ADS1298's registers, one for the suit; all set only in
+  the service mode and sent to every unit at its next start (`start_writes`).
 - **A unit moved** to another line is placed again, and so is a unit asked to be, by hand.
 """
 from __future__ import annotations
 
 import json
 import os
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 
 from ci import stp
 
 from .lists import DEFAULT_PIECE, LIMBS, PIECES, PLACES
 
 KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove or sock"}
+
+# The ADS1298's registers 0x01-0x19, as Rubaška SOFTWARE's table gives them, in the order of their
+# frame of 34 B: CONFIG1 0xC4 (1,920 SPS), CONFIG2, CONFIG3 0xE8, LOFF 0x01, CH1SET-CH8SET 0x60
+# (gain 12), RLD_SENSP and RLD_SENSN, LOFF_SENSP and LOFF_SENSN, LOFF_FLIP, LOFF_STATP and
+# LOFF_STATN (read only, skipped by the unit), GPIO 0x0F, PACE, RESP 0x20, CONFIG4 0x02, WCT1, WCT2.
+# The first chip sums its inputs on RLDINV (RLD_SENSP = RLD_SENSN = 0xFF), a module's second not;
+# PD_RLD and the lead-off check's bits are the unit's own, set over these.
+ADS_FIRST = bytes([0xC4, 0x00, 0xE8, 0x01] + [0x60] * 8 +
+                  [0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0F, 0x00, 0x20, 0x02, 0x00, 0x00])
+ADS_SECOND = ADS_FIRST[:12] + bytes([0x00, 0x00]) + ADS_FIRST[14:]
+assert len(ADS_FIRST) == len(ADS_SECOND) == stp.VALUES
 
 
 @dataclass
@@ -51,8 +62,7 @@ class Entry:
     number: int = 0               # 0 not yet given
     confirmed: bool = False
     bias: bool = False            # this module drives the bias
-    shield: int = 0               # the strip's ground layer: 0 on ground, 1 driven
-    imu_mode: int = 0
+    shield: int = 1               # the strip's ground layer: 1 driven, the default, 0 on ground
     replaces: str = ""            # the missing unit's UID whose place it takes, to be confirmed
 
 
@@ -63,19 +73,29 @@ class Map:
         self.path = path
         self.units: dict[str, Entry] = {}
         self.lines: dict[int, int] = dict(DEFAULT_PIECE)    # line → the piece it carries, 0 none
+        self.imu_mode = 0                         # 0 eight samples at 960 Hz summed, 1 the 120 Hz
+        self.ads1298 = {"first": ADS_FIRST, "second": ADS_SECOND}
         self.present: dict[str, Seen] = {}
         self.service = True                       # the settings only in the service mode
         self.blinking: str | None = None          # the UID whose LED blinks, asked about
         if os.path.exists(path):
             with open(path) as f:
                 kept = json.load(f)
-            self.units = {u: Entry(**e) for u, e in kept["units"].items()}
+            known = {f.name for f in fields(Entry)}
+            self.units = {u: Entry(**{k: v for k, v in e.items() if k in known})
+                          for u, e in kept["units"].items()}
             self.lines.update({int(k): v for k, v in kept.get("lines", {}).items()})
+            self.imu_mode = int(kept.get("imu_mode", 0))
+            for chip, regs in kept.get("ads1298", {}).items():
+                if chip in self.ads1298 and len(regs) == stp.VALUES:
+                    self.ads1298[chip] = bytes(regs)
 
     def save(self) -> None:
         tmp = self.path + ".tmp"
         with open(tmp, "w") as f:
             json.dump({"lines": {str(k): v for k, v in sorted(self.lines.items())},
+                       "imu_mode": self.imu_mode,
+                       "ads1298": {c: list(r) for c, r in self.ads1298.items()},
                        "units": {u: asdict(e) for u, e in sorted(self.units.items())}}, f,
                       indent=1, ensure_ascii=False)
         os.replace(tmp, self.path)
@@ -121,7 +141,7 @@ class Map:
             if len(gone) == 1 and len(new) == 1:
                 old = gone[0]
                 e.place, e.number, e.confirmed = old.place, old.number, False
-                e.bias, e.shield, e.imu_mode = old.bias, old.shield, old.imu_mode
+                e.bias, e.shield = old.bias, old.shield
                 e.replaces = old.uid
 
     def _taken(self, place: int, but: str = "") -> bool:
@@ -205,8 +225,7 @@ class Map:
 
     # --- the settings -------------------------------------------------------------------------
 
-    def set(self, uid: str, bias: bool | None = None, shield: int | None = None,
-            imu_mode: int | None = None) -> None:
+    def set(self, uid: str, bias: bool | None = None, shield: int | None = None) -> None:
         if not self.service:
             raise PermissionError("settings only in the service mode")
         e = self.units[uid]
@@ -219,9 +238,38 @@ class Map:
             e.bias = bias
         if shield is not None:
             e.shield = int(shield)
-        if imu_mode is not None:
-            e.imu_mode = int(imu_mode)
         self.save()
+
+    def set_suit(self, imu_mode: int | None = None, chip: str | None = None,
+                 regs: bytes | None = None) -> None:
+        """The suit's settings: the IMU mode, and an ADS1298 table, "first" or "second"."""
+        if not self.service:
+            raise PermissionError("settings only in the service mode")
+        if imu_mode is not None:
+            if imu_mode not in (0, 1):
+                raise ValueError("the IMU mode is 0 or 1")
+            self.imu_mode = imu_mode
+        if chip is not None:
+            if chip not in self.ads1298 or regs is None or len(regs) != stp.VALUES:
+                raise ValueError("an ADS1298 table is 25 registers, first or second")
+            self.ads1298[chip] = bytes(regs)
+        self.save()
+
+    def start_writes(self, uid: str) -> list[bytes]:
+        """What Mamka sends a unit at every start, to its number: chip 0x00's bias, IMU mode and
+        strip's ground layer, then the ADS1298's registers 0x01-0x19 a chip; the LED and the
+        lead-off check are not kept and not sent."""
+        e = self.units[uid]
+        if not e.number:
+            raise ValueError("the unit has no number yet")
+        n = e.number
+        out = [stp.write(n, stp.CHIP_UNIT, stp.REG_BIAS, int(e.bias)),
+               stp.write(n, stp.CHIP_UNIT, stp.REG_IMU_MODE, self.imu_mode),
+               stp.write(n, stp.CHIP_UNIT, stp.REG_SHIELD, e.shield),
+               stp.write_many(n, stp.CHIP_ADS, 0x01, self.ads1298["first"])]
+        if e.kind == stp.KIND_EMG:
+            out.append(stp.write_many(n, stp.CHIP_ADS2, 0x01, self.ads1298["second"]))
+        return out
 
     # --- what is shown -------------------------------------------------------------------------
 
@@ -237,7 +285,7 @@ class Map:
                 "kind": KIND_NAMES.get(e.kind, str(e.kind)), "number": e.number,
                 "firmware": s.firmware if s else None, "present": s is not None,
                 "confirmed": e.confirmed, "bias": e.bias, "shield": e.shield,
-                "imu_mode": e.imu_mode, "diagnostics": s.diagnostics if s else {},
+                "diagnostics": s.diagnostics if s else {},
                 "blinking": e.uid == self.blinking, "replaces": e.replaces[-4:].upper(),
                 "sensing": e.kind in (stp.KIND_EMG, stp.KIND_END)})
         return rows

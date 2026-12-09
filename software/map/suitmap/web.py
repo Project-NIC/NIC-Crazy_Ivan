@@ -29,6 +29,11 @@ def page(m: Map, storoz: str) -> str:
         f"{e(PIECE_NAMES.get(m.lines.get(n, 0), 'open'))} "
         f"<select name=piece><option value=0>open</option>{pieces}</select>"
         f"<button>set</button></form>" for n in sorted(m.lines)) + "</p>")
+    modes = {0: "960 Hz summed", 1: "120 Hz"}
+    imu = (f"<form method=post action=/suit><input type=hidden name=imu_mode "
+           f"value={1 - m.imu_mode}><button>{modes[m.imu_mode]}</button></form>"
+           if m.service else modes[m.imu_mode])
+    out.append(f"<p>The IMUs, the whole suit: {imu}.</p>")
     for q in m.questions():
         places = "".join(f"<option value={p}>{p} {e(PLACES[p])}</option>"
                          for p in m.free_places(q.line))
@@ -43,7 +48,7 @@ def page(m: Map, storoz: str) -> str:
                    f"{e(q.uid[-4:].upper())}? {blink} {choose}</p>")
     out.append("<table><tr><th>line</th><th>place</th><th>UID</th><th>kind</th><th>number</th>"
                "<th>firmware</th><th>state</th><th>bias</th><th>strip's ground</th>"
-               "<th>IMU mode</th><th>diagnostics</th></tr>")
+               "<th>diagnostics</th></tr>")
     for r in m.table():
         state = "present" if r["present"] else "missing"
         if r["replaces"]:
@@ -55,8 +60,8 @@ def page(m: Map, storoz: str) -> str:
                       f"value={e(r['uid'])}><button>forget</button></form>")
         module = r["kind"] == "module"               # the bias a module's; the glove's and the sock's the rest
         settings = ([("yes" if r["bias"] else "no") if module else "",
-                     ("driven" if r["shield"] else "ground"), str(r["imu_mode"])]
-                    if r["sensing"] else ["", "", ""])
+                     ("driven" if r["shield"] else "ground")]
+                    if r["sensing"] else ["", ""])
         if m.service and r["sensing"]:
             u = e(r["uid"])
             settings = [
@@ -65,9 +70,7 @@ def page(m: Map, storoz: str) -> str:
                 f"<button>{'yes' if r['bias'] else 'no'}</button></form>" if module else "",
                 f"<form method=post action=/set><input type=hidden name=uid value={u}>"
                 f"<input type=hidden name=shield value={0 if r['shield'] else 1}>"
-                f"<button>{'driven' if r['shield'] else 'ground'}</button></form>",
-                f"<form method=post action=/set><input type=hidden name=uid value={u}>"
-                f"<input name=imu_mode value={r['imu_mode']} size=2><button>set</button></form>"]
+                f"<button>{'driven' if r['shield'] else 'ground'}</button></form>"]
         d = r["diagnostics"]
         diag = ", ".join(f"{e(str(k))} {e(str(v))}" for k, v in d.items()) if d else ""
         cls = "" if r["present"] else " class=missing"
@@ -111,8 +114,11 @@ def serve(m: Map, host: str = "127.0.0.1", port: int = 8080,
             uid = form.get("uid", "")
             try:
                 with lock:
-                    if self.path == "/line":
-                        m.set_piece(int(form["line"]), int(form["piece"]))
+                    if self.path in ("/line", "/suit"):
+                        if self.path == "/line":
+                            m.set_piece(int(form["line"]), int(form["piece"]))
+                        else:
+                            m.set_suit(imu_mode=int(form["imu_mode"]))
                         self.send_response(303)
                         self.send_header("Location", "/")
                         self.end_headers()
@@ -133,8 +139,7 @@ def serve(m: Map, host: str = "127.0.0.1", port: int = 8080,
                         m.forget(uid)
                     elif self.path == "/set":
                         m.set(uid, bias=bool(int(form["bias"])) if "bias" in form else None,
-                              shield=int(form["shield"]) if "shield" in form else None,
-                              imu_mode=int(form["imu_mode"]) if "imu_mode" in form else None)
+                              shield=int(form["shield"]) if "shield" in form else None)
                     else:
                         self.send_error(404)
                         return

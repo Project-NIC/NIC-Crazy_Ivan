@@ -127,6 +127,37 @@ class TestMap(unittest.TestCase):
         self.m.service = False
         with self.assertRaises(PermissionError):
             self.m.set(a, shield=1)
+        with self.assertRaises(PermissionError):
+            self.m.set_suit(imu_mode=1)
+
+    def test_the_suit_settings_and_the_start_writes(self):
+        mods = [e for e in self.m.units.values() if e.kind == stp.KIND_EMG]
+        glove = next(e for e in self.m.units.values() if e.kind == stp.KIND_END)
+        for e in mods + [glove]:
+            self.assertEqual(e.shield, 1)                 # the strip's ground layers driven
+        self.m.set_suit(imu_mode=1)
+        with self.assertRaises(ValueError):
+            self.m.set_suit(imu_mode=2)
+        with self.assertRaises(ValueError):
+            self.m.set_suit(chip="first", regs=bytes(24))
+        mod = next(e for e in mods if e.number)
+        self.m.set(mod.uid, bias=True)
+        w = [stp.Frame.unpack(f) for f in self.m.start_writes(mod.uid)]
+        self.assertEqual([x.unit for x in w], [mod.number] * 5)
+        self.assertEqual([x.body[:3] for x in w[:3]],
+                         [bytes([stp.CHIP_UNIT, stp.REG_BIAS, 1]),
+                          bytes([stp.CHIP_UNIT, stp.REG_IMU_MODE, 1]),
+                          bytes([stp.CHIP_UNIT, stp.REG_SHIELD, 1])])
+        first, second = (stp.Registers.unpack(f) for f in self.m.start_writes(mod.uid)[3:])
+        self.assertEqual((first.chip, first.reg, first.values[:4]),
+                         (stp.CHIP_ADS, 0x01, bytes([0xC4, 0x00, 0xE8, 0x01])))
+        self.assertEqual(first.values[12:14], b"\xff\xff")   # the first chip sums on RLDINV
+        self.assertEqual((second.chip, second.values[12:14]), (stp.CHIP_ADS2, b"\x00\x00"))
+        if glove.number:
+            self.assertEqual(len(self.m.start_writes(glove.uid)), 4)   # one ADS1298
+        again = Map(self.path)                            # kept in the file
+        self.assertEqual((again.imu_mode, again.ads1298), (1, self.m.ads1298))
+        self.assertEqual(again.units[mod.uid].bias, True)
 
 
 class TestPage(unittest.TestCase):
