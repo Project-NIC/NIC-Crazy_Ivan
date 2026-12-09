@@ -711,6 +711,7 @@ HEADER_LEN = 8         # the datagram's: its kind, 0, the cycle's full number (u
 DATAGRAM_MAX = 1472    # a UDP datagram in one Ethernet frame
 BATA_ADDRESS, MAMKA_ADDRESS = "172.31.255.1", "172.31.255.2"   # a /30 of their own, RFC 1918
 UDP_PORT = 61000       # on both ends: above Linux's ephemeral ports, never assigned (RFC 6335, 6)
+LINK_SOCKET = "/run/mamka-link/link.sock"   # on Baťa: the Mamka link's, the services' way to her
 D_CYCLE, D_AGAIN, D_FRAMES = 1, 2, 3     # a cycle, a cycle sent again, frames one after another
 
 

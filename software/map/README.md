@@ -8,15 +8,15 @@ codecs and simulator beside it.
 | file | what is in it |
 |---|---|
 | `suitmap/core.py` | a bring-up put against the map: the piece each line carries, set by hand, the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the numbers given at the bring-up, the settings in the service mode and the writes they make at a start |
-| `suitmap/link.py` | the Mamka link, Baťa's side of a bring-up: *discover*'s answers until event 3, the numbers by *assign*, the tables in one or two reads, the boot log's newest start and the run before it, the map, the settings written; the LED's blink; what failed, unit by unit; the order of the cycle's places from the slots taken; its transport over UDP at the fixed addresses, or to the simulator's Mamka |
+| `suitmap/link.py` | the Mamka link, Baťa's side of a bring-up: *discover*'s answers until event 3, the numbers by *assign*, the tables in one or two reads, the boot log's newest start and the run before it, the map, the settings written; the LED's blink; what failed, unit by unit; the order of the cycle's places from the slots taken; its transport through the link's local socket, or to the simulator's Mamka |
 | `suitmap/web.py` | the page: the lines' pieces, the questions with the free places and the LED to blink, the table by line, the settings as buttons; reloading every 2 s, no JavaScript |
 | `suitmap/lists.py` | the place list and the pieces of the suit; the IMUs' places on the bones and the joint list, a first draft |
-| `tests/` | a bring-up through the simulator's Mamka, directly and over UDP on this machine, the numbers kept over the lines' restart, the LED; the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the suit's settings and a start's writes, the page over HTTP, the lists against the simulator |
+| `tests/` | a bring-up through the simulator's Mamka, the numbers kept over the lines' restart, the LED; the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the suit's settings and a start's writes, the page over HTTP, the lists against the simulator |
 
 ```
 python3 -m suitmap --map /tmp/map.json --sim 16 --port 8080      # a simulated suit, brought up
                                                                   # through the simulated Mamka
-python3 -m suitmap --map map.json --mamka --host <Baťa's address>  # the suit, through Mamka
+python3 -m suitmap --map map.json --mamka --host <Baťa's address>  # the suit, through the link
 python3 -m unittest discover -s tests -t .
 ```
 
@@ -40,12 +40,10 @@ python3 -m unittest discover -s tests -t .
   [Baťa](../../bata/SOFTWARE.md#the-map).
 - **Listening** on 127.0.0.1 unless given Baťa's address on the local network; never a public one.
 - **The Mamka link** runs over two callables, a datagram sent and the datagrams come since:
-  `--mamka` gives it UDP at the fixed addresses
-  ([Mamka](../../mamka/SOFTWARE.md#the-ethernet-to-baťa)), 172.31.255.1 on Baťa's port to her,
-  172.31.255.2 hers, port 61000, the lines restarted first (power command 3); `--sim` and the
-  tests give it the simulator's Mamka. Baťa's daemon that will own the socket in the end (Baťa
-  SOFTWARE, *The Mamka link*) is not yet written. **Not yet:**
-  Storož's state, shown as "unknown" until he has a file to read it from.
+  `--mamka` gives it the local socket of the link on Baťa ([link](../link/README.md)), the one
+  owner of the UDP socket to her, the lines restarted first (power command 3); `--sim` and the
+  tests give it the simulator's Mamka. **Not yet:** Storož's state, shown as "unknown" until he
+  has a file to read it from.
 - **The joint list, a first draft,** also as a table in [Baťa](../../bata/SOFTWARE.md#the-map):
   96 values of the 127, from the IMUs' places in Bogatyr's
   CONSTRUCTION: the spine in four joints, each side's scapula, clavicle, shoulder (swing and

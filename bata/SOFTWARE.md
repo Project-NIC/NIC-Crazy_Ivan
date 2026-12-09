@@ -55,10 +55,12 @@ on the output.
   where PCIe goes through the SMMU), so devices on PCIe never see the CPU caches and read and write
   RAM directly.
 - The RAM costs nothing here: Mamka's datagram, 1,446 B a cycle, ~2.8 MB/s, ~23 cache lines.
-- One copy: the network card's DMA fills the kernel's socket buffer, and `recv` copies it to the
-  reader; the Hailo gets only the windows of values the CPU builds from it (see
-  [signals](SIGNALS.md)). Without a driver of our own there is no way round that copy, and 1,446 B
-  a cycle cost next to nothing.
+- Two copies: the network card's DMA fills the kernel's socket buffer, `recv` copies it to the
+  Mamka link, and the link's send copies it once more to the reader over a local socket (see
+  [Storož](#storož)); the Hailo gets only the windows of values the CPU builds from it (see
+  [signals](SIGNALS.md)). Without a driver of our own there is no way round the first, the second
+  is the price of one owner of the socket, and 1,446 B a cycle cost next to nothing either way;
+  the hop's time is measured on the board.
 
 ## The kernel
 
@@ -158,10 +160,16 @@ fault instead of a recovery branch for each.
   which isolates `suit.target` again and writes the command 5; for the reasons 8–10 a long press
   of the headband's button resumes too.
 - **The Mamka link,** one small daemon outside `suit.target`, `IgnoreOnIsolate=yes`, owns the
-  UDP socket to her, the spidev of the header's way and every frame to and from Mamka; Storož, the
-  services and the status page speak through it, so command 4 and the events still reach her while
-  `storoz.target` holds. The headband's link is a daemon of the same kind. Storož
-  keeps the subscribers' list, and the status page stays up.
+  UDP socket to her, the spidev of the header's way and every frame to and from Mamka, as gpsd
+  owns a GPS for its clients; Storož, the services and the status page speak through it, so
+  command 4 and the events still reach her while `storoz.target` holds. They connect to its Unix
+  socket, a connection a subscription, and speak in her own datagrams: each gets every datagram
+  she sends, a cycle as it came, and sends its frames down in datagrams of kind 3; the link
+  numbers the commands anew on the way down and gives each answer back to the one who asked, its
+  number restored, in a datagram of kind 3, from a cycle's seven places too. A client that does
+  not read in time loses datagrams and holds nobody. The header's way waits for the board. Its
+  code is `software/link` ([software](../software/link/README.md)). The headband's link is a
+  daemon of the same kind. Storož keeps the subscribers' list, and the status page stays up.
 - **Reasons** (1 B): 1 an Umnica gone, 2 an Umnica's converter (PGOOD low), 3 Mamka's datagrams
   silent, 4 Mamka silent, 5 over temperature, 6 a protective BMS alarm, 7 free, 8 a service that
   keeps dying, 9 by hand, 10 an unclean start, 11 two modules driving the bias.
@@ -194,9 +202,9 @@ recorded or synthesized on Baťa.
 - cpu6 and cpu7 are set aside (`isolcpus`, interrupts moved to the small cores, threads pinned
   with `SCHED_FIFO`).
 - **Mamka's datagrams:** her port's RTL8125B with its interrupt coalescing off (`ethtool -C`),
-  PCIe's power saving (ASPM) off on its link, its interrupt and the reader's thread on cpu7; the
-  socket's buffer (`SO_RCVBUF`) holds ~0.4 s, her ring's, so a late wake catches up from it, and a
-  cycle lost on the way is asked for again (see
+  PCIe's power saving (ASPM) off on its link, its interrupt, the link's thread and the reader's on
+  cpu7; the socket's buffer (`SO_RCVBUF`) holds ~0.4 s, her ring's, so a late wake catches up
+  from it, and a cycle lost on the way is asked for again (see
   [Porjadok](../porjadok/SOFTWARE.md#into-baťa)).
 - The clock is set per cluster: cpu0–3, cpu4–5 and cpu6–7 each have their own. cpu6–7 run at a
   fixed frequency so the response does not wander; the profiles hold cpu4–5 lower or let them go.
@@ -485,8 +493,9 @@ starting point that then adapts to each next one.
   small fitting takes it from the backports, or from trixie's own by then,
 - the overlay and the driver patch written and tried on a ROCK 5T: the two regulators, the
   ports' supplies, unbind and bind with one module, then with two,
-- to measure: Mamka's datagrams to the reader (cyclictest, or a PREEMPT_RT kernel), the latency of a
-  small model on the Hailo-10H, the USB HID gadget, the Ethernet to Borovičok,
+- to measure: Mamka's datagrams to the reader through the link (cyclictest, or a PREEMPT_RT
+  kernel), the latency of a small model on the Hailo-10H, the USB HID gadget, the Ethernet to
+  Borovičok,
 - the model's shape above tried: through Hailo's parser on the Dataflow Compiler 5.x, whose
   own list of layers sits behind Hailo's login, and through Teflon on a ROCK 5T,
 - where learning recordings go without Borovičok: an SSD on Baťa's USB 3, in the small fitting

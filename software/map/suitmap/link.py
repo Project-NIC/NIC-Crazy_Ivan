@@ -7,9 +7,8 @@ on its line; Baťa then reads each unit's table and the newest start of its boot
 against the map and sends each unit its settings.
 
 The transport is two callables: `send(datagram)`, and `receive()`, the datagrams that came since
-or within a short wait, None when nothing more can come; `udp` over Baťa's port to Mamka at
-their fixed addresses (mamka/SOFTWARE.md, *The Ethernet to Baťa*), `loopback` to the simulator's
-Mamka.
+or within a short wait, None when nothing more can come; `Local` through the Mamka link on Baťa,
+the one owner of the UDP socket to her (software/link), `loopback` to the simulator's Mamka.
 """
 from __future__ import annotations
 
@@ -247,28 +246,28 @@ def loopback(mamka) -> tuple[Callable[[bytes], None], Callable[[], list[bytes]]]
     return send, receive
 
 
-class Udp:
-    """A transport over UDP: bound to Baťa's address on his port to Mamka, datagrams taken from
-    her address alone; `receive` waits `wait` s for the first and takes what came with it."""
+class Local:
+    """A transport through the Mamka link on Baťa, its local socket (software/link): datagrams of
+    Mamka's both ways, every one she sends coming here too; `receive` waits `wait` s for the first
+    and takes what came with it."""
 
-    def __init__(self, address: str = stp.BATA_ADDRESS, port: int = stp.UDP_PORT,
-                 mamka: str = stp.MAMKA_ADDRESS, mamka_port: int = stp.UDP_PORT,
-                 wait: float = 0.02) -> None:
-        self.mamka, self.mamka_port, self.wait = mamka, mamka_port, wait
-        self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.s.bind((address, port))
+    def __init__(self, path: str = stp.LINK_SOCKET, wait: float = 0.02) -> None:
+        self.wait = wait
+        self.s = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        self.s.connect(path)
 
     def send(self, d: bytes) -> None:
-        self.s.sendto(d, (self.mamka, self.mamka_port))
+        self.s.send(d)
 
     def receive(self) -> list[bytes]:
         out: list[bytes] = []
         self.s.settimeout(self.wait)
         try:
             while True:
-                d, (host, _) = self.s.recvfrom(2048)
-                if host == self.mamka:
-                    out.append(d)
+                d = self.s.recv(2048)
+                if not d:
+                    break                     # the link gone
+                out.append(d)
                 self.s.settimeout(0)          # the rest that came, without waiting
         except (TimeoutError, BlockingIOError):
             pass
