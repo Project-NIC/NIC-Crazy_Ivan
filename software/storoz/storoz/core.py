@@ -120,7 +120,7 @@ class Watch:
             ev = stp.parse_event(f)
             if ev and ev[0] == stp.EV_BMS_ALARM and ev[1] in BMS_FATAL:
                 return 6
-            if ev and ev[0] == stp.EV_POWER:
+            if ev and ev[0] in (stp.EV_POWER, stp.EV_STOPPED):
                 self.cycle = None             # the cycles stop on purpose, until the next one
         return None
 

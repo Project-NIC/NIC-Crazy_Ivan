@@ -8,7 +8,7 @@ codecs and simulator beside it.
 | file | what is in it |
 |---|---|
 | `suitmap/core.py` | a bring-up put against the map: the piece each line carries, set by hand, the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the numbers given at the bring-up, the settings in the service mode and the writes they make at a start |
-| `suitmap/link.py` | the Mamka link, Baťa's side of a bring-up: *discover*'s answers until event 3, the numbers by *assign*, the tables in one or two reads, the boot log's newest start and the run before it, the map, the settings written; the LED's blink; what failed, unit by unit; the order of the cycle's places from the slots taken; its transport through the link's local socket, or to the simulator's Mamka |
+| `suitmap/link.py` | the Mamka link, Baťa's side of a bring-up: *discover*'s answers until event 3, the numbers by *assign*, the tables in one or two reads, the boot log's newest start and the run before it, the map, the settings written; the LED's blink; what failed, unit by unit; the order of the cycle's places from the slots taken; its transport through the link's local socket, or to the simulator's Mamka; its exchanges and the tables' reads Mamka's reader's too |
 | `suitmap/web.py` | the page: the lines' pieces, the questions with the free places and the LED to blink, the table by line, the settings as buttons; reloading every 2 s, no JavaScript |
 | `suitmap/lists.py` | the place list and the pieces of the suit; the IMUs' places on the bones and the joint list, a first draft |
 | `tests/` | a bring-up through the simulator's Mamka, the numbers kept over the lines' restart, the LED; the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the suit's settings and a start's writes, the page over HTTP, the lists against the simulator |
@@ -42,7 +42,9 @@ python3 -m unittest discover -s tests -t .
 - **The Mamka link** runs over two callables, a datagram sent and the datagrams come since:
   `--mamka` gives it the local socket of the link on Baťa ([link](../link/README.md)), the one
   owner of the UDP socket to her, the lines restarted first (power command 3); `--sim` and the
-  tests give it the simulator's Mamka. Storož's state comes from his file
+  tests give it the simulator's Mamka. Once the bring-up is done it tells systemd READY=1, so
+  Mamka's reader, ordered after it, starts the measurement ([reader](../reader/README.md)).
+  Storož's state comes from his file
   ([storoz](../storoz/README.md)), "unknown" where he has not run.
 - **The joint list, a first draft,** also as a table in [Baťa](../../bata/SOFTWARE.md#the-map):
   96 values of the 127, from the IMUs' places in Bogatyr's

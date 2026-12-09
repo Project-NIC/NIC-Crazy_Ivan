@@ -138,10 +138,10 @@ fault instead of a recovery branch for each.
 - **What he watches:** Mamka's state and events in her datagrams (a unit's place empty, a unit gone,
   a BMS alarm, the branches' PG) and her port's link; the Umnicas' PGOOD on their header GPIOs (GPIO
   events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's cycles
-  while measuring (none for a second while she still answers, measuring running from her first
-  cycle to her event 5, a power command taken); the SoC's temperatures in sysfs and the Hailos'
-  through HailoRT; the disk when recording; and systemd itself (a unit that failed twice in a
-  minute).
+  while measuring (none for a second while she still answers, measuring running from her first cycle
+  to her event 5, a power command taken, or her event 7, *stop*); the SoC's temperatures in sysfs
+  and the Hailos' through HailoRT; the disk when recording; and systemd itself (a unit that failed
+  twice in a minute).
 - **Fatal:** an Umnica gone or her converter tripped (after the one `bind` retry of
   [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent (no datagram of hers for
   3 s, her state asked once a second), a temperature over its limit, a BMS alarm of the
@@ -179,6 +179,17 @@ fault instead of a recovery branch for each.
   [Nataša](../natasa/SOFTWARE.md#the-usb-to-baťa)). His state is one line in `/run/storoz/state`,
   which the map's page shows; `storoz halt` halts by hand, reason 9, or for a service that finds its
   fatal. His code is `software/storoz` ([software](../software/storoz/README.md)).
+- **Mamka's reader,** a service of `suit.target` and a client of the Mamka link, on cpu7 (see
+  [the cores](#cores-on-the-rock-5t)), starts the measurement once the map's bring-up is done, the
+  map's unit `Type=notify` ready after it and the reader's `After=` it: it reads each unit's table
+  for its kind and its IMUs, sends each *get ready*, once more to one that has not answered, and
+  then the first *start*, cycle 0, which Mamka sends down every line at her timer's tick,
+  reporting event 6. It takes her cycles in order by their full numbers, asks for a jump again
+  (*send cycles again*) and waits 16 cycles, ~8 ms, before a cycle counts as lost; it puts the
+  IMU steps together and writes its counts to the journal once a minute. At its end it sends
+  *stop*, which Mamka reports as event 7; her event 5 ends it too, a new start waiting for the
+  map's next bring-up. The windows for the model come with the model. Its code is
+  `software/reader` ([software](../software/reader/README.md)).
 - **The Mamka link,** one small daemon outside `suit.target`, `IgnoreOnIsolate=yes`, owns the UDP
   socket to her, the spidev of the header's way and every frame to and from Mamka, as gpsd owns a
   GPS for its clients; Storož, the services and the status page speak through it, so command 4 and

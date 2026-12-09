@@ -78,7 +78,11 @@ class TestOutput(unittest.TestCase):
         self.o.datagram(stp.cycle_datagram(1999, [None], [stp.DATA2_LEN],
                                            [stp.event(stp.EV_BMS_ALARM, 14, 1999)], again=True))
         self.o.datagram(stp.frames_datagram([stp.event(stp.EV_POWER, 1, 2001)]))
-        self.assertTrue(nothing(self.events))                     # sent again; no CI-BTP event
+        self.assertTrue(nothing(self.events))                     # no CI-BTP event for it
+        self.o.datagram(stp.frames_datagram([stp.event(stp.EV_STOPPED, 0, 70000)]))
+        f = frames(self.events, 1)[0]
+        self.assertEqual(f.sample, 70000)
+        self.assertEqual(f.packets[0].data, bytes([3, btp.E_STOP, 0]) + struct.pack("<Ix", 70000))
         self.assertTrue(nothing(self.snap))                       # no events asked for
         self.o.one_pass()                                         # the link not there: no harm
         f = frames(self.snap, 1)[0]

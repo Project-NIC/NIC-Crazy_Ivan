@@ -87,6 +87,8 @@ class Unit:
             chip, reg, value = f.body[:3]
             self.regs[(chip, reg)] = value
             return stp.result(f)
+        if f.kind == stp.K_GET_READY:
+            return stp.result(f)                 # its ADS1298 set, START held low, waiting
         if f.kind == stp.K_WRITE_MANY:
             r = stp.Registers.unpack(frame)
             for i, v in enumerate(r.values):

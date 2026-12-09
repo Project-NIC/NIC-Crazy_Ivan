@@ -99,6 +99,10 @@ class TestCore(unittest.TestCase):
         w.datagram(cycle(3), 6.0)                            # measuring again
         self.assertIsNone(w.tick(8.0))                       # nothing at all: wait for her silence
         self.assertEqual(w.tick(9.1), 4)
+        w.datagram(cycle(4), 10.0)
+        w.datagram(stp.frames_datagram([stp.event(stp.EV_STOPPED, 0, 5)]), 10.1)   # *stop*
+        w.datagram(bms(6), 11.5)
+        self.assertIsNone(w.tick(11.6))                      # stopped on purpose too
 
 
     def test_the_thermal_zones(self):

@@ -3,6 +3,10 @@ every line, each answer up to Baťa with its line and event 3 at the end; Baťa'
 line its UID answered on, with the slot she deals there; whatever else Baťa sends, down the line of
 the number it is for; the answers up, all in datagrams of kind 3.
 
+**Measuring:** *start* to every unit sets her counting cycles from its number, event 6 first;
+then each `tick` is a cycle, its datagram as the suit's, kept in her ring for *send cycles again*;
+*stop* ends it with event 7.
+
 No time is counted: the answers come in the order of their waits, each unit's wait starting again
 at another's edge, and two units whose waits end together collide and wait anew by the attempt's
 number."""
@@ -12,7 +16,7 @@ from dataclasses import dataclass, field
 
 from ci import stp
 
-from .suit import Unit
+from .suit import Suit, Unit
 
 POWER_AGAIN, POWER_ON = 3, 6        # her power commands that bring the lines up
 POWER_TAKEN = (1, POWER_AGAIN, POWER_ON)   # those that stop the cycles: event 5 first
@@ -26,7 +30,18 @@ class Mamka:
     dealt: dict = field(default_factory=dict)       # a line -> {a UID: the slot dealt it}
     collisions: int = 0
     regs: dict = field(default_factory=lambda: {stp.REG_STATE: 0x04})   # her own: the link up
+    measuring: bool = False
     bms: bytes = stp.bms_block([3700] * 4, 14800, -2000, [250, 260, 240], 0, 80, 9000)
+
+    def __post_init__(self) -> None:
+        self.suit = Suit(self.units)
+
+    def tick(self) -> list[bytes]:
+        """A cycle while measuring: its datagram; none otherwise."""
+        if not self.measuring:
+            return []
+        d = self.suit.cycle()
+        return [d] if d is not None else []
 
     def start(self) -> list[bytes]:
         """The lines up, as at power command 3 or 6: every unit started again with no number,
@@ -81,8 +96,21 @@ class Mamka:
         if kind != stp.D_FRAMES:
             raise ValueError("frames come down in a datagram of kind 3")
         answers: list[bytes] = []
+        again: list[bytes] = []
         for frame in stp.parse_frames(payload):
             f = stp.Frame.unpack(frame)
+            if f.unit == stp.EVERY and f.kind in (stp.K_START, stp.K_STOP):
+                c = stp.widen(self.suit.cycle_no, stp.short_value(frame))
+                if f.kind == stp.K_START:
+                    self.suit.cycle_no, self.measuring = c, True
+                    answers.append(stp.event(stp.EV_STARTED, 0, c))
+                else:
+                    self.measuring = False
+                    answers.append(stp.event(stp.EV_STOPPED, 0, c))
+                continue
+            if f.unit == stp.MAMKA and f.kind == stp.K_AGAIN:
+                again += self.suit.down(stp.frames_datagram([frame]))
+                continue
             if f.unit == stp.MAMKA:
                 if f.kind == stp.K_READ:
                     chip, reg, count = f.body[:3]
@@ -116,4 +144,4 @@ class Mamka:
                     a = u.hear(frame)
                     if a is not None:
                         answers.append(a)
-        return stp.frames_datagrams(answers) if answers else []
+        return (stp.frames_datagrams(answers) if answers else []) + again

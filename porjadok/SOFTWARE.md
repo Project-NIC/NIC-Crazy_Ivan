@@ -480,14 +480,16 @@ measuring, the diagnostics watch the cables, so no test runs then.
 ***Get ready*** (0x10) goes to each unit by itself, well under a millisecond for the whole body.
 The unit sets its ADS1298, holds START low, turns off its other interrupts and waits only for
 *start*; it answers 0x90 with its result. With no *start* within 1 s it gives up waiting, and
-Mamka calls *get ready* again. The waiting loop feeds the IWDG itself, the one task due while it
+Baťa calls *get ready* again. The waiting loop feeds the IWDG itself, the one task due while it
 waits, so the 1 s outlasts the watchdog's ~100 ms (see [Watchdogs](#watchdogs)).
 
 ### Starting a measurement
 
-Every ADS1298 in the suit should start converting at the same moment:
+Every ADS1298 in the suit should start converting at the same moment. Baťa does the steps
+through Mamka: the map's bring-up the settings, Mamka's reader *get ready* and *start* (see
+[Baťa](../bata/SOFTWARE.md#storož)).
 
-1. Mamka sends each unit its settings, and the unit writes them into its ADS1298 and the IMUs,
+1. Baťa sends each unit its settings, and the unit writes them into its ADS1298 and the IMUs,
    even if the chips should still remember them; the chips are reset and prepared with their
    START pin held low. The rate, 1,920 SPS or the 3,840 to try, is set here only: a write of
    CONFIG1 resets a chip's digital filter (SBAS459K, 9.3.2.3), which while running would break the

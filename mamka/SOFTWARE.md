@@ -116,7 +116,8 @@ result, and what comes by itself an answer to a read sent unasked. The address 0
 | 3 *discover*'s second round closed on every line (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)) | how many units answered |
 | 4 a BMS alarm | the alarm's bit |
 | 5 the power's command 1, 3 or 6 taken, sent before she carries it out: the cycles stop until measuring starts again, so Baťa tells them from cycles lost (see [Storož](../bata/SOFTWARE.md#storož)) | the command |
-| 6 and 7 free | |
+| 6 measuring started: the first *start* or a later one, sent as it goes down the lines, the cycle its first (see [Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)) | 0 |
+| 7 measuring stopped: *stop*, the cycle the one from which the data no longer count; the cycles stop | 0 |
 | 8 the processor reset while the suit ran: the computers kept up, the lines raised again (see [on and off](HARDWARE.md#on-and-off)) | the reset's cause, as at 0x09 |
 | 9 the Ethernet's link lost, 10 back | 0 |
 | 11 a line's branch tripped while the suit ran, its PG fallen | the line, 1–8 |

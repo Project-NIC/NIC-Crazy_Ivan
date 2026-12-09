@@ -927,7 +927,8 @@ def missing(block_map: bytes, blocks: int, window: int = 0) -> list[int]:
 
 # --- Mamka's own registers ------------------------------------------------------------------------
 
-EV_PRESSED, EV_RELEASED, EV_FOUND, EV_BMS_ALARM, EV_POWER = 1, 2, 3, 4, 5   # 6 and 7 free
+EV_PRESSED, EV_RELEASED, EV_FOUND, EV_BMS_ALARM, EV_POWER = 1, 2, 3, 4, 5
+EV_STARTED, EV_STOPPED = 6, 7          # measuring from its first cycle, and to the stop's cycle
 EV_RESET, EV_LINK_LOST, EV_LINK_BACK, EV_BRANCH, EV_LOW_PACK = 8, 9, 10, 11, 12
 REG_STATE = 0x02                                       # Mamka's state, read
 REG_POWER, REG_REASON, REG_FAN = 0x10, 0x11, 0x12      # Mamka's writes

@@ -32,8 +32,9 @@ python3 -m unittest discover -s tests -t .
   0x02 asked once a second so the service mode, which sends nothing unasked, answers too; counted
   only while the link is up, which systemd restarts.
 - **Her datagrams silent:** no cycle for 1 s while measuring, she still answering; measuring runs
-  from her first cycle to her event 5, a power command taken (1, 3 or 6), so the cycles stopped on
-  purpose are not counted. With her silent altogether, it is the 3 s of Mamka silent.
+  from her first cycle to her event 5, a power command taken (1, 3 or 6), or her event 7, *stop*, so
+  the cycles stopped on purpose are not counted. With her silent altogether, it is the 3 s of Mamka
+  silent.
 - **Over temperature:** every thermal zone in sysfs, read once a second, at 90 °C: over the
   kernel's throttling of the RK3588 from 85 °C and under its shutdown at 115 °C (see
   [Baťa](../../bata/SOFTWARE.md#storož)).

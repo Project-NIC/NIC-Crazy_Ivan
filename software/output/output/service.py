@@ -5,9 +5,10 @@ an alive frame to each that got nothing else (porjadok/SOFTWARE.md, *CI-BTP*).
 - **The events** are Mamka's own, through the link (mamka/SOFTWARE.md, her registers): her 1 and
   2, a button of a simple headband on line 8 pressed and released, as CI-BTP's 1 and 2, the
   button in `which`; her 4, a BMS alarm, as CI-BTP's 3, the alarm's bit in `which` and the pack's
-  voltage and current from her chip 0x04 as last read, which he asks for once a second. The
-  frame's sample is the event's cycle. Her other events have no CI-BTP event; CI-BTP's 4-7 wait
-  for the services that know them, and 8 and 9 are Storož's.
+  voltage and current from her chip 0x04 as last read, which he asks for once a second; her 6 and
+  7, measuring started and stopped, as CI-BTP's 5 and 6 with the cycle. The frame's sample is
+  the event's cycle. Her other events have no CI-BTP event; CI-BTP's 4 and 7 wait for the
+  services that know them, and 8 and 9 are Storož's.
 - **A cycle sent again** (kind 2), which another client of the link asked for, is not read: its
   events came once already.
 - **An alive frame's sample** is her last cycle's.
@@ -31,7 +32,7 @@ from ci.port import Subscribers
 from mamkalink import Client, notify
 
 FROM_MAMKA = {stp.EV_PRESSED: btp.E_PRESSED, stp.EV_RELEASED: btp.E_RELEASED,
-              stp.EV_BMS_ALARM: btp.E_BMS}
+              stp.EV_BMS_ALARM: btp.E_BMS, stp.EV_STARTED: btp.E_START, stp.EV_STOPPED: btp.E_STOP}
 
 
 class Output:
@@ -94,6 +95,8 @@ class Output:
         detail = b""
         if what == btp.E_BMS:
             detail = struct.pack("<Hh", self.pack[0] // 10, int(self.pack[1] / 10))
+        elif what in (btp.E_START, btp.E_STOP):
+            detail = struct.pack("<I", at & 0xFFFFFFFF)
         self.count = (self.count + 1) & 0xFF
         self.subscribers.send(at, [btp.event(self.count, what, which, detail)], self.clock())
 

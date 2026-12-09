@@ -9,6 +9,7 @@
 | [map/](map/README.md) | Baťa's map: what is fitted and every unit's settings by UID, a page of plain HTML forms; the place list and a first joint list |
 | [link/](link/README.md) | the Mamka link: the one owner of the UDP socket to Mamka, Baťa's services its clients over a local socket, each answer back to the one who asked |
 | [storoz/](storoz/README.md) | Storož: Baťa's start after a clean or an unclean stop, the halt and the resume through systemd, Mamka told the reason, the BMS's protective alarms and her silence watched |
+| [reader/](reader/README.md) | Mamka's reader: the measurement started after the map's bring-up, her cycles in order, a lost one asked for again, the IMU steps, the counts |
 | [output/](output/README.md) | Baťa's output service while the suit runs: CI-BTP's *subscribe* answered, Mamka's buttons and BMS alarms sent on as events, an alive frame once a second |
 | [recorder/](recorder/README.md) | Baťa's recorder: Mamka's transfers into BDF+, every EMG channel and IMU step as the chips gave them, the gaps and events as annotations |
 

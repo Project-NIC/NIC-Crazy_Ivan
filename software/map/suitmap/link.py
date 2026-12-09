@@ -41,7 +41,7 @@ class Link:
 
     # --- question and answer --------------------------------------------------------------
 
-    def _exchange(self, frames: list[bytes]) -> dict[int, bytes]:
+    def exchange(self, frames: list[bytes]) -> dict[int, bytes]:
         """The frames down, each with a command's number of its own; the answers up, by their
         unit and that number, as {the frame's index: its answer}."""
         want, out = {}, []
@@ -108,7 +108,7 @@ class Link:
         found = {u: lk for u, lk in self._found().items() if lk[1] in SENSING_KINDS}
         numbers = self.m.numbers([(u, k) for u, (_, k) in found.items()])
         uids = list(found)
-        got = self._exchange([stp.assign(bytes.fromhex(u), numbers[u]) for u in uids])
+        got = self.exchange([stp.assign(bytes.fromhex(u), numbers[u]) for u in uids])
         slots: dict[str, int] = {}
         for i, u in enumerate(uids):
             if i not in got:
@@ -120,7 +120,7 @@ class Link:
                 continue
             slots[u] = slot
         named = [u for u in uids if u in slots]
-        tables = self._tables(named, numbers)
+        tables = self.tables(named, numbers)
         boots = self._boot([u for u in named if u in tables], numbers)
         seen = []
         for u in named:
@@ -135,10 +135,10 @@ class Link:
         self.settings([s.uid for s in seen])
         return seen
 
-    def _tables(self, uids: list[str], numbers: dict[str, int]) -> dict[str, stp.UnitTable]:
+    def tables(self, uids: list[str], numbers: dict[str, int]) -> dict[str, stp.UnitTable]:
         """Each unit's table from register 0x40, one read of 25 B, a second where its length
         needs it."""
-        first = self._exchange([stp.read(numbers[u], stp.CHIP_UNIT, stp.REG_TABLE, stp.VALUES)
+        first = self.exchange([stp.read(numbers[u], stp.CHIP_UNIT, stp.REG_TABLE, stp.VALUES)
                                 for u in uids])
         raw: dict[str, bytes] = {}
         for i, u in enumerate(uids):
@@ -147,7 +147,7 @@ class Link:
             else:
                 self.problems.append(f"{u[-4:].upper()}: no answer to the table's read")
         more = [u for u in raw if raw[u][0] > stp.VALUES]
-        second = self._exchange([stp.read(numbers[u], stp.CHIP_UNIT, stp.REG_TABLE + stp.VALUES,
+        second = self.exchange([stp.read(numbers[u], stp.CHIP_UNIT, stp.REG_TABLE + stp.VALUES,
                                           min(stp.VALUES, raw[u][0] - stp.VALUES)) for u in more])
         for i, u in enumerate(more):
             if i in second:
@@ -176,7 +176,7 @@ class Link:
             n = numbers[u]
             frames += [stp.boot_ask(n, 0), stp.boot_read(n), stp.boot_ask(n, 1, True),
                        stp.boot_read(n)]
-        got = self._exchange(frames)
+        got = self.exchange(frames)
         ff = b"\xff" * stp.BOOT_HALF
         out = {}
         for k, u in enumerate(uids):
@@ -209,7 +209,7 @@ class Link:
             for f in self.m.start_writes(u):
                 frames.append(f)
                 whose.append(u)
-        got = self._exchange(frames)
+        got = self.exchange(frames)
         for i, u in enumerate(whose):
             code = stp.Frame.unpack(got[i]).body[0] if i in got else stp.NO_ANSWER
             if code != stp.DONE:
@@ -225,7 +225,7 @@ class Link:
                 frames.append(stp.blink(e.number, on))
         self.blinking = uid
         if frames:
-            self._exchange(frames)
+            self.exchange(frames)
 
 
 def loopback(mamka) -> tuple[Callable[[bytes], None], Callable[[], list[bytes]]]:

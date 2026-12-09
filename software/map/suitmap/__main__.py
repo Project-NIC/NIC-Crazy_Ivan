@@ -10,6 +10,7 @@ import sys
 from suitmap import Map
 from suitmap.link import Link, Local, loopback
 from suitmap.web import serve
+from mamkalink import notify
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))), "storoz"))
@@ -44,6 +45,7 @@ def main(argv=None) -> int:
     server = serve(m, a.host, a.port, storoz=describe,
                    **({"blink": link.blink} if link else {}))
     print(f"the map on http://{a.host}:{a.port}/")
+    notify(b"READY=1")                         # the bring-up done: the reader may start
     try:
         server.serve_forever()
     except KeyboardInterrupt:
