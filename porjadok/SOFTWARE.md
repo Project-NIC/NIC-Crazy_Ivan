@@ -890,7 +890,8 @@ The joint list, the area list and the place list (under [Baťa](../bata/SOFTWARE
 the names behind the numbers, are tables in Baťa's software and a client's reader, not in the
 stream.
 
-**Subscribe.** A client that wants the native stream sends Baťa *subscribe* on his port, 8 B, and
+**Subscribe.** A client that wants the native stream sends Baťa *subscribe* on his UDP port
+61001, from the range IANA never assigns (RFC 6335, section 6), 8 B, and
 repeats it every second; Baťa stops sending five seconds after the last one. He answers with the
 same 8 B, saying what he sends: the class raised, when need be, to hold the largest packet asked
 for, the snapshot wanting 256, the meta packets 3, 4, 5 and 7 512.

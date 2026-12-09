@@ -20,6 +20,7 @@ CHANNELS, IMUS = 288, 160     # the suit's EMG channels at most (16 × 16 + 4 ×
 UNITS = 20                    # units in the map at most, on lines 1-7
 
 SUBSCRIBE_MARK = b"\xC1\xA1"   # C1 first
+PORT = 61001                   # Baťa's UDP port, subscribe and the frames; Mamka's is 61000
 RATE_32, RATE_64, RATE_128, RATE_256 = 0, 1, 2, 3
 RATE_FPS = {RATE_32: 32, RATE_64: 64, RATE_128: 128, RATE_256: 256}
 

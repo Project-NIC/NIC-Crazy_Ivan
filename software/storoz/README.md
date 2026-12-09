@@ -8,8 +8,9 @@ reaches Mamka through the Mamka link ([link](../link/README.md)), the codecs the
 |---|---|
 | `storoz/core.py` | the reasons; the BMS's alarms that are fatal; his state in a file; the watch over Mamka's datagrams, a protective alarm among her events and her silence |
 | `storoz/daemon.py` | the start, by suit.target, this boot's state or the clean shutdown's mark; the loop once a second; a halt and a resume through `systemctl isolate`; the reason and the power's command 4 to Mamka, 5 at a resume |
+| `storoz/subscribers.py` | Baťa's port as systemd hands it over; while halted, the *subscribe* answered and the halted event to each subscriber once a second, alive and empty to those who asked for no events |
 | `storoz/__main__.py` | `run`, `halt`, `resume`, `status`, `mark` |
-| `tests/` | the state's file, the alarms, her silence; a clean start, an unclean one, started again; through the link to the simulator's Mamka, a short on discharge halting and Mamka told, a resume, and her silence |
+| `tests/` | the state's file, the alarms, her silence; a clean start, an unclean one, started again; through the link to the simulator's Mamka, a short on discharge halting and Mamka told, a resume, and her silence; the subscribers told of a halt and of the resume |
 
 ```
 python3 -m storoz              # the daemon, by systemd
@@ -41,6 +42,8 @@ python3 -m unittest discover -s tests -t .
   suit's `OnFailure=` running `storoz halt 8` once its start limit is spent
   (`StartLimitBurst=2`, `StartLimitIntervalSec=60s`, systemd.unit(5)); the signals' check of
   the bias running `storoz halt 11`.
-- **Not yet,** each open in [Baťa](../../bata/SOFTWARE.md#open-questions): the event packet to
-  the subscribers and the headband's notice; the Umnicas' PGOOD and the Hailos gone; the
-  Hailo-10H's temperature.
+- **The subscribers:** `ci-btp.socket` holds Baťa's port, UDP 61001, and hands it to him and to
+  the output service; while halted he reads the *subscribe*, answers it and sends CI-BTP's event
+  8 once a second, at the resume 9 once (see [Baťa](../../bata/SOFTWARE.md#storož)).
+- **Not yet,** each open in [Baťa](../../bata/SOFTWARE.md#open-questions): the headband's notice;
+  the Umnicas' PGOOD and the Hailos gone; the Hailo-10H's temperature.

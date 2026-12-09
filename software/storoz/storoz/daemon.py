@@ -8,6 +8,9 @@
   halting, her state asked (register 0x02), her datagrams watched, a fatal one or their silence
   halting; and his state read again, which `storoz halt` and `storoz resume` write; WATCHDOG=1
   to systemd at every pass.
+- **The subscribers,** while halted: Baťa's port read, each *subscribe* answered, and once a
+  second the halted event to each (CI-BTP's event packet, what 8, the reason in which); at the
+  resume event 9 once, and the port left to the output service.
 - **A halt:** the state written, then `systemctl isolate storoz.target`. **A resume:** the state
   running, `systemctl isolate suit.target`; the daemon, seeing it, sends Mamka the power's
   command 5, so no command 4 of his comes after it.
@@ -22,11 +25,12 @@ import sys
 import time
 from typing import Callable
 
-from ci import stp
+from ci import btp, stp
 from mamkalink import notify
 
 from .core import (CYCLES_S, MARK, RUNNING, SILENT_S, STATE, THERMAL, State, Watch, limits,
                    too_hot)
+from .subscribers import Subscribers
 
 SUIT, HALTED = "suit.target", "storoz.target"
 
@@ -45,6 +49,7 @@ class Storoz:
     def __init__(self, systemd=None, state: str = STATE, mark: str = MARK,
                  link: str = stp.LINK_SOCKET, tick: float = 1.0, silent_s: float = SILENT_S,
                  cycles_s: float = CYCLES_S, thermal: str = THERMAL,
+                 port: socket.socket | None = None,
                  clock: Callable[[], float] = time.monotonic) -> None:
         self.systemd = systemd or Systemd()
         self.state = State(state)
@@ -59,6 +64,10 @@ class Storoz:
         self.reason = RUNNING
         self.thermal = thermal
         self.zones: dict[str, tuple[str, int]] = {}
+        self.subscribers = Subscribers(port) if port is not None else None
+        self.sample = 0               # the suit's sample, from her last datagram's cycle
+        self.count = 0                # his events' running count, as CI-BTP's event packet has it
+        self.told: int | None = None  # the state the subscribers were last told
 
     # --- the start, a halt, a resume -------------------------------------------------------------
 
@@ -149,7 +158,13 @@ class Storoz:
         if self.reason != RUNNING:
             self.to_mamka([stp.write(stp.MAMKA, stp.CHIP_UNIT, stp.REG_REASON, self.reason),
                            stp.power(4)])
+            self._tell(btp.E_HALTED, self.reason)
             return
+        if self.told not in (None, RUNNING):
+            self._tell(btp.E_RUNNING, 0)      # once, and the output service takes the port back
+            if self.subscribers is not None:
+                self.subscribers.forget()
+        self.told = RUNNING
         hot = too_hot(self.zones)
         if hot:
             print(f"over its limit: {hot}", file=sys.stderr)
@@ -160,13 +175,25 @@ class Storoz:
         if r:                         # the link down is not her silence: systemd restarts it
             self.halt(r)
 
+    def _tell(self, what: int, which: int) -> None:
+        """The subscribers told, the same count for the repeats of one state."""
+        if self.told != self.reason:
+            self.count = (self.count + 1) & 0xFF
+            self.told = self.reason
+        if self.subscribers is not None:
+            self.subscribers.tell(self.sample, self.count, what, which, self.clock())
+
     def _listen(self, wait: float) -> None:
         self._connect()
-        if self.link is None:
+        port = self.subscribers if self.reason != RUNNING else None
+        waiting = [s for s in (self.link, port) if s is not None]
+        if not waiting:
             time.sleep(wait)
             return
-        ready, _, _ = select.select([self.link], [], [], wait)
-        if not ready:
+        ready, _, _ = select.select(waiting, [], [], wait)
+        if port is not None and port in ready:
+            port.hear(self.clock())
+        if self.link is None or self.link not in ready:
             return
         while True:
             try:
@@ -178,6 +205,10 @@ class Storoz:
             if not d:
                 self._lost()
                 return
+            try:
+                self.sample = stp.parse_datagram(d)[1]
+            except ValueError:
+                pass
             r = self.watch.datagram(d, self.clock())
             if r and self.reason == RUNNING:
                 self.halt(r)

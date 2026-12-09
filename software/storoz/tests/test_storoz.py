@@ -10,7 +10,7 @@ from storoz import State, Storoz, Watch, describe
 from storoz.core import limits, too_hot
 from storoz.core import RUNNING
 from mamkalink import Daemon
-from ci import stp
+from ci import btp, stp
 from suitsim import Mamka, Suit
 
 
@@ -144,8 +144,10 @@ class TestThroughTheLink(unittest.TestCase):
         self.state = os.path.join(self.d.name, "state")
         thermal = os.path.join(self.d.name, "thermal")
         self.temp = zone(thermal, 0, "npu-thermal", [("critical", 115000)], 70000)
+        self.port = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)   # as ci-btp.socket holds it
+        self.port.bind(("127.0.0.1", 0))
         self.s = Storoz(self.sd, self.state, os.path.join(self.d.name, "clean"), path,
-                        tick=0.05, silent_s=0.5, cycles_s=0.3, thermal=thermal)
+                        tick=0.05, silent_s=0.5, cycles_s=0.3, thermal=thermal, port=self.port)
         self.threads.append(threading.Thread(target=self.s.serve))
         for t in self.threads:
             t.start()
@@ -171,6 +173,7 @@ class TestThroughTheLink(unittest.TestCase):
         for t in self.threads:
             t.join()
         self.her.close()
+        self.port.close()
         self.d.cleanup()
 
     def wait_for(self, what, seconds=3.0):
@@ -215,6 +218,42 @@ class TestThroughTheLink(unittest.TestCase):
             f.write("90500\n")
         self.assertTrue(self.wait_for(lambda: State(self.state).read() == 5))
         self.assertTrue(self.wait_for(lambda: self.mamka.regs.get(stp.REG_REASON) == 5))
+
+    def test_the_subscribers_told(self):
+        def client(types, cls):
+            c = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            c.bind(("127.0.0.1", 0))
+            c.settimeout(2.0)
+            ask = btp.subscribe(types, btp.RATE_32, cls)
+            c.sendto(ask, self.port.getsockname())
+            self.assertEqual(c.recv(64), ask)            # answered as Baťa answers
+            return c
+
+        def events(c, n):
+            out = []
+            while len(out) < n:
+                f = btp.Frame.unpack(c.recv(1024))
+                out.append(tuple(f.packets[0].data[:3]))
+            return out
+
+        time.sleep(0.3)                                  # Storož on the link first
+        self.her.sendto(bms(14), self.bata)
+        self.assertTrue(self.wait_for(lambda: State(self.state).read() == 6))
+        told = client(1 << btp.P_EVENT, btp.CLASS_128)
+        other = client(1 << btp.P_SNAPSHOT, btp.CLASS_256)
+        first, again = events(told, 2)
+        self.assertEqual(first[1:], (btp.E_HALTED, 6))
+        self.assertEqual(again, first)                   # one event, repeated with its count
+        f = btp.Frame.unpack(other.recv(1024))
+        self.assertEqual((f.kind, f.cls), (btp.KIND_ALIVE, btp.CLASS_256))
+        Storoz(self.sd, self.state, link=self.s.link_path).resume()
+        while True:
+            e = events(told, 1)[0]
+            if e[1] == btp.E_RUNNING:
+                break
+        self.assertEqual(e, ((first[0] + 1) & 0xFF, btp.E_RUNNING, 0))
+        told.close()
+        other.close()
 
     def test_mamka_silent(self):
         time.sleep(0.3)

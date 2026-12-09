@@ -167,17 +167,17 @@ fault instead of a recovery branch for each.
   own datasheet is not published by Rockchip or Radxa, so no junction limit is read from it.
 - **What he does:** `systemctl isolate storoz.target`, a target that conflicts with `suit.target`
   and keeps the network, `sshd`, Storož and nothing else, so the services fall and the terminal
-  stays. Then, once a second until told otherwise: an event packet (type 5, *halted*, the reason in
-  `which`) to every subscriber, Borovičok first, and to Mamka the power's command 4 with the reason
-  (0x41, chip 0x00, register 0x10, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)), who
-  notes it, and to the headband, which tells the wearer; the lines, the headband and Mamka run on
-  without Baťa. Should Baťa fall silent altogether, the headband says "unit disconnected" by
-  itself. No reboot, no automatic retry: a person
-  comes over SSH or from Borovičok, reads the journal, clears the cause and says `storoz resume`,
-  which isolates `suit.target` again and writes the command 5; for the reasons 8–10 a long press
-  of the headband's button resumes too. His state is one line in `/run/storoz/state`, which the
-  map's page shows; `storoz halt` halts by hand, reason 9, or for a service that finds its fatal.
-  His code is `software/storoz` ([software](../software/storoz/README.md)).
+  stays. Then, once a second until told otherwise: CI-BTP's event 8, *halted*, the reason in
+  `which`, to every subscriber (see Baťa's port below), and to Mamka the power's command 4 with the
+  reason (0x41, chip 0x00, register 0x10, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)),
+  who notes it, and to the headband, which tells the wearer; the lines, the headband and Mamka run
+  on without Baťa. Should Baťa fall silent altogether, the headband says "unit disconnected" by
+  itself. No reboot, no automatic retry: a person comes over SSH or from Borovičok, reads the
+  journal, clears the cause and says `storoz resume`, which isolates `suit.target` again and writes
+  the command 5; for the reasons 8–10 a long press of the headband's button resumes too. His state
+  is one line in `/run/storoz/state`, which the map's page shows; `storoz halt` halts by hand,
+  reason 9, or for a service that finds its fatal. His code is `software/storoz`
+  ([software](../software/storoz/README.md)).
 - **The Mamka link,** one small daemon outside `suit.target`, `IgnoreOnIsolate=yes`, owns the
   UDP socket to her, the spidev of the header's way and every frame to and from Mamka, as gpsd
   owns a GPS for its clients; Storož, the services and the status page speak through it, so
@@ -188,7 +188,18 @@ fault instead of a recovery branch for each.
   number restored, in a datagram of kind 3, from a cycle's seven places too. A client that does
   not read in time loses datagrams and holds nobody. The header's way waits for the board. Its
   code is `software/link` ([software](../software/link/README.md)). The headband's link is a
-  daemon of the same kind. Storož keeps the subscribers' list, and the status page stays up.
+  daemon of the same kind. The status page stays up in a halt.
+- **Baťa's port,** UDP 61001, CI-BTP's *subscribe* and frames (see
+  [Porjadok](../porjadok/SOFTWARE.md#ci-btp)), is held by systemd in `ci-btp.socket`
+  (`ListenDatagram=61001`), outside `suit.target`, so it stays open in a halt. The output service
+  and Storož both inherit it (`Sockets=ci-btp.socket`), and the socket's `Service=` is Storož's
+  own unit, so traffic never starts the output service (systemd.service(5), `Sockets=`). While the
+  suit runs, the output service reads the *subscribe*; while it is halted, Storož does: the
+  clients repeat theirs every second, so he knows them all within a second, answers each as Baťa
+  answers it, and sends each once a second a frame in its class, the event 8 with the reason to
+  those who asked for events and alive and empty to the rest; the frame's sample is Mamka's last
+  cycle, and the repeats of one halt keep one count. At the resume he sends the event 9 once and
+  leaves the port.
 - **Reasons** (1 B): 1 an Umnica gone, 2 an Umnica's converter (PGOOD low), 3 Mamka's datagrams
   silent, 4 Mamka silent, 5 over temperature, 6 a protective BMS alarm, 7 free, 8 a service that
   keeps dying, 9 by hand, 10 an unclean start, 11 two modules driving the bias.
@@ -521,11 +532,9 @@ starting point that then adapts to each next one.
   an NVMe SSD in one of his free M.2 slots, or features only,
 - the *small* fitting: a model on the RK3588's own NPU through `accel/rocket` and Mesa's Teflon,
   how large it may be and how fast it runs,
-- Storož's ways not yet laid out, his code waiting for them: the *halted* event packet to the
-  subscribers (how he knows them while the output service is down, and Baťa's port), the
-  headband's notice and its long press (the headband link's messages), the Umnicas' PGOOD lines
-  and the Hailos gone, and the Hailo-10H's temperature: HailoRT's `Device::get_health_information`
-  gives the chip's own limits (up to four throttling levels, each with its temperature and its
-  clock, and the orange and red thresholds, `hailo_health_info_t` in `hailort.h`), and Storož
-  would halt at its red; whether the call answers on the 10H beside a running model is asked of
-  Hailo,
+- Storož's ways not yet laid out, his code waiting for them: the headband's notice and its long
+  press (the headband link's messages), the Umnicas' PGOOD lines and the Hailos gone, and the
+  Hailo-10H's temperature: HailoRT's `Device::get_health_information` gives the chip's own limits
+  (up to four throttling levels, each with its temperature and its clock, and the orange and red
+  thresholds, `hailo_health_info_t` in `hailort.h`), and Storož would halt at its red; whether the
+  call answers on the 10H beside a running model is asked of Hailo,
