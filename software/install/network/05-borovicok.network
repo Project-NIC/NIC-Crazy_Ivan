@@ -1,0 +1,14 @@
+# Borovičok's port: J8 on the ROCK 5T, "RJ45_2", its RTL8125B on PCIE20_2, the controller
+# pcie2x1l1, PCI domain 3. Baťa's end of their /30, Borovičok .2; DHCP beside it, so a router on
+# this port gives an address for updates. The system's being online does not wait for it.
+[Match]
+Name=enP3p49s0
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+Address=172.31.253.1/30
+DHCP=ipv4
+LinkLocalAddressing=no
+IPv6AcceptRA=no

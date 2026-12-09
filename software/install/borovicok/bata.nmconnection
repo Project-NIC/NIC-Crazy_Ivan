@@ -1,0 +1,21 @@
+# Borovičok's end of the cable to Baťa: his J6, "RJ45_1", 172.31.253.2/30, never a default
+# route; priority 10, so it wins over any profile Armbian's Netplan makes for the same port.
+[connection]
+id=bata
+uuid=ea3bea60-5807-433b-9fec-55538b252b6a
+type=ethernet
+autoconnect-priority=10
+interface-name=enP4p65s0
+
+[ethernet]
+
+[ipv4]
+address1=172.31.253.2/30
+method=manual
+never-default=true
+
+[ipv6]
+addr-gen-mode=default
+method=disabled
+
+[proxy]

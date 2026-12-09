@@ -28,8 +28,8 @@ boot loader and support, and its build takes patches of one's own, so the kernel
   Ethernet and Baťa's own access point only, nftables closing the rest, SSH by keys only; Mamka's
   port, J6, carries her two fixed addresses ([Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa))
   and nothing else, set whether she is on or not, and the headband's USB link Baťa's end of hers;
-  systemd-networkd sets both, Armbian's DHCP the other port
-  ([install](../software/install/README.md)).
+  Borovičok's port, J8, Baťa's end of their cable, 172.31.253.1, with DHCP beside it for a router;
+  systemd-networkd sets all three ([install](../software/install/README.md)).
 - **Nothing runs by itself.** No updates in the background: APT's two timers, `apt-daily.timer`
   and `apt-daily-upgrade.timer`, are masked and unattended-upgrades is not installed (Debian
   ships it switched off anyway). Nothing else the suit does not use is installed. Baťa does the
@@ -39,7 +39,8 @@ boot loader and support, and its build takes patches of one's own, so the kernel
   there that stops the suit, updates Baťa, starts the suit again and checks it; never while the
   suit is worn.
 - **Borovičok** runs the same Debian with a desktop (see
-  [hardware](HARDWARE.md#borovičok)), and the same kernel.
+  [hardware](HARDWARE.md#borovičok)), and the same kernel; his end of the cable, 172.31.253.2, is
+  NetworkManager's, as Armbian's desktop images have it ([install](../software/install/README.md)).
 - **The microphones only while someone listens:** one unit, `microphones.service`, with
   `StopWhenUnneeded=yes`, turns the headband's microphones on over its USB when it starts and off
   when it stops, and `headphones.service` does the same with its speakers, bound by every service

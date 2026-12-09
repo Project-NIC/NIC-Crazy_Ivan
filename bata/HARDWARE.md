@@ -24,7 +24,7 @@ Pi 5 is under
 | Umnica, the Hailo-10H | none, one or two 2280 modules on Terem in its two M.2 Key M slots on its underside, two PCIe 3.0 lanes each, a converter each |
 | power | its DC jack, 9–20 V, straight from the battery through its eFuse on Mamka |
 | Mamka | his 2.5GbE port J6, "RJ45_1" at the board's corner (Radxa, ROCK 5T placement map v1.24), the suit's data at 100 Mbit/s; on his header a flat cable to her: SPI1_M1 on pins 11, 13, 15 and 7, I2S2_M1 on 12, 35, 38 and 40, "data ready" on 36 (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)) |
-| Borovičok | the other 2.5GbE port, J8, "RJ45_2" beside it; without him, a computer outside |
+| Borovičok | the other 2.5GbE port, J8, "RJ45_2" beside it, to Borovičok's J6: Baťa 172.31.253.1, he .2 (see [install](../software/install/README.md)); without him, a computer outside or a router |
 | the headband | one of his USB 3 ports, through the backpack's grommet |
 | picture | DisplayPort on its USB-C (up to 4K at 60 Hz, Radxa), two HDMI |
 | Bluetooth | 5.2 |
@@ -118,7 +118,8 @@ him only over Ethernet.
   with Xfce is to be built with its framework and tried.
 - **The link:** Baťa's results go to him over UDP on a short Ethernet cable, as to any other
   computer (see [output modes](SOFTWARE.md#output-modes)). The ROCK 5T has two 2.5GbE ports:
-  his, one for Baťa and one free for the outside; Baťa's, one for Mamka and one for him.
+  his J6 for Baťa and J8 free for the outside; Baťa's J6 for Mamka and J8 for him, Baťa
+  172.31.253.1 and he .2, set at boot on both ends (see [install](../software/install/README.md)).
 - **Its latency** is a matter of settings, not of the network card: the ROCK 5T's are two Realtek
   RTL8125B on PCIe, so their interrupt coalescing goes off (the chip's by its driver, the kernel's
   software coalescing at boot, see [software](SOFTWARE.md#cores-on-the-rock-5t)), PCIe's power

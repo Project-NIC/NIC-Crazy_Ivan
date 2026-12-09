@@ -3,13 +3,15 @@
 **Baťa's install:** the code and the [units](../units/README.md) into place and the system set
 as [Baťa](../../bata/SOFTWARE.md#the-system) gives it. Run in a container without systemd, as in
 an image's chroot, twice, and its units checked there with `systemd-analyze verify`; not yet run
-on the board.
+on the board. Borovičok takes one file, his end of the cable to Baťa.
 
 | file | what is in it |
 |---|---|
-| `install.sh` | Python 3 and iproute2 from Debian; the code to `/opt/crazy-ivan/software`; the units installed and enabled, `storoz.target` the default; the network's two files; the board's watchdog; the journal; APT's timers and irqbalance masked, unattended-upgrades purged; the kernel's arguments |
+| `install.sh` | Python 3 and iproute2 from Debian; the code to `/opt/crazy-ivan/software`; the units installed and enabled, `storoz.target` the default; the network's three files; the board's watchdog; the journal; APT's timers and irqbalance masked, unattended-upgrades purged; the kernel's arguments |
 | `network/05-mamka.network` | Mamka's port, J6: 172.31.255.1/30 and nothing else, set with no carrier too; the system online once it is set |
 | `network/05-natasa.network` | the headband's NCM function on Baťa's USB: 172.31.254.1/30 |
+| `network/05-borovicok.network` | Borovičok's port, J8: 172.31.253.1/30, and DHCP for a router on it |
+| `borovicok/bata.nmconnection` | on Borovičok, NetworkManager's profile for his J6: 172.31.253.2/30, never a default route |
 | `tune.sh` | at every boot, by `bata-tune.service`: Mamka's port found by Baťa's address on it, the kernel's software coalescing off on it, its interrupts on cpu7, ASPM off on its link; cpu7's deep idle state off |
 
 ```
@@ -22,6 +24,14 @@ In Armbian's build, `software/` copied to `userpatches/overlay/`, and in
 
 ```
 /tmp/overlay/software/install/install.sh
+```
+
+On Borovičok, from the repository; `nmcli` only where NetworkManager runs, not in a chroot:
+
+```
+sudo install -m 600 software/install/borovicok/bata.nmconnection \
+    /etc/NetworkManager/system-connections/
+sudo nmcli connection reload
 ```
 
 - **The board's watchdog:** `RuntimeWatchdogSec=30s` in `/etc/systemd/system.conf.d/bata.conf`
@@ -57,7 +67,7 @@ In Armbian's build, `software/` copied to `userpatches/overlay/`, and in
   `lib/functions/configuration/main-config.sh`, `extensions/network/`). Netplan writes
   `/run/systemd/network/10-netplan-*.network` (Netplan, `src/networkd.c`), and networkd applies
   the first file in alphanumeric order that matches a link, whatever its directory
-  (systemd.network(5), systemd 257), so the two files here, `05-`, come first for their links
+  (systemd.network(5), systemd 257), so the three files here, `05-`, come first for their links
   and every other port keeps Armbian's DHCP.
 - **Mamka's port is J6,** "RJ45_1" at the board's corner, J8 beside it, "RJ45_2", Borovičok's
   (Radxa, ROCK 5T placement map v1.24). J6 is on PCIE20_0 (ROCK 5T schematic v1.24, sheet 25),
@@ -72,11 +82,28 @@ In Armbian's build, `software/` copied to `userpatches/overlay/`, and in
   start without waiting for Borovičok's port. Tried with systemd-networkd 255 on a link with no
   carrier: the address set, kept over the carrier's coming and going, no IPv6, the netplan-like
   DHCP file applied to the other port only, `wait-online --any` done at once.
+- **Borovičok's cable** runs from Baťa's J8 to Borovičok's J6, so on both boards J6 faces the
+  suit and Borovičok's J8 stays free for the outside, with Armbian's DHCP. Baťa 172.31.253.1, he
+  .2. Baťa's end keeps DHCP beside the address, so a router on J8 gives him an address for updates
+  when Borovičok is not there; `RequiredForOnline=no`, so the system never waits for it.
+- **Borovičok's network** is NetworkManager's, which Armbian's desktop images use, Netplan only
+  handing it every device (`renderer: NetworkManager`; Armbian build,
+  `extensions/network/net-network-manager.sh`, `config-nm/netplan/`). His profile was written by
+  `nmcli --offline` (NetworkManager 1.46): J6 by its name, the address by hand, never a default
+  route, IPv6 off, `autoconnect-priority` 10 against the default 0, so it wins over any other
+  profile for that port (nm-settings-nmcli(5)). NetworkManager makes its default wired connection
+  only for a port that has no profile (NetworkManager.conf(5), `no-auto-default`), so J8 takes
+  that one. The file must be root's and 0600, or NetworkManager ignores it (nm-settings-keyfile(5)).
+- **Both ends tried** in a container on two virtual links named as on the boards: networkd 255
+  applied `05-borovicok.network` to `enP3p49s0` over a Netplan-like DHCP file for every port, set
+  172.31.253.1/30, and `wait-online --any` was done with Mamka's port beside it;
+  NetworkManager 1.46 set 172.31.253.2/30 on `enP4p65s0` with the profile `bata`, and gave the
+  other link its default wired connection.
 - **The headband** is matched by her function's driver, `cdc_ncm` (systemd.network(5),
   `Driver=`), whatever name Linux gives the link.
 - **Her port is found by its address** in `tune.sh`, 172.31.255.1, so it follows the network's
   file.
-- **Open:** Borovičok's address on J8 and Baťa's access point; cpu6–7's fixed frequency, its value
+- **Open:** Baťa's access point; cpu6–7's fixed frequency, its value
   not chosen, which Armbian's `/etc/default/cpufrequtils` sets per cluster (`POLICY6_GOVERNOR`,
   `POLICY6_MIN_SPEED`, `POLICY6_MAX_SPEED`); SSH by keys only, which needs the key to log in with in
   the image first; nftables, which needs the names of the interfaces and of Baťa's access point; the
