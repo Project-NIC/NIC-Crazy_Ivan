@@ -139,8 +139,9 @@ fault instead of a recovery branch for each.
   a BMS alarm, the branches' PG) and her port's link; the Umnicas' PGOOD on their header GPIOs (GPIO
   events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's cycles
   while measuring (none for a second while she still answers, measuring running from her first
-  cycle to her event 5, a power command taken); the SoC's and the Hailos' temperatures in sysfs;
-  the disk when recording; and systemd itself (a unit that failed twice in a minute).
+  cycle to her event 5, a power command taken); the SoC's temperatures in sysfs and the Hailos'
+  through HailoRT; the disk when recording; and systemd itself (a unit that failed twice in a
+  minute).
 - **Fatal:** an Umnica gone or her converter tripped (after the one `bind` retry of
   [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent (no datagram of hers for
   3 s, her state asked once a second), a temperature over its limit, a BMS alarm of the
@@ -155,6 +156,15 @@ fault instead of a recovery branch for each.
   the headband at a first threshold and the power's command 1, the suit shut down in order, at
   a second, both set on Baťa, Mamka's own threshold on the pack's voltage behind them (see
   [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)).
+- **The temperatures:** mainline's `rk3588-base.dtsi` makes the TSADC's seven sensors seven thermal
+  zones: the package, two of the big cores, the little cores, the centre, the GPU and the NPU. The
+  cores and the GPU are throttled from 85 °C (a passive trip), the NPU not at all (no trip but the
+  critical); every zone has a critical trip at 115 °C, where the kernel shuts the board down in
+  order (`thermal_core.c`, the default action of `kernel/reboot.c`); and the TSADC resets the chip
+  by itself at 120 °C (`rockchip,hw-tshut-temp`). Storož halts the suit when any zone reaches 90 °C:
+  the model and the services stopped, the load falls long before the kernel's shutdown; and Mrazík
+  is sized to keep the SoC under it (see [Babuška](../babuska/CONSTRUCTION.md#heat)). The RK3588's
+  own datasheet is not published by Rockchip or Radxa, so no junction limit is read from it.
 - **What he does:** `systemctl isolate storoz.target`, a target that conflicts with `suit.target`
   and keeps the network, `sshd`, Storož and nothing else, so the services fall and the terminal
   stays. Then, once a second until told otherwise: an event packet (type 5, *halted*, the reason in
@@ -514,4 +524,8 @@ starting point that then adapts to each next one.
 - Storož's ways not yet laid out, his code waiting for them: the *halted* event packet to the
   subscribers (how he knows them while the output service is down, and Baťa's port), the
   headband's notice and its long press (the headband link's messages), the Umnicas' PGOOD lines
-  and the Hailos gone, and the temperatures' limits (from the RK3588's and the Hailo-10H's sheets),
+  and the Hailos gone, and the Hailo-10H's temperature: HailoRT's `Device::get_health_information`
+  gives the chip's own limits (up to four throttling levels, each with its temperature and its
+  clock, and the orange and red thresholds, `hailo_health_info_t` in `hailort.h`), and Storož
+  would halt at its red; whether the call answers on the 10H beside a running model is asked of
+  Hailo,

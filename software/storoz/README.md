@@ -33,6 +33,9 @@ python3 -m unittest discover -s tests -t .
 - **Her datagrams silent:** no cycle for 1 s while measuring, she still answering; measuring runs
   from her first cycle to her event 5, a power command taken (1, 3 or 6), so the cycles stopped on
   purpose are not counted. With her silent altogether, it is the 3 s of Mamka silent.
+- **Over temperature:** every thermal zone in sysfs, read once a second, at 90 °C: over the
+  kernel's throttling of the RK3588 from 85 °C and under its shutdown at 115 °C (see
+  [Baťa](../../bata/SOFTWARE.md#storož)).
 - **His units,** with Baťa's install, where their paths are laid out: his own `Type=notify`,
   `WatchdogSec=` of a few seconds, `Restart=always`, `IgnoreOnIsolate=yes`; every service of the
   suit's `OnFailure=` running `storoz halt 8` once its start limit is spent
@@ -40,4 +43,4 @@ python3 -m unittest discover -s tests -t .
   the bias running `storoz halt 11`.
 - **Not yet,** each open in [Baťa](../../bata/SOFTWARE.md#open-questions): the event packet to
   the subscribers and the headband's notice; the Umnicas' PGOOD and the Hailos gone; the
-  temperatures' limits.
+  Hailo-10H's temperature.

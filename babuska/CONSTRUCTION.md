@@ -132,6 +132,9 @@ Worked out from the parts' own figures; with the ROCK 5T it is still open:
   be drawn for Mrazík's size once the block is drawn. The SoC and the Hailos give their heat
   to Mrazík's walls and the fins to the channel's air, with no fan of the Hailos' own; a
   measurement is to confirm it.
+- **The limit it is sized for:** the SoC stays under 90 °C at the suit's full load on a 35 °C day,
+  where Storož halts the suit (see [Baťa](../bata/SOFTWARE.md#storož)); from 85 °C the kernel
+  already slows the cores and the GPU, the NPU not.
 - **Fan control:** a 4-pin PWM fan, the Noctua NF-A4x10 5V PWM: 40 × 40 × 10 mm, 0.07 A, up to
   5,000 rpm and ~5 CFM in free air. It has its own driver, so Mamka needs no MOSFET or diode:
   Mamka's own 5 V converter feeds the fan (see [Mamka](../mamka/HARDWARE.md#mamkas-own-supply)), a

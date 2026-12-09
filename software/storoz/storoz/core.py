@@ -3,6 +3,7 @@ in a file, and the watch over Mamka's datagrams, the time given, so it is tried 
 """
 from __future__ import annotations
 
+import glob
 import os
 
 from ci import stp
@@ -25,6 +26,9 @@ MARK = "/var/lib/storoz/clean"    # left by a clean shutdown, taken at the next 
 SILENT_S = 3.0                    # s without a datagram of hers: Mamka silent, the suit's time
 CYCLES_S = 1.0                    # s without a cycle while measuring: her datagrams silent
 RUNNING = 0
+THERMAL = "/sys/class/thermal"
+LIMIT_MC = 90000                  # m°C, any thermal zone: over the kernel's throttling, 85 °C,
+                                  # and under its shutdown, 115 °C, on the RK3588
 
 
 class State:
@@ -59,6 +63,34 @@ def describe(path: str = STATE) -> str:
     if r is None:
         return "unknown"
     return "running" if r == RUNNING else f"halted: {REASONS.get(r, f'reason {r}')}"
+
+
+def _text(path: str) -> str:
+    with open(path) as f:
+        return f.read().strip()
+
+
+def limits(root: str = THERMAL, limit: int = LIMIT_MC) -> dict[str, tuple[str, int]]:
+    """Every thermal zone, by its type: its temperature's file and his limit in m°C; read once,
+    at his start."""
+    out = {}
+    for zone in sorted(glob.glob(os.path.join(root, "thermal_zone*"))):
+        try:
+            out[_text(os.path.join(zone, "type"))] = (os.path.join(zone, "temp"), limit)
+        except OSError:
+            continue
+    return out
+
+
+def too_hot(zones: dict[str, tuple[str, int]]) -> str | None:
+    """The first zone at or over his limit, or None; a zone that cannot be read is passed over."""
+    for name, (path, limit) in zones.items():
+        try:
+            if int(_text(path)) >= limit:
+                return name
+        except (OSError, ValueError):
+            continue
+    return None
 
 
 class Watch:

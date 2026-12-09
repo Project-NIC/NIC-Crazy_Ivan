@@ -4,9 +4,10 @@
   boot's state, if /run holds one; else the mark a clean shutdown left: found, taken and the
   suit's target isolated; missing, halted with reason 10, an unclean start.
 - **The loop,** once a second: halted, the reason and the power's command 4 to Mamka
-  (chip 0x00, registers 0x11 and 0x10); running, her state asked (register 0x02), her datagrams
-  watched, a fatal one or their silence halting; and his state read again, which `storoz halt` and
-  `storoz resume` write; WATCHDOG=1 to systemd at every pass.
+  (chip 0x00, registers 0x11 and 0x10); running, the thermal zones read, one at its limit
+  halting, her state asked (register 0x02), her datagrams watched, a fatal one or their silence
+  halting; and his state read again, which `storoz halt` and `storoz resume` write; WATCHDOG=1
+  to systemd at every pass.
 - **A halt:** the state written, then `systemctl isolate storoz.target`. **A resume:** the state
   running, `systemctl isolate suit.target`; the daemon, seeing it, sends Mamka the power's
   command 5, so no command 4 of his comes after it.
@@ -24,7 +25,8 @@ from typing import Callable
 from ci import stp
 from mamkalink import notify
 
-from .core import CYCLES_S, MARK, RUNNING, SILENT_S, STATE, State, Watch
+from .core import (CYCLES_S, MARK, RUNNING, SILENT_S, STATE, THERMAL, State, Watch, limits,
+                   too_hot)
 
 SUIT, HALTED = "suit.target", "storoz.target"
 
@@ -42,7 +44,8 @@ class Systemd:
 class Storoz:
     def __init__(self, systemd=None, state: str = STATE, mark: str = MARK,
                  link: str = stp.LINK_SOCKET, tick: float = 1.0, silent_s: float = SILENT_S,
-                 cycles_s: float = CYCLES_S, clock: Callable[[], float] = time.monotonic) -> None:
+                 cycles_s: float = CYCLES_S, thermal: str = THERMAL,
+                 clock: Callable[[], float] = time.monotonic) -> None:
         self.systemd = systemd or Systemd()
         self.state = State(state)
         self.mark = mark
@@ -54,11 +57,14 @@ class Storoz:
         self.link: socket.socket | None = None
         self.running = False
         self.reason = RUNNING
+        self.thermal = thermal
+        self.zones: dict[str, tuple[str, int]] = {}
 
     # --- the start, a halt, a resume -------------------------------------------------------------
 
     def start(self) -> int:
         """The state he starts in: RUNNING or a reason."""
+        self.zones = limits(self.thermal)
         if self.systemd.is_active(SUIT):
             self.reason = RUNNING
             self.state.write(RUNNING)
@@ -143,6 +149,11 @@ class Storoz:
         if self.reason != RUNNING:
             self.to_mamka([stp.write(stp.MAMKA, stp.CHIP_UNIT, stp.REG_REASON, self.reason),
                            stp.power(4)])
+            return
+        hot = too_hot(self.zones)
+        if hot:
+            print(f"over its limit: {hot}", file=sys.stderr)
+            self.halt(5)
             return
         self.to_mamka([stp.read(stp.MAMKA, stp.CHIP_UNIT, stp.REG_STATE, 1)])
         r = self.watch.tick(self.clock()) if self.link is not None else None

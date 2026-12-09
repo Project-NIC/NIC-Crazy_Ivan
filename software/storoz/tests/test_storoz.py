@@ -7,6 +7,7 @@ import unittest
 
 import storoz                                      # noqa: F401, puts the protocol on the path
 from storoz import State, Storoz, Watch, describe
+from storoz.core import limits, too_hot
 from storoz.core import RUNNING
 from mamkalink import Daemon
 from ci import stp
@@ -27,6 +28,19 @@ class FakeSystemd:
 
 def bms(bit: int) -> bytes:
     return stp.frames_datagram([stp.event(stp.EV_BMS_ALARM, bit, 0)])
+
+
+def zone(root: str, n: int, name: str, trips, temp: int) -> str:
+    """A thermal zone as sysfs shows it: its type, its trips (type, m°C) and its temperature."""
+    z = os.path.join(root, f"thermal_zone{n}")
+    os.makedirs(z)
+    files = {"type": name, "temp": temp}
+    for i, (kind, t) in enumerate(trips):
+        files[f"trip_point_{i}_type"], files[f"trip_point_{i}_temp"] = kind, t
+    for k, v in files.items():
+        with open(os.path.join(z, k), "w") as f:
+            f.write(f"{v}\n")
+    return os.path.join(z, "temp")
 
 
 def cycle(n: int, extra=()) -> bytes:
@@ -68,6 +82,18 @@ class TestCore(unittest.TestCase):
         self.assertEqual(w.tick(9.1), 4)
 
 
+    def test_the_thermal_zones(self):
+        with tempfile.TemporaryDirectory() as d:
+            temp = zone(d, 0, "bigcore0-thermal", [("passive", 85000), ("critical", 115000)], 86000)
+            npu = zone(d, 1, "npu-thermal", [("critical", 115000)], 60000)
+            self.assertEqual(limits(d), {"bigcore0-thermal": (temp, 90000),
+                                         "npu-thermal": (npu, 90000)})
+            self.assertIsNone(too_hot(limits(d)))           # throttled from 85 °C: the kernel's
+            with open(temp, "w") as f:
+                f.write("90000\n")
+            self.assertEqual(too_hot(limits(d)), "bigcore0-thermal")
+
+
 class TestStart(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.TemporaryDirectory()
@@ -78,7 +104,8 @@ class TestStart(unittest.TestCase):
         self.d.cleanup()
 
     def storoz(self, systemd):
-        return Storoz(systemd, self.state, self.mark, link=os.path.join(self.d.name, "none"))
+        return Storoz(systemd, self.state, self.mark, link=os.path.join(self.d.name, "none"),
+                      thermal=os.path.join(self.d.name, "none"))
 
     def test_a_clean_start(self):
         open(self.mark, "w").close()
@@ -115,8 +142,10 @@ class TestThroughTheLink(unittest.TestCase):
                         threading.Thread(target=self.serve_her)]
         self.sd = FakeSystemd({"suit.target"})
         self.state = os.path.join(self.d.name, "state")
+        thermal = os.path.join(self.d.name, "thermal")
+        self.temp = zone(thermal, 0, "npu-thermal", [("critical", 115000)], 70000)
         self.s = Storoz(self.sd, self.state, os.path.join(self.d.name, "clean"), path,
-                        tick=0.05, silent_s=0.5, cycles_s=0.3)
+                        tick=0.05, silent_s=0.5, cycles_s=0.3, thermal=thermal)
         self.threads.append(threading.Thread(target=self.s.serve))
         for t in self.threads:
             t.start()
@@ -178,6 +207,14 @@ class TestThroughTheLink(unittest.TestCase):
         cycles(6)                                            # measuring again, then none
         self.assertTrue(self.wait_for(lambda: State(self.state).read() == 3))
         c.close()
+
+    def test_over_temperature(self):
+        time.sleep(0.3)
+        self.assertEqual(State(self.state).read(), RUNNING)
+        with open(self.temp, "w") as f:
+            f.write("90500\n")
+        self.assertTrue(self.wait_for(lambda: State(self.state).read() == 5))
+        self.assertTrue(self.wait_for(lambda: self.mamka.regs.get(stp.REG_REASON) == 5))
 
     def test_mamka_silent(self):
         time.sleep(0.3)
