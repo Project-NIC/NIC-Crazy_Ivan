@@ -344,8 +344,9 @@ at all: the timings, the heartbeat's 1, 3 and 1 s and the sleep after ~10 s, are
 the firmware, the number is given by *assign*, the IMU bytes' places by the frame's number.
 Mamka, 0x41, is a unit of this kind too (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)).
 
-**The unit's table,** from register 0x40 of chip 0x00, read only, read 25 B at a time: its layout
-is fixed in the firmware, and the unit fills it in RAM at every start.
+**The unit's table,** from register 0x40 of chip 0x00, read only, read 25 B at a time, within
+0x40–0x7F, 64 B at most: its layout is fixed in the firmware, and the unit fills it in RAM at
+every start.
 
 | B | field |
 |---|---|
@@ -354,8 +355,9 @@ is fixed in the firmware, and the unit fills it in RAM at every start.
 | 2 | the firmware's kind: 1 a module's Staršaja, 2 the glove's and the sock's Staršaja, 6 Mamka; 3–5 free |
 | 3–4 | the firmware's version |
 | 5–16 | the UID, 12 B |
-| 17 | how many chips follow |
-| 18… | 2 B a chip: its number (0x01, 0x06, 0x10…) and its part: 1 the ADS1298, 2 the LSM6DSV16X; 3–5 free |
+| 17 | how many chips follow by their number, the IMUs aside |
+| 18… | 2 B a chip: its number (0x01, 0x06) and its part: 1 the ADS1298, 2 the LSM6DSV16X; 3–5 free |
+| then | how many IMUs, and 1 B an IMU, its part; the IMUs numbered from 0x10 on in this order |
 
 - **Two kinds of sensing unit:** *a module*, two ADS1298 and four to eight IMUs; *the glove and the
   sock*, one ADS1298 and their IMUs on one board, read by Staršaja herself. A chip's part says which
@@ -365,8 +367,10 @@ is fixed in the firmware, and the unit fills it in RAM at every start.
   0x10–0x13, two on I3C1 and two on I3C2, up to 0x17 with the extension, the foot's or a bare
   hand's four on its switched branches; the glove's 24 from 0x10 to 0x27 in the order of its
   branches, I3C1's first; a sock's from 0x10 to 0x13, up to 0x17.
-- A module's table is 30 B with two chips and four IMUs, two reads, 38 B with eight; the glove's
-  68 B with its ADS1298 and 24 IMUs, three; a sock's 28 B with four, 36 B with eight, two.
+- A module's table is 27 B with two chips and four IMUs, two reads, 31 B with eight; the glove's
+  45 B with its ADS1298 and 24 IMUs, two; a sock's 25 B with four, one read, 29 B with eight, two.
+  An IMU takes 1 B, its number following from its place, so the glove's fits below the update's
+  registers at 0x80.
 - **Not in the table:** where the unit sits (Baťa holds it by the UID), its number (given by
   *assign*), its settings (sent at every start). **A unit keeps nothing in flash but its
   firmware and its [boot log](#the-boot-log):** the map and every setting live on Baťa, keyed by
@@ -414,7 +418,7 @@ answer, a question of 8 B and its answer of 34 B in ~22 µs.
   from them. The number is the map's (see [Baťa](../bata/SOFTWARE.md#the-map)); the slot Mamka
   deals on that line, in any order, a slot being only a time. The whole UID
   cannot clash, where a tag of 16 bits could.
-- **The table** is then read from each unit, from register 0x40 of its chip 0x00, two or three
+- **The table** is then read from each unit, from register 0x40 of its chip 0x00, one or two
   reads.
 - **The order:** Mamka runs the lines' bring-up herself, by Baťa's map: *discover* in its
   two rounds, then *assign* unit by unit, then the tables; an *assign* given again with the same

@@ -565,6 +565,7 @@ REG_LED = 0x02                                 # a module's status LED, 1 blinki
 REG_SHIELD = 0x03                              # the strip's ground layer: 0 on ground, 1 driven
 REG_CHECK = 0x04                               # the lead-off check: 1 one in the next period
 REG_TABLE = 0x40                               # the unit's table, read only, 0x40-0x7F
+TABLE_MAX = 0x40                               # its 64 B at most
 REG_FIRMWARE = 0x80                            # the firmware's update, 0x80-0xBF
 REG_EVENTS = 0xC0                              # Mamka's, 0xC0-0xFF
 REG_BOOT_ASK, REG_BOOT_KEPT, REG_BOOT = 0xC0, 0xC1, 0xD0   # a sensing unit's boot log, below
@@ -589,8 +590,10 @@ PART_ADS1298, PART_LSM6DSV16X = 1, 2           # 3-5 free
 
 @dataclass
 class UnitTable:
-    """From register 0x40 of chip 0x00, read only: the length, the unit's kind, the firmware's
-    kind and version, the UID, the chips, 2 B each, their number and their part."""
+    """From register 0x40 of chip 0x00, read only, within 0x40-0x7F: the length, the unit's kind,
+    the firmware's kind and version, the UID; the chips other than the IMUs, 2 B each, their number
+    and their part; then how many IMUs and 1 B each, its part, the IMUs numbered from 0x10 on.
+    `chips` holds them all as (number, part)."""
     kind: int
     firmware: int
     version: int
@@ -600,8 +603,16 @@ class UnitTable:
     def pack(self) -> bytes:
         if len(self.uid) != UID_LEN:
             raise ValueError("the UID is 12 B")
+        others = [(n, p) for n, p in self.chips if n < CHIP_IMU]
+        imus = [p for n, p in self.chips if n >= CHIP_IMU]
+        numbers = [n for n, _ in self.chips if n >= CHIP_IMU]
+        if numbers != list(range(CHIP_IMU, CHIP_IMU + len(imus))):
+            raise ValueError("the IMUs numbered from 0x10 on, in order")
         body = struct.pack("<BBH", self.kind, self.firmware, self.version) + self.uid
-        body += bytes([len(self.chips)]) + b"".join(bytes([n, p]) for n, p in self.chips)
+        body += bytes([len(others)]) + b"".join(bytes([n, p]) for n, p in others)
+        body += bytes([len(imus)]) + bytes(imus)
+        if 1 + len(body) > TABLE_MAX:
+            raise ValueError("the table fills 0x40-0x7F at most")
         return bytes([1 + len(body)]) + body
 
     @classmethod
@@ -610,6 +621,8 @@ class UnitTable:
             raise ValueError("a table too short")
         kind, fw, ver = struct.unpack_from("<BBH", b, 1)
         chips = [(b[18 + 2 * i], b[19 + 2 * i]) for i in range(b[17])]
+        at = 18 + 2 * b[17]
+        chips += [(CHIP_IMU + i, b[at + 1 + i]) for i in range(b[at])]
         return cls(kind, fw, ver, bytes(b[5:17]), chips)
 
     def reads(self) -> list[tuple[int, int]]:

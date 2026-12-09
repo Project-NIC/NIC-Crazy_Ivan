@@ -234,21 +234,28 @@ class TestTable(unittest.TestCase):
     def test_sizes(self):
         m = stp.module_table(bytes(range(12)))
         b = m.pack()
-        self.assertEqual((len(b), b[0]), (30, 30))                    # two ADS1298 and four IMUs
+        self.assertEqual((len(b), b[0]), (27, 27))                    # two ADS1298 and four IMUs
         self.assertEqual(stp.UnitTable.unpack(b), m)
-        self.assertEqual(m.reads(), [(0x40, 25), (0x59, 5)])          # two reads
+        self.assertEqual(b[17:], bytes([2, 0x01, 1, 0x06, 1, 4, 2, 2, 2, 2]))
+        self.assertEqual(m.reads(), [(0x40, 25), (0x59, 2)])          # two reads
         self.assertEqual(m.chips[:2], [(0x01, stp.PART_ADS1298), (0x06, stp.PART_ADS1298)])
         e = stp.module_table(bytes(12), stp.MODULE_IMUS)              # with the extension
-        self.assertEqual((len(e.pack()), e.chips[-1][0]), (38, 0x17))
+        self.assertEqual((len(e.pack()), e.chips[-1][0]), (31, 0x17))
+        self.assertEqual(stp.UnitTable.unpack(e.pack()), e)
         with self.assertRaises(ValueError):
             stp.module_table(bytes(12), 9)
         g = stp.end_table(bytes(12))                                  # the glove's
-        self.assertEqual(len(g.pack()), 68)                           # an ADS1298 and 24 IMUs
-        self.assertEqual(len(g.reads()), 3)
+        self.assertEqual(len(g.pack()), 45)                           # an ADS1298 and 24 IMUs
+        self.assertEqual(len(g.reads()), 2)
+        self.assertEqual(stp.UnitTable.unpack(g.pack()), g)
+        self.assertLessEqual(stp.REG_TABLE + len(g.pack()), stp.REG_FIRMWARE)   # within 0x40-0x7F
+        self.assertEqual(len(stp.end_table(bytes(12), stp.SOCK_IMUS).pack()), 25)   # one read
+        with self.assertRaises(ValueError):                           # the IMUs in order only
+            stp.UnitTable(1, 1, 0, bytes(12), [(0x01, 1), (0x11, 2)]).pack()
         self.assertEqual(g.chips[:2], [(0x01, stp.PART_ADS1298), (0x10, stp.PART_LSM6DSV16X)])
         self.assertEqual((g.chips[1][0], g.chips[-1][0]), (0x10, 0x27))
         full = stp.end_table(bytes(12), stp.END_IMUS)                 # every place of the board
-        self.assertEqual((len(full.pack()), len(full.reads()), full.chips[-1][0]), (68, 3, 0x27))
+        self.assertEqual((len(full.pack()), len(full.reads()), full.chips[-1][0]), (45, 2, 0x27))
         self.assertEqual({p for _, p in m.chips[2:] + g.chips[1:]}, {stp.PART_LSM6DSV16X})
         with self.assertRaises(ValueError):
             stp.end_table(bytes(12), 25)
