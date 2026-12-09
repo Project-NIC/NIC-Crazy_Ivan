@@ -75,7 +75,9 @@ part has been bought. What is here is of four kinds, and each page says which:
 - every processor watching itself alike, nothing added to the boards; Baťa on the RK3588's
   watchdog, starting halted after an unclean stop
   ([Porjadok](porjadok/SOFTWARE.md#watchdogs), [Storož](bata/SOFTWARE.md#storož)),
-- nothing kept in a unit's flash but its firmware: the map and every setting on Baťa, keyed by the
+- nothing kept in a unit's flash but its firmware and its boot log, NIC-SDK's record of each of
+  its last 64 starts, Mamka's too ([Porjadok](porjadok/SOFTWARE.md#the-boot-log),
+  [Mamka](mamka/SOFTWARE.md#the-boot-log)); the map and every setting on Baťa, keyed by the
   unit's UID ([Baťa](bata/SOFTWARE.md#the-map)); firmware broadcast in blocks of 512 B
   ([updating](porjadok/SOFTWARE.md#updating-firmware)),
 - **Nataša, the headband,** a unit of her own on a Boardcon RV1126B module with Linux, the LGA1126B

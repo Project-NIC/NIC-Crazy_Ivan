@@ -425,3 +425,38 @@ class TestBootLog(unittest.TestCase):
         reads = [stp.Frame.unpack(r).body[:3] for r in stp.boot_reads(0x61)]
         self.assertEqual(reads, [bytes([stp.CHIP_UNIT, 0xC0, 25]), bytes([stp.CHIP_UNIT, 0xD9, 25]),
                                  bytes([stp.CHIP_UNIT, 0xF2, 14])])
+
+    def test_a_start_that_did_not_end(self):
+        whole = stp.boot_start(7, 1 << 26 | 1 << 29, 0x0100, [1, 133, 1, 1, 12, 12, 0])
+        hung = stp.boot_stopped(whole, 4)                   # hung at I3C1's IMUs, the IWDG's reset
+        b = stp.boot_end(hung, stp.LAST_IWDG, tasks=1)
+        self.assertEqual(stp.bootlog.unpack(stp.bootlog.pack(b)), b)
+        self.assertEqual(stp.bootlog.line(b, stp.BOOT_NAMES_MODULE).strip(),
+                         "start=7 reset=pin+iwdg fw=1.0.0 image=confirmed steps=clock:1,"
+                         "ads_reset:133,chip01_id:1,chip06_id:1,i3c1_imus:0:timeout,i3c2_imus:-,"
+                         "extension:- end=watchdog tasks=1")
+        cut = stp.boot_stopped(stp.boot_start(8, 1 << 27, 0x0100, [1] * 7), 2, stp.LAST_SUPPLY)
+        line = stp.bootlog.line(cut, stp.BOOT_NAMES_MODULE)   # the supply's: no step marked
+        self.assertIn("reset=bor ", line)
+        self.assertIn("steps=clock:1,ads_reset:1,chip01_id:-,", line)
+        self.assertNotIn("took=", line)
+
+    def test_mamkas_own(self):
+        rsr = 1 << 26 | 1 << 29                             # the watchdog, the suit running
+        b = stp.mamka_start(212, rsr, 0x0100, [1, 41, 1, 0], failed=0b1000)
+        line = stp.bootlog.line(b, stp.BOOT_NAMES_MAMKA, running=True).strip()
+        self.assertEqual(line, "start=212 reset=pin+iwdg fw=1.0.0 image=confirmed "
+                               "steps=clock:1,lines:41,phy:1,bms:0:error took=40ms")
+        b = stp.mamka_end(stp.mamka_start(211, 0b11 << 26, 0x0100, [1, None, 1, 12], 15120),
+                          "command", 5400, 20, 0, utc=1796810400)
+        self.assertEqual(stp.bootlog.unpack(stp.bootlog.pack(b)), b)
+        self.assertEqual(stp.bootlog.line(b, stp.BOOT_NAMES_MAMKA).strip(),
+                         "start=211 reset=pin+bor fw=1.0.0 image=confirmed "
+                         "utc=2026-12-09T10:00:00Z cell=15120mV "
+                         "steps=clock:1,lines:-,phy:1,bms:12 took=10ms end=command "
+                         "units=20 tasks=0 ran=5400s")
+        f = stp.Frame.unpack(stp.boot_ask(stp.MAMKA, 1))    # on her chip 0x05, not among her events
+        self.assertEqual(f.body, bytes([stp.CHIP_BOOT, stp.REG_BOOT, 1]))
+        self.assertEqual([stp.Frame.unpack(r).body[:3] for r in stp.boot_reads(stp.MAMKA)],
+                         [bytes([stp.CHIP_BOOT, 0xC0, 25]), bytes([stp.CHIP_BOOT, 0xD9, 25]),
+                          bytes([stp.CHIP_BOOT, 0xF2, 14])])

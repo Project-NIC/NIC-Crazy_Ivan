@@ -128,6 +128,8 @@ result, and what comes by itself an answer to a read sent unasked. The address 0
   once a second (see [the battery](#the-battery)): the cells (4 × u16, mV), the pack (u16, mV), the
   current (i16, mA), three temperatures (3 × i16, 0.1 °C), the alarms (u16), the state of charge
   (u8, %), the remaining capacity (u16, mAh); 23 B, one read.
+- **Her boot log is her chip 0x05,** registers 0xC0–0xFF, read as a sensing unit's (see
+  [the boot log](#the-boot-log)).
 - A unit gone shows as zeros in its place, the ring overflowed as a jump in the frames' numbers.
 
 ## Baťa and the suit's clock
@@ -298,6 +300,65 @@ first board.
 - **The USB** (OTG_FS, 12 Mbit/s) is for service only, from a PC without Baťa: her settings and
   her firmware. The suit's ~23 Mbit/s do not fit it and stay on the Ethernet.
 
+## The boot log
+
+Mamka keeps **a record of each of her last 64 starts,** NIC-SDK's record of 64 B and its line of
+text, as every sensing unit does (see [Porjadok](../porjadok/SOFTWARE.md#the-boot-log)); here are
+her own names and what differs. A start is a reset of her processor — the pack switched on, the
+watchdog, a fault, her own update; the suit's lines going off and on at Baťa's word are none.
+
+| the record's field | Mamka's |
+|---|---|
+| the reset's flags | RCC_RSR's PINRSTF, BORRSTF, SFTRSTF, IWDGRSTF, WWDGRSTF and LPWRRSTF, bits 26–31 (ST's `stm32h5f4xx.h`), as bits 0–5: `pin`, `bor`, `soft`, `iwdg`, `wwdg`, `low_power`, a sensing unit's names |
+| the firmware | her registers 0x00–0x01, the two bytes and 0 |
+| the image | `confirmed`, or `first_run` while on trial (see [firmware](#firmware)) |
+| the UTC | the second the GPS first gave in the run; none where it had no fix |
+| the cell | the pack's voltage in mV, from the BMS's first block |
+| the steps | four of the twelve, below, each with its time in ms and its result |
+| her own two bytes | `units`, how many units answered the run's last *discover*, event 3's count; `tasks`, the watchdog's tasks due and not done at the last feed, a bit a task |
+| the end | `command`, the suit shut down in order at the power's command 1; `cell`, shut down at the pack's threshold (register 0x13); `watchdog`; `fault`, with its kind and the PC as a sensing unit's; `restart`, her update's SWAP_BANK or a reset asked; `unknown`, the pack switched off under her: the button held, or the BMS's own cut |
+| the run's length | in seconds |
+
+- **Not filled,** and so absent from the line: the power chip's cause, the errno, the commit and the
+  temperature.
+- **Her steps:** `clock`, the suit clock on OSC_IN and the PLL locked; `lines`, taken only where her
+  backup register says the suit was running: the 4 V, the branches and the 6 V raised again in
+  order, each PG up (see [on and off](HARDWARE.md#on-and-off)), else it stays not reached; `phy`,
+  the LAN8742A's ID read; `bms`, the BMS's first block on UART9. A step that fails is written with
+  its result and she goes on, so Baťa reads which.
+- **Two starts as Baťa shows them,** the pack switched on, and before it a run that began with the
+  watchdog's reset while the suit ran and was stopped in order, each one line, broken here to fit
+  the page:
+
+```log
+start=212 reset=pin+bor fw=1.0.0 image=confirmed cell=14800mV
+  steps=clock:1,lines:-,phy:1,bms:12
+  took=10ms
+start=211 reset=pin+iwdg fw=1.0.0 image=confirmed utc=2026-12-09T10:00:00Z cell=15120mV
+  steps=clock:1,lines:41,phy:1,bms:12
+  took=60ms end=command units=20 tasks=0 ran=5400s
+```
+
+- **In the flash** as a sensing unit's start, 64 B with each half-word written once, a step's word
+  as the step is done. Hers differs in three places: the pack's voltage is written after the step
+  `bms`; the UTC's place and her own two bytes' stay erased at the start and are written with the
+  run's part; and **at a stop in order she writes the run's part herself,** before the BMS's
+  *Shutdown*, so that record is whole without the next start. After a reset the next start writes it
+  from her note in the backup registers, as a unit's; the pack switched off under her leaves no
+  note, and the record says the end and the length are not known. The pack's voltage and the UTC
+  never written she gives as 0, not known, as a start's whole time. **While the suit measures she
+  writes nothing to the flash.**
+- **Where it lives:** two sectors of the flash's high-cycle data area, 192 KB of it on the STM32H5F4
+  (ST's `stm32h5f4xx.h`), 6 KB a sector by the same reading as a sensing unit's (the area's start a
+  field of four bits a bank, sixteen sectors a bank), 96 records a sector, the other erased when one
+  fills, so the last 64 are always there. **Open,** as a sensing unit's: whether an update's bank
+  erase or SWAP_BANK touches the area, and how a half-word cut by the power reads back (RM0517).
+- **Read on her chip 0x05,** her chip 0x00's 0xC0–0xFF being her events: one byte written to 0xC0
+  says which record, 0 the newest, to 63; 0xC0–0xFF then read as its 64 B in three reads, as a
+  sensing unit's. Baťa reads her two newest at the bring-up with the units', and the map prints
+  them; her names and what her start and her end put in a record are in `ci.stp`
+  ([software](../software/protocol/README.md)).
+
 ## Open questions
 
 - the cost of a frame in her core, measured on the first board (see [the core's
@@ -305,12 +366,11 @@ first board.
 - the ring's size against Baťa's real gaps, measured under load; how he asks for a missed cycle
   again (Porjadok),
 - RM0517, the H5F's reference manual: the GPDMA's request numbers, the vectors, the flash's wait
-  states,
+  states; for the boot log, whether a bank's erase or SWAP_BANK touches the high-cycle data area
+  and how a half-word cut by the power reads back,
 - the I2S slave with a dummy codec, tried on the board,
 - the first *start* on the eight senders at once, tried: lines 1 and 5's first DRDY on a scope,
 - the SPI on the flat cable at ~10 MHz, tried,
 - the BMS's byte order and its SOC registers, on a sample,
-- her boot log, NIC-SDK's record with her own names as every sensing unit keeps it (see
-  [Porjadok](../porjadok/SOFTWARE.md#the-boot-log)): her steps and where it lies in her flash,
 - what she shows on the USB: her bootloader's DFU alone, or a small web page of her settings as a
   USB network card.

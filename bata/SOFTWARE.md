@@ -377,8 +377,9 @@ code runs on one core. The plan:
 ## The map
 
 The map, the suit's table of what is fitted, and every unit's settings live here, keyed by each
-unit's UID; a unit keeps nothing in its flash but its firmware, and Baťa sends the settings
-through Mamka at every start (see [Porjadok](../porjadok/SOFTWARE.md#the-registers)). Where a
+unit's UID; a unit keeps nothing in its flash but its firmware and its boot log, and Baťa sends
+the settings through Mamka at every start (see
+[Porjadok](../porjadok/SOFTWARE.md#the-registers)). Where a
 unit sits on the body no unit can tell, so Baťa asks: an application over plain HTTP, minimal in
 what it needs and in its graphics, opened in the browser of a phone, of Borovičok or of the
 glasses.
@@ -411,6 +412,7 @@ glasses.
 - **The bring-up,** by the Mamka link: Mamka finds the units herself and sends up each
   *discover* answer, its line and its kind in it, then event 3; Baťa gives each unit its number
   by *assign*, reads its table and its boot log's newest start with how the run before it ended,
+  and Mamka's own the same way,
   puts the suit against the map and writes each unit its settings; the order of the cycle's
   places it learns from the slots the units took (see
   [Porjadok](../porjadok/SOFTWARE.md#bring-up)). Its code is `suitmap/link.py`

@@ -241,6 +241,12 @@ class TestLink(unittest.TestCase):
             self.assertNotIn(" end=", s.diagnostics["start"])               # this run is not over
             self.assertTrue(s.diagnostics["the run before"].startswith("start=1 reset=pin+bor "))
             self.assertTrue(s.diagnostics["the run before"].endswith(" took=160ms end=unknown"))
+        if not NO_BOOT:                         # Mamka's own two, from her chip 0x05
+            self.assertEqual(self.link.mamka["start"], "start=2 reset=pin+bor fw=1.0.0 "
+                             "image=confirmed cell=14800mV steps=clock:1,lines:-,phy:1,bms:12 "
+                             "took=10ms")
+            self.assertTrue(self.link.mamka["the run before"].endswith(
+                " end=command units=20 tasks=0 ran=5400s"))
         self.assertEqual(len(self.link.order), 20)
         self.assertEqual([(line, slot) for line, slot, _ in self.link.order],
                          sorted((u.line, u.slot) for u in self.suit.units))

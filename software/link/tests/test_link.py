@@ -3,6 +3,7 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 import unittest
 
 import mamkalink                                   # noqa: F401, puts the protocol on the path
@@ -104,7 +105,10 @@ class TestDaemon(unittest.TestCase):
             seen = link.bring_up(again=True)
         finally:
             local.close()
-        self.assertEqual((link.problems, len(seen)), ([], 4))
+        # without NIC-SDK beside the repository the map says so, and reads everything else
+        no_boot = [] if stp.bootlog else ["the boot logs not read: NIC-SDK's tools/bootlog.py "
+                                          "not found"]
+        self.assertEqual((link.problems, len(seen)), (no_boot, 4))
         self.assertTrue(all(u.number for u in self.mamka.units))
         watcher.settimeout(0.5)
         heard = []
@@ -127,6 +131,8 @@ class TestDaemon(unittest.TestCase):
         busy = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         busy.connect(self.path)
         busy.settimeout(1)
+        while len(self.link.clients) < 2:   # the link has taken both in before anything is sent
+            time.sleep(0.01)
         cycle = stp.cycle_datagram(1, [None] * 20, [stp.DATA2_LEN] * 20)
         got = 0
         try:

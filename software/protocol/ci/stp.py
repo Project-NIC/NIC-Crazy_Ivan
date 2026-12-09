@@ -57,7 +57,8 @@ def address(kind_of_unit: int, n: int) -> int:
 MAMKA = address(T_MAMKA, 1)                               # Mamka, fixed, 0x41
 SENSING = frozenset(address(t, n) for t in (T_TWO, T_GLOVE) for n in range(1, 32))  # by *assign*
 
-CHIP_UNIT, CHIP_ADS, CHIP_BMS, CHIP_ADS2 = 0x00, 0x01, 0x04, 0x06   # 0x02, 0x03, 0x05 free
+CHIP_UNIT, CHIP_ADS, CHIP_BMS, CHIP_ADS2 = 0x00, 0x01, 0x04, 0x06   # 0x02, 0x03 free
+CHIP_BOOT = 0x05                       # Mamka's boot log, her chip 0x00's 0xC0-0xFF her events
 CHIP_EVERY_IMU, CHIP_IMU = 0x0F, 0x10  # 0x10... the IMUs in the order of the unit's table
 
 DONE, NO_ANSWER, NO_CHIP, NO_REGISTER, REFUSED = range(5)              # a write's result
@@ -610,7 +611,8 @@ REG_TABLE = 0x40                               # the unit's table, read only, 0x
 TABLE_MAX = 0x40                               # its 64 B at most
 REG_FIRMWARE = 0x80                            # the firmware's update, 0x80-0xBF
 REG_EVENTS = 0xC0                              # Mamka's, 0xC0-0xFF
-REG_BOOT = 0xC0                                # a sensing unit's boot log, 0xC0-0xFF, below
+REG_BOOT = 0xC0                                # the boot log, 0xC0-0xFF, below: a sensing unit's
+                                               # on its chip 0x00, Mamka's on her chip 0x05
 
 KIND_EMG, KIND_END = 1, 2       # a module, the glove and the sock; 3 and 4 free
 
@@ -1061,6 +1063,10 @@ STEPS_END = ["clock", "ads_reset", "chip01_id", "imus_a", "imus_b", "imus_c"] + 
 BOOT_NAMES_MODULE = dict(reset=_RESET, pmic=[], step=STEPS_MODULE, fatal=_FATAL,
                          own=["imus", "tasks"], own_word=[[], []])
 BOOT_NAMES_END = dict(BOOT_NAMES_MODULE, step=STEPS_END)
+# Mamka's: her start's four steps; her own two bytes the units that answered the bring-up and the
+# watchdog's tasks (mamka/SOFTWARE.md, *The boot log*)
+STEPS_MAMKA = ["clock", "lines", "phy", "bms"] + [""] * 8
+BOOT_NAMES_MAMKA = dict(BOOT_NAMES_MODULE, step=STEPS_MAMKA, own=["units", "tasks"])
 
 
 def boot_names(kind: int) -> dict:
@@ -1107,13 +1113,60 @@ def boot_end(b: dict, last: int = LAST_SUPPLY, seconds: int = 0xFFFFFFFF, tasks:
     return b
 
 
+def boot_stopped(b: dict, step: int, last: int = LAST_IWDG) -> dict:
+    """A start that did not end, as the unit gives its record: the steps from `step` on never
+    written, the whole time 0, the start not whole, nothing found; and `step`, the one it stopped
+    in, `timeout` — left not reached where the power went, which leaves no end to tell."""
+    b["step"] = b["step"][:step] + [bootlog.step(bootlog.NOT_REACHED, 0)] * (bootlog.STEPS - step)
+    if last != LAST_SUPPLY:
+        b["step"][step] = bootlog.step(bootlog.TIMEOUT, 0)
+    b["took_10ms"], b["own"] = 0, (0xFF, b["own"][1])
+    return b
+
+
+def mamka_start(number: int, rsr: int, version: int, steps_ms, pack_mv: int = 0, failed: int = 0,
+                trial: bool = False) -> dict:
+    """A record as Mamka's start ends: her four steps' times in ms, None a step not taken — the
+    lines, raised again only where the suit had been running — bit n of `failed` step n failed,
+    and the pack's voltage from the BMS's first block, 0 where it did not answer."""
+    if len(steps_ms) != 4:
+        raise ValueError("four steps")
+    b = bootlog.new(number, causes(rsr))
+    b["fw"] = (version >> 8 & 0xFF, version & 0xFF, 0)
+    b["confirmed"], b["first_run"] = not trial, trial
+    b["step"] = [bootlog.step(bootlog.NOT_REACHED, 0) if ms is None else
+                 bootlog.step(bootlog.ERROR if failed >> i & 1 else bootlog.GOOD, ms)
+                 for i, ms in enumerate(steps_ms)] + b["step"][4:]
+    b["took_10ms"] = max(1, min(0xFFFF, (sum(ms or 0 for ms in steps_ms) + 5) // 10))
+    b["cell_mv"] = pack_mv
+    return b
+
+
+def mamka_end(b: dict, end: str = "unknown", seconds: int = 0xFFFFFFFF, units: int = 0xFF,
+              tasks: int = 0xFF, utc: int = 0, pc: int = 0, fatal: int = FATAL_HARD) -> dict:
+    """The run's part of Mamka's record, written before the BMS's *Shutdown* at a stop in order —
+    `command`, or `cell` at the pack's threshold — else by the next start from her note: the units
+    that answered the bring-up, the watchdog's tasks, the UTC second the GPS first gave, the run's
+    length. The pack switched off under her leaves no note: `unknown`."""
+    b["end"] = bootlog.END.index(end)
+    b["ran_s"], b["utc"], b["own"] = seconds, utc, (units, tasks)
+    if end == "fault":
+        b["fatal"], b["pc"] = fatal, pc
+    return b
+
+
+def boot_chip(unit: int) -> int:
+    """Where a unit's boot log is read: a sensing unit's chip 0x00, Mamka's chip 0x05."""
+    return CHIP_BOOT if unit == MAMKA else CHIP_UNIT
+
+
 def boot_ask(unit: int, record: int, number: int = 0) -> bytes:
     """Which record 0xC0-0xFF shows from now on: 0 the newest, as after a start."""
     if not 0 <= record < BOOT_KEPT:
         raise ValueError("records 0-63")
-    return write(unit, CHIP_UNIT, REG_BOOT, record, number)
+    return write(unit, boot_chip(unit), REG_BOOT, record, number)
 
 
 def boot_reads(unit: int, number: int = 0) -> list[bytes]:
     """The record asked, 64 B in three reads."""
-    return [read(unit, CHIP_UNIT, REG_BOOT + at, count, number) for at, count in BOOT_READS]
+    return [read(unit, boot_chip(unit), REG_BOOT + at, count, number) for at, count in BOOT_READS]

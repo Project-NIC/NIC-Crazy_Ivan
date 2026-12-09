@@ -17,12 +17,20 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
 from storoz import describe                    # noqa: E402  Storož's state, from his file
 
 
+def told(link: Link) -> None:
+    """What the bring-up found wrong, and Mamka's own two newest starts."""
+    for p in link.problems:
+        print(p)
+    for which in ("start", "the run before"):
+        if which in link.mamka:
+            print(f"Mamka, {which}: {link.mamka[which]}")
+
+
 def simulated(m: Map, n: int) -> Link:
     from suitsim import Suit, Mamka
     link = Link(m, *loopback(Mamka(Suit.standard(n).units)))
     link.bring_up()
-    for p in link.problems:
-        print(p)
+    told(link)
     return link
 
 
@@ -40,8 +48,7 @@ def main(argv=None) -> int:
         local = Local()
         link = Link(m, local.send, local.receive)
         link.bring_up(again=True)
-        for p in link.problems:
-            print(p)
+        told(link)
     server = serve(m, a.host, a.port, storoz=describe,
                    **({"blink": link.blink} if link else {}))
     print(f"the map on http://{a.host}:{a.port}/")

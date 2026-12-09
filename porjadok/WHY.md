@@ -132,8 +132,8 @@ What was tried for the frames and the modes and left:
   and say who sends when.
 - **A unit's number and tables in its flash,** also in two copies, A and B, in
   the flash's high-cycle area, with a *save* command. A unit keeps nothing in flash but its
-  firmware: the map and every setting live on Baťa, keyed by the UID, and go down at every
-  start, so a unit replaced is only a new UID.
+  firmware and its boot log: the map and every setting live on Baťa, keyed by the UID, and go
+  down at every start, so a unit replaced is only a new UID.
 - **A tag of 16 bits, the CRC of the UID,** to tell the units apart in *assign*: two units
   with the same tag would have taken the same number. The whole UID cannot clash.
 - **The ADS1299's registers in the rotation,** and **the answer to a write as the registers

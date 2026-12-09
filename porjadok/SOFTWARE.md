@@ -337,7 +337,7 @@ asks each unit by itself. What a unit sends by itself is an answer to a read sen
 | 0x00–0x3F | the unit's settings, held in RAM and sent at every start: 0x00 the bias, 0 off and 1 on, whether this unit's first chip drives the bias electrode (PD_RLD, see [Rubaška](../rubaska/SOFTWARE.md#the-ads129xs-settings)); 0x01 the IMU mode, 0 eight samples at 960 Hz summed into the step, the main mode, 1 the chip's own 120 Hz, the fallback; 0x02 a module's status LED, 1 blinking for the map's application to find it (see [Baťa](../bata/SOFTWARE.md#the-map)), 0 back to the firmware's own, neither kept by Baťa nor sent at the start; 0x03 the strip's ground layer, 0 on ground and 1 driven at the body's common mode (see [Rubaška](../rubaska/HARDWARE.md#the-strips-ground-layer)); 0x04 the lead-off check, 1 one check in the next diagnostics period of 32 cycles, its bits in that period's diagnostics, 0 again once done, not kept (see [Rubaška](../rubaska/SOFTWARE.md#an-electrode-coming-off)); 0x30–0x33 the bus test's counters, read only, not settings (see [the bus test](#before-the-first-start)); on Mamka her state and her commands instead |
 | 0x40–0x7F | the unit's table, read only (below) |
 | 0x80–0xBF | the firmware's update (see [Updating firmware](#updating-firmware)) |
-| 0xC0–0xFF | on Mamka her events, the GPS and the UTC label (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)); on a sensing unit its boot log: a write to 0xC0 the record asked, 0xC0–0xFF its 64 B (see [The boot log](#the-boot-log)) |
+| 0xC0–0xFF | on Mamka her events, the GPS and the UTC label (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)); on a sensing unit its boot log: a write to 0xC0 the record asked, 0xC0–0xFF its 64 B (see [The boot log](#the-boot-log)), Mamka's own the same on her chip 0x05 |
 
 Everything else is a chip's own register, the gain, the lead-off, the channels on, or no setting
 at all: the timings, the heartbeat's 1, 3 and 1 s and the sleep after ~10 s, are fixed in
@@ -671,6 +671,10 @@ start=40 reset=pin+iwdg fw=1.0.0 image=confirmed
 - **When it is read,** the unit puts the run's part into the record's own places and adds the
   CRC, so what goes over the line is NIC-SDK's record whole. A step never written reads as not
   reached, which the erased flash's 0xFFFF says in the record's own code.
+- **A start that did not end** never wrote its whole time: the unit then gives it as 0, the start
+  not whole, and, where the run's part tells an end, gives the first step never written as
+  `timeout`, the step the start stopped in. Where the power went there is no such part, and that
+  step stays not reached.
 - **When the power goes,** the flash keeps the start but nothing of the run: its part stays
   erased, and the record then says the end is not known and the length not known. The suit's
   runs are in Mamka's log, so a unit writes nothing to flash while it runs.
@@ -687,7 +691,8 @@ start=40 reset=pin+iwdg fw=1.0.0 image=confirmed
   its start and its end put in a record, and its reads are in `ci.stp`
   ([software](../software/protocol/README.md)), which takes the record and the line from
   NIC-SDK's `tools/bootlog.py`.
-- **Mamka's own** boot log is the same record with her own names, written with her firmware.
+- **Mamka's own** boot log is the same record with her own names and steps, read on her chip 0x05
+  (see [Mamka](../mamka/SOFTWARE.md#the-boot-log)).
 
 ## Into Baťa
 

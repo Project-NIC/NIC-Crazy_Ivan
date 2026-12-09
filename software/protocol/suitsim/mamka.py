@@ -32,9 +32,23 @@ class Mamka:
     regs: dict = field(default_factory=lambda: {stp.REG_STATE: 0x04})   # her own: the link up
     measuring: bool = False
     bms: bytes = stp.bms_block([3700] * 4, 14800, -2000, [250, 260, 240], 0, 80, 9000)
+    boot: list = field(default_factory=list)        # her boot log, the newest first
+    boot_at: int = 0                                # the record her chip 0x05 shows
 
     def __post_init__(self) -> None:
         self.suit = Suit(self.units)
+        if not self.boot and stp.bootlog:  # this start, and a run before it stopped in order
+            rsr, steps = 0b11 << 26, [1, None, 1, 12]                # PINRSTF and BORRSTF
+            self.boot = [stp.mamka_start(2, rsr, 0x0100, steps, 14800),
+                         stp.mamka_end(stp.mamka_start(1, rsr, 0x0100, steps, 15120), "command",
+                                       5400, len(self.units), 0)]
+
+    def boot_read(self, reg: int, count: int) -> bytes:
+        """The record asked on her chip 0x05; 0xFF where none is kept."""
+        at = reg - stp.REG_BOOT
+        if not 0 <= at < stp.BOOT_LEN or self.boot_at >= len(self.boot):
+            return b"\xff" * count
+        return stp.bootlog.pack(self.boot[self.boot_at])[at:at + count].ljust(count, b"\xff")
 
     def tick(self) -> list[bytes]:
         """A cycle while measuring: its datagram; none otherwise."""
@@ -116,9 +130,14 @@ class Mamka:
                     chip, reg, count = f.body[:3]
                     if chip == stp.CHIP_BMS:
                         values = self.bms[reg:reg + count].ljust(count, b"\0")
+                    elif chip == stp.CHIP_BOOT:
+                        values = self.boot_read(reg, count)
                     else:
                         values = bytes(self.regs.get(reg + i, 0) for i in range(count))
                     answers.append(stp.read_answer(f, values))
+                elif f.kind == stp.K_WRITE and f.body[0] == stp.CHIP_BOOT:
+                    self.boot_at = f.body[2]                # the record asked
+                    answers.append(stp.result(f))
                 elif f.kind == stp.K_WRITE:
                     self.regs[f.body[1]] = f.body[2]
                     answers.append(stp.result(f))

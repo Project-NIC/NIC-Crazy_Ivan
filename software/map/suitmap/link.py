@@ -29,6 +29,7 @@ class Link:
         self.answer_wait = answer_wait    # s for the answers to one exchange
         self.order: list[tuple[int, int, str]] = []   # (line, slot, UID): the cycle's places
         self.problems: list[str] = []                 # what went wrong in the last bring-up
+        self.mamka: dict = {}                         # Mamka's own two newest starts, as lines
         self.blinking: str | None = None
         self._count = 0
 
@@ -163,22 +164,24 @@ class Link:
 
     def _boot(self, uids: list[str], numbers: dict[str, int], tables: dict) -> dict[str, dict]:
         """The boot log's two newest records, each NIC-SDK's 64 B in three reads: this start, and
-        the run before it with its end — the map's diagnostics, as the lines a `BOOT.LOG` holds."""
+        the run before it with its end — the map's diagnostics, as the lines a `BOOT.LOG` holds;
+        Mamka's own two the same way, kept in `mamka`."""
         if stp.bootlog is None:
             self.problems.append("the boot logs not read: NIC-SDK's tools/bootlog.py not found")
             return {}
+        asked = [(u, numbers[u]) for u in uids] + [(None, stp.MAMKA)]      # Mamka's own the last
         frames = []
-        for u in uids:
-            n = numbers[u]
+        for _, n in asked:
             frames += [stp.boot_ask(n, 0), *stp.boot_reads(n), stp.boot_ask(n, 1),
                        *stp.boot_reads(n)]
         got = self.exchange(frames)
-        out = {}
-        for k, u in enumerate(uids):
+        out, self.mamka = {}, {}
+        for k, (u, _) in enumerate(asked):
             if not all(8 * k + j in got for j in range(8)):
-                self.problems.append(f"{u[-4:].upper()}: its boot log did not read")
+                self.problems.append(f"{u[-4:].upper()}: its boot log did not read" if u else
+                                     "Mamka: her boot log did not read")
                 continue
-            names = stp.boot_names(tables[u].kind)
+            names = stp.boot_names(tables[u].kind) if u else stp.BOOT_NAMES_MAMKA
             start, before = (stp.bootlog.unpack(b"".join(
                 stp.Registers.unpack(got[8 * k + j]).values for j in at)) for at in
                 ((1, 2, 3), (5, 6, 7)))
@@ -191,7 +194,13 @@ class Link:
                     d["steps failed"] = failed
             if before is not None:
                 d["the run before"] = stp.bootlog.line(before, names).strip()
-            out[u] = d
+            if u:
+                out[u] = d
+            else:
+                self.mamka = d
+                if "steps failed" in d:
+                    self.problems.append("Mamka: failed at her start: "
+                                         + ", ".join(d["steps failed"]))
         return out
 
     # --- the settings and the LED -----------------------------------------------------------------
