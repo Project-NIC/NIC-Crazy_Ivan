@@ -7,10 +7,11 @@ reaches Mamka through the Mamka link ([link](../link/README.md)), the codecs the
 | file | what is in it |
 |---|---|
 | `storoz/core.py` | the reasons; the BMS's alarms that are fatal; his state in a file; the watch over Mamka's datagrams, a protective alarm among her events and her silence |
-| `storoz/daemon.py` | the start, by suit.target, this boot's state or the clean shutdown's mark; the loop once a second; a halt and a resume through `systemctl isolate`; the reason and the power's command 4 to Mamka, 5 at a resume |
+| `storoz/daemon.py` | the start, by suit.target, this boot's state or the clean shutdown's mark; the loop once a second; a halt and a resume through `systemctl isolate`; the reason and the power's command 4 to Mamka, 5 at a resume; the headband's main button held resuming for the reasons 8–10 |
 | `storoz/subscribers.py` | Baťa's port as systemd hands it over; while halted, the *subscribe* answered and the halted event to each subscriber once a second, alive and empty to those who asked for no events |
+| `storoz/buttons.py` | the headband's main button: her input device found by its name, its events read, a press held 3 s |
 | `storoz/__main__.py` | `run`, `halt`, `resume`, `status`, `mark` |
-| `tests/` | the state's file, the alarms, her silence; a clean start, an unclean one, started again; through the link to the simulator's Mamka, a short on discharge halting and Mamka told, a resume, and her silence; the subscribers told of a halt and of the resume |
+| `tests/` | the state's file, the alarms, her silence; a clean start, an unclean one, started again; through the link to the simulator's Mamka, a short on discharge halting and Mamka told, a resume, and her silence; the subscribers told of a halt and of the resume; her main button held, a short press and a halt it may not clear, and held resuming |
 
 ```
 python3 -m storoz              # the daemon, by systemd
@@ -45,5 +46,9 @@ python3 -m unittest discover -s tests -t .
 - **The subscribers:** `ci-btp.socket` holds Baťa's port, UDP 61001, and hands it to him and to
   the output service; while halted he reads the *subscribe*, answers it and sends CI-BTP's event
   8 once a second, at the resume 9 once (see [Baťa](../../bata/SOFTWARE.md#storož)).
-- **Not yet,** each open in [Baťa](../../bata/SOFTWARE.md#open-questions): the headband's notice;
-  the Umnicas' PGOOD and the Hailos gone; the Hailo-10H's temperature.
+- **The headband's main button:** her buttons are Baťa's input device, a USB HID keyboard (see
+  [Nataša](../../natasa/SOFTWARE.md#the-usb-to-baťa)); halted for the reasons 8–10 he opens the
+  device whose name holds `Natasa`, and her `KEY_VOICECOMMAND` held 3 s resumes as `storoz resume`
+  does; a press from before he opened it is not seen.
+- **Not yet,** each open in [Baťa](../../bata/SOFTWARE.md#open-questions): the Umnicas' PGOOD and
+  the Hailos gone; the Hailo-10H's temperature.

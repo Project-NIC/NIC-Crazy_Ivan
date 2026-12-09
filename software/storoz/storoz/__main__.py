@@ -11,6 +11,7 @@ import os
 import sys
 
 from storoz import REASONS, Storoz, describe
+from storoz.buttons import Hold
 from storoz.core import MARK
 from storoz.subscribers import from_systemd
 
@@ -34,7 +35,7 @@ def main(argv=None) -> int:
         Storoz().resume()
     else:
         try:
-            Storoz(port=from_systemd()).serve()
+            Storoz(port=from_systemd(), buttons=Hold()).serve()
         except KeyboardInterrupt:
             pass
     return 0

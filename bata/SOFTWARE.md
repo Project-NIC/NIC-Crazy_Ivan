@@ -168,27 +168,28 @@ fault instead of a recovery branch for each.
 - **What he does:** `systemctl isolate storoz.target`, a target that conflicts with `suit.target`
   and keeps the network, `sshd`, Storož and nothing else, so the services fall and the terminal
   stays. Then, once a second until told otherwise: CI-BTP's event 8, *halted*, the reason in
-  `which`, to every subscriber (see Baťa's port below), and to Mamka the power's command 4 with the
-  reason (0x41, chip 0x00, register 0x10, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)),
-  who notes it, and to the headband, which tells the wearer; the lines, the headband and Mamka run
-  on without Baťa. Should Baťa fall silent altogether, the headband says "unit disconnected" by
-  itself. No reboot, no automatic retry: a person comes over SSH or from Borovičok, reads the
-  journal, clears the cause and says `storoz resume`, which isolates `suit.target` again and writes
-  the command 5; for the reasons 8–10 a long press of the headband's button resumes too. His state
-  is one line in `/run/storoz/state`, which the map's page shows; `storoz halt` halts by hand,
-  reason 9, or for a service that finds its fatal. His code is `software/storoz`
-  ([software](../software/storoz/README.md)).
-- **The Mamka link,** one small daemon outside `suit.target`, `IgnoreOnIsolate=yes`, owns the
-  UDP socket to her, the spidev of the header's way and every frame to and from Mamka, as gpsd
-  owns a GPS for its clients; Storož, the services and the status page speak through it, so
-  command 4 and the events still reach her while `storoz.target` holds. They connect to its Unix
-  socket, a connection a subscription, and speak in her own datagrams: each gets every datagram
-  she sends, a cycle as it came, and sends its frames down in datagrams of kind 3; the link
-  numbers the commands anew on the way down and gives each answer back to the one who asked, its
-  number restored, in a datagram of kind 3, from a cycle's seven places too. A client that does
-  not read in time loses datagrams and holds nobody. The header's way waits for the board. Its
-  code is `software/link` ([software](../software/link/README.md)). The headband's link is a
-  daemon of the same kind. The status page stays up in a halt.
+  `which`, to every subscriber (see Baťa's port below), the headband among them, which tells the
+  wearer, and to Mamka the power's command 4 with the reason (0x41, chip 0x00, register 0x10, see
+  [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)), who notes it; the lines, the headband and
+  Mamka run on without Baťa. Should Baťa fall silent altogether, the headband says "unit
+  disconnected" by itself. No reboot, no automatic retry: a person comes over SSH or from Borovičok,
+  reads the journal, clears the cause and says `storoz resume`, which isolates `suit.target` again
+  and writes the command 5; for the reasons 8–10 the headband's main button held 3 s resumes too,
+  Storož reading her buttons as Baťa's input device (see
+  [Nataša](../natasa/SOFTWARE.md#the-usb-to-baťa)). His state is one line in `/run/storoz/state`,
+  which the map's page shows; `storoz halt` halts by hand, reason 9, or for a service that finds its
+  fatal. His code is `software/storoz` ([software](../software/storoz/README.md)).
+- **The Mamka link,** one small daemon outside `suit.target`, `IgnoreOnIsolate=yes`, owns the UDP
+  socket to her, the spidev of the header's way and every frame to and from Mamka, as gpsd owns a
+  GPS for its clients; Storož, the services and the status page speak through it, so command 4 and
+  the events still reach her while `storoz.target` holds. They connect to its Unix socket, a
+  connection a subscription, and speak in her own datagrams: each gets every datagram she sends, a
+  cycle as it came, and sends its frames down in datagrams of kind 3; the link numbers the commands
+  anew on the way down and gives each answer back to the one who asked, its number restored, in a
+  datagram of kind 3, from a cycle's seven places too. A client that does not read in time loses
+  datagrams and holds nobody. The header's way waits for the board. Its code is `software/link`
+  ([software](../software/link/README.md)). The headband needs no link of this kind: her buttons are
+  Baťa's input device and his events reach her on his port. The status page stays up in a halt.
 - **Baťa's port,** UDP 61001, CI-BTP's *subscribe* and frames (see
   [Porjadok](../porjadok/SOFTWARE.md#ci-btp)), is held by systemd in `ci-btp.socket`
   (`ListenDatagram=61001`), outside `suit.target`, so it stays open in a halt. The output service
@@ -532,9 +533,8 @@ starting point that then adapts to each next one.
   an NVMe SSD in one of his free M.2 slots, or features only,
 - the *small* fitting: a model on the RK3588's own NPU through `accel/rocket` and Mesa's Teflon,
   how large it may be and how fast it runs,
-- Storož's ways not yet laid out, his code waiting for them: the headband's notice and its long
-  press (the headband link's messages), the Umnicas' PGOOD lines and the Hailos gone, and the
-  Hailo-10H's temperature: HailoRT's `Device::get_health_information` gives the chip's own limits
-  (up to four throttling levels, each with its temperature and its clock, and the orange and red
-  thresholds, `hailo_health_info_t` in `hailort.h`), and Storož would halt at its red; whether the
-  call answers on the 10H beside a running model is asked of Hailo,
+- Storož's ways not yet laid out, his code waiting for them: the Umnicas' PGOOD lines and the Hailos
+  gone, and the Hailo-10H's temperature: HailoRT's `Device::get_health_information` gives the chip's
+  own limits (up to four throttling levels, each with its temperature and its clock, and the orange
+  and red thresholds, `hailo_health_info_t` in `hailort.h`), and Storož would halt at its red;
+  whether the call answers on the 10H beside a running model is asked of Hailo,

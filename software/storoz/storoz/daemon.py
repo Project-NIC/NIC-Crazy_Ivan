@@ -11,6 +11,8 @@
 - **The subscribers,** while halted: Baťa's port read, each *subscribe* answered, and once a
   second the halted event to each (CI-BTP's event packet, what 8, the reason in which); at the
   resume event 9 once, and the port left to the output service.
+- **The headband's main button,** while halted for the reasons 8-10: her input device read, and
+  a press held 3 s resumes as `storoz resume` does.
 - **A halt:** the state written, then `systemctl isolate storoz.target`. **A resume:** the state
   running, `systemctl isolate suit.target`; the daemon, seeing it, sends Mamka the power's
   command 5, so no command 4 of his comes after it.
@@ -28,6 +30,7 @@ from typing import Callable
 from ci import btp, stp
 from mamkalink import notify
 
+from .buttons import BY_HOLD, Hold
 from .core import (CYCLES_S, MARK, RUNNING, SILENT_S, STATE, THERMAL, State, Watch, limits,
                    too_hot)
 from .subscribers import Subscribers
@@ -49,7 +52,7 @@ class Storoz:
     def __init__(self, systemd=None, state: str = STATE, mark: str = MARK,
                  link: str = stp.LINK_SOCKET, tick: float = 1.0, silent_s: float = SILENT_S,
                  cycles_s: float = CYCLES_S, thermal: str = THERMAL,
-                 port: socket.socket | None = None,
+                 port: socket.socket | None = None, buttons: Hold | None = None,
                  clock: Callable[[], float] = time.monotonic) -> None:
         self.systemd = systemd or Systemd()
         self.state = State(state)
@@ -65,6 +68,7 @@ class Storoz:
         self.thermal = thermal
         self.zones: dict[str, tuple[str, int]] = {}
         self.subscribers = Subscribers(port) if port is not None else None
+        self.buttons = buttons
         self.sample = 0               # the suit's sample, from her last datagram's cycle
         self.count = 0                # his events' running count, as CI-BTP's event packet has it
         self.told: int | None = None  # the state the subscribers were last told
@@ -156,6 +160,8 @@ class Storoz:
             self.reason = kept
             self.watch = Watch(self.clock(), *self.times)
         if self.reason != RUNNING:
+            if self._held():
+                return
             self.to_mamka([stp.write(stp.MAMKA, stp.CHIP_UNIT, stp.REG_REASON, self.reason),
                            stp.power(4)])
             self._tell(btp.E_HALTED, self.reason)
@@ -164,6 +170,8 @@ class Storoz:
             self._tell(btp.E_RUNNING, 0)      # once, and the output service takes the port back
             if self.subscribers is not None:
                 self.subscribers.forget()
+        if self.buttons is not None:
+            self.buttons.close()
         self.told = RUNNING
         hot = too_hot(self.zones)
         if hot:
@@ -174,6 +182,20 @@ class Storoz:
         r = self.watch.tick(self.clock()) if self.link is not None else None
         if r:                         # the link down is not her silence: systemd restarts it
             self.halt(r)
+
+    def _held(self) -> bool:
+        """Her main button held for a reason it may clear: the resume and the power's command 5,
+        before any command 4 of this pass."""
+        if self.buttons is None or self.reason not in BY_HOLD:
+            return False
+        self.buttons.open()
+        if not self.buttons.held(self.clock()):
+            return False
+        print("resumed by the headband's main button", file=sys.stderr)
+        self.resume()
+        self.to_mamka([stp.power(5)])
+        self.watch = Watch(self.clock(), *self.times)
+        return True
 
     def _tell(self, what: int, which: int) -> None:
         """The subscribers told, the same count for the repeats of one state."""
@@ -186,13 +208,16 @@ class Storoz:
     def _listen(self, wait: float) -> None:
         self._connect()
         port = self.subscribers if self.reason != RUNNING else None
-        waiting = [s for s in (self.link, port) if s is not None]
+        hold = self.buttons if self.buttons is not None and self.buttons.fd is not None else None
+        waiting = [s for s in (self.link, port, hold) if s is not None]
         if not waiting:
             time.sleep(wait)
             return
         ready, _, _ = select.select(waiting, [], [], wait)
         if port is not None and port in ready:
             port.hear(self.clock())
+        if hold is not None and hold in ready:
+            hold.read(self.clock())
         if self.link is None or self.link not in ready:
             return
         while True:

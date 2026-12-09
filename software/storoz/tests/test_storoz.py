@@ -7,6 +7,7 @@ import unittest
 
 import storoz                                      # noqa: F401, puts the protocol on the path
 from storoz import State, Storoz, Watch, describe
+from storoz.buttons import EV_KEY, EVENT, KEY_VOICECOMMAND, Hold, find
 from storoz.core import limits, too_hot
 from storoz.core import RUNNING
 from mamkalink import Daemon
@@ -41,6 +42,24 @@ def zone(root: str, n: int, name: str, trips, temp: int) -> str:
         with open(os.path.join(z, k), "w") as f:
             f.write(f"{v}\n")
     return os.path.join(z, "temp")
+
+
+def headband(root: str, n: int = 3) -> int:
+    """Her input device as Baťa's sysfs and /dev show it, a FIFO in its place; the writing end."""
+    os.makedirs(os.path.join(root, "sys", "event1", "device"))
+    with open(os.path.join(root, "sys", "event1", "device", "name"), "w") as f:
+        f.write("Logitech USB Keyboard\n")
+    os.makedirs(os.path.join(root, "sys", f"event{n}", "device"))
+    with open(os.path.join(root, "sys", f"event{n}", "device", "name"), "w") as f:
+        f.write("Project-NIC Natasa\n")
+    os.makedirs(os.path.join(root, "dev"))
+    os.mkfifo(os.path.join(root, "dev", f"event{n}"))
+    return os.open(os.path.join(root, "dev", f"event{n}"), os.O_RDWR)
+
+
+def key(code: int, value: int) -> bytes:
+    """A key's event and the report's end, as the kernel gives them."""
+    return EVENT.pack(0, 0, EV_KEY, code, value) + EVENT.pack(0, 0, 0, 0, 0)
 
 
 def cycle(n: int, extra=()) -> bytes:
@@ -92,6 +111,29 @@ class TestCore(unittest.TestCase):
             with open(temp, "w") as f:
                 f.write("90000\n")
             self.assertEqual(too_hot(limits(d)), "bigcore0-thermal")
+
+    def test_her_main_button_held(self):
+        with tempfile.TemporaryDirectory() as d:
+            w = headband(d)
+            sysfs, dev = os.path.join(d, "sys"), os.path.join(d, "dev")
+            self.assertEqual(find(sysfs), "event3")
+            self.assertIsNone(find(os.path.join(d, "none")))
+            h = Hold(sysfs, dev, hold_s=3.0)
+            h.open()
+            os.write(w, key(KEY_VOICECOMMAND, 1) + key(0x73, 1))   # hers and volume +
+            h.read(10.0)
+            self.assertFalse(h.held(12.9))
+            os.write(w, key(KEY_VOICECOMMAND, 2))                   # the kernel's repeat
+            h.read(13.0)
+            self.assertTrue(h.held(13.0))
+            self.assertFalse(h.held(14.0))                          # once for a press
+            os.write(w, key(KEY_VOICECOMMAND, 1))
+            h.read(20.0)
+            os.write(w, key(KEY_VOICECOMMAND, 0))                   # let go at 1 s
+            h.read(21.0)
+            self.assertFalse(h.held(30.0))
+            h.close()
+            os.close(w)
 
 
 class TestStart(unittest.TestCase):
@@ -146,8 +188,12 @@ class TestThroughTheLink(unittest.TestCase):
         self.temp = zone(thermal, 0, "npu-thermal", [("critical", 115000)], 70000)
         self.port = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)   # as ci-btp.socket holds it
         self.port.bind(("127.0.0.1", 0))
+        self.button = headband(self.d.name)
+        hold = Hold(os.path.join(self.d.name, "sys"), os.path.join(self.d.name, "dev"),
+                    hold_s=0.3)
         self.s = Storoz(self.sd, self.state, os.path.join(self.d.name, "clean"), path,
-                        tick=0.05, silent_s=0.5, cycles_s=0.3, thermal=thermal, port=self.port)
+                        tick=0.05, silent_s=0.5, cycles_s=0.3, thermal=thermal, port=self.port,
+                        buttons=hold)
         self.threads.append(threading.Thread(target=self.s.serve))
         for t in self.threads:
             t.start()
@@ -174,6 +220,7 @@ class TestThroughTheLink(unittest.TestCase):
             t.join()
         self.her.close()
         self.port.close()
+        os.close(self.button)
         self.d.cleanup()
 
     def wait_for(self, what, seconds=3.0):
@@ -254,6 +301,28 @@ class TestThroughTheLink(unittest.TestCase):
         self.assertEqual(e, ((first[0] + 1) & 0xFF, btp.E_RUNNING, 0))
         told.close()
         other.close()
+
+    def test_her_main_button_held_resumes(self):
+        time.sleep(0.3)
+        self.her.sendto(bms(14), self.bata)                  # 6, which a hold does not clear
+        self.assertTrue(self.wait_for(lambda: State(self.state).read() == 6))
+        time.sleep(0.2)
+        self.assertIsNone(self.s.buttons.fd)
+        Storoz(self.sd, self.state, link=self.s.link_path).resume()
+        self.assertTrue(self.wait_for(lambda: self.s.reason == RUNNING))
+        Storoz(self.sd, self.state, link=self.s.link_path).halt(9)    # `storoz halt`
+        self.assertTrue(self.wait_for(lambda: self.s.buttons.fd is not None))
+        self.assertTrue(self.wait_for(lambda: self.mamka.regs.get(stp.REG_POWER) == 4))
+        os.write(self.button, key(KEY_VOICECOMMAND, 1))
+        time.sleep(0.1)
+        os.write(self.button, key(KEY_VOICECOMMAND, 0))     # too short
+        time.sleep(0.5)
+        self.assertEqual(State(self.state).read(), 9)
+        os.write(self.button, key(KEY_VOICECOMMAND, 1))     # held
+        self.assertTrue(self.wait_for(lambda: self.mamka.regs.get(stp.REG_POWER) == 5))
+        self.assertEqual(State(self.state).read(), RUNNING)
+        self.assertEqual(self.sd.isolated[-1], "suit.target")
+        self.assertTrue(self.wait_for(lambda: self.s.buttons.fd is None))
 
     def test_mamka_silent(self):
         time.sleep(0.3)

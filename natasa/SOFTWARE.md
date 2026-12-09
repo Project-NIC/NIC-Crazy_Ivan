@@ -100,26 +100,61 @@ chosen: openWakeWord, Porcupine or Vosk with a small grammar, Czech tried first.
 
 ## The USB to Baťa
 
-With the suit she is a USB device of two functions at once, through Linux's USB gadget (configfs):
+With the suit she is a USB device of three functions at once, through Linux's USB gadget
+(configfs):
 
 - **a sound card,** USB Audio Class 2: the microphones up and the speakers down, 48 kHz, 16 bits,
   stereo, so Baťa's PipeWire takes her as any sound card;
-- **a network card,** CDC NCM: her messages to Baťa and his to her over UDP, and her settings'
-  web page. Her NCM function carries Microsoft's OS descriptor (configfs `os_desc`, the
-  compatible ID `WINNCM`), so that Windows 11 loads its own UsbNcm driver with no INF file
-  (Microsoft's list of supported USB classes: CDC subclass 0Dh to `UsbNcm.sys`).
+- **a network card,** CDC NCM: Baťa's events to her over UDP, and her settings' web page. Her NCM
+  function carries Microsoft's OS descriptor (configfs `os_desc`, the compatible ID `WINNCM`), so
+  that Windows 11 loads its own UsbNcm driver with no INF file (Microsoft's list of supported USB
+  classes: CDC subclass 0Dh to `UsbNcm.sys`);
+- **a keyboard,** USB HID: her eight buttons, as a USB headset gives its own (Android's *USB
+  Headset Specification*, *Control functions* and *Software mapping*), so that Baťa's Linux takes
+  them as an input device by itself, with no program of his.
 
-**The link:** one daemon on each side, Baťa's outside `suit.target` as his Mamka link is (see
-[Baťa](../bata/SOFTWARE.md#storož)): her buttons, her state, the radars' and the cameras' results
-up, his commands, the motors' patterns and her settings down, a heartbeat each way once a second.
-**When Baťa falls silent** for 3 s she tells the wearer "unit disconnected" by herself, by voice
-and on the motors, and goes on alone: her own warnings, her
-buttons' taps. When Storož halts Baťa, he tells her the reason and she says it.
+**Her buttons up:** a report of 1 B at every change, a press and a release each (the spec: no
+key latched), a bit a button, 1 pressed, in the application collection Consumer Control (0x0C,
+0x01). The spec would have Telephony's Headset (0x0B, 0x05) for a headset with a microphone, but
+Linux makes an input device only of the collections its `IS_INPUT_APPLICATION` names
+(`include/linux/hid.h`, `hidinput_connect` in `drivers/hid/hid-input.c`), Consumer Control among
+them and Headset not. Her gadget's product string is `Natasa`, which the name of Baťa's input
+device holds.
+
+| bit | button | HID usage | Baťa's key (Linux, `drivers/hid/hid-input.c`) |
+|---|---|---|---|
+| 0 | main | Consumer 0x0CF, Voice Command | `KEY_VOICECOMMAND` |
+| 1 | volume + | Consumer 0x0E9, Volume Increment | `KEY_VOLUMEUP` |
+| 2 | volume − | Consumer 0x0EA, Volume Decrement | `KEY_VOLUMEDOWN` |
+| 3 | repeat | Button 1 | `BTN_0` |
+| 4 | mode | Button 2 | `BTN_1` |
+| 5 | forward | Button 3 | `BTN_2` |
+| 6 | back | Button 4 | `BTN_3` |
+| 7 | quiet | Button 5 | `BTN_4` |
+
+- The three on the Consumer page are the spec's functions D, B and C; the Button page's, outside
+  a joystick, a gamepad or a mouse, become `BTN_MISC` and on (`hid-input.c`), keys no system acts
+  on by itself, so on a computer her volume works as a headset's and the other five do nothing.
+- **Baťa's events down:** she is a CI-BTP subscriber on his port, UDP 61001 (see
+  [Porjadok](../porjadok/SOFTWARE.md#ci-btp)), her *subscribe* once a second asking for the
+  events (type 5), so it is her heartbeat to him too. When Storož halts Baťa she gets event 8,
+  *halted*, the reason in `which`, once a second and says the reason; at the resume event 9 once;
+  otherwise an alive frame once a second. For the reasons 8–10 her main button held 3 s resumes
+  him (see [Baťa](../bata/SOFTWARE.md#storož)).
+- **The addresses:** she 172.31.254.2, Baťa 172.31.254.1, a network 172.31.254.0/30 of their
+  own, as Mamka's 172.31.255.0/30 is (see [Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)).
+- **Laid out with her software:** her state and the radars' and the cameras' results up, Baťa's
+  commands, the motors' patterns and her settings down; CI-BTP's packet type 4 is kept for her
+  results.
+
+**When Baťa falls silent,** no frame of his for 3 s, she tells the wearer "unit disconnected" by
+herself, by voice and on the motors, and goes on alone: her own warnings, her buttons' taps.
 
 ## Buttons and vibration
 
-**Buttons:** eight, debounced by Linux's `gpio-keys`, each press confirmed by a short pattern,
-which a setting can turn off; with the suit their presses go up to Baťa as events.
+**Buttons:** eight, debounced by Linux's `gpio-keys`, each press confirmed by a short pattern, which
+a setting can turn off; with the suit their presses go up to Baťa as keys (see [the
+USB](#the-usb-to-baťa)).
 
 **The motors:** the four DRV2603 have no registers, only a PWM in, so the patterns, the strength
 and the brake are hers. The settings page, or Baťa over the link, sets them:
@@ -174,6 +209,7 @@ together.
 - "navigate on foot to …" in Czech through Gemini, tried with a headset; the word's recognizer in
   Czech,
 - the settings page reached from an iPhone over the Bluetooth network,
-- the gadget's two functions on the module's kernel, and Windows taking the network card by its
-  `WINNCM` (Windows 10 reported to want the driver picked by hand),
+- the gadget's three functions on the module's kernel, the USB controller's endpoints for them given
+  neither in the RV1126B's datasheet (Rev 1.3) nor in its TRM Part 1 (V1.0), and Windows taking the
+  network card by its `WINNCM` (Windows 10 reported to want the driver picked by hand),
 - her heartbeat's 3 s against Baťa's real gaps.
