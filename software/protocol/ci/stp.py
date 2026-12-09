@@ -934,6 +934,25 @@ REG_POWER, REG_REASON, REG_FAN = 0x10, 0x11, 0x12      # Mamka's writes
 REG_GPS, REG_UTC = 0xD0, 0xE0
 
 
+BMS_LEN = 23           # her chip 0x04 from register 0x00: the BMS's live block as she last read it
+
+
+def bms_block(cells_mv: list[int], pack_mv: int, current_ma: int, temps_dc: list[int],
+              alarms: int, soc: int, remaining_mah: int) -> bytes:
+    """Her chip 0x04: the cells (4 × u16, mV), the pack (u16, mV), the current (i16, mA), three
+    temperatures (3 × i16, 0.1 °C), the alarms (u16), the state of charge (u8, %), the remaining
+    capacity (u16, mAh); 23 B."""
+    return struct.pack("<4HHh3hHBH", *cells_mv, pack_mv, current_ma, *temps_dc, alarms, soc,
+                       remaining_mah)
+
+
+def parse_bms(values: bytes) -> tuple[int, int]:
+    """The pack's voltage (mV) and its current (mA) from her chip 0x04's block."""
+    if len(values) != BMS_LEN:
+        raise ValueError("the BMS's block is 23 B")
+    return struct.unpack_from("<Hh", values, 8)
+
+
 def event(what: int, which: int, cycle: int, unit: int = MAMKA) -> bytes:
     """An event, unasked from 0xC0: what, which, the cycle's number (u32). EV_FOUND, *discover*'s
     second round closed on every line, carries how many units answered."""

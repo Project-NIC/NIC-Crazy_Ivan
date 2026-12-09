@@ -18,6 +18,10 @@ CHANNELS, IMUS = 288, 160     # the suit's EMG channels at most (16 × 16 + 4 ×
                               # in meta 6, fitted: the modules' 44, the gloves' 48, the socks' 8 to
                               # 16, or the feet's and a bare hand's on the extensions; room to 160
 UNITS = 20                    # units in the map at most, on lines 1-7
+EVENT_SIZE = VITALS_SIZE = 4 + 8
+LARGEST = {P_SNAPSHOT: 4 + SNAPSHOT_LEN, P_META: 4 + max(META_FIXED.values()),
+           P_EVENT: EVENT_SIZE, P_VITALS: VITALS_SIZE}   # with the header, for Baťa's answer; an
+                                                         # ECG packet is made to fit the class
 
 SUBSCRIBE_MARK = b"\xC1\xA1"   # C1 first
 PORT = 61001                   # Baťa's UDP port, subscribe and the frames; Mamka's is 61000

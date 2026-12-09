@@ -12,3 +12,4 @@ if os.path.join(_SOFTWARE, "protocol") not in sys.path:
 
 from .router import Router                 # noqa: E402,F401
 from .daemon import Daemon, notify         # noqa: E402,F401
+from .client import Client                 # noqa: E402,F401

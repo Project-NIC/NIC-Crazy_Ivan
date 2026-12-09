@@ -28,12 +28,12 @@ import time
 from typing import Callable
 
 from ci import btp, stp
-from mamkalink import notify
+from ci.port import Subscribers
+from mamkalink import Client, notify
 
 from .buttons import BY_HOLD, Hold
 from .core import (CYCLES_S, MARK, RUNNING, SILENT_S, STATE, THERMAL, State, Watch, limits,
                    too_hot)
-from .subscribers import Subscribers
 
 SUIT, HALTED = "suit.target", "storoz.target"
 
@@ -62,7 +62,7 @@ class Storoz:
         self.clock = clock
         self.times = (silent_s, cycles_s)
         self.watch = Watch(clock(), *self.times)
-        self.link: socket.socket | None = None
+        self.link = Client(link)
         self.running = False
         self.reason = RUNNING
         self.thermal = thermal
@@ -108,31 +108,13 @@ class Storoz:
     # --- the link ---------------------------------------------------------------------------------
 
     def _connect(self) -> None:
-        if self.link is not None:
-            return
-        try:
-            s = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-            s.connect(self.link_path)
-            s.setblocking(False)
-            self.link = s
-            self.watch = Watch(self.clock(), *self.times)    # her silence counted from here
-        except OSError:
-            self.link = None          # the link not up yet: tried again at the next pass
+        """The link, tried at every pass until it is up; her silence counted from then."""
+        if self.link.connect():
+            self.watch = Watch(self.clock(), *self.times)
 
     def to_mamka(self, frames: list[bytes]) -> None:
         self._connect()
-        if self.link is None:
-            return
-        try:
-            for d in stp.frames_datagrams(frames):
-                self.link.send(d)
-        except OSError:
-            self._lost()
-
-    def _lost(self) -> None:
-        if self.link is not None:
-            self.link.close()
-        self.link = None
+        self.link.send(frames)
 
     # --- the loop ---------------------------------------------------------------------------------
 
@@ -147,7 +129,7 @@ class Storoz:
                 notify(b"WATCHDOG=1")
                 next_pass += self.tick
             self._listen(max(0.0, next_pass - self.clock()))
-        self._lost()
+        self.link.close()
 
     def stop(self) -> None:
         self.running = False
@@ -179,7 +161,7 @@ class Storoz:
             self.halt(5)
             return
         self.to_mamka([stp.read(stp.MAMKA, stp.CHIP_UNIT, stp.REG_STATE, 1)])
-        r = self.watch.tick(self.clock()) if self.link is not None else None
+        r = self.watch.tick(self.clock()) if self.link.up else None
         if r:                         # the link down is not her silence: systemd restarts it
             self.halt(r)
 
@@ -203,13 +185,15 @@ class Storoz:
             self.count = (self.count + 1) & 0xFF
             self.told = self.reason
         if self.subscribers is not None:
-            self.subscribers.tell(self.sample, self.count, what, which, self.clock())
+            self.subscribers.send(self.sample, [btp.event(self.count, what, which)], self.clock())
+            self.subscribers.alive(self.sample, self.clock())
 
     def _listen(self, wait: float) -> None:
         self._connect()
         port = self.subscribers if self.reason != RUNNING else None
         hold = self.buttons if self.buttons is not None and self.buttons.fd is not None else None
-        waiting = [s for s in (self.link, port, hold) if s is not None]
+        link = self.link if self.link.up else None
+        waiting = [s for s in (link, port, hold) if s is not None]
         if not waiting:
             time.sleep(wait)
             return
@@ -218,18 +202,9 @@ class Storoz:
             port.hear(self.clock())
         if hold is not None and hold in ready:
             hold.read(self.clock())
-        if self.link is None or self.link not in ready:
+        if link is None or link not in ready:
             return
-        while True:
-            try:
-                d = self.link.recv(2048)
-            except BlockingIOError:
-                return
-            except OSError:
-                d = b""
-            if not d:
-                self._lost()
-                return
+        for d in self.link.datagrams():
             try:
                 self.sample = stp.parse_datagram(d)[1]
             except ValueError:

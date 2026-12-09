@@ -9,6 +9,7 @@ protocol's ([protocol](../protocol/README.md)).
 |---|---|
 | `mamkalink/router.py` | what goes where: every datagram of hers to every client, a cycle as it came; a client's commands numbered anew on the way down, each answer back to the one who asked with its number, from frames of kind 3 or a cycle's seven places |
 | `mamkalink/daemon.py` | the loop: the UDP socket at the fixed addresses, the clients' Unix socket of kind SOCK_SEQPACKET, a client that does not read losing datagrams and holding nobody; systemd's READY=1 and WATCHDOG=1 |
+| `mamkalink/client.py` | a service's side: the link's socket, connected again at the next send once gone, its frames down in datagrams of kind 3, every datagram of hers read |
 | `tests/` | two clients with the same command's number, events and unasked frames to all, an answer in a cycle, the bus test as it came; on this machine, the simulator's Mamka over UDP brought up by the map through the link while another client listens, and a client that does not read |
 
 ```

@@ -26,6 +26,7 @@ class Mamka:
     dealt: dict = field(default_factory=dict)       # a line -> {a UID: the slot dealt it}
     collisions: int = 0
     regs: dict = field(default_factory=lambda: {stp.REG_STATE: 0x04})   # her own: the link up
+    bms: bytes = stp.bms_block([3700] * 4, 14800, -2000, [250, 260, 240], 0, 80, 9000)
 
     def start(self) -> list[bytes]:
         """The lines up, as at power command 3 or 6: every unit started again with no number,
@@ -84,9 +85,12 @@ class Mamka:
             f = stp.Frame.unpack(frame)
             if f.unit == stp.MAMKA:
                 if f.kind == stp.K_READ:
-                    _, reg, count = f.body[:3]
-                    answers.append(stp.read_answer(f, bytes(self.regs.get(reg + i, 0)
-                                                            for i in range(count))))
+                    chip, reg, count = f.body[:3]
+                    if chip == stp.CHIP_BMS:
+                        values = self.bms[reg:reg + count].ljust(count, b"\0")
+                    else:
+                        values = bytes(self.regs.get(reg + i, 0) for i in range(count))
+                    answers.append(stp.read_answer(f, values))
                 elif f.kind == stp.K_WRITE:
                     self.regs[f.body[1]] = f.body[2]
                     answers.append(stp.result(f))

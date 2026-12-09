@@ -13,7 +13,7 @@ import sys
 from storoz import REASONS, Storoz, describe
 from storoz.buttons import Hold
 from storoz.core import MARK
-from storoz.subscribers import from_systemd
+from ci.port import from_systemd
 
 
 def main(argv=None) -> int:

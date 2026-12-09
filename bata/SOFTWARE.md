@@ -200,7 +200,9 @@ fault instead of a recovery branch for each.
   answers it, and sends each once a second a frame in its class, the event 8 with the reason to
   those who asked for events and alive and empty to the rest; the frame's sample is Mamka's last
   cycle, and the repeats of one halt keep one count. At the resume he sends the event 9 once and
-  leaves the port.
+  leaves the port. The output service, while the suit runs, sends Mamka's buttons and BMS alarms
+  as events and once a second an alive frame to each subscriber that got nothing else; its code is
+  `software/output` ([software](../software/output/README.md)).
 - **Reasons** (1 B): 1 an Umnica gone, 2 an Umnica's converter (PGOOD low), 3 Mamka's datagrams
   silent, 4 Mamka silent, 5 over temperature, 6 a protective BMS alarm, 7 free, 8 a service that
   keeps dying, 9 by hand, 10 an unclean start, 11 two modules driving the bias.
