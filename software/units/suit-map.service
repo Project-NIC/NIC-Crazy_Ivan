@@ -1,6 +1,6 @@
 # The suit's map: the bring-up through the link, ready once it is done, then the status page,
-# which stays up in a halt. A bring-up may take 5-10 minutes (Porjadok). The page on localhost
-# until Baťa's address on the local network is set: --host <address>.
+# which stays up in a halt. A bring-up may take 5-10 minutes (Porjadok). The page on every
+# address, the firewall letting it in from Baťa himself and Borovičok's port alone.
 [Unit]
 Description=The suit's map, its bring-up and its page
 After=mamka-link.service storoz.service
@@ -12,7 +12,7 @@ OnFailure=storoz-halt@8.service
 Type=notify
 StateDirectory=suit
 WorkingDirectory=/opt/crazy-ivan/software/map
-ExecStart=/usr/bin/python3 -m suitmap --map /var/lib/suit/map.json --mamka
+ExecStart=/usr/bin/python3 -m suitmap --map /var/lib/suit/map.json --mamka --host 0.0.0.0
 TimeoutStartSec=10min
 Restart=on-failure
 RestartMode=direct

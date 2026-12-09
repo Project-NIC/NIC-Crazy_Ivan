@@ -38,7 +38,8 @@ python3 -m unittest discover -s tests -t .
   ADS1298's 25 registers a chip, first and second; only in the service mode, and `start_writes`
   gives what Mamka sends a unit at its next start. The file's fields are tabled in
   [Baťa](../../bata/SOFTWARE.md#the-map).
-- **Listening** on 127.0.0.1 unless given Baťa's address on the local network; never a public one.
+- **Listening** on 127.0.0.1 unless given an address; on Baťa on every address, his firewall
+  letting the page in from him and Borovičok's port alone ([install](../install/README.md)).
 - **The Mamka link** runs over two callables, a datagram sent and the datagrams come since:
   `--mamka` gives it the local socket of the link on Baťa ([link](../link/README.md)), the one
   owner of the UDP socket to her, the lines restarted first (power command 3); `--sim` and the

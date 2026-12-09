@@ -24,8 +24,10 @@ boot loader and support, and its build takes patches of one's own, so the kernel
   kernel in the boot menu, the journal on the eMMC and capped, Armbian's logs in RAM off so an
   unclean stop keeps what led to it, the map's JSON written atomically, a new file renamed over the
   old. Baťa's install sets the system up, in the image or on Baťa: `software/install`
-  ([software](../software/install/README.md)). On a shared network the suit's services listen on
-  Ethernet and Baťa's own access point only, nftables closing the rest, SSH by keys only; Mamka's
+  ([software](../software/install/README.md)). Nothing comes in but what the suit uses,
+  nftables closing the rest: from Mamka her datagrams to the link, from the headband CI-BTP, from
+  Borovičok's port SSH, the map's page and CI-BTP; Baťa's own access point to be added; SSH by keys
+  only once a key is there to log in with; Mamka's
   port, J6, carries her two fixed addresses ([Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa))
   and nothing else, set whether she is on or not, and the headband's USB link Baťa's end of hers;
   Borovičok's port, J8, Baťa's end of their cable, 172.31.253.1, with DHCP beside it for a router;

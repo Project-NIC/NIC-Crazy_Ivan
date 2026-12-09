@@ -1,0 +1,7 @@
+# The headband's CDC NCM link named "natasa", whatever USB port she is on, so the firewall can
+# name it (systemd.link(5)).
+[Match]
+Driver=cdc_ncm
+
+[Link]
+Name=natasa

@@ -7,11 +7,14 @@ on the board. Borovičok takes one file, his end of the cable to Baťa.
 
 | file | what is in it |
 |---|---|
-| `install.sh` | Python 3 and iproute2 from Debian; the code to `/opt/crazy-ivan/software`; the units installed and enabled, `storoz.target` the default; the network's three files; the board's watchdog; the journal; APT's timers and irqbalance masked, unattended-upgrades purged; the kernel's arguments |
+| `install.sh` | Python 3, iproute2 and nftables from Debian; the code to `/opt/crazy-ivan/software`; the units installed and enabled, `storoz.target` the default; the network's four files; the firewall; SSH by keys only once a key is there; the board's watchdog; the journal; APT's timers and irqbalance masked, unattended-upgrades purged; the kernel's arguments |
 | `network/05-mamka.network` | Mamka's port, J6: 172.31.255.1/30 and nothing else, set with no carrier too; the system online once it is set |
 | `network/05-natasa.network` | the headband's NCM function on Baťa's USB: 172.31.254.1/30 |
+| `network/05-natasa.link` | the headband's link named `natasa`, so the firewall can name it |
 | `network/05-borovicok.network` | Borovičok's port, J8: 172.31.253.1/30, and DHCP for a router on it |
 | `borovicok/bata.nmconnection` | on Borovičok, NetworkManager's profile for his J6: 172.31.253.2/30, never a default route |
+| `nftables.conf` | Baťa's firewall, `/etc/nftables.conf`: in, only what the suit uses; out, everything |
+| `ssh/bata.conf` | SSH by keys only, `/etc/ssh/sshd_config.d/` |
 | `tune.sh` | at every boot, by `bata-tune.service`: Mamka's port found by Baťa's address on it, the kernel's software coalescing off on it, its interrupts on cpu7, ASPM off on its link; cpu7's deep idle state off |
 
 ```
@@ -100,11 +103,40 @@ sudo nmcli connection reload
   NetworkManager 1.46 set 172.31.253.2/30 on `enP4p65s0` with the profile `bata`, and gave the
   other link its default wired connection.
 - **The headband** is matched by her function's driver, `cdc_ncm` (systemd.network(5),
-  `Driver=`), whatever name Linux gives the link.
-- **Her port is found by its address** in `tune.sh`, 172.31.255.1, so it follows the network's
+  `Driver=`), whatever name Linux gives the link, and `05-natasa.link` names the link `natasa` by
+  the same match, as udev brings it up (systemd.link(5)). Tried with udev 255 on a virtual link,
+  the match turned to its driver, `veth`: the file applied and the link renamed.
+- **The firewall** is nftables, as Debian has it: `/etc/nftables.conf` loaded by
+  `nftables.service`, `Before=network-pre.target`, enabled by the install (Debian's nftables
+  1.1.3-1, `debian/nftables.service`), in effect from the next boot. Everything coming in is
+  dropped but for the answers to what Baťa sent and:
+
+| from | what comes in |
+|---|---|
+| Baťa himself, `lo` | everything |
+| Mamka, `enP4p65s0` | UDP to the link's port 61000, from 172.31.255.2 alone |
+| the headband, `natasa` | UDP to Baťa's port 61001; ping |
+| Borovičok's port, `enP3p49s0` | SSH, TCP 22; the map's page, TCP 8080; UDP 61001; DHCP's answers; ping |
+
+- **The map's page** listens on every address (`--host 0.0.0.0` in `suit-map.service`), the
+  firewall letting it in from Baťa himself and Borovičok's port alone, so it does not fail to start
+  when Borovičok is off and his port has no address, which networkd sets only with a carrier
+  (systemd.network(5), `ConfigureWithoutCarrier=`).
+- **The firewall tried** in four network namespaces joined by virtual links named as on the board,
+  with listeners on every port above and on two more: each row's traffic came in, Mamka's datagrams
+  from another address did not, nor UDP 61001 or SSH from Mamka, nor SSH or the page from the
+  headband, nor TCP 9999 or UDP 5000 from Borovičok's side; ping from Mamka did not.
+- **SSH by keys only:** `ssh/bata.conf` turns passwords off and keeps root to keys, and Debian's
+  `sshd_config` reads `sshd_config.d/*.conf` at its top, the first value of each keyword being the
+  one taken (sshd_config(5); Debian's openssh 10.0p1-7+deb13u4, `sshd_config`). The install puts
+  it in only when an `authorized_keys` of root or of a user holds a key, so nobody is locked out;
+  until then it says so, and run again after a key is put in, it closes passwords. Tried with
+  OpenSSH 9.6's `sshd -T` on a configuration that allows passwords and root below its `Include`:
+  passwords and keyboard-interactive off, root by key only; the install's both ways run in a
+  container.
+- **Mamka's port is found by its address** in `tune.sh`, 172.31.255.1, so it follows the network's
   file.
-- **Open:** Baťa's access point; cpu6–7's fixed frequency, its value
-  not chosen, which Armbian's `/etc/default/cpufrequtils` sets per cluster (`POLICY6_GOVERNOR`,
-  `POLICY6_MIN_SPEED`, `POLICY6_MAX_SPEED`); SSH by keys only, which needs the key to log in with in
-  the image first; nftables, which needs the names of the interfaces and of Baťa's access point; the
-  fallback kernel in the boot menu.
+- **Open:** Baťa's access point, and its rows in the firewall; cpu6–7's fixed frequency, its
+  value not chosen, which Armbian's `/etc/default/cpufrequtils` sets per cluster
+  (`POLICY6_GOVERNOR`, `POLICY6_MIN_SPEED`, `POLICY6_MAX_SPEED`); the owner's SSH key; the fallback
+  kernel in the boot menu.

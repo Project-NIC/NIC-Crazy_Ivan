@@ -14,7 +14,7 @@ checked with `systemd-analyze verify` (systemd 255), not yet run on the board.
 | `storoz-halt@.service` | `storoz halt %i`, the `OnFailure=` of a service that keeps dying, `@8` | `OnFailure=` |
 | `ci-btp.socket` | Baťa's port, `ListenDatagram=61001`, `Service=storoz.service` | `sockets.target` |
 | `mamka-link.service` | the Mamka link, `Type=notify`, `RuntimeDirectory=mamka-link`, `Restart=always`, `IgnoreOnIsolate=yes`, after `network-online.target`; cpu7, FIFO 41 | `multi-user.target` |
-| `suit-map.service` | the map: the bring-up, ready once it is done (`Type=notify`, `TimeoutStartSec=10min`), then the status page; `StateDirectory=suit` | `multi-user.target` |
+| `suit-map.service` | the map: the bring-up, ready once it is done (`Type=notify`, `TimeoutStartSec=10min`), then the status page, on every address behind the firewall; `StateDirectory=suit` | `multi-user.target` |
 | `suit-reader.service` | Mamka's reader, `Requires=` and `After=` the map, `KillSignal=SIGINT`; cpu7, FIFO 40 | `suit.target` |
 | `suit-output.service` | the output service, `Sockets=ci-btp.socket`; cpu6, FIFO 40 | `suit.target` |
 | `bata-tune.service` | `install/tune.sh` once at boot, after `network-online.target`, before the link: Mamka's port and cpu7 | `multi-user.target` |
@@ -48,5 +48,4 @@ checked with `systemd-analyze verify` (systemd 255), not yet run on the board.
 - **The network** is systemd-networkd's: the system is online once Mamka's port has its
   address, with her or without, so the link, after `network-online.target`, can bind it
   ([install](../install/README.md)).
-- **Open:** the address the map's page listens on, `127.0.0.1` until it
-  is set; the model, the recorder and the assistants, whose units come with them.
+- **Open:** the model, the recorder and the assistants, whose units come with them.
