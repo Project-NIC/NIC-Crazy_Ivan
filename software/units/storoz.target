@@ -1,0 +1,8 @@
+# Baťa halted: multi-user.target without the suit's services. The default target
+# (systemctl set-default storoz.target); Storož isolates it at a halt.
+[Unit]
+Description=Baťa halted by Storož
+Requires=multi-user.target
+Conflicts=suit.target
+After=multi-user.target
+AllowIsolate=yes

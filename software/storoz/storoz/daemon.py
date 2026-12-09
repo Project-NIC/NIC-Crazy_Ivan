@@ -14,8 +14,10 @@
 - **The headband's main button,** while halted for the reasons 8-10: her input device read, and
   a press held 3 s resumes as `storoz resume` does.
 - **A halt:** the state written, then `systemctl isolate storoz.target`. **A resume:** the state
-  running, `systemctl isolate suit.target`; the daemon, seeing it, sends Mamka the power's
-  command 5, so no command 4 of his comes after it.
+  running, `systemctl isolate suit.target`. Both queued with `--no-block`, not waited for: his
+  loop pings the watchdog meanwhile, and at boot, a unit the boot waits for, he would wait for
+  himself (systemctl(1), `--no-block`). At a resume the daemon, seeing
+  the state running, sends Mamka the power's command 5, so no command 4 of his comes after it.
 """
 from __future__ import annotations
 
@@ -39,13 +41,13 @@ SUIT, HALTED = "suit.target", "storoz.target"
 
 
 class Systemd:
-    """`systemctl`, as a person would type it."""
+    """`systemctl`, as a person would type it, the isolate queued and not waited for."""
 
     def is_active(self, unit: str) -> bool:
         return subprocess.run(["systemctl", "is-active", "--quiet", unit]).returncode == 0
 
     def isolate(self, unit: str) -> None:
-        subprocess.run(["systemctl", "isolate", unit], check=False)
+        subprocess.run(["systemctl", "--no-block", "isolate", unit], check=False)
 
 
 class Storoz:

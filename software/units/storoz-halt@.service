@@ -1,0 +1,8 @@
+# storoz halt <reason>: storoz-halt@8.service is the OnFailure= of a service that keeps dying.
+[Unit]
+Description=Storož's halt, reason %i
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/crazy-ivan/software/storoz
+ExecStart=/usr/bin/python3 -m storoz halt %i

@@ -24,7 +24,8 @@ python3 -m unittest discover -s tests -t .
   measuring started and stopped, as CI-BTP's 5 and 6 with the cycle (u32). The frame's
   sample is the event's cycle. Her other events have no CI-BTP event; a cycle sent again, which
   another client of the link asked for, is not read.
-- **Its unit,** in `suit.target`, `Sockets=ci-btp.socket`, so it shares Baťa's port with Storož,
-  who reads it only while the suit is halted (see [Storož](../storoz/README.md)).
+- **Its unit,** `suit-output.service` in [units](../units/README.md), in `suit.target`,
+  `Sockets=ci-btp.socket`, so it shares Baťa's port with Storož, who reads it only while the suit
+  is halted (see [Storož](../storoz/README.md)); WATCHDOG=1 at every pass; on cpu6.
 - **Not yet:** the snapshots, the meta packets, the ECG and the vitals, from the model and the
   signals; CI-BTP's events 4 and 7, from the services that know them.

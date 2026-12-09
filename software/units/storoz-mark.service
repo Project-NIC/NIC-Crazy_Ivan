@@ -1,0 +1,13 @@
+# The mark of a clean shutdown: nothing at the start; stopped as the system goes down, while
+# /var is still mounted, it writes /var/lib/storoz/clean, which Storož takes at the next boot.
+[Unit]
+Description=Storož's mark of a clean shutdown
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/crazy-ivan/software/storoz
+ExecStop=/usr/bin/python3 -m storoz mark
+
+[Install]
+WantedBy=multi-user.target

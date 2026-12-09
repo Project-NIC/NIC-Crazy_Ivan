@@ -1,0 +1,9 @@
+# The suit running: its services and everything multi-user.target pulls in. Storož isolates it
+# at a clean start and at a resume. Requires= and After= multi-user.target as graphical.target
+# has them (systemd.special(7)), so the network, sshd, Storož, the link and the map stay
+# through an isolate either way.
+[Unit]
+Description=The suit running
+Requires=multi-user.target
+After=multi-user.target
+AllowIsolate=yes

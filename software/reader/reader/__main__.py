@@ -11,7 +11,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     r = Reader(a.map)
     try:
-        r.serve()
+        return 0 if r.serve() else 1
     except KeyboardInterrupt:
         r.stop_measuring()
     return 0

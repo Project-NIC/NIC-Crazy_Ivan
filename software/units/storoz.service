@@ -1,0 +1,17 @@
+# Storož, the watchman: started at boot, before the suit's services, never stopped by an
+# isolate, restarted whatever ended him. While halted he reads Baťa's port.
+[Unit]
+Description=Storož, Baťa's halt
+IgnoreOnIsolate=yes
+
+[Service]
+Type=notify
+WorkingDirectory=/opt/crazy-ivan/software/storoz
+ExecStart=/usr/bin/python3 -m storoz
+Sockets=ci-btp.socket
+Restart=always
+WatchdogSec=5s
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

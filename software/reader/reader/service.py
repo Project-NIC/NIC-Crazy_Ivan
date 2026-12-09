@@ -8,11 +8,11 @@
 - **The loop:** her datagrams through the link, her cycles in order, a jump asked for again; the
   counts to the journal once a minute.
 - **The end:** *stop* at the cycle after the newest, Mamka reporting event 7; her event 5, a power
-  command taken, ends the measuring and the reader too: a new start waits for the map's next
-  bring-up.
+  command taken, ends the measuring, and a new start waits for the map's next bring-up.
 
 Where the pages leave a detail to the code: a unit that has not answered *get ready* twice is
-left out and said in the journal; with none ready there is no *start*.
+left out and said in the journal; with none ready there is no *start*, and the reader ends with
+an error, so that systemd tries again and, the start limit spent, Storož halts with reason 8.
 """
 from __future__ import annotations
 
@@ -88,20 +88,27 @@ class Reader:
 
     # --- the loop --------------------------------------------------------------------------------
 
-    def serve(self) -> None:
+    def serve(self) -> bool:
+        """False when no unit was ready and nothing started: the unit fails before it is ready,
+        and systemd tries again."""
         started = self.start()
         for p in self.problems:
             print(p, file=sys.stderr)
+        if not started:
+            self.link.close()
+            return False
         notify(b"READY=1")
-        self.running = started
+        self.running = True
         next_report = self.clock() + self.report_s
         while self.running:
             self.listen(min(1.0, max(0.0, next_report - self.clock())))
+            notify(b"WATCHDOG=1")
             if self.clock() >= next_report:
                 print(self.report(), file=sys.stderr)
                 next_report += self.report_s
         self.stop_measuring()
         self.link.close()
+        return True
 
     def stop(self) -> None:
         self.running = False
@@ -137,7 +144,6 @@ class Reader:
             ev = stp.parse_event(f)
             if ev is not None and ev[0] == stp.EV_POWER:
                 self.measuring = False            # the lines go down: a new bring-up first
-                self.running = False
 
     def report(self) -> str:
         c = self.cycles.count if self.cycles is not None else {}

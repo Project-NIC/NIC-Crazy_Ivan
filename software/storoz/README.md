@@ -22,7 +22,9 @@ python3 -m unittest discover -s tests -t .
 
 - **His state** is one line in `/run/storoz/state`, `running` or `halted` and the reason, which a
   boot empties; the map's page shows it. The clean shutdown's mark is `/var/lib/storoz/clean`,
-  written by `storoz mark` from a unit's `ExecStop=` as the system goes down.
+  written by `storoz mark` from a unit's `ExecStop=` as the system goes down. A halt and a resume
+  queue their isolate with `systemctl --no-block`, so his loop keeps pinging the watchdog and at
+  boot he does not wait for the boot that waits for him.
 - **The BMS's fatal alarms,** by their bit in 0x12A0, which Mamka's event 4 carries (JK BMS RS485
   Modbus general protocol V1.1, the live block's 0x00A0): 1 the MOSFETs over temperature, 4 a cell
   over its voltage, 7 a short on charge, 8 over temperature on charge, 11 a cell under its
@@ -38,11 +40,11 @@ python3 -m unittest discover -s tests -t .
 - **Over temperature:** every thermal zone in sysfs, read once a second, at 90 °C: over the
   kernel's throttling of the RK3588 from 85 °C and under its shutdown at 115 °C (see
   [Baťa](../../bata/SOFTWARE.md#storož)).
-- **His units,** with Baťa's install, where their paths are laid out: his own `Type=notify`,
-  `WatchdogSec=` of a few seconds, `Restart=always`, `IgnoreOnIsolate=yes`; every service of the
-  suit's `OnFailure=` running `storoz halt 8` once its start limit is spent
-  (`StartLimitBurst=2`, `StartLimitIntervalSec=60s`, systemd.unit(5)); the signals' check of
-  the bias running `storoz halt 11`.
+- **His units** are in [units](../units/README.md): his own `Type=notify`, `WatchdogSec=5s`,
+  `Restart=always`, `IgnoreOnIsolate=yes`; the mark's; `storoz-halt@8.service`, every service of
+  the suit's `OnFailure=` once its start limit is spent (`StartLimitBurst=2`,
+  `StartLimitIntervalSec=60s`, `RestartMode=direct`); the signals' check of the bias will run
+  `storoz halt 11`.
 - **The subscribers:** `ci-btp.socket` holds Baťa's port, UDP 61001, and hands it to him and to
   the output service; while halted he reads the *subscribe*, answers it and sends CI-BTP's event
   8 once a second, at the resume 9 once (see [Baťa](../../bata/SOFTWARE.md#storož)); the port's

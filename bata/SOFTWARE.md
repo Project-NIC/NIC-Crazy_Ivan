@@ -112,11 +112,15 @@ fault instead of a recovery branch for each.
 
 - **The services** of the suit, Mamka's reader, the model, the output, the recorder and the
   assistants, are systemd units wanted by one target, `suit.target`. Storož is a unit of his
-  own, started before them, `Restart=always`, and not part of that target; he, `sshd` and the
-  network carry `IgnoreOnIsolate=yes`, and both targets `AllowIsolate=yes`, since an isolate
-  stops every unit the new target does not pull in and a unit stopped on purpose is not
-  restarted by its `Restart=` (systemd.unit(5), systemd.service(5)): without it `storoz resume`
-  would stop the watchman and the SSH session that said it.
+  own, started before them, `Restart=always`, and not part of that target. Both targets
+  `Requires=` and `After=` `multi-user.target`, as `graphical.target` does
+  (systemd.special(7)), and `AllowIsolate=yes`: the network, `sshd`, Storož, the Mamka link and
+  the map, whose page stays up in a halt, are wanted by `multi-user.target`, so they start at
+  boot whichever target is the default and stay through an isolate, which stops every unit the
+  new target does not pull in, a unit stopped on purpose not restarted by its `Restart=`
+  (systemd.unit(5), systemd.service(5)): otherwise `storoz resume` would stop the watchman and
+  the SSH session that said it. Storož and the link carry `IgnoreOnIsolate=yes` besides. The
+  units are `software/units` ([software](../software/units/README.md)).
 - **Baťa always starts halted:** the default target is `storoz.target`, and Storož looks for the
   mark a clean shutdown leaves, a file written as the system goes down. Found, he removes it and
   isolates `suit.target`, which asks Mamka for the suit (her power command 6); missing, he stays
@@ -134,7 +138,8 @@ fault instead of a recovery branch for each.
   (`sd_notify`, `WATCHDOG=1`): a service that hangs without dying is aborted and restarted by its
   `Restart=` (systemd.service(5)), and one that keeps doing it is Storož's reason 8: its
   `OnFailure=` runs `storoz halt 8` once its start limit is spent (`StartLimitBurst=2`,
-  `StartLimitIntervalSec=60s`, systemd.unit(5)).
+  `StartLimitIntervalSec=60s`, systemd.unit(5)), with `RestartMode=direct`, without which every
+  failure passes through the failed state and runs `OnFailure=` at once (systemd.service(5)).
 - **What he watches:** Mamka's state and events in her datagrams (a unit's place empty, a unit gone,
   a BMS alarm, the branches' PG) and her port's link; the Umnicas' PGOOD on their header GPIOs (GPIO
   events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's cycles
@@ -166,10 +171,11 @@ fault instead of a recovery branch for each.
   is sized to keep the SoC under it (see [Babuška](../babuska/CONSTRUCTION.md#heat)). The RK3588's
   own datasheet is not published by Rockchip or Radxa, so no junction limit is read from it.
 - **What he does:** `systemctl isolate storoz.target`, a target that conflicts with `suit.target`
-  and keeps the network, `sshd`, Storož and nothing else, so the services fall and the terminal
-  stays. Then, once a second until told otherwise: CI-BTP's event 8, *halted*, the reason in
-  `which`, to every subscriber (see Baťa's port below), the headband among them, which tells the
-  wearer, and to Mamka the power's command 4 with the reason (0x41, chip 0x00, register 0x10, see
+  and keeps `multi-user.target` and nothing of the suit, so the services fall and the terminal
+  stays; queued with `--no-block`, so his loop goes on meanwhile. Then, once a second until told
+  otherwise: CI-BTP's event 8, *halted*, the reason in `which`, to every subscriber (see Baťa's port
+  below), the headband among them, which tells the wearer, and to Mamka the power's command 4 with
+  the reason (0x41, chip 0x00, register 0x10, see
   [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)), who notes it; the lines, the headband and
   Mamka run on without Baťa. Should Baťa fall silent altogether, the headband says "unit
   disconnected" by itself. No reboot, no automatic retry: a person comes over SSH or from Borovičok,

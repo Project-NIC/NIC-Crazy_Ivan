@@ -1,0 +1,24 @@
+# The output service: Mamka's buttons and BMS alarms as CI-BTP events, alive frames, on Baťa's
+# port while the suit runs. On cpu6.
+[Unit]
+Description=Baťa's output service
+After=mamka-link.service storoz.service
+StartLimitBurst=2
+StartLimitIntervalSec=60s
+OnFailure=storoz-halt@8.service
+
+[Service]
+Type=notify
+WorkingDirectory=/opt/crazy-ivan/software/output
+ExecStart=/usr/bin/python3 -m output
+Sockets=ci-btp.socket
+Restart=on-failure
+RestartMode=direct
+WatchdogSec=5s
+CPUAffinity=6
+CPUSchedulingPolicy=fifo
+CPUSchedulingPriority=40
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=suit.target

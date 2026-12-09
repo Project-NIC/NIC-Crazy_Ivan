@@ -46,6 +46,7 @@ def main(argv=None) -> int:
                    **({"blink": link.blink} if link else {}))
     print(f"the map on http://{a.host}:{a.port}/")
     notify(b"READY=1")                         # the bring-up done: the reader may start
+    server.service_actions = lambda: notify(b"WATCHDOG=1")   # at every pass of serve_forever
     try:
         server.serve_forever()
     except KeyboardInterrupt:

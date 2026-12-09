@@ -43,7 +43,9 @@ python3 -m unittest discover -s tests -t .
   `--mamka` gives it the local socket of the link on Baťa ([link](../link/README.md)), the one
   owner of the UDP socket to her, the lines restarted first (power command 3); `--sim` and the
   tests give it the simulator's Mamka. Once the bring-up is done it tells systemd READY=1, so
-  Mamka's reader, ordered after it, starts the measurement ([reader](../reader/README.md)).
+  Mamka's reader, ordered after it, starts the measurement ([reader](../reader/README.md)), and
+  then WATCHDOG=1 at every pass of its server's loop. Its unit, `suit-map.service` in
+  [units](../units/README.md), is wanted by `multi-user.target`, so its page stays up in a halt.
   Storož's state comes from his file
   ([storoz](../storoz/README.md)), "unknown" where he has not run.
 - **The joint list, a first draft,** also as a table in [Baťa](../../bata/SOFTWARE.md#the-map):

@@ -1,0 +1,12 @@
+# Baťa's port, CI-BTP: held by systemd, so it stays open in a halt. Storož's unit and the output
+# service both inherit it (Sockets=); its Service= is Storož's, so traffic never starts the
+# output service.
+[Unit]
+Description=Baťa's port, CI-BTP, UDP 61001
+
+[Socket]
+ListenDatagram=61001
+Service=storoz.service
+
+[Install]
+WantedBy=sockets.target

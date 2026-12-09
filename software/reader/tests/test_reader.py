@@ -120,6 +120,27 @@ class TestThroughTheLink(unittest.TestCase):
             time.sleep(0.02)
         self.assertFalse(self.mamka.measuring)                    # *stop* at the end
 
+    def test_her_power_command_ends_measuring_not_the_reader(self):
+        r = Reader(self.map, os.path.join(self.d.name, "link.sock"), report_s=0.2)
+        t = threading.Thread(target=r.serve)
+        t.start()
+        end = time.monotonic() + 5.0
+        while not r.measuring and time.monotonic() < end:
+            time.sleep(0.02)
+        r.datagram(stp.frames_datagram([stp.event(stp.EV_POWER, 3, 0)]))
+        alive = (r.measuring, r.running)
+        r.stop()
+        t.join()
+        self.assertEqual(alive, (False, True))                    # a new bring-up first
+
+    def test_nobody_ready_fails(self):
+        m = {"units": {"ff" * 12: {"uid": "ff" * 12, "line": 1, "kind": 1, "number": 0x7F}}}
+        with open(self.map, "w") as f:
+            json.dump(m, f)
+        r = Reader(self.map, os.path.join(self.d.name, "link.sock"), report_s=0.2)
+        self.assertFalse(r.serve())
+        self.assertFalse(self.mamka.measuring)                    # no *start* sent
+
 
 if __name__ == "__main__":
     unittest.main()

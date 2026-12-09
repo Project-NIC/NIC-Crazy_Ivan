@@ -54,6 +54,7 @@ class Output:
         while self.running:
             if self.clock() >= next_pass:
                 self.one_pass()
+                notify(b"WATCHDOG=1")
                 next_pass += self.tick
             self._listen(max(0.0, next_pass - self.clock()))
         self.link.close()

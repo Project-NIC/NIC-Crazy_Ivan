@@ -12,6 +12,7 @@
 | [reader/](reader/README.md) | Mamka's reader: the measurement started after the map's bring-up, her cycles in order, a lost one asked for again, the IMU steps, the counts |
 | [output/](output/README.md) | Baťa's output service while the suit runs: CI-BTP's *subscribe* answered, Mamka's buttons and BMS alarms sent on as events, an alive frame once a second |
 | [recorder/](recorder/README.md) | Baťa's recorder: Mamka's transfers into BDF+, every EMG channel and IMU step as the chips gave them, the gaps and events as annotations |
+| [units/](units/README.md) | Baťa's systemd units: the suit's target and Storož's, Baťa's port, the link, the map, the reader and the output |
 
 Baťa's programs come here as they are written. Firmware in C waits for the first board: it is
 not written against paper.

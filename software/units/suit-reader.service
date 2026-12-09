@@ -1,0 +1,25 @@
+# Mamka's reader: get ready and start once the map's bring-up is done; SIGINT, so that it sends
+# stop as it ends. On cpu7 with the link.
+[Unit]
+Description=Mamka's reader
+Requires=suit-map.service
+After=suit-map.service mamka-link.service storoz.service
+StartLimitBurst=2
+StartLimitIntervalSec=60s
+OnFailure=storoz-halt@8.service
+
+[Service]
+Type=notify
+WorkingDirectory=/opt/crazy-ivan/software/reader
+ExecStart=/usr/bin/python3 -m reader --map /var/lib/suit/map.json
+KillSignal=SIGINT
+Restart=on-failure
+RestartMode=direct
+WatchdogSec=5s
+CPUAffinity=7
+CPUSchedulingPolicy=fifo
+CPUSchedulingPriority=40
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=suit.target

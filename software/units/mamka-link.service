@@ -1,0 +1,23 @@
+# The Mamka link: the one owner of the UDP socket to Mamka and of every frame to and from her,
+# outside suit.target, so a halt keeps it. Its address must be configured before it binds.
+# On cpu7 with Mamka's interrupt and the reader, one step above the reader, which it feeds.
+[Unit]
+Description=The Mamka link
+Wants=network-online.target
+After=network-online.target
+IgnoreOnIsolate=yes
+
+[Service]
+Type=notify
+RuntimeDirectory=mamka-link
+WorkingDirectory=/opt/crazy-ivan/software/link
+ExecStart=/usr/bin/python3 -m mamkalink
+Restart=always
+WatchdogSec=5s
+CPUAffinity=7
+CPUSchedulingPolicy=fifo
+CPUSchedulingPriority=41
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

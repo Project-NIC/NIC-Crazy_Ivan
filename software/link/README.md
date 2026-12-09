@@ -22,8 +22,9 @@ python3 -m unittest discover -s tests -t .
   and gets every datagram she sends.
 - **The addresses** are the fixed ones ([Mamka](../../mamka/SOFTWARE.md#the-ethernet-to-baťa)):
   bound to 172.31.255.1, port 61000, datagrams taken from 172.31.255.2 alone.
-- **Its unit,** as Storož's page gives it: `Type=notify`, `WatchdogSec=` of a few seconds,
-  `Restart=always`, `IgnoreOnIsolate=yes`, outside `suit.target`, and `RuntimeDirectory=mamka-link`
-  for the socket; written with Baťa's install, where its path is laid out.
+- **Its unit,** `mamka-link.service` in [units](../units/README.md): `Type=notify`,
+  `WatchdogSec=5s`, `Restart=always`, `IgnoreOnIsolate=yes`, outside `suit.target`,
+  `RuntimeDirectory=mamka-link` for the socket, after `network-online.target`, since it binds
+  Baťa's address; on cpu7.
 - **Not yet:** the second way, the SPI on Baťa's header, which waits for the board; how long the
   hop through the link takes on the ROCK 5T, measured there.
