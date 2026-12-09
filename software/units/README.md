@@ -1,7 +1,8 @@
 # Units
 
 **Baťa's systemd units:** the suit's target and Storož's, Baťa's port, the Mamka link, the map,
-Mamka's reader and the output service, as [Baťa](../../bata/SOFTWARE.md#storož) gives them;
+Mamka's reader, the output service and the setting of the cores and of Mamka's port, as
+[Baťa](../../bata/SOFTWARE.md#storož) gives them, installed by [install](../install/README.md);
 checked with `systemd-analyze verify` (systemd 255), not yet run on the board.
 
 | unit | what it is | wanted by |
@@ -16,15 +17,7 @@ checked with `systemd-analyze verify` (systemd 255), not yet run on the board.
 | `suit-map.service` | the map: the bring-up, ready once it is done (`Type=notify`, `TimeoutStartSec=10min`), then the status page; `StateDirectory=suit` | `multi-user.target` |
 | `suit-reader.service` | Mamka's reader, `Requires=` and `After=` the map, `KillSignal=SIGINT`; cpu7, FIFO 40 | `suit.target` |
 | `suit-output.service` | the output service, `Sockets=ci-btp.socket`; cpu6, FIFO 40 | `suit.target` |
-
-```
-cp -r software /opt/crazy-ivan/                    # the code, each package run from its folder
-cp software/units/* /etc/systemd/system/
-systemctl daemon-reload
-systemctl enable storoz.service storoz-mark.service ci-btp.socket mamka-link.service \
-    suit-map.service suit-reader.service suit-output.service
-systemctl set-default storoz.target
-```
+| `bata-tune.service` | `install/tune.sh` once at boot, after `network-online.target`, before the link: Mamka's port and cpu7 | `multi-user.target` |
 
 - **Both targets require `multi-user.target`,** as `graphical.target` does
   (systemd.special(7)): the network, sshd, Storož, the link and the map are wanted by it,
@@ -46,8 +39,8 @@ systemctl set-default storoz.target
   by it (systemd.service(5), `WatchdogSec=`).
 - **The cores:** cpu7 for the link and the reader, cpu6 for the output, `SCHED_FIFO` under the
   kernel's own threads, which take 50 (`MAX_RT_PRIO / 2`, `sched_set_fifo()`,
-  `kernel/sched/syscalls.c`); the link a step above the reader, which it feeds. `isolcpus=6,7`,
-  the interrupts on the small cores and `ethtool -C` go with the image, not with the units.
+  `kernel/sched/syscalls.c`); the link a step above the reader, which it feeds. `isolcpus=6,7`
+  and `irqaffinity=0-3` are the kernel's arguments, set by the install.
 - **The paths:** the code under `/opt/crazy-ivan/software` (FHS 3.0, `/opt`), the map's file
   `/var/lib/suit/map.json`, Storož's mark `/var/lib/storoz/clean` and state `/run/storoz/state`,
   the link's socket `/run/mamka-link/link.sock`. Python's output unbuffered, so the journal has

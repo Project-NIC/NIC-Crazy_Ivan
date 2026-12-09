@@ -13,6 +13,7 @@
 | [output/](output/README.md) | Baťa's output service while the suit runs: CI-BTP's *subscribe* answered, Mamka's buttons and BMS alarms sent on as events, an alive frame once a second |
 | [recorder/](recorder/README.md) | Baťa's recorder: Mamka's transfers into BDF+, every EMG channel and IMU step as the chips gave them, the gaps and events as annotations |
 | [units/](units/README.md) | Baťa's systemd units: the suit's target and Storož's, Baťa's port, the link, the map, the reader and the output |
+| [install/](install/README.md) | Baťa's install: the code and the units into place, the board's watchdog, the journal, the kernel's arguments; Mamka's port and cpu7 set at every boot |
 
 Baťa's programs come here as they are written. Firmware in C waits for the first board: it is
 not written against paper.

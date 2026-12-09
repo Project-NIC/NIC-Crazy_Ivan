@@ -21,10 +21,13 @@ boot loader and support, and its build takes patches of one's own, so the kernel
 [the kernel](#the-kernel)); systemd, which Storož works through, is Debian's.
 
 - **The ground it stands on:** the eMMC, 8 GB of RAM at least (no ROCK 5T of 2 GB), a fallback
-  kernel in the boot menu, journald capped, the map's JSON written atomically, a new file renamed
-  over the old. On a shared network the suit's services listen on Ethernet and Baťa's own access
-  point only, nftables closing the rest, SSH by keys only; Mamka's port carries her two fixed
-  addresses ([Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)) and nothing else.
+  kernel in the boot menu, the journal on the eMMC and capped, Armbian's logs in RAM off so an
+  unclean stop keeps what led to it, the map's JSON written atomically, a new file renamed over the
+  old. Baťa's install sets the system up, in the image or on Baťa: `software/install`
+  ([software](../software/install/README.md)). On a shared network the suit's services listen on
+  Ethernet and Baťa's own access point only, nftables closing the rest, SSH by keys only; Mamka's
+  port carries her two fixed addresses ([Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)) and
+  nothing else.
 - **Nothing runs by itself.** No updates in the background: APT's two timers, `apt-daily.timer`
   and `apt-daily-upgrade.timer`, are masked and unattended-upgrades is not installed (Debian
   ships it switched off anyway). Nothing else the suit does not use is installed. Baťa does the
@@ -249,13 +252,16 @@ recorded or synthesized on Baťa.
   [Nataša](../natasa/README.md#her-cubs-and-the-two-levels)). The first Umnica is the suit's; the
   second, in the brutal fitting, is for Ďaďa Sem's cameras and Pomoščnik's "what is it" only.
   Without it the cameras go to the RK3588's NPU and "what is it" online.
-- cpu6 and cpu7 are set aside (`isolcpus`, interrupts moved to the small cores, threads pinned
-  with `SCHED_FIFO`).
-- **Mamka's datagrams:** her port's RTL8125B with its interrupt coalescing off (`ethtool -C`),
-  PCIe's power saving (ASPM) off on its link, its interrupt, the link's thread and the reader's on
-  cpu7; the socket's buffer (`SO_RCVBUF`) holds ~0.4 s, her ring's, so a late wake catches up
-  from it, and a cycle lost on the way is asked for again (see
-  [Porjadok](../porjadok/SOFTWARE.md#into-baťa)).
+- cpu6 and cpu7 are set aside (`isolcpus=6,7`, the interrupts moved to the small cores by
+  `irqaffinity=0-3`, threads pinned with `SCHED_FIFO`).
+- **Mamka's datagrams:** her port's RTL8125B with no interrupt coalescing: the chip's own the driver
+  turns off at every start and `ethtool -C` is refused on it, while the kernel's software
+  coalescing, which the driver switches on, 20 µs, goes off through `gro_flush_timeout` and
+  `napi_defer_hard_irqs` (`r8169_main.c`, `rtl_hw_start_8125`, `rtl_set_coalesce`; see
+  [install](../software/install/README.md)); PCIe's power saving (ASPM) off on its link, its
+  interrupt, the link's thread and the reader's on cpu7; the socket's buffer (`SO_RCVBUF`) holds
+  ~0.4 s, her ring's, so a late wake catches up from it, and a cycle lost on the way is asked for
+  again (see [Porjadok](../porjadok/SOFTWARE.md#into-baťa)).
 - The clock is set per cluster: cpu0–3, cpu4–5 and cpu6–7 each have their own. cpu6–7 run at a
   fixed frequency so the response does not wander; the profiles hold cpu4–5 lower or let them go.
 - The device tree gives every core a deep idle state (`CPU_SLEEP`, `rk3588-base.dtsi`); on the

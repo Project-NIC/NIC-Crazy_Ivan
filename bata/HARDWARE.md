@@ -119,11 +119,12 @@ him only over Ethernet.
 - **The link:** Baťa's results go to him over UDP on a short Ethernet cable, as to any other
   computer (see [output modes](SOFTWARE.md#output-modes)). The ROCK 5T has two 2.5GbE ports:
   his, one for Baťa and one free for the outside; Baťa's, one for Mamka and one for him.
-- **Its latency** is a matter of settings, not of the network card: the ROCK 5T's are two
-  Realtek RTL8125B on PCIe, so their interrupt coalescing goes off (`ethtool -C`), PCIe's power
-  saving (ASPM) goes off on that link and their interrupt goes to a core of its own. A small
-  packet then takes tens to ~200 µs, now and then a few ms when Linux is busy elsewhere: far
-  under the tens of ms by which the muscles run ahead of the movement.
+- **Its latency** is a matter of settings, not of the network card: the ROCK 5T's are two Realtek
+  RTL8125B on PCIe, so their interrupt coalescing goes off (the chip's by its driver, the kernel's
+  software coalescing at boot, see [software](SOFTWARE.md#cores-on-the-rock-5t)), PCIe's power
+  saving (ASPM) goes off on that link and their interrupt goes to a core of its own. A small packet
+  then takes tens to ~200 µs, now and then a few ms when Linux is busy elsewhere: far under the tens
+  of ms by which the muscles run ahead of the movement.
 - **HID over the cable:** Baťa sends the gestures as key presses and mouse moves in the same UDP,
   and a small program on Borovičok turns them into a keyboard and a mouse through Linux's `uinput`.
   Inside the backpack there is no USB between them and no isolator: both run from Babuška.

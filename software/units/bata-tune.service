@@ -1,0 +1,16 @@
+# Baťa's cores and Mamka's port, set at every boot: the kernel's software coalescing off on her
+# port, her interrupts on cpu7, ASPM off on her link, cpu7's deep idle state off. After her
+# port has its address, before the Mamka link starts.
+[Unit]
+Description=Baťa's cores and Mamka's port
+Wants=network-online.target
+After=network-online.target
+Before=mamka-link.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/crazy-ivan/software/install/tune.sh
+
+[Install]
+WantedBy=multi-user.target
