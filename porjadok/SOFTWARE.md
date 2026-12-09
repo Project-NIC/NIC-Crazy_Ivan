@@ -337,7 +337,7 @@ asks each unit by itself. What a unit sends by itself is an answer to a read sen
 | 0x00–0x3F | the unit's settings, held in RAM and sent at every start: 0x00 the bias, 0 off and 1 on, whether this unit's first chip drives the bias electrode (PD_RLD, see [Rubaška](../rubaska/SOFTWARE.md#the-ads129xs-settings)); 0x01 the IMU mode, 0 eight samples at 960 Hz summed into the step, the main mode, 1 the chip's own 120 Hz, the fallback; 0x02 a module's status LED, 1 blinking for the map's application to find it (see [Baťa](../bata/SOFTWARE.md#the-map)), 0 back to the firmware's own, neither kept by Baťa nor sent at the start; 0x03 the strip's ground layer, 0 on ground and 1 driven at the body's common mode (see [Rubaška](../rubaska/HARDWARE.md#the-strips-ground-layer)); 0x04 the lead-off check, 1 one check in the next diagnostics period of 32 cycles, its bits in that period's diagnostics, 0 again once done, not kept (see [Rubaška](../rubaska/SOFTWARE.md#an-electrode-coming-off)); 0x30–0x33 the bus test's counters, read only, not settings (see [the bus test](#before-the-first-start)); on Mamka her state and her commands instead |
 | 0x40–0x7F | the unit's table, read only (below) |
 | 0x80–0xBF | the firmware's update (see [Updating firmware](#updating-firmware)) |
-| 0xC0–0xFF | on Mamka her events, the GPS and the UTC label (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)); on a sensing unit its boot log: 0xC0 the record asked, 0xC1 how many are kept, 0xD0–0xDF the half asked (see [The boot log](#the-boot-log)) |
+| 0xC0–0xFF | on Mamka her events, the GPS and the UTC label (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)); on a sensing unit its boot log: a write to 0xC0 the record asked, 0xC0–0xFF its 64 B (see [The boot log](#the-boot-log)) |
 
 Everything else is a chip's own register, the gain, the lead-off, the channels on, or no setting
 at all: the timings, the heartbeat's 1, 3 and 1 s and the sleep after ~10 s, are fixed in
@@ -426,7 +426,7 @@ answer, a question of 8 B and its answer of 34 B in ~22 µs.
   number with the result and the slot it took, so Baťa knows the order of the cycle's places. The
   whole UID cannot clash, where a tag of 16 bits could.
 - **The table** is then read from each unit, from register 0x40 of its chip 0x00, one or two
-  reads, then its boot log's newest start (see [The boot log](#the-boot-log)), and the unit is
+  reads, then its boot log's two newest records (see [The boot log](#the-boot-log)), and the unit is
   sent its settings from the map.
 - **The order:** Mamka runs *discover* herself, on every line at once; Baťa runs the rest by
   question and answer through her, in datagrams of kind 3: *assign* unit by unit, the tables, the
@@ -605,55 +605,89 @@ their ECC bits in the user options (DS14972, 3.x memories).
 
 ## The boot log
 
-Every sensing unit keeps **a record of each of its last 32 starts** in flash that the power going
+Every sensing unit keeps **a record of each of its last 64 starts** in flash that the power going
 off leaves: why it reset, its firmware, each step of the start with its time and result, and how
-the run before ended, with its last words. It is the professionals' way: a PLC's diagnostic
-buffer, the reset reason of Zephyr and of ESP-IDF, the PC and the CFSR a Cortex-M fault handler
-keeps. Baťa reads every unit's newest record at the bring-up, after its table, the start's half
-of record 0 and the run's half of record 1, how the run before it ended, and shows them with the
-map; the rest is read on the line when wanted.
+the run before ended, with its last words. **The record of 64 B and its line of text are
+NIC-SDK's, the same in every unit,**
+[`BOOTLOG.md`](https://github.com/Project-NIC/NIC-SDK/blob/main/BOOTLOG.md): its bytes, its
+CRC-32 and the text are written there and nowhere else; a sensing unit gives only its names,
+below. Baťa reads every unit's two newest records at the bring-up, after its table: this start,
+and the run before it with its end, and shows them with the map as two lines; the rest is read
+on the line when wanted.
 
-**A record, 32 B,** in two halves of 16 B, each written once: the start's half as the start
-ends, the run's half at the next start, from the backup registers where a fault or the watchdog
-left its note (see [Watchdogs](#watchdogs)). A half never written reads 0xFF throughout.
+**What a sensing unit puts in the record:**
 
-| B | field |
+| the record's field | a sensing unit's |
 |---|---|
-| 0–1 | the start's number, counted over the unit's life, wrapping |
-| 2 | the reset's flags as read: RCC_RSR's PINRSTF, BORRSTF, SFTRSTF, IWDGRSTF, WWDGRSTF and LPWRRSTF, bits 26–31 (ST's `stm32h523xx.h`), as bits 0–5 |
-| 3 | the start's reset, coded as the diagnostics' byte 31 (see [Watchdogs](#watchdogs)) |
-| 4–5 | the firmware's version, as in the unit's table |
-| 6 | the image: bit 0 the bank it runs from (SWAP_BANK), bit 1 on trial (see [Updating firmware](#updating-firmware)) |
-| 7 | the steps that failed, bit n step n |
-| 8–14 | each step's time in ms; 0xFE 254 ms or more, 0xFF not reached |
-| 15 | the IMUs found: on a module bits 0–3 on its own branches, 4–7 on the far ones; on the glove and the sock their count |
-| 16 | how the run ended, coded as byte 3; 0, the supply, when no note was kept |
-| 17 | the watchdog's tasks due and not done at the last feed, a bit a task; 0 none |
-| 18–19 | the run's length in minutes; 0xFFFF not known |
-| 20–23 | a fault's address, the PC; 0 none |
-| 24–27 | a fault's CFSR as read; 0 none |
-| 28–31 | 0xFF |
+| the start's number | counted over the unit's life |
+| the reset's flags | RCC_RSR's PINRSTF, BORRSTF, SFTRSTF, IWDGRSTF, WWDGRSTF and LPWRRSTF, bits 26–31 (ST's `stm32h523xx.h`), as bits 0–5: `pin`, `bor`, `soft`, `iwdg`, `wwdg`, `low_power` |
+| the firmware | the version as in the unit's table, its two bytes and 0 |
+| the image | `confirmed`, or `first_run` while on trial (see [Updating firmware](#updating-firmware)) |
+| the steps | seven of the twelve, below, each with its time in ms and its result |
+| the start's whole time | from the reset to the last step, in 10 ms |
+| its own two bytes | `imus`, the IMUs found: on a module bits 0–3 on its own branches, 4–7 on the far ones, on the glove and the sock their count; `tasks`, the watchdog's tasks due and not done at the last feed, a bit a task |
+| the end | from the last reset, as the diagnostics' byte 31 codes it (see [Watchdogs](#watchdogs)): the supply `unknown`, the IWDG `watchdog`, a fault of the core, an ECC double error or the clock lost `fault`, a reset asked or the pin alone `restart` |
+| the fatal reason | at a fault its kind: `hard`, `memmanage`, `bus`, `usage`, `ecc`, `clock` |
+| the PC | a fault's address |
+| the run's length | in seconds, from the note the run left |
 
-- **The steps** of a module: 0 the suit clock taken, 1 the ADS1298s' power-up and reset, 2 chip
-  0x01's ID, 3 chip 0x06's ID, 4 I3C1's IMUs, 5 I3C2's, 6 the extension's branches; of the glove
-  and the sock: 0 the clock, 1 the ADS1298's power-up and reset, 2 its ID, 3–5 the IMUs behind
-  chips A, B and C, 6 unused. Milliseconds suffice: the longest step waits the ADS1298's tPOR,
-  2^18 tCLK (SBAS459K, table 38), 133 ms on the suit's 1.966 MHz.
-- **When the power goes,** the flash keeps the record but nothing of the run: its half then says
-  only 0 and 0xFFFF. The suit's runs are in Mamka's log, so a unit writes nothing to flash while
-  it runs.
+- **Not filled,** and so absent from the line: the power chip's cause, the cell and the UTC, of
+  which a sensing unit has none at its start; the errno, the commit and the temperature.
+- **The steps** of a module: `clock` the suit clock taken, `ads_reset` the ADS1298s' power-up
+  and reset, `chip01_id` chip 0x01's ID, `chip06_id` chip 0x06's, `i3c1_imus` I3C1's IMUs,
+  `i3c2_imus` I3C2's, `extension` the extension's branches; of the glove and the sock: `clock`,
+  `ads_reset`, `chip01_id`, then `imus_a`, `imus_b` and `imus_c`, the IMUs behind chips A, B and
+  C. The longest step waits the ADS1298's tPOR, 2^18 tCLK (SBAS459K, table 38), 133 ms on the
+  suit's 1.966 MHz.
+- **Two starts as Baťa shows them,** a module's start, and a run of it that a bus fault ended,
+  each one line, broken here to fit the page:
+
+```log
+start=41 reset=pin+bor fw=1.0.0 image=confirmed
+  steps=clock:1,ads_reset:133,chip01_id:1,chip06_id:1,i3c1_imus:12,i3c2_imus:12,extension:0
+  took=160ms
+start=40 reset=pin+iwdg fw=1.0.0 image=confirmed
+  steps=clock:1,ads_reset:133,chip01_id:1,chip06_id:1,i3c1_imus:12,i3c2_imus:400:error,
+  extension:0 took=550ms end=fault fatal=bus pc=08003A5C imus=3 tasks=0 ran=2520s
+```
+
+- **In the flash a start takes 64 B, each half-word written once:** the record's bytes 0–23 as
+  the start begins, each step's word as the step is done, so a start that hangs shows the step it
+  hung in, the whole time and the IMUs found as the start ends; and at the next start **the
+  run's part,** the last 12 B, from the backup registers where a fault or the watchdog left its
+  note (see [Watchdogs](#watchdogs)):
+
+| B of the 64 in the flash | |
+|---|---|
+| 0–49 | the record's bytes 0–49, as the start writes them |
+| 50–51 | the IMUs found; 0xFF |
+| 52 | how the run ended, NIC-SDK's code |
+| 53 | the fatal reason; 0xFF none |
+| 54 | the watchdog's tasks |
+| 55 | 0xFF |
+| 56–59 | a fault's address, the PC; 0 none |
+| 60–63 | the run's length in seconds; 0xFFFFFFFF not known |
+
+- **When it is read,** the unit puts the run's part into the record's own places and adds the
+  CRC, so what goes over the line is NIC-SDK's record whole. A step never written reads as not
+  reached, which the erased flash's 0xFFFF says in the record's own code.
+- **When the power goes,** the flash keeps the start but nothing of the run: its part stays
+  erased, and the record then says the end is not known and the length not known. The suit's
+  runs are in Mamka's log, so a unit writes nothing to flash while it runs.
 - **Where it lives:** two sectors of the flash's high-cycle data area, "up to 96 Kbytes
   supporting high cycling capability (100 K cycles), to use for data" (DS14540 Rev 3, 3.4), kept
   10 years at 100 k cycles (table 50), written by the half-word or the word (ST's HAL); 6 KB a
-  sector by our reading of ST's header (96 KB over 16 sectors), 192 records, the other sector
-  erased when one fills, so the last 32 are always there. **Open:** whether the STM32H523CC, with
+  sector by our reading of ST's header (96 KB over 16 sectors), 96 records, the other sector
+  erased when one fills, so the last 64 are always there. **Open:** whether the STM32H523CC, with
   its 256 KB, has that area, whether an update's bank erase or SWAP_BANK touches it, and how a
-  half cut by the power reads back (RM0481 Rev 5, chapter 7).
-- **Read on the line,** chip 0x00: 0xC0 the record asked, bits 0–4 which, 0 the newest, and bit 6
-  the half, 0 the start's and 1 the run's; 0xC1 how many are kept, read only; 0xD0–0xDF the half
-  asked, 16 B in one read. Its codec is `ci.stp.BootRecord`
-  ([software](../software/protocol/README.md)).
-- **Mamka's own** boot log follows the same rule with her own steps, written with her firmware.
+  half-word cut by the power reads back (RM0481 Rev 5, chapter 7).
+- **Read on the line,** chip 0x00: one byte written to 0xC0 says which record, 0 the newest, as
+  after a start, to 63; 0xC0–0xFF then read as that record's 64 B, in three reads, 25 B, 25 B
+  and 14 B. A record not kept reads 0xFF throughout, and its CRC fails. The unit's names, what
+  its start and its end put in a record, and its reads are in `ci.stp`
+  ([software](../software/protocol/README.md)), which takes the record and the line from
+  NIC-SDK's `tools/bootlog.py`.
+- **Mamka's own** boot log is the same record with her own names, written with her firmware.
 
 ## Into Baťa
 

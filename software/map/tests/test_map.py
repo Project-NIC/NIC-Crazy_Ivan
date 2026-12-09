@@ -13,6 +13,9 @@ from suitmap.web import serve
 from ci import stp
 from suitsim import Mamka, Suit
 
+# without NIC-SDK beside the repository the map says so, and reads everything but the boot logs
+NO_BOOT = [] if stp.bootlog else ["the boot logs not read: NIC-SDK's tools/bootlog.py not found"]
+
 
 def seen_of(suit: Suit) -> list[Seen]:
     return [Seen(u.uid.hex(), u.line, u.kind, u.ads, 0x0100) for u in suit.units]
@@ -226,14 +229,18 @@ class TestLink(unittest.TestCase):
         self.d.cleanup()
 
     def test_a_bring_up_through_mamka(self):
-        self.assertEqual(self.link.problems, [])
+        self.assertEqual(self.link.problems, NO_BOOT)
         self.assertEqual(len(self.seen), 20)
         by_uid = {u.uid.hex(): u for u in self.suit.units}
         for s in self.seen:                     # the unit holds the number the map gave it
             u, e = by_uid[s.uid], self.m.units[s.uid]
             self.assertEqual((u.number, s.line, s.kind, s.ads), (e.number, u.line, u.kind, u.ads))
-            self.assertIn("reset by the supply", s.diagnostics["start"])
-            self.assertEqual(s.diagnostics["the run before"], "the supply")
+            if NO_BOOT:
+                continue
+            self.assertTrue(s.diagnostics["start"].startswith("start=2 reset=pin+bor fw=1.0.0 "))
+            self.assertNotIn(" end=", s.diagnostics["start"])               # this run is not over
+            self.assertTrue(s.diagnostics["the run before"].startswith("start=1 reset=pin+bor "))
+            self.assertTrue(s.diagnostics["the run before"].endswith(" took=160ms end=unknown"))
         self.assertEqual(len(self.link.order), 20)
         self.assertEqual([(line, slot) for line, slot, _ in self.link.order],
                          sorted((u.line, u.slot) for u in self.suit.units))
@@ -247,7 +254,7 @@ class TestLink(unittest.TestCase):
         before = {u: e.number for u, e in self.m.units.items()}
         self.mamka.units.pop()                          # a sock unplugged
         self.link.bring_up(again=True)                  # the lines off and on, found again
-        self.assertEqual((self.link.problems, len(self.m.present)), ([], 19))
+        self.assertEqual((self.link.problems, len(self.m.present)), (NO_BOOT, 19))
         for u in self.mamka.units:
             self.assertEqual(u.number, before[u.uid.hex()])
         q = self.m.questions()[0]

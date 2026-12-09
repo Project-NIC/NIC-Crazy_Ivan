@@ -310,5 +310,7 @@ first board.
 - the first *start* on the eight senders at once, tried: lines 1 and 5's first DRDY on a scope,
 - the SPI on the flat cable at ~10 MHz, tried,
 - the BMS's byte order and its SOC registers, on a sample,
+- her boot log, NIC-SDK's record with her own names as every sensing unit keeps it (see
+  [Porjadok](../porjadok/SOFTWARE.md#the-boot-log)): her steps and where it lies in her flash,
 - what she shows on the USB: her bootloader's DFU alone, or a small web page of her settings as a
   USB network card.

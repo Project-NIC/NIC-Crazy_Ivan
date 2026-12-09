@@ -8,7 +8,7 @@ codecs and simulator beside it.
 | file | what is in it |
 |---|---|
 | `suitmap/core.py` | a bring-up put against the map: the piece each line carries, set by hand, the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the numbers given at the bring-up, the settings in the service mode and the writes they make at a start |
-| `suitmap/link.py` | the Mamka link, Baťa's side of a bring-up: *discover*'s answers until event 3, the numbers by *assign*, the tables in one or two reads, the boot log's newest start and the run before it, the map, the settings written; the LED's blink; what failed, unit by unit; the order of the cycle's places from the slots taken; its transport through the link's local socket, or to the simulator's Mamka; its exchanges and the tables' reads Mamka's reader's too |
+| `suitmap/link.py` | the Mamka link, Baťa's side of a bring-up: *discover*'s answers until event 3, the numbers by *assign*, the tables in one or two reads, the boot log's two newest records, this start and the run before it as NIC-SDK's lines, the map, the settings written; the LED's blink; what failed, unit by unit; the order of the cycle's places from the slots taken; its transport through the link's local socket, or to the simulator's Mamka; its exchanges and the tables' reads Mamka's reader's too |
 | `suitmap/web.py` | the page: the lines' pieces, the questions with the free places and the LED to blink, the table by line, the settings as buttons; reloading every 2 s, no JavaScript |
 | `suitmap/lists.py` | the place list and the pieces of the suit; the IMUs' places on the bones and the joint list, a first draft |
 | `tests/` | a bring-up through the simulator's Mamka, the numbers kept over the lines' restart, the LED; the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the suit's settings and a start's writes, the page over HTTP, the lists against the simulator |
@@ -19,6 +19,9 @@ python3 -m suitmap --map /tmp/map.json --sim 16 --port 8080      # a simulated s
 python3 -m suitmap --map map.json --mamka --host <Baťa's address>  # the suit, through the link
 python3 -m unittest discover -s tests -t .
 ```
+
+The units' boot logs are read with NIC-SDK's `tools/bootlog.py`
+(see [the protocol's page](../protocol/README.md)); without it the map says so among its problems.
 
 - **A line is a port:** by default it carries the piece of its own number (1 the left arm, 2 the
   right arm, 3 the left leg, 4 the right leg, 5 the head, 6 the chest, 7 the back and neck), line 8

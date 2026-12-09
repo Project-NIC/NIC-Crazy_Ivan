@@ -20,13 +20,6 @@ from ci import stp
 
 from .core import Map, Seen, SENSING_KINDS
 
-LAST = ("the supply", "the IWDG", "a fault", "an ECC error", "the clock lost", "asked", "the pin")
-
-
-def reset_name(code: int) -> str:
-    return LAST[code] if code < len(LAST) else f"code {code}"
-
-
 class Link:
     def __init__(self, m: Map, send: Callable[[bytes], None],
                  receive: Callable[[], Optional[list[bytes]]], patience: float = 10.0,
@@ -121,7 +114,7 @@ class Link:
             slots[u] = slot
         named = [u for u in uids if u in slots]
         tables = self.tables(named, numbers)
-        boots = self._boot([u for u in named if u in tables], numbers)
+        boots = self._boot([u for u in named if u in tables], numbers, tables)
         seen = []
         for u in named:
             if u not in tables:
@@ -168,35 +161,36 @@ class Link:
             out[u] = t
         return out
 
-    def _boot(self, uids: list[str], numbers: dict[str, int]) -> dict[str, dict]:
-        """The boot log's record 0, this start's half, and record 1's run's half, how the run
-        before it ended: the map's diagnostics."""
+    def _boot(self, uids: list[str], numbers: dict[str, int], tables: dict) -> dict[str, dict]:
+        """The boot log's two newest records, each NIC-SDK's 64 B in three reads: this start, and
+        the run before it with its end — the map's diagnostics, as the lines a `BOOT.LOG` holds."""
+        if stp.bootlog is None:
+            self.problems.append("the boot logs not read: NIC-SDK's tools/bootlog.py not found")
+            return {}
         frames = []
         for u in uids:
             n = numbers[u]
-            frames += [stp.boot_ask(n, 0), stp.boot_read(n), stp.boot_ask(n, 1, True),
-                       stp.boot_read(n)]
+            frames += [stp.boot_ask(n, 0), *stp.boot_reads(n), stp.boot_ask(n, 1),
+                       *stp.boot_reads(n)]
         got = self.exchange(frames)
-        ff = b"\xff" * stp.BOOT_HALF
         out = {}
         for k, u in enumerate(uids):
-            if not all(4 * k + j in got for j in range(4)):
+            if not all(8 * k + j in got for j in range(8)):
                 self.problems.append(f"{u[-4:].upper()}: its boot log did not read")
                 continue
-            start = stp.Registers.unpack(got[4 * k + 1]).values
-            run = stp.Registers.unpack(got[4 * k + 3]).values
+            names = stp.boot_names(tables[u].kind)
+            start, before = (stp.bootlog.unpack(b"".join(
+                stp.Registers.unpack(got[8 * k + j]).values for j in at)) for at in
+                ((1, 2, 3), (5, 6, 7)))
             d = {}
-            if start != ff:
-                r = stp.BootRecord.unpack(start + ff)
-                d["start"] = f"#{r.number}, reset by {reset_name(r.last)}"
-                if r.failed:
-                    d["steps failed"] = [i for i in range(stp.BOOT_STEPS) if r.failed >> i & 1]
-            before = stp.BootRecord.unpack(ff + run).run
+            if start is not None:
+                d["start"] = stp.bootlog.line(start, names, running=True).strip()
+                failed = [name for name, word in zip(names["step"], start["step"]) if name
+                          and word >> 13 not in (stp.bootlog.GOOD, stp.bootlog.NOT_REACHED)]
+                if failed:
+                    d["steps failed"] = failed
             if before is not None:
-                end, _, minutes, pc, _ = before
-                d["the run before"] = reset_name(end) + (
-                    "" if minutes == stp.MINUTES_UNKNOWN else f", {minutes} min") + (
-                    f", PC 0x{pc:08X}" if pc else "")
+                d["the run before"] = stp.bootlog.line(before, names).strip()
             out[u] = d
         return out
 

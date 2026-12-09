@@ -610,7 +610,7 @@ REG_TABLE = 0x40                               # the unit's table, read only, 0x
 TABLE_MAX = 0x40                               # its 64 B at most
 REG_FIRMWARE = 0x80                            # the firmware's update, 0x80-0xBF
 REG_EVENTS = 0xC0                              # Mamka's, 0xC0-0xFF
-REG_BOOT_ASK, REG_BOOT_KEPT, REG_BOOT = 0xC0, 0xC1, 0xD0   # a sensing unit's boot log, below
+REG_BOOT = 0xC0                                # a sensing unit's boot log, 0xC0-0xFF, below
 
 KIND_EMG, KIND_END = 1, 2       # a module, the glove and the sock; 3 and 4 free
 
@@ -1016,84 +1016,104 @@ BATTERY_LEN = struct.calcsize("<4HHh3hHBH")
 
 
 # --- a sensing unit's boot log (porjadok/SOFTWARE.md, *The boot log*) -----------------------------
+# The record of 64 B and its line of text are NIC-SDK's, tools/bootlog.py, the same in every
+# unit; here are a sensing unit's names, what its start and its end put into a record, and its
+# read-out on the line.
 
-BOOT_LEN, BOOT_HALF, BOOT_KEPT = 32, 16, 32    # a record a start, two halves, the last 32 kept
-BOOT_STEPS = 7
-STEPS_MODULE = ("the clock", "the ADS1298s' power-up and reset", "chip 0x01's ID", "chip 0x06's ID",
-                "I3C1's IMUs", "I3C2's IMUs", "the extension's branches")
-STEPS_END = ("the clock", "the ADS1298's power-up and reset", "chip 0x01's ID", "chip A's IMUs",
-             "chip B's IMUs", "chip C's IMUs", "")
-# the reset's causes: RCC_RSR bits 26-31 (ST's stm32h523xx.h) as bits 0-5
+
+def _sdk_bootlog():
+    """NIC-SDK's tools/bootlog.py: NIC-SDK checked out beside NIC-Crazy_Ivan, or where NIC_SDK
+    says; None when it is not there, and then everything but the boot log works."""
+    import importlib.util
+    import os
+    root = os.path.abspath(__file__)
+    for _ in range(4):                          # ci, protocol, software, the repository
+        root = os.path.dirname(root)
+    path = os.path.join(os.environ.get("NIC_SDK", os.path.join(os.path.dirname(root), "NIC-SDK")),
+                        "tools", "bootlog.py")
+    if not os.path.exists(path):
+        return None
+    spec = importlib.util.spec_from_file_location("nic_sdk_bootlog", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+bootlog = _sdk_bootlog()
+
+BOOT_LEN, BOOT_KEPT = 64, 64                   # NIC-SDK's record; the last 64 starts kept
+BOOT_STEPS = 7                                 # a sensing unit's, of the record's twelve
+BOOT_READS = ((0, 25), (25, 25), (50, 14))     # a record in three reads of 0xC0-0xFF
+# the reset's flags: RCC_RSR bits 26-31 (ST's stm32h523xx.h) as the record's bits 0-5
 CAUSE_PIN, CAUSE_BOR, CAUSE_SOFTWARE, CAUSE_IWDG, CAUSE_WWDG, CAUSE_LOW_POWER = (1 << i for i in
                                                                                 range(6))
-# the last reset, as the diagnostics' byte 31 codes it (porjadok/SOFTWARE.md, *Watchdogs*): the
-# start's in the start's half, how the run ended in the run's half
+# the last reset, as the diagnostics' byte 31 codes it (porjadok/SOFTWARE.md, *Watchdogs*)
 LAST_SUPPLY, LAST_IWDG, LAST_FAULT, LAST_ECC, LAST_CLOCK, LAST_ASKED, LAST_PIN = range(7)
-STEP_LONG, STEP_NOT_REACHED = 0xFE, 0xFF       # 254 ms or more; not reached
-MINUTES_UNKNOWN = 0xFFFF
+# a fault's kind, the record's fatal reason: the core's four, then the two NMIs
+FATAL_HARD, FATAL_MEMMANAGE, FATAL_BUS, FATAL_USAGE, FATAL_ECC, FATAL_CLOCK = range(6)
+
+_RESET = ["pin", "bor", "soft", "iwdg", "wwdg", "low_power"] + [""] * 10
+_FATAL = ["hard", "memmanage", "bus", "usage", "ecc", "clock"]
+STEPS_MODULE = ["clock", "ads_reset", "chip01_id", "chip06_id", "i3c1_imus", "i3c2_imus",
+                "extension"] + [""] * 5
+STEPS_END = ["clock", "ads_reset", "chip01_id", "imus_a", "imus_b", "imus_c"] + [""] * 6
+# the unit's own two bytes: the IMUs found, and the watchdog's tasks due and not done
+BOOT_NAMES_MODULE = dict(reset=_RESET, pmic=[], step=STEPS_MODULE, fatal=_FATAL,
+                         own=["imus", "tasks"], own_word=[[], []])
+BOOT_NAMES_END = dict(BOOT_NAMES_MODULE, step=STEPS_END)
+
+
+def boot_names(kind: int) -> dict:
+    """A module's names, or the glove's and the sock's."""
+    return BOOT_NAMES_MODULE if kind == KIND_EMG else BOOT_NAMES_END
 
 
 def causes(rsr: int) -> int:
-    """RCC_RSR as read at the start into the record's byte: PINRSTF (26) to LPWRRSTF (31)."""
+    """RCC_RSR as read at the start into the record's reset flags: PINRSTF (26) to LPWRRSTF (31)."""
     return (rsr >> 26) & 0x3F
 
 
-def step_ms(ms: int) -> int:
-    """A step's time in the record: 1 ms, 0xFE for 254 ms or more."""
-    return min(max(ms, 0), STEP_LONG)
+def boot_start(number: int, rsr: int, version: int, steps_ms, failed: int = 0, imus: int = 0xFF,
+               trial: bool = False) -> dict:
+    """A record as a sensing unit's start ends: its number, RCC_RSR's flags, the firmware's
+    version as the unit's table has it, each step's time in ms — bit n of `failed` step n failed —
+    the IMUs found, and whether the image is on trial. No end yet: the next start writes it."""
+    if len(steps_ms) != BOOT_STEPS:
+        raise ValueError("seven steps")
+    b = bootlog.new(number, causes(rsr))
+    b["fw"] = (version >> 8 & 0xFF, version & 0xFF, 0)
+    b["confirmed"], b["first_run"] = not trial, trial      # on trial: the new version's first run
+    b["step"] = [bootlog.step(bootlog.ERROR if failed >> i & 1 else bootlog.GOOD, ms)
+                 for i, ms in enumerate(steps_ms)] + b["step"][BOOT_STEPS:]
+    b["took_10ms"] = max(1, min(0xFFFF, (sum(steps_ms) + 5) // 10))
+    b["own"] = (imus, 0xFF)
+    return b
 
 
-@dataclass
-class BootRecord:
-    """32 B a start: the start's half written as the start ends, the run's half at the next start
-    from the backup registers, each a flash quad-word written once; a half never written reads
-    0xFF throughout (`run` None)."""
-    number: int                    # the start's, over the unit's life, wrapping
-    causes: int = 0                # the reset's causes, `causes()`
-    last: int = LAST_SUPPLY        # the start's reset as the diagnostics code it
-    version: int = 0               # the firmware's, as the unit's table
-    image: int = 0                 # bit 0 the bank it runs from (SWAP_BANK), bit 1 on trial
-    failed: int = 0                # bit n: step n failed
-    steps: bytes = bytes([STEP_NOT_REACHED] * BOOT_STEPS)
-    imus: int = 0                  # a module: bits 0-3 its own branches, 4-7 the far; else a count
-    run: tuple | None = None       # (end, tasks, minutes, pc, cfsr), None not yet written
-
-    def start_half(self) -> bytes:
-        if len(self.steps) != BOOT_STEPS:
-            raise ValueError("seven steps")
-        return struct.pack("<HBBHBB", self.number & 0xFFFF, self.causes, self.last,
-                           self.version, self.image, self.failed) + bytes(self.steps) + \
-            bytes([self.imus])
-
-    def run_half(self) -> bytes:
-        if self.run is None:
-            return b"\xff" * BOOT_HALF
-        end, tasks, minutes, pc, cfsr = self.run
-        return struct.pack("<BBHII", end, tasks, minutes, pc, cfsr) + b"\xff" * 4
-
-    def pack(self) -> bytes:
-        return self.start_half() + self.run_half()
-
-    @classmethod
-    def unpack(cls, b: bytes) -> "BootRecord":
-        if len(b) != BOOT_LEN:
-            raise ValueError("a record is 32 B")
-        number, cs, sw, ver, image, failed = struct.unpack_from("<HBBHBB", b)
-        run = None if b[16:] == b"\xff" * BOOT_HALF else struct.unpack_from("<BBHII", b, 16)
-        return cls(number, cs, sw, ver, image, failed, bytes(b[8:15]), b[15], run)
-
-    def power_gone(self) -> None:
-        """The next start found no backup registers kept: the run's half says only that."""
-        self.run = (LAST_SUPPLY, 0, MINUTES_UNKNOWN, 0, 0)
+def boot_end(b: dict, last: int = LAST_SUPPLY, seconds: int = 0xFFFFFFFF, tasks: int = 0xFF,
+             pc: int = 0, fatal: int = FATAL_HARD) -> dict:
+    """The run's end written into its record by the next start, from the last reset as the
+    diagnostics code it and the note the backup registers kept: the supply leaves no note, so the
+    end is not known and neither is the run's length; the IWDG, with the tasks due and not done; a
+    fault, its kind and its address; a reset asked or the pin alone, a restart."""
+    end = {LAST_SUPPLY: "unknown", LAST_IWDG: "watchdog", LAST_FAULT: "fault", LAST_ECC: "fault",
+           LAST_CLOCK: "fault", LAST_ASKED: "restart", LAST_PIN: "restart"}[last]
+    b["end"] = bootlog.END.index(end)
+    b["ran_s"] = seconds
+    b["own"] = (b["own"][0], tasks)
+    if end == "fault":
+        b["fatal"] = {LAST_ECC: FATAL_ECC, LAST_CLOCK: FATAL_CLOCK}.get(last, fatal)
+        b["pc"] = pc
+    return b
 
 
-def boot_ask(unit: int, record: int, run_half: bool = False, number: int = 0) -> bytes:
-    """Which record 0xD0-0xDF shows: 0 the newest, the start's half or the run's."""
+def boot_ask(unit: int, record: int, number: int = 0) -> bytes:
+    """Which record 0xC0-0xFF shows from now on: 0 the newest, as after a start."""
     if not 0 <= record < BOOT_KEPT:
-        raise ValueError("records 0-31")
-    return write(unit, CHIP_UNIT, REG_BOOT_ASK, record | (0x40 if run_half else 0), number)
+        raise ValueError("records 0-63")
+    return write(unit, CHIP_UNIT, REG_BOOT, record, number)
 
 
-def boot_read(unit: int, number: int = 0) -> bytes:
-    """The half asked, 16 B in one read."""
-    return read(unit, CHIP_UNIT, REG_BOOT, BOOT_HALF, number)
+def boot_reads(unit: int, number: int = 0) -> list[bytes]:
+    """The record asked, 64 B in three reads."""
+    return [read(unit, CHIP_UNIT, REG_BOOT + at, count, number) for at, count in BOOT_READS]

@@ -56,12 +56,10 @@ class Unit:
     def __post_init__(self) -> None:
         if not self.uid:
             self.uid = bytes(self.rng.getrandbits(8) for _ in range(stp.UID_LEN))
-        if not self.boot:                # this start, and a run before it ended by the power
-            self.boot = [stp.BootRecord(2, stp.CAUSE_BOR | stp.CAUSE_PIN, stp.LAST_SUPPLY,
-                                        0x0100, steps=bytes([1, 133, 1, 1, 12, 12, 0])),
-                         stp.BootRecord(1, stp.CAUSE_BOR | stp.CAUSE_PIN, stp.LAST_SUPPLY,
-                                        0x0100, steps=bytes([1, 133, 1, 1, 12, 12, 0]))]
-            self.boot[1].power_gone()
+        if not self.boot and stp.bootlog:  # this start, and a run before it ended by the power
+            rsr, steps = 0b11 << 26, [1, 133, 1, 1, 12, 12, 0]       # PINRSTF and BORRSTF
+            self.boot = [stp.boot_start(2, rsr, 0x0100, steps),
+                         stp.boot_end(stp.boot_start(1, rsr, 0x0100, steps))]
 
     def table(self) -> stp.UnitTable:
         raise NotImplementedError
@@ -102,15 +100,12 @@ class Unit:
             table = self.table().pack().ljust(stp.TABLE_MAX, b"\0")
             at = reg - stp.REG_TABLE
             return table[at:at + count].ljust(count, b"\0")
-        if chip == stp.CHIP_UNIT and reg == stp.REG_BOOT_KEPT:
-            return bytes([len(self.boot)]).ljust(count, b"\0")
-        if chip == stp.CHIP_UNIT and reg == stp.REG_BOOT:
-            asked = self.regs.get((stp.CHIP_UNIT, stp.REG_BOOT_ASK), 0)
-            which, run = asked & 0x1F, bool(asked & 0x40)
+        if chip == stp.CHIP_UNIT and stp.REG_BOOT <= reg < stp.REG_BOOT + stp.BOOT_LEN:
+            which = self.regs.get((stp.CHIP_UNIT, stp.REG_BOOT), 0)    # the last write to 0xC0
             if which >= len(self.boot):
-                return b"\xff" * count
-            record = self.boot[which].pack()
-            return record[stp.BOOT_HALF if run else 0:][:stp.BOOT_HALF][:count]
+                return b"\xff" * count                                 # a record not kept
+            at = reg - stp.REG_BOOT
+            return stp.bootlog.pack(self.boot[which])[at:at + count].ljust(count, b"\xff")
         return bytes(self.regs.get((chip, reg + i), 0) for i in range(count))
 
     @property

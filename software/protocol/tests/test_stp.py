@@ -367,37 +367,61 @@ class TestMamka(unittest.TestCase):
         self.assertEqual(stp.Battery.unpack(bat.pack()), bat)
 
 
+@unittest.skipIf(stp.bootlog is None, "NIC-SDK's tools/bootlog.py not found")
 class TestBootLog(unittest.TestCase):
-    def test_a_record_and_its_halves(self):
-        r = stp.BootRecord(513, stp.causes(1 << 26 | 1 << 27), stp.LAST_SUPPLY, 0x0102, 0b01, 0b100,
-                           bytes([3, 128, 1, 1, 9, stp.step_ms(400), stp.STEP_NOT_REACHED]), 0x24)
-        b = r.pack()
-        self.assertEqual(len(b), stp.BOOT_LEN)
-        self.assertEqual(b[:8], bytes([0x01, 0x02, 0x03, 0x00, 0x02, 0x01, 0x01, 0x04]))
-        self.assertEqual(b[13:16], bytes([0xFE, 0xFF, 0x24]))
-        self.assertEqual(b[16:], b"\xff" * 16)              # the run's half not yet written
-        self.assertIsNone(stp.BootRecord.unpack(b).run)
-        r.run = (stp.LAST_FAULT, 0x05, 42, 0x0800_1234, 0x0000_0100)
-        again = stp.BootRecord.unpack(r.pack())
-        self.assertEqual(again, r)
-        self.assertEqual(r.pack()[28:], b"\xff" * 4)
-        r.power_gone()
-        self.assertEqual(stp.BootRecord.unpack(r.pack()).run,
-                         (stp.LAST_SUPPLY, 0, stp.MINUTES_UNKNOWN, 0, 0))
+    def test_a_record_and_its_line(self):
+        b = stp.boot_start(513, 1 << 26 | 1 << 27, 0x0102, [3, 128, 1, 1, 9, 400, 0],
+                           failed=0b100000, imus=7)
+        p = stp.bootlog.pack(b)
+        self.assertEqual(len(p), stp.BOOT_LEN)
+        self.assertEqual(p[:11], bytes([0x01, 0x02, 0, 0, 0x03, 0, 0xFF, 0x10, 1, 2, 0]))
+        self.assertEqual(stp.bootlog.unpack(p), b)
+        self.assertIsNone(stp.bootlog.unpack(p[:-1] + bytes([p[-1] ^ 1])))
+        line = stp.bootlog.line(b, stp.BOOT_NAMES_MODULE, running=True).strip()
+        self.assertEqual(line, "start=513 reset=pin+bor fw=1.2.0 image=confirmed steps="
+                               "clock:3,ads_reset:128,chip01_id:1,chip06_id:1,i3c1_imus:9,"
+                               "i3c2_imus:400:error,extension:0 took=540ms")
+        self.assertTrue(stp.bootlog.line(b, stp.BOOT_NAMES_MODULE).endswith(
+            " took=540ms end=unknown imus=7\n"))            # the run over, its end not known
+        end = stp.bootlog.line(stp.boot_start(1, 1 << 27, 0x0100, [1] * 7), stp.BOOT_NAMES_END)
+        self.assertIn("steps=clock:1,ads_reset:1,chip01_id:1,imus_a:1,imus_b:1,imus_c:1 ", end)
+
+    def test_a_runs_end(self):
+        def ended(**how):
+            b = stp.boot_end(stp.boot_start(4, 1 << 29, 0x0100, [1] * 7, trial=True), **how)
+            return stp.bootlog.line(stp.bootlog.unpack(stp.bootlog.pack(b)),
+                                    stp.BOOT_NAMES_MODULE).split(" took=10ms ")[1].strip()
+        self.assertEqual(ended(), "end=unknown")                       # the supply leaves no note
+        trial = stp.boot_start(4, 1 << 29, 0x0100, [1] * 7, trial=True)
+        self.assertIn(" reset=iwdg fw=1.0.0 image=first_run ",
+                      stp.bootlog.line(trial, stp.BOOT_NAMES_MODULE))
+        self.assertEqual(ended(last=stp.LAST_IWDG, seconds=2520, tasks=0b101),
+                         "end=watchdog tasks=5 ran=2520s")
+        self.assertEqual(ended(last=stp.LAST_FAULT, seconds=60, pc=0x0800_1234,
+                               fatal=stp.FATAL_BUS),
+                         "end=fault fatal=bus pc=08001234 ran=60s")
+        self.assertEqual(ended(last=stp.LAST_ECC, seconds=1), "end=fault fatal=ecc ran=1s")
+        self.assertEqual(ended(last=stp.LAST_CLOCK, seconds=1), "end=fault fatal=clock ran=1s")
+        self.assertEqual(ended(last=stp.LAST_ASKED, seconds=9), "end=restart ran=9s")
+        self.assertEqual(ended(last=stp.LAST_PIN, seconds=9), "end=restart ran=9s")
 
     def test_the_causes_and_the_steps(self):
         self.assertEqual(stp.causes(0xFC00_0000), 0x3F)
         self.assertEqual(stp.causes(1 << 29), stp.CAUSE_IWDG)
         self.assertEqual(stp.causes(1 << 23), 0)               # RMVF is no cause
-        self.assertEqual([stp.step_ms(ms) for ms in (0, 128, 254, 9999)], [0, 128, 254, 254])
-        self.assertEqual(len(stp.STEPS_MODULE), stp.BOOT_STEPS)
+        for names in (stp.STEPS_MODULE, stp.STEPS_END):
+            self.assertEqual(len(names), 12)
+        self.assertEqual(sum(1 for n in stp.STEPS_MODULE if n), stp.BOOT_STEPS)
+        self.assertIs(stp.boot_names(stp.KIND_EMG), stp.BOOT_NAMES_MODULE)
+        self.assertIs(stp.boot_names(stp.KIND_END), stp.BOOT_NAMES_END)
         with self.assertRaises(ValueError):
-            stp.BootRecord(1, steps=bytes(6)).pack()
+            stp.boot_start(1, 0, 0x0100, [1] * 6)
 
     def test_read_out_on_the_line(self):
-        f = stp.Frame.unpack(stp.boot_ask(0x61, 3, run_half=True))
-        self.assertEqual(f.body, bytes([stp.CHIP_UNIT, stp.REG_BOOT_ASK, 0x43]))
+        f = stp.Frame.unpack(stp.boot_ask(0x61, 3))
+        self.assertEqual(f.body, bytes([stp.CHIP_UNIT, stp.REG_BOOT, 3]))
         with self.assertRaises(ValueError):
-            stp.boot_ask(0x61, 32)
-        f = stp.Frame.unpack(stp.boot_read(0x61))
-        self.assertEqual(f.body[:3], bytes([stp.CHIP_UNIT, stp.REG_BOOT, stp.BOOT_HALF]))
+            stp.boot_ask(0x61, 64)
+        reads = [stp.Frame.unpack(r).body[:3] for r in stp.boot_reads(0x61)]
+        self.assertEqual(reads, [bytes([stp.CHIP_UNIT, 0xC0, 25]), bytes([stp.CHIP_UNIT, 0xD9, 25]),
+                                 bytes([stp.CHIP_UNIT, 0xF2, 14])])
