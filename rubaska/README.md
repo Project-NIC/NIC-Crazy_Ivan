@@ -42,7 +42,7 @@ under [software](SOFTWARE.md); the electrodes, the fabric and the harness under
 
 ## Scale
 
-| | a module | a forearm's or a calf's, with the extension | the glove | the sock | the suit of 16, with two gloves and two socks |
+| | a module | a forearm's or a calf's, its extension used | the glove | the sock | the suit of 16, with two gloves and two socks |
 |---|---|---|---|---|---|
 | ADS1298 | two | two | one | one | 36 |
 | **measuring electrodes**, 16 a chip (8 differential channels) | **32** | **32** | **16** | **16** | **576** |

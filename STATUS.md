@@ -32,10 +32,10 @@ part has been bought. What is here is of four kinds, and each page says which:
   chip's RLDOUT ([Rubaška](rubaska/HARDWARE.md#sensing-module)),
 - **the suit's IMU, the LSM6DSV16X,** held to the suit's clock by a reference on INT2, 24 or 15 Hz
   from the suit clock, its 800 Hz setting at 960 Hz, eight samples a step; two a bus by their
-  addresses; four on a module, eight with the **extension**, the glove's switch on the forearms and
-  the calves: the foot's four on its calf in a boot, a hand's without the glove on its forearm; 100
-  IMUs on a suit with two gloves and two socks, 44 on the modules
-  ([Rubaška](rubaska/HARDWARE.md#the-extension)),
+  addresses; four on a module, eight with the **extension**, the glove's switch, fitted on every
+  module and used on the forearms and the calves: the foot's four on its calf in a boot, a hand's
+  without the glove on its forearm; 100 IMUs on a suit with two gloves and two socks, 44 on the
+  modules ([Rubaška](rubaska/HARDWARE.md#the-extension)),
 - **the glove, Vešč, one board on the back of the hand:** the hand's ADS1298, 16 electrodes on 8
   channels, its Staršaja alone with 24 IMUs in six zones, two IMUs a branch, each I3C's SDA switched
   among its branches by three TS3USB3031, each zone with its own SCL; the finger strips passive;
@@ -129,7 +129,7 @@ Each page ends with its open questions. The largest:
   its cameras and its cubs, which sets its cell,
 - a frame's time in Mamka's cycle and her core's load, her pins being checked against the
   STM32H5F4's datasheet ([Mamka](mamka/HARDWARE.md)); her eight line headers, two rows or a
-  smaller IDC; the module's netlist with the extension's switch, to be checked,
+  smaller IDC,
 - the clock trees and the DMA tables of the processor designs, written on paper, checked on the
   first board,
 - the electrodes' places on the body, asked of professionals, then checked by the first recordings,

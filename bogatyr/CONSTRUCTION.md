@@ -150,7 +150,7 @@ output; see [Porjadok](../porjadok/SOFTWARE.md#output).
 - **Four IMUs a module, eight with the extension:** two I3C buses of two, since the LSM6DSV16X has
   one address pin, SDO/SA0, for 0x6A or 0x6B, and its I3C identity differs only by it (DS13510
   Rev 4, 5.1.2 and table 17); the extension, a switch of the glove's Bratiški, gives each bus a
-  second branch, on the forearms and the calves (see
+  second branch, fitted on every module and used on the forearms and the calves (see
   [Rubaška](../rubaska/HARDWARE.md#the-extension)). 80 places on 16 modules, 44 fitted, 52 with the
   feet's in a boot. The gloves come on top, 24 each, and the socks, four to eight.
 - **At least the segments of a commercial suit:** Xsens MVN puts 17 sensors on the pelvis (the

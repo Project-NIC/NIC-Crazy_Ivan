@@ -60,9 +60,10 @@ by the ID register, and one table of values serves every chip, the bias's bits a
   LOFF_STATN (12h, 13h), which the chip sets itself; a write of CONFIG1 or RESP in the active mode
   is refused (result 4), since it resets the digital filter (SBAS459K, 9.3.2.3).
 - **The strip's ground layers,** register 0x03 of chip 0x00: 1, the default, driven at the
-  common mode of the first chip's RLDINV, PA2 high; 0 on ground, the TLV9001S shut down by PA2
-  low (see [hardware](HARDWARE.md#the-strips-ground-layer)). After a reset PA2 is low, the layers
-  on ground until the register is applied.
+  common mode of the first chip's RLDINV, PA2 low; 0 on ground, the TLV9001S shut down by PA2
+  high (see [hardware](HARDWARE.md#the-strips-ground-layer)). After a reset PA2 floats and the
+  layers are driven as soon as the driver's 5 V is up, the default, until the register is
+  applied.
 - **Every channel differential,** on the head and the neck as on the body (see
   [hardware](HARDWARE.md#right-leg-drive)); the registers are the same on every module, the
   bias's bits aside.

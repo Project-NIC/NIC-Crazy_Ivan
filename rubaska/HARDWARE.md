@@ -34,6 +34,7 @@ reference electrode (see [Right-leg drive](#right-leg-drive)).
 | TPS7A2033 | X2SON 1 × 1 mm, or SOT-23-5 | 4 → 3.3 V for the rest |
 | THVD1450, 3 | VSON-8 or VSSOP-8, or SOIC-8 | the line: the pair from the master and the clock, receive only; the return pair, driving it and reading it back |
 | TLV9001S | SOT-23-6 | the strip's ground layer's driver, see [The strip's ground layer](#the-strips-ground-layer) |
+| 2N7002, JSCJ's | SOT-23 | pulls the driver's SHDN low from PA2, see [The strip's ground layer](#the-strips-ground-layer) |
 
 The smallest packages of a part come first. Leadless packages (QFN, X2SON, VSON) need machine
 assembly, which the boards get anyway.
@@ -64,8 +65,9 @@ I2S), three USARTs, two UARTs and two I3C controllers (DS14540, table 2). The mo
 | the line: receive from the master, transmit, DE, the echo | 4 |
 | the suit clock in | 1 |
 | the strip's ground layer's driver, its SHDN | 1 |
+| the extension's switch, SEL0 and SEL1 | 2 |
 | SWD (SWDIO, SWCLK, SWO) and a status LED | 4 |
-| **total** | **25** |
+| **total** | **27** |
 
 They land on the pins as below, from DS14540's pinout (figure 6) and its alternate functions
 (tables 14 and 15). The sides of the package fall by job: the bottom is the ADS1298's, the
@@ -80,9 +82,9 @@ right the line's, the top the IMUs'.
 | 7 | NRST | to the SWD pads; 100 nF to ground | |
 | 8, 9 | VSSA, VDDA | | |
 | 10 | PA0 | ADS1298 RESET, both chips | GPIO |
-| 11 | PA1 | free; the extension's switch SEL0 where it is fitted (see [The extension](#the-extension)) | GPIO |
-| 12 | PA2 | the strip's ground layer's driver, TLV9001S SHDN, with a pull-down of 4.7 kΩ (see [The strip's ground layer](#the-strips-ground-layer)) | GPIO |
-| 13 | PA3 | free; the extension's switch SEL1 where it is fitted | GPIO |
+| 11 | PA1 | the extension's switch SEL0 (see [The extension](#the-extension)) | GPIO |
+| 12 | PA2 | the strip's ground layer's driver: the 2N7002's gate, high shuts the TLV9001S down (see [The strip's ground layer](#the-strips-ground-layer)) | GPIO |
+| 13 | PA3 | the extension's switch SEL1 | GPIO |
 | 14 | PA4 | the first ADS1298's CS: SPI1_NSS | AF5 |
 | 15 | PA5 | ADS1298 SCLK: SPI1_SCK, both chips | AF5 |
 | 16 | PA6 | ADS1298 DOUT: SPI1_MISO, both chips | AF5 |
@@ -135,14 +137,12 @@ right the line's, the top the IMUs'.
   current to source, so not for the LED (table 13, note 2).
 - Each VCAP takes 2.2 µF with an ESR under 100 mΩ (table 21), and the two are joined; NRST takes
   100 nF to ground (ST's reference design for the H523, AN5711 Rev 5, figure 16 and its note).
-- Ten I/Os stay free: PC13–PC15, PH1, PA1, PA3, PB8 and PB13–PB15; the extension takes PA1
-  and PA3 where it is fitted. PA15 is JTDI after reset, an
+- Eight I/Os stay free: PC13–PC15, PH1, PB8 and PB13–PB15. PA15 is JTDI after reset, an
   alternate function with its pull-up on (RM0481 Rev 5, GPIOx_MODER reset values), which holds the
   second chip deselected until the firmware takes the pin, as a select should be, rising with the
-  chip's own 3.3 V, not before it (our reading of 11.1); PA2 comes up analog, and its pull-down
-  of 4.7 kΩ holds the TLV9001S shut down against the pull-up the chip has inside on SHDN
-  (SBOS833R, 8.5; its current at a low 150 nA, 7.10, ~0.7 mV across the 4.7 kΩ; a low under
-  0.2 V above V−, 7.10), the strip's ground layer on ground.
+  chip's own 3.3 V, not before it (our reading of 11.1); PA2 comes up analog, a 100 kΩ holds the
+  2N7002's gate low, and the TLV9001S runs as soon as its 5 V is up: the strip's ground layer is
+  driven from reset (see [The strip's ground layer](#the-strips-ground-layer)).
 - The chips' PWDN and CLKSEL pins are not driven: they are tied through resistors of 10 kΩ or
   more, as the datasheets ask for their mode pins, PWDN high and CLKSEL low for the external
   clock.
@@ -163,7 +163,8 @@ right the line's, the top the IMUs'.
 - **The cable** of a bus has five wires: SCL, SDA, +3.3 V, ground and REF. The data are
   small, 12 B per IMU 960 times a second, 23 kB/s a bus, so the bus can run well below the
   12.5 MHz of I3C SDR, which helps over a cable.
-- **A pull-up of 2.2 kΩ on each bus's SDA** at the processor, as on the glove: I3C drives push-pull
+- **A pull-up of 2.2 kΩ on each branch's SDA,** at its connector on the IMUs' 3.3 V, as on the
+  glove (see [The extension](#the-extension)): I3C drives push-pull
   but runs the address's arbitration and the ACKs open-drain, and the pin's own pull-up, ~40 kΩ,
   would leave a rise of ~2 µs against SCLL_OD's few hundred ns (the review's arithmetic; the IMU
   boards carry none). 2.2 kΩ is the start, 1.8 or 1.2 kΩ if the scope wants a
@@ -307,16 +308,17 @@ taken as 50 kΩ (the working figure, to be measured):
 
 **On the forearms and the calves** a module reads up to eight IMUs instead of four: the foot's four
 on the calf's in a boot, where no sock is worn, a hand's without the glove on the forearm's, with no
-unit of their own.
-One **TI TS3USB3031**, the glove's chip A (see [the glove](#the-glove)), gives each I3C's SDA a
-second branch: its lane on I3C1's SDA and its lane on I3C2's, USB2 the module's own two IMUs, MHL
-the far branch's two, USB1 the park; SEL0 on PA1 and SEL1 on PA3,
-which are free otherwise and are the glove's chip A's pins, so the firmware's routine is the
-glove's. Each I3C's SCL reaches the far branch
-through an **SN74LVC1G34** as a glove's zone does, 100 kΩ before it and 22–33 Ω after. The
-footprint is on every module and fitted on four; unfitted, two 0 Ω links put the own branch
-straight on the buses. 27 of the processor's 35 I/Os. Eight IMUs' steps fill a module's frame, 6 B
-in each of the 16 (see [Porjadok](../porjadok/SOFTWARE.md#a-units-data)).
+unit of their own. The extension is fitted on every module, so one kind of module serves at any
+place. One **TI TS3USB3031**, the glove's chip A (see [the glove](#the-glove)), gives each I3C's
+SDA a second branch: its lane on I3C1's SDA and its lane on I3C2's, USB2 the module's own two
+IMUs, MHL the far branch's two, USB1 the park; SEL0 on PA1 and SEL1 on PA3, which are free
+otherwise and are the glove's chip A's pins, so the firmware's routine is the glove's. Each I3C's
+SCL reaches the far branch through an **SN74LVC1G34** as a glove's zone does, 100 kΩ before it
+and after it a 0 Ω with a place for 22–33 Ω, fitted if the scope asks. Each branch's SDA has its
+2.2 kΩ pull-up at its connector: the selected branch's is the bus's pull-up, the one switched away
+holds its SDA idle high, so the clock it still sees makes no START. 27 of the processor's 35 I/Os.
+Eight IMUs' steps fill a module's frame, 6 B in each of the 16
+(see [Porjadok](../porjadok/SOFTWARE.md#a-units-data)).
 
 ## The IMU
 
@@ -553,10 +555,22 @@ contact at 50 kΩ ± 50 %: scaled from the one layer's figures, to be measured o
   is about twice the electrode's and the lead's, 2 × 50 kΩ × 86 pF ≈ 9 µs, a low-pass at ~18 kHz;
   the layers' capacitance is measured on the sample and the resistor chosen for it. A driver cut off
   above ~1 MHz leaves the bias loop's stability alone, one at 10–100 kHz adds phase to it, so the
-  two are tried side by side. SHDN on PA2 with its own pull-down of 4.7 kΩ against the chip's
-  internal pull-up (SBOS833R, 8.5), the layers on ground from reset until the firmware drives them:
-  register 0x03 of chip 0x00, 1 by default, set by Baťa in the service mode, so the two levels are
-  compared on the arm by a register (see [software](SOFTWARE.md#the-ads129xs-settings)).
+  two are tried side by side. The two levels are compared on the arm by a register: register 0x03
+  of chip 0x00, 1 by default, set by Baťa in the service mode (see
+  [software](SOFTWARE.md#the-ads129xs-settings)).
+- **SHDN from the driver's own 5 V:** SHDN may not rise above V+ + 0.5 V (SBOS833R, 8.5), and
+  the driver's 5 V comes from the line's 6 V, which Mamka switches for every line at once while
+  each line's 4 V is a branch of its own. So a 100 kΩ pulls SHDN up to the driver's own 5 V and a
+  2N7002 pulls it down from PA2: SHDN never above its V+, PA2 sees only a gate. Driven straight
+  from PA2, SHDN would sit at 3.3 V over a V+ of 0 when the 6 V is off; a pull-up to 5 V on PA2
+  itself would put ~5 V on the pin of an unpowered processor, over an FT pin's
+  min(VDD + 4.0 V, 6.0 V) (DS14540 Rev 3, table 16); and the chip's own pull-up on SHDN, ~40–150 nA
+  typical (SBOS833R, 7.10), is weaker than PA2's leakage, up to ±200 nA (DS14540, table 56). The
+  2N7002 by JSCJ's sheet (Sep 2016): VGS(th) 1–2.5 V at 250 µA, RDS(on) at most 7 Ω at VGS 5 V; at
+  3.3 V on its gate it sinks the 50 µA with millivolts across it (our estimate from those figures),
+  under the 0.2 V of a valid low (SBOS833R, 8.5), and its leakages, at most 80 nA, leave ≤ 8 mV
+  across 100 kΩ. A 100 kΩ holds the gate low from reset: the layers are driven as soon as the
+  driver's 5 V is up, PA2 high shuts it down.
 - **The followers** live on the strip alone: the first strip is drawn with a follower's place at
   every stud, bridged by a 0 Ω part, likely never fitted, and a +5 V trace from the connector's
   +5 V way, fed through 10 Ω from the module's analog rail, **the trace laid only on a strip that
