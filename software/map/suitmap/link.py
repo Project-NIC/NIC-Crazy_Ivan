@@ -6,12 +6,16 @@ Baťa gives each unit its number from the map in an *assign*, Mamka writing in t
 on its line; Baťa then reads each unit's table and the newest start of its boot log, puts the suit
 against the map and sends each unit its settings.
 
-The transport is two callables: `send(datagram)`, and `receive()`, the datagrams that came since;
-over UDP on Baťa's own network once its addresses are fixed, the simulator's Mamka in the tests.
+The transport is two callables: `send(datagram)`, and `receive()`, the datagrams that came since
+or within a short wait, None when nothing more can come; `udp` over Baťa's port to Mamka at
+their fixed addresses (mamka/SOFTWARE.md, *The Ethernet to Baťa*), `loopback` to the simulator's
+Mamka.
 """
 from __future__ import annotations
 
-from typing import Callable
+import socket
+import time
+from typing import Callable, Optional
 
 from ci import stp
 
@@ -26,8 +30,11 @@ def reset_name(code: int) -> str:
 
 class Link:
     def __init__(self, m: Map, send: Callable[[bytes], None],
-                 receive: Callable[[], list[bytes]]) -> None:
+                 receive: Callable[[], Optional[list[bytes]]], patience: float = 10.0,
+                 answer_wait: float = 0.5) -> None:
         self.m, self.send, self.receive = m, send, receive
+        self.patience = patience          # s for *discover*'s two rounds, a few seconds
+        self.answer_wait = answer_wait    # s for the answers to one exchange
         self.order: list[tuple[int, int, str]] = []   # (line, slot, UID): the cycle's places
         self.problems: list[str] = []                 # what went wrong in the last bring-up
         self.blinking: str | None = None
@@ -49,43 +56,56 @@ class Link:
         for d in stp.frames_datagrams(out):
             self.send(d)
         got: dict[int, bytes] = {}
-        for d in self.receive():
-            kind, _, payload = stp.parse_datagram(d)
-            if kind != stp.D_FRAMES:
-                continue
-            for a in stp.parse_frames(payload):
-                fa = stp.Frame.unpack(a)
-                i = want.get((fa.unit, fa.number & 0xFF))
-                if i is not None and fa.is_answer:
-                    got[i] = a
+        deadline = time.monotonic() + self.answer_wait
+        while len(got) < len(want) and time.monotonic() < deadline:
+            batch = self.receive()
+            if batch is None:
+                break
+            for d in batch:
+                kind, _, payload = stp.parse_datagram(d)
+                if kind != stp.D_FRAMES:
+                    continue
+                for a in stp.parse_frames(payload):
+                    fa = stp.Frame.unpack(a)
+                    i = want.get((fa.unit, fa.number & 0xFF))
+                    if i is not None and fa.is_answer:
+                        got[i] = a
         return got
 
     def _found(self) -> dict[str, tuple[int, int]]:
         """*Discover*'s answers until event 3: {UID: (line, kind)}."""
         found: dict[str, tuple[int, int]] = {}
-        for d in self.receive():
-            kind, _, payload = stp.parse_datagram(d)
-            if kind != stp.D_FRAMES:
-                continue
-            for frame in stp.parse_frames(payload):
-                if frame[1] == stp.K_DISCOVER | stp.ANSWER:
-                    uid, line, k = stp.parse_discover_answer(frame)
-                    found[uid.hex()] = (line, k)
-                ev = stp.parse_event(frame)
-                if ev and ev[0] == stp.EV_FOUND:
-                    if ev[1] != len(found):
-                        self.problems.append(f"Mamka found {ev[1]}, {len(found)} came")
-                    return found
+        deadline = time.monotonic() + self.patience
+        while time.monotonic() < deadline:
+            batch = self.receive()
+            if batch is None:
+                break
+            for d in batch:
+                kind, _, payload = stp.parse_datagram(d)
+                if kind != stp.D_FRAMES:
+                    continue
+                for frame in stp.parse_frames(payload):
+                    if frame[1] == stp.K_DISCOVER | stp.ANSWER:
+                        uid, line, k = stp.parse_discover_answer(frame)
+                        found[uid.hex()] = (line, k)
+                    ev = stp.parse_event(frame)
+                    if ev and ev[0] == stp.EV_FOUND:
+                        if ev[1] != len(found):
+                            self.problems.append(f"Mamka found {ev[1]}, {len(found)} came")
+                        return found
         self.problems.append("no event 3: the discover's end did not come")
         return found
 
     # --- the bring-up ---------------------------------------------------------------------------
 
-    def bring_up(self) -> list[Seen]:
+    def bring_up(self, again: bool = False) -> list[Seen]:
         """After Mamka's *discover*: the numbers, the tables, the boot logs' newest start, the map,
-        the settings. Returns what was seen; `order` is the cycle's places, `problems` what
-        failed."""
+        the settings; `again` asks her first for the lines off and on (power command 3), every
+        unit starting with no number. Returns what was seen; `order` is the cycle's places,
+        `problems` what failed."""
         self.problems = []
+        if again:
+            self.send(stp.frames_datagram([stp.power(3)]))
         found = {u: lk for u, lk in self._found().items() if lk[1] in SENSING_KINDS}
         numbers = self.m.numbers([(u, k) for u, (_, k) in found.items()])
         uids = list(found)
@@ -217,9 +237,42 @@ def loopback(mamka) -> tuple[Callable[[bytes], None], Callable[[], list[bytes]]]
     def send(d: bytes) -> None:
         queue.extend(mamka.down(d))
 
-    def receive() -> list[bytes]:
+    def receive() -> Optional[list[bytes]]:
+        if not queue:
+            return None                  # she answers at once: nothing more will come
         out = queue[:]
         queue.clear()
         return out
 
     return send, receive
+
+
+class Udp:
+    """A transport over UDP: bound to Baťa's address on his port to Mamka, datagrams taken from
+    her address alone; `receive` waits `wait` s for the first and takes what came with it."""
+
+    def __init__(self, address: str = stp.BATA_ADDRESS, port: int = stp.UDP_PORT,
+                 mamka: str = stp.MAMKA_ADDRESS, mamka_port: int = stp.UDP_PORT,
+                 wait: float = 0.02) -> None:
+        self.mamka, self.mamka_port, self.wait = mamka, mamka_port, wait
+        self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.s.bind((address, port))
+
+    def send(self, d: bytes) -> None:
+        self.s.sendto(d, (self.mamka, self.mamka_port))
+
+    def receive(self) -> list[bytes]:
+        out: list[bytes] = []
+        self.s.settimeout(self.wait)
+        try:
+            while True:
+                d, (host, _) = self.s.recvfrom(2048)
+                if host == self.mamka:
+                    out.append(d)
+                self.s.settimeout(0)          # the rest that came, without waiting
+        except (TimeoutError, BlockingIOError):
+            pass
+        return out
+
+    def close(self) -> None:
+        self.s.close()

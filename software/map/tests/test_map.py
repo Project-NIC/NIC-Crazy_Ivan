@@ -1,4 +1,5 @@
 import os
+import socket
 import tempfile
 import threading
 import unittest
@@ -8,7 +9,7 @@ import urllib.request
 import suitmap                                     # noqa: F401, puts the protocol on the path
 from suitmap import JOINTS, Map, Seen
 from suitmap.lists import IMU_PLACES, joint_values
-from suitmap.link import Link, loopback
+from suitmap.link import Link, Udp, loopback
 from suitmap.web import serve
 from ci import stp
 from suitsim import Mamka, Suit
@@ -246,8 +247,7 @@ class TestLink(unittest.TestCase):
     def test_numbers_kept_over_a_restart_and_the_led(self):
         before = {u: e.number for u, e in self.m.units.items()}
         self.mamka.units.pop()                          # a sock unplugged
-        self.link.send(stp.frames_datagram([stp.power(3)]))     # the lines off and on again
-        self.link.bring_up()
+        self.link.bring_up(again=True)                  # the lines off and on, found again
         self.assertEqual((self.link.problems, len(self.m.present)), ([], 19))
         for u in self.mamka.units:
             self.assertEqual(u.number, before[u.uid.hex()])
@@ -257,3 +257,34 @@ class TestLink(unittest.TestCase):
         self.assertEqual(unit.regs[(stp.CHIP_UNIT, stp.REG_LED)], 1)
         self.link.blink(None)
         self.assertEqual(unit.regs[(stp.CHIP_UNIT, stp.REG_LED)], 0)
+
+    def test_over_udp(self):
+        """The same bring-up over UDP on this machine: the simulator's Mamka behind a socket."""
+        her = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        her.bind(("127.0.0.1", 0))
+        udp = Udp("127.0.0.1", 0, "127.0.0.1", her.getsockname()[1])
+        bata = udp.s.getsockname()
+        mamka = Mamka(Suit.standard(4, gloves=False, socks=False).units)
+
+        def serve():
+            her.settimeout(0.5)
+            try:
+                while True:
+                    d, _ = her.recvfrom(2048)
+                    for up in mamka.down(d):
+                        her.sendto(up, bata)
+            except (TimeoutError, OSError):
+                pass
+
+        t = threading.Thread(target=serve)
+        t.start()
+        m = Map(os.path.join(self.d.name, "udp.json"))
+        link = Link(m, udp.send, udp.receive, patience=2)
+        try:
+            seen = link.bring_up(again=True)
+        finally:
+            udp.close()
+            t.join()
+            her.close()
+        self.assertEqual((link.problems, len(seen)), ([], 4))
+        self.assertTrue(all(u.number for u in mamka.units))

@@ -28,6 +28,14 @@ The processor's MAC on RMII to a LAN8742A, 100 Mbit/s full duplex, on a short UT
 Baťa's ports. **UDP over IPv4,** on fixed addresses with no DHCP, one datagram a cycle up, his
 datagrams down; the layout is [Porjadok](../porjadok/SOFTWARE.md#into-baťa)'s.
 
+- **The addresses:** Mamka 172.31.255.2, Baťa's port to her 172.31.255.1, a network
+  172.31.255.0/30 of their own, from the private addresses (RFC 1918, 3); should a wider network
+  on Baťa's other port hold it, the longest prefix decides the route and her /30 stays hers.
+- **The port:** 61000 on both ends, from the range IANA never assigns (RFC 6335, 6) and above the
+  ports Linux gives its own sockets, 32768–60999 by default (`ip_local_port_range`).
+- **Her MAC:** 02:00:00:00:00:02, locally administered (bit 1 of its first byte set), the cable
+  having two ends only; she answers ARP, so Baťa needs no entry of his own for her.
+
 - **A cycle** is closed by TIM5 once slot 4's frame is due on every line: each frame checked by its
   CRC as it came and put in its place by the table's order, 60 B for a module, the glove and the
   sock, a bad or a missing one leaving its place zeros, then seven places of 34 B for the

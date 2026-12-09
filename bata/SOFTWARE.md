@@ -24,7 +24,7 @@ boot loader and support, and its build takes patches of one's own, so the kernel
   kernel in the boot menu, journald capped, the map's JSON written atomically, a new file renamed
   over the old. On a shared network the suit's services listen on Ethernet and Baťa's own access
   point only, nftables closing the rest, SSH by keys only; Mamka's port carries her two fixed
-  addresses and nothing else.
+  addresses ([Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)) and nothing else.
 - **Nothing runs by itself.** No updates in the background: APT's two timers, `apt-daily.timer`
   and `apt-daily-upgrade.timer`, are masked and unattended-upgrades is not installed (Debian
   ships it switched off anyway). Nothing else the suit does not use is installed. Baťa does the
