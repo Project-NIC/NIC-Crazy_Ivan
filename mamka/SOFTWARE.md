@@ -24,9 +24,10 @@ another flow's way.
 
 ## The Ethernet to Baťa
 
-The processor's MAC on RMII to a LAN8742A, 100 Mbit/s full duplex, on a short UTP to one of
-Baťa's ports. **UDP over IPv4,** on fixed addresses with no DHCP, one datagram a cycle up, his
-datagrams down; the layout is [Porjadok](../porjadok/SOFTWARE.md#into-baťa)'s.
+The processor's MAC on RMII to a LAN8742A, 100 Mbit/s full duplex, on a short UTP to Baťa's port J6
+(see [Baťa](../bata/HARDWARE.md#which-computer)). **UDP over IPv4,** on fixed addresses with no
+DHCP, one datagram a cycle up, his datagrams down; the layout is
+[Porjadok](../porjadok/SOFTWARE.md#into-baťa)'s.
 
 - **The addresses:** Mamka 172.31.255.2, Baťa's port to her 172.31.255.1, a network
   172.31.255.0/30 of their own, from the private addresses (RFC 1918, 3); should a wider network

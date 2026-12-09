@@ -8,9 +8,9 @@ set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)            # the repository's software/
 DST=/opt/crazy-ivan/software
 
-# the services' language; nothing the suit does not use
+# the services' language and tune.sh's ip; nothing the suit does not use
 apt-get update
-apt-get install -y --no-install-recommends python3
+apt-get install -y --no-install-recommends python3 iproute2
 
 # the code, each package run from its folder
 if [ "$SRC" != "$DST" ]; then
@@ -29,6 +29,11 @@ fi
 systemctl enable storoz.service storoz-mark.service ci-btp.socket mamka-link.service \
     suit-map.service suit-reader.service suit-output.service bata-tune.service
 systemctl set-default storoz.target
+
+# the network: Mamka's port and the headband's fixed addresses, read by systemd-networkd before
+# Armbian's netplan files, which give every other Ethernet port DHCP
+install -d /etc/systemd/network
+install -m 644 "$DST"/install/network/*.network /etc/systemd/network/
 
 # the board's watchdog, driven by systemd: a hung kernel or systemd reboots the board
 mkdir -p /etc/systemd/system.conf.d

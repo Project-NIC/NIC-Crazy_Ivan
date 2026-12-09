@@ -7,7 +7,9 @@ on the board.
 
 | file | what is in it |
 |---|---|
-| `install.sh` | Python 3 from Debian; the code to `/opt/crazy-ivan/software`; the units installed and enabled, `storoz.target` the default; the board's watchdog; the journal; APT's timers and irqbalance masked, unattended-upgrades purged; the kernel's arguments |
+| `install.sh` | Python 3 and iproute2 from Debian; the code to `/opt/crazy-ivan/software`; the units installed and enabled, `storoz.target` the default; the network's two files; the board's watchdog; the journal; APT's timers and irqbalance masked, unattended-upgrades purged; the kernel's arguments |
+| `network/05-mamka.network` | Mamka's port, J6: 172.31.255.1/30 and nothing else, set with no carrier too; the system online once it is set |
+| `network/05-natasa.network` | the headband's NCM function on Baťa's USB: 172.31.254.1/30 |
 | `tune.sh` | at every boot, by `bata-tune.service`: Mamka's port found by Baťa's address on it, the kernel's software coalescing off on it, its interrupts on cpu7, ASPM off on its link; cpu7's deep idle state off |
 
 ```
@@ -49,12 +51,33 @@ In Armbian's build, `software/` copied to `userpatches/overlay/`, and in
   `/sys/bus/pci/devices/.../link/*_aspm`, where the kernel offers them
   (Documentation/ABI/testing/sysfs-bus-pci). **cpu7's deep idle state** is off through
   `cpuidle/state1/disable` (Documentation/ABI/testing/sysfs-devices-system-cpu).
-- **Her port is found by its address,** 172.31.255.1, so which of the two 2.5GbE ports is hers
-  is not written anywhere; `bata-tune.service` runs once the network is online and before the
-  Mamka link.
-- **Open:** the network's settings, which give her port its address, and the service that
-  applies them; cpu6–7's fixed frequency, its value not chosen, which Armbian's
-  `/etc/default/cpufrequtils` sets per cluster (`POLICY6_GOVERNOR`, `POLICY6_MIN_SPEED`,
-  `POLICY6_MAX_SPEED`); SSH by keys only, which needs the key to log in with in the image first;
-  nftables, which needs the names of the interfaces and of Baťa's access point; the fallback
-  kernel in the boot menu.
+- **The network** is systemd-networkd's, which Armbian's minimal images use, configured through
+  Netplan: its `10-dhcp-all-interfaces.yaml` gives every Ethernet port DHCP, and its
+  `systemd-networkd-wait-online` waits for any one link, 20 s at most (Armbian build,
+  `lib/functions/configuration/main-config.sh`, `extensions/network/`). Netplan writes
+  `/run/systemd/network/10-netplan-*.network` (Netplan, `src/networkd.c`), and networkd applies
+  the first file in alphanumeric order that matches a link, whatever its directory
+  (systemd.network(5), systemd 257), so the two files here, `05-`, come first for their links
+  and every other port keeps Armbian's DHCP.
+- **Mamka's port is J6,** "RJ45_1" at the board's corner, J8 beside it, "RJ45_2", Borovičok's
+  (Radxa, ROCK 5T placement map v1.24). J6 is on PCIE20_0 (ROCK 5T schematic v1.24, sheet 25),
+  the controller `pcie2x1l2` on `combphy0`, PCI domain 4, buses 0x40–0x4f
+  (`rk3588-base.dtsi`, kernel v6.18), so its RTL8125B is at bus 0x41 and its name `enP4p65s0`,
+  the domain and the bus in decimal (systemd.net-naming-scheme(7)); J8 is on PCIE20_2, sheet 34,
+  `pcie2x1l1`, domain 3, `enP3p49s0`.
+- **Her address stays whatever the cable:** `ConfigureWithoutCarrier=yes` sets it before Mamka
+  is on and keeps it when she goes off, DHCP, IPv6's link-local address and router adverts off
+  as the option needs (systemd.network(5)); `RequiredForOnline=no-carrier` makes the system
+  online once it is set, so the link and `bata-tune.service`, after `network-online.target`,
+  start without waiting for Borovičok's port. Tried with systemd-networkd 255 on a link with no
+  carrier: the address set, kept over the carrier's coming and going, no IPv6, the netplan-like
+  DHCP file applied to the other port only, `wait-online --any` done at once.
+- **The headband** is matched by her function's driver, `cdc_ncm` (systemd.network(5),
+  `Driver=`), whatever name Linux gives the link.
+- **Her port is found by its address** in `tune.sh`, 172.31.255.1, so it follows the network's
+  file.
+- **Open:** Borovičok's address on J8 and Baťa's access point; cpu6–7's fixed frequency, its value
+  not chosen, which Armbian's `/etc/default/cpufrequtils` sets per cluster (`POLICY6_GOVERNOR`,
+  `POLICY6_MIN_SPEED`, `POLICY6_MAX_SPEED`); SSH by keys only, which needs the key to log in with in
+  the image first; nftables, which needs the names of the interfaces and of Baťa's access point; the
+  fallback kernel in the boot menu.

@@ -26,8 +26,10 @@ boot loader and support, and its build takes patches of one's own, so the kernel
   old. Baťa's install sets the system up, in the image or on Baťa: `software/install`
   ([software](../software/install/README.md)). On a shared network the suit's services listen on
   Ethernet and Baťa's own access point only, nftables closing the rest, SSH by keys only; Mamka's
-  port carries her two fixed addresses ([Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)) and
-  nothing else.
+  port, J6, carries her two fixed addresses ([Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa))
+  and nothing else, set whether she is on or not, and the headband's USB link Baťa's end of hers;
+  systemd-networkd sets both, Armbian's DHCP the other port
+  ([install](../software/install/README.md)).
 - **Nothing runs by itself.** No updates in the background: APT's two timers, `apt-daily.timer`
   and `apt-daily-upgrade.timer`, are masked and unattended-upgrades is not installed (Debian
   ships it switched off anyway). Nothing else the suit does not use is installed. Baťa does the

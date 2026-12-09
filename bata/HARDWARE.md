@@ -23,8 +23,8 @@ Pi 5 is under
 | board | 110 × 82 mm |
 | Umnica, the Hailo-10H | none, one or two 2280 modules on Terem in its two M.2 Key M slots on its underside, two PCIe 3.0 lanes each, a converter each |
 | power | its DC jack, 9–20 V, straight from the battery through its eFuse on Mamka |
-| Mamka | one of his two 2.5GbE ports, the suit's data at 100 Mbit/s; on his header a flat cable to her: SPI1_M1 on pins 11, 13, 15 and 7, I2S2_M1 on 12, 35, 38 and 40, "data ready" on 36 (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)) |
-| Borovičok | the other 2.5GbE port; without him, a computer outside |
+| Mamka | his 2.5GbE port J6, "RJ45_1" at the board's corner (Radxa, ROCK 5T placement map v1.24), the suit's data at 100 Mbit/s; on his header a flat cable to her: SPI1_M1 on pins 11, 13, 15 and 7, I2S2_M1 on 12, 35, 38 and 40, "data ready" on 36 (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)) |
+| Borovičok | the other 2.5GbE port, J8, "RJ45_2" beside it; without him, a computer outside |
 | the headband | one of his USB 3 ports, through the backpack's grommet |
 | picture | DisplayPort on its USB-C (up to 4K at 60 Hz, Radxa), two HDMI |
 | Bluetooth | 5.2 |

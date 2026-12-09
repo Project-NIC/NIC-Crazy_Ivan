@@ -45,6 +45,8 @@ checked with `systemd-analyze verify` (systemd 255), not yet run on the board.
   `/var/lib/suit/map.json`, Storož's mark `/var/lib/storoz/clean` and state `/run/storoz/state`,
   the link's socket `/run/mamka-link/link.sock`. Python's output unbuffered, so the journal has
   each line as it is written.
-- **Open:** the network service that gives Mamka's port its address, for which the link waits
-  through `network-online.target`; the address the map's page listens on, `127.0.0.1` until it
+- **The network** is systemd-networkd's: the system is online once Mamka's port has its
+  address, with her or without, so the link, after `network-online.target`, can bind it
+  ([install](../install/README.md)).
+- **Open:** the address the map's page listens on, `127.0.0.1` until it
   is set; the model, the recorder and the assistants, whose units come with them.

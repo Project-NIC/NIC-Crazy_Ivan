@@ -1,0 +1,15 @@
+# Mamka's port: J6 on the ROCK 5T, "RJ45_1" at the board's corner, its RTL8125B on PCIE20_0, the
+# controller pcie2x1l2, PCI domain 4. Her two fixed addresses and nothing else: no DHCP, no IPv6.
+# Set with no carrier too, so the address is there for the Mamka link before she is on, and
+# kept when she goes off; the system is online once it is set. Before Armbian's 10-netplan-*.
+[Match]
+Name=enP4p65s0
+
+[Link]
+RequiredForOnline=no-carrier
+
+[Network]
+Address=172.31.255.1/30
+LinkLocalAddressing=no
+IPv6AcceptRA=no
+ConfigureWithoutCarrier=yes

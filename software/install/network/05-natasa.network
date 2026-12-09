@@ -1,0 +1,12 @@
+# The headband on Baťa's USB, her CDC NCM function: Baťa's end of their /30. The link exists only
+# while she is plugged in, and the system's being online does not wait for it.
+[Match]
+Driver=cdc_ncm
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+Address=172.31.254.1/30
+LinkLocalAddressing=no
+IPv6AcceptRA=no
