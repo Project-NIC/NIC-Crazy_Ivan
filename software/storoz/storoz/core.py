@@ -23,6 +23,7 @@ BMS_FATAL = {1: "the MOSFETs over temperature", 4: "a cell over its voltage",
 STATE = "/run/storoz/state"       # this boot's: "running", or "halted" and the reason
 MARK = "/var/lib/storoz/clean"    # left by a clean shutdown, taken at the next start
 SILENT_S = 3.0                    # s without a datagram of hers: Mamka silent, the suit's time
+CYCLES_S = 1.0                    # s without a cycle while measuring: her datagrams silent
 RUNNING = 0
 
 
@@ -62,12 +63,15 @@ def describe(path: str = STATE) -> str:
 
 class Watch:
     """Mamka's datagrams as they come through the link: a protective BMS alarm among her events,
-    in frames of kind 3 or in a cycle's seven places, is fatal; and any datagram of hers says she
-    is there, none for SILENT_S says she is silent."""
+    in frames of kind 3 or in a cycle's seven places, is fatal; any datagram of hers says she is
+    there, none for SILENT_S says she is silent. Measuring runs from her first cycle to her event
+    5, a power command taken: no cycle for CYCLES_S meanwhile, she still answering, says her
+    datagrams are silent."""
 
-    def __init__(self, now: float, silent_s: float = SILENT_S) -> None:
+    def __init__(self, now: float, silent_s: float = SILENT_S, cycles_s: float = CYCLES_S) -> None:
         self.heard = now
-        self.silent_s = silent_s
+        self.cycle: float | None = None       # the last cycle's time while measuring
+        self.silent_s, self.cycles_s = silent_s, cycles_s
 
     def datagram(self, d: bytes, now: float) -> int | None:
         """The reason it gives, or None."""
@@ -78,11 +82,19 @@ class Watch:
                 payload)
         except ValueError:
             return None
+        if kind == stp.D_CYCLE:
+            self.cycle = now
         for f in frames:
             ev = stp.parse_event(f)
             if ev and ev[0] == stp.EV_BMS_ALARM and ev[1] in BMS_FATAL:
                 return 6
+            if ev and ev[0] == stp.EV_POWER:
+                self.cycle = None             # the cycles stop on purpose, until the next one
         return None
 
     def tick(self, now: float) -> int | None:
-        return 4 if now - self.heard > self.silent_s else None
+        if now - self.heard > self.silent_s:
+            return 4
+        if self.cycle is not None and now - self.cycle > self.cycles_s and self.heard > self.cycle:
+            return 3                          # she answers, and no cycle: her datagrams silent
+        return None

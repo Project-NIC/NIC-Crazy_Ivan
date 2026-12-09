@@ -29,6 +29,10 @@ def bms(bit: int) -> bytes:
     return stp.frames_datagram([stp.event(stp.EV_BMS_ALARM, bit, 0)])
 
 
+def cycle(n: int, extra=()) -> bytes:
+    return stp.cycle_datagram(n, [None], [stp.DATA2_LEN], list(extra))
+
+
 class TestCore(unittest.TestCase):
     def test_the_state_in_its_file(self):
         with tempfile.TemporaryDirectory() as d:
@@ -48,6 +52,20 @@ class TestCore(unittest.TestCase):
         self.assertEqual(w.datagram(cycle, 2.0), 6)          # in a cycle's seven places too
         self.assertIsNone(w.tick(4.9))
         self.assertEqual(w.tick(5.1), 4)                     # 3 s without a datagram of hers
+
+    def test_her_cycles_silent(self):
+        w = Watch(0.0, silent_s=3, cycles_s=1)
+        w.datagram(bms(6), 0.5)                              # a datagram of hers, not a cycle
+        self.assertIsNone(w.tick(2.0))                       # not measuring yet
+        w.datagram(cycle(1), 2.0)
+        w.datagram(bms(6), 3.5)
+        self.assertEqual(w.tick(3.6), 3)                     # she answers, and no cycle
+        w.datagram(cycle(2, [stp.event(stp.EV_POWER, 3, 2)]), 4.0)   # the power's command 3
+        w.datagram(bms(6), 5.5)
+        self.assertIsNone(w.tick(5.6))                       # the cycles stopped on purpose
+        w.datagram(cycle(3), 6.0)                            # measuring again
+        self.assertIsNone(w.tick(8.0))                       # nothing at all: wait for her silence
+        self.assertEqual(w.tick(9.1), 4)
 
 
 class TestStart(unittest.TestCase):
@@ -98,7 +116,7 @@ class TestThroughTheLink(unittest.TestCase):
         self.sd = FakeSystemd({"suit.target"})
         self.state = os.path.join(self.d.name, "state")
         self.s = Storoz(self.sd, self.state, os.path.join(self.d.name, "clean"), path,
-                        tick=0.05, silent_s=0.5)
+                        tick=0.05, silent_s=0.5, cycles_s=0.3)
         self.threads.append(threading.Thread(target=self.s.serve))
         for t in self.threads:
             t.start()
@@ -144,6 +162,22 @@ class TestThroughTheLink(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: self.mamka.regs.get(stp.REG_POWER) == 5))
         self.assertEqual(self.sd.isolated[-1], "suit.target")
         self.assertTrue(self.wait_for(lambda: self.s.reason == RUNNING))
+
+    def test_her_cycles_stopped_on_purpose_then_lost(self):
+        def cycles(n):
+            for i in range(n):
+                self.her.sendto(cycle(i), self.bata)
+                time.sleep(0.05)
+        cycles(6)
+        c = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        c.connect(self.s.link_path)
+        c.send(stp.frames_datagram([stp.power(3)]))         # a bring-up again: her event 5 first
+        time.sleep(0.8)
+        self.assertEqual(self.mamka.regs.get(stp.REG_POWER), 3)
+        self.assertEqual(State(self.state).read(), RUNNING)
+        cycles(6)                                            # measuring again, then none
+        self.assertTrue(self.wait_for(lambda: State(self.state).read() == 3))
+        c.close()
 
     def test_mamka_silent(self):
         time.sleep(0.3)

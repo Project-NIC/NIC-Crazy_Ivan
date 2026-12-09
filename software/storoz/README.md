@@ -30,6 +30,9 @@ python3 -m unittest discover -s tests -t .
 - **Mamka silent:** no datagram of hers for 3 s, the suit's time for silence, her state register
   0x02 asked once a second so the service mode, which sends nothing unasked, answers too; counted
   only while the link is up, which systemd restarts.
+- **Her datagrams silent:** no cycle for 1 s while measuring, she still answering; measuring runs
+  from her first cycle to her event 5, a power command taken (1, 3 or 6), so the cycles stopped on
+  purpose are not counted. With her silent altogether, it is the 3 s of Mamka silent.
 - **His units,** with Baťa's install, where their paths are laid out: his own `Type=notify`,
   `WatchdogSec=` of a few seconds, `Restart=always`, `IgnoreOnIsolate=yes`; every service of the
   suit's `OnFailure=` running `storoz halt 8` once its start limit is spent
@@ -37,4 +40,4 @@ python3 -m unittest discover -s tests -t .
   the bias running `storoz halt 11`.
 - **Not yet,** each open in [Baťa](../../bata/SOFTWARE.md#open-questions): the event packet to
   the subscribers and the headband's notice; the Umnicas' PGOOD and the Hailos gone; the
-  temperatures' limits; Mamka's datagrams silent while measuring.
+  temperatures' limits.

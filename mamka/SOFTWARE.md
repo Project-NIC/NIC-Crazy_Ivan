@@ -115,7 +115,8 @@ result, and what comes by itself an answer to a read sent unasked. The address 0
 | 1 a button pressed, 2 released, of a simple headband should one sit on line 8 | the button, 0–15 |
 | 3 *discover*'s second round closed on every line (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)) | how many units answered |
 | 4 a BMS alarm | the alarm's bit |
-| 5, 6 and 7 free | |
+| 5 the power's command 1, 3 or 6 taken, sent before she carries it out: the cycles stop until measuring starts again, so Baťa tells them from cycles lost (see [Storož](../bata/SOFTWARE.md#storož)) | the command |
+| 6 and 7 free | |
 | 8 the processor reset while the suit ran: the computers kept up, the lines raised again (see [on and off](HARDWARE.md#on-and-off)) | the reset's cause, as at 0x09 |
 | 9 the Ethernet's link lost, 10 back | 0 |
 | 11 a line's branch tripped while the suit ran, its PG fallen | the line, 1–8 |

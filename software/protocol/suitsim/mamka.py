@@ -15,6 +15,7 @@ from ci import stp
 from .suit import Unit
 
 POWER_AGAIN, POWER_ON = 3, 6        # her power commands that bring the lines up
+POWER_TAKEN = (1, POWER_AGAIN, POWER_ON)   # those that stop the cycles: event 5 first
 
 
 @dataclass
@@ -89,8 +90,10 @@ class Mamka:
                 elif f.kind == stp.K_WRITE:
                     self.regs[f.body[1]] = f.body[2]
                     answers.append(stp.result(f))
-                    if f.body[1] == stp.REG_POWER and f.body[2] in (POWER_AGAIN, POWER_ON):
-                        return stp.frames_datagrams(answers) + self.start()
+                    if f.body[1] == stp.REG_POWER and f.body[2] in POWER_TAKEN:
+                        answers.append(stp.event(stp.EV_POWER, f.body[2], 0))
+                        if f.body[2] != 1:
+                            return stp.frames_datagrams(answers) + self.start()
                 continue
             if f.kind == stp.K_ASSIGN:
                 uid, new, _ = stp.parse_assign(frame)

@@ -5,7 +5,7 @@
   suit's target isolated; missing, halted with reason 10, an unclean start.
 - **The loop,** once a second: halted, the reason and the power's command 4 to Mamka
   (chip 0x00, registers 0x11 and 0x10); running, her state asked (register 0x02), her datagrams
-  watched, a fatal one halting; and his state read again, which `storoz halt` and
+  watched, a fatal one or their silence halting; and his state read again, which `storoz halt` and
   `storoz resume` write; WATCHDOG=1 to systemd at every pass.
 - **A halt:** the state written, then `systemctl isolate storoz.target`. **A resume:** the state
   running, `systemctl isolate suit.target`; the daemon, seeing it, sends Mamka the power's
@@ -24,7 +24,7 @@ from typing import Callable
 from ci import stp
 from mamkalink import notify
 
-from .core import MARK, RUNNING, SILENT_S, STATE, State, Watch
+from .core import CYCLES_S, MARK, RUNNING, SILENT_S, STATE, State, Watch
 
 SUIT, HALTED = "suit.target", "storoz.target"
 
@@ -42,15 +42,15 @@ class Systemd:
 class Storoz:
     def __init__(self, systemd=None, state: str = STATE, mark: str = MARK,
                  link: str = stp.LINK_SOCKET, tick: float = 1.0, silent_s: float = SILENT_S,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 cycles_s: float = CYCLES_S, clock: Callable[[], float] = time.monotonic) -> None:
         self.systemd = systemd or Systemd()
         self.state = State(state)
         self.mark = mark
         self.link_path = link
         self.tick = tick
         self.clock = clock
-        self.watch = Watch(clock(), silent_s)
-        self.silent_s = silent_s
+        self.times = (silent_s, cycles_s)
+        self.watch = Watch(clock(), *self.times)
         self.link: socket.socket | None = None
         self.running = False
         self.reason = RUNNING
@@ -96,7 +96,7 @@ class Storoz:
             s.connect(self.link_path)
             s.setblocking(False)
             self.link = s
-            self.watch = Watch(self.clock(), self.silent_s)   # her silence counted from here
+            self.watch = Watch(self.clock(), *self.times)    # her silence counted from here
         except OSError:
             self.link = None          # the link not up yet: tried again at the next pass
 
@@ -139,7 +139,7 @@ class Storoz:
             if kept == RUNNING:
                 self.to_mamka([stp.power(5)])
             self.reason = kept
-            self.watch = Watch(self.clock(), self.silent_s)
+            self.watch = Watch(self.clock(), *self.times)
         if self.reason != RUNNING:
             self.to_mamka([stp.write(stp.MAMKA, stp.CHIP_UNIT, stp.REG_REASON, self.reason),
                            stp.power(4)])

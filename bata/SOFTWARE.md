@@ -137,9 +137,10 @@ fault instead of a recovery branch for each.
   `StartLimitIntervalSec=60s`, systemd.unit(5)).
 - **What he watches:** Mamka's state and events in her datagrams (a unit's place empty, a unit gone,
   a BMS alarm, the branches' PG) and her port's link; the Umnicas' PGOOD on their header GPIOs (GPIO
-  events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's datagrams
-  while measuring (none for a second); the SoC's and the Hailos' temperatures in sysfs; the disk
-  when recording; and systemd itself (a unit that failed twice in a minute).
+  events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's cycles
+  while measuring (none for a second while she still answers, measuring running from her first
+  cycle to her event 5, a power command taken); the SoC's and the Hailos' temperatures in sysfs;
+  the disk when recording; and systemd itself (a unit that failed twice in a minute).
 - **Fatal:** an Umnica gone or her converter tripped (after the one `bind` retry of
   [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent (no datagram of hers for
   3 s, her state asked once a second), a temperature over its limit, a BMS alarm of the
@@ -513,5 +514,4 @@ starting point that then adapts to each next one.
 - Storož's ways not yet laid out, his code waiting for them: the *halted* event packet to the
   subscribers (how he knows them while the output service is down, and Baťa's port), the
   headband's notice and its long press (the headband link's messages), the Umnicas' PGOOD lines
-  and the Hailos gone, the temperatures' limits (from the RK3588's and the Hailo-10H's sheets), and
-  how he tells Mamka's cycles stopped by the power's command 3 from cycles lost (his reason 3),
+  and the Hailos gone, and the temperatures' limits (from the RK3588's and the Hailo-10H's sheets),
