@@ -139,18 +139,24 @@ WAIT_STEP_US = 10      # a unit waits CRC-16 of its UID × 10 µs before it answ
 
 
 def wait_us(uid: bytes, attempt: int = 0) -> int:
-    """The wait before *discover*'s answer: the CRC-16 over the 96-bit UID, and after a collision
-    over the UID and the attempt's number. The attempt's number as one byte is the code's choice."""
+    """The wait before *discover*'s answer: the CRC-16 over the 96-bit UID; after the n-th
+    collision the UID's n-th half-word, little-endian, the six in turn. A CRC over the UID and
+    anything after it is the same for two UIDs whose CRCs are, the CRC being linear, so it would
+    not part them; two UIDs differ in some half-word, so the sixth attempt parts them at the
+    latest."""
     if len(uid) != UID_LEN:
         raise ValueError("the UID is 96 bits, 12 B")
-    return WAIT_STEP_US * crc16(uid if attempt == 0 else uid + bytes([attempt & 0xFF]))
+    if attempt == 0:
+        return WAIT_STEP_US * crc16(uid)
+    return WAIT_STEP_US * struct.unpack_from("<H", uid, 2 * ((attempt - 1) % 6))[0]
 
 
-def discover_answer(uid: bytes, number: int = 0) -> bytes:
-    """0x81 from a unit with no number yet, so its byte 0 is 0: the whole UID, then zeros."""
-    if len(uid) != UID_LEN:
-        raise ValueError("the UID is 12 B")
-    return Frame(EVERY, K_DISCOVER | ANSWER, number, uid).pack()
+def discover_answer(uid: bytes, kind: int, number: int = 0) -> bytes:
+    """0x81 from a unit with no number yet, so its byte 0 is 0: the whole UID, a zero where Mamka
+    writes the line, the unit's kind as its table gives it, then zeros."""
+    if len(uid) != UID_LEN or kind not in (KIND_EMG, KIND_END):
+        raise ValueError("the UID is 12 B, the kind a module's or the glove's")
+    return Frame(EVERY, K_DISCOVER | ANSWER, number, uid + bytes([0, kind])).pack()
 
 
 def with_line(frame: bytes, line: int) -> bytes:
@@ -159,14 +165,35 @@ def with_line(frame: bytes, line: int) -> bytes:
     f = Frame.unpack(frame)
     if f.kind != K_DISCOVER | ANSWER or not 1 <= line <= 7:
         raise ValueError("a discover answer and a line 1-7")
-    return Frame(f.unit, f.kind, f.number, f.body[:UID_LEN] + bytes([line])).pack()
+    body = bytearray(f.body)
+    body[UID_LEN] = line
+    return Frame(f.unit, f.kind, f.number, bytes(body)).pack()
 
 
-def assign(uid: bytes, new: int, slot: int, number: int = 0) -> bytes:
-    """To every unit, the UID, the new number and the slot: the unit with that UID takes them."""
-    if len(uid) != UID_LEN or new not in SENSING or not 1 <= slot <= 4:
-        raise ValueError("a UID of 12 B, a sensing unit's number and a slot 1-4")
+def parse_discover_answer(frame: bytes) -> tuple[bytes, int, int]:
+    """The UID, the line (0 before Mamka wrote it), the unit's kind."""
+    f = Frame.unpack(frame)
+    if f.kind != K_DISCOVER | ANSWER:
+        raise ValueError("not a discover answer")
+    return f.body[:UID_LEN], f.body[UID_LEN], f.body[UID_LEN + 1]
+
+
+def assign(uid: bytes, new: int, slot: int = 0, number: int = 0) -> bytes:
+    """To every unit, the UID, the new number and the slot: the unit with that UID takes them.
+    Baťa sends the slot 0 and Mamka writes the one she deals on the UID's line."""
+    if len(uid) != UID_LEN or new not in SENSING or not 0 <= slot <= 4:
+        raise ValueError("a UID of 12 B, a sensing unit's number and a slot 1-4, 0 to be dealt")
     return Frame(EVERY, K_ASSIGN, number, uid + bytes([new, slot])).pack()
+
+
+def with_slot(frame: bytes, slot: int) -> bytes:
+    """Mamka's touch on *assign*: the slot she deals on the line, and the CRC made again."""
+    f = Frame.unpack(frame)
+    if f.kind != K_ASSIGN or not 1 <= slot <= 4:
+        raise ValueError("assign and a slot 1-4")
+    body = bytearray(f.body)
+    body[UID_LEN + 1] = slot
+    return Frame(f.unit, f.kind, f.number, bytes(body)).pack()
 
 
 def parse_assign(frame: bytes) -> tuple[bytes, int, int]:
@@ -174,6 +201,21 @@ def parse_assign(frame: bytes) -> tuple[bytes, int, int]:
     if f.kind != K_ASSIGN:
         raise ValueError("not assign")
     return f.body[:UID_LEN], f.body[UID_LEN], f.body[UID_LEN + 1]
+
+
+def assign_answer(to: Frame, code: int = DONE) -> bytes:
+    """*Assign*'s answer from the new number: the result and the slot the unit took, so Baťa
+    knows the order of the cycle's places."""
+    new, slot = to.body[UID_LEN], to.body[UID_LEN + 1]
+    return Frame(new, K_ASSIGN | ANSWER, to.number, bytes([code, slot])).pack()
+
+
+def parse_assign_answer(frame: bytes) -> tuple[int, int, int]:
+    """The new number, the result, the slot."""
+    f = Frame.unpack(frame)
+    if f.kind != K_ASSIGN | ANSWER:
+        raise ValueError("not assign's answer")
+    return f.unit, f.body[0], f.body[1]
 
 
 def result(to: Frame, code: int = DONE, unit: int | None = None) -> bytes:
@@ -754,6 +796,20 @@ def frames_datagram(frames: list[bytes], cycle: int = 0) -> bytes:
     return datagram(D_FRAMES, cycle, b"".join(check(f) for f in frames))
 
 
+def frames_datagrams(frames: list[bytes], cycle: int = 0) -> list[bytes]:
+    """As many frames a datagram as fit, in their order."""
+    out, part, size = [], [], HEADER_LEN
+    for f in frames:
+        if part and size + len(f) > DATAGRAM_MAX:
+            out.append(frames_datagram(part, cycle))
+            part, size = [], HEADER_LEN
+        part.append(f)
+        size += len(f)
+    if part:
+        out.append(frames_datagram(part, cycle))
+    return out
+
+
 def parse_frames(payload: bytes) -> list[bytes]:
     """A kind 3's frames, each by its kind's length."""
     out, pos = [], 0
@@ -848,16 +904,28 @@ def missing(block_map: bytes, blocks: int, window: int = 0) -> list[int]:
 
 # --- Mamka's own registers ------------------------------------------------------------------------
 
-EV_PRESSED, EV_RELEASED, EV_BMS_ALARM = 1, 2, 4      # 3, 5, 6 and 7 free
+EV_PRESSED, EV_RELEASED, EV_FOUND, EV_BMS_ALARM = 1, 2, 3, 4   # 5, 6 and 7 free
 EV_RESET, EV_LINK_LOST, EV_LINK_BACK, EV_BRANCH, EV_LOW_PACK = 8, 9, 10, 11, 12
 REG_POWER, REG_REASON, REG_FAN = 0x10, 0x11, 0x12      # Mamka's writes
 REG_GPS, REG_UTC = 0xD0, 0xE0
 
 
 def event(what: int, which: int, cycle: int, unit: int = MAMKA) -> bytes:
-    """An event, unasked from 0xC0: what, which, the cycle's number (u32)."""
+    """An event, unasked from 0xC0: what, which, the cycle's number (u32). EV_FOUND, *discover*'s
+    second round closed on every line, carries how many units answered."""
     values = struct.pack("<BBI", what, which, cycle & 0xFFFFFFFF)
     return unasked(unit, CHIP_UNIT, REG_EVENTS, values, cycle)
+
+
+def parse_event(frame: bytes) -> tuple[int, int, int] | None:
+    """What, which and the cycle of an event from Mamka; None for any other frame."""
+    try:
+        r = Registers.unpack(frame)
+    except ValueError:
+        return None
+    if r.unit != MAMKA or r.chip != CHIP_UNIT or r.reg != REG_EVENTS or len(r.values) != 6:
+        return None
+    return struct.unpack("<BBI", r.values)
 
 
 def gps(lat: int, lon: int, height_m: int, fix: int, sats: int, cycle: int) -> bytes:

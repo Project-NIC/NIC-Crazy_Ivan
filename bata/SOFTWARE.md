@@ -308,10 +308,11 @@ code runs on one core. The plan:
 ## The map
 
 The map, the suit's table of what is fitted, and every unit's settings live here, keyed by each
-unit's UID; a unit keeps nothing in its flash but its firmware, and Mamka sends the settings at
-every start (see [Porjadok](../porjadok/SOFTWARE.md#the-registers)). Where a unit sits on the
-body no unit can tell, so Baťa asks: an application over plain HTTP, minimal in what it needs and
-in its graphics, opened in the browser of a phone, of Borovičok or of the glasses.
+unit's UID; a unit keeps nothing in its flash but its firmware, and Baťa sends the settings
+through Mamka at every start (see [Porjadok](../porjadok/SOFTWARE.md#the-registers)). Where a
+unit sits on the body no unit can tell, so Baťa asks: an application over plain HTTP, minimal in
+what it needs and in its graphics, opened in the browser of a phone, of Borovičok or of the
+glasses.
 
 - **What it knows without asking:** the line a unit answers on tells only the port it is plugged
   into. By default a piece of the suit is a line, so a first fitting is read that way: 1 the left
@@ -324,8 +325,10 @@ in its graphics, opened in the browser of a phone, of Borovičok or of the glass
   change at once, and the piece a line carries wherever it is not the default. The module's
   status LED blinks (register 0x02, see
   [Porjadok](../porjadok/SOFTWARE.md#the-registers)) and the application asks which place it is,
-  offering the line's free places; the map gives it its number, its type's next free one. A unit of
-  the map missing at a bring-up stays in it, shown as missing, until the person forgets it.
+  offering the line's free places. Every unit has its number from the bring-up, its own from the
+  map or, a new one, its type's next free one, so its LED blinks before its place is known; a
+  replacement keeps its own. A unit of the map missing at a bring-up stays in it, shown as
+  missing, until the person forgets it.
 - **What it shows,** one page, a table by line: the place, the UID's last four hex digits, the
   kind, the firmware's version, present or missing; for a module whether it drives the bias and
   its strip's ground layer; from the diagnostics, the electrodes off by the last check, the
@@ -335,7 +338,14 @@ in its graphics, opened in the browser of a phone, of Borovičok or of the glass
   on any line, or none) and the place of every unit, a unit's place asked again at a button.
 - **What it sets in the service mode only:** which module drives the bias and each unit's strip's
   ground layer, driven by default; for the whole suit the IMU mode and the ADS1298's registers; in
-  effect from the next start, since Mamka sends them at every start.
+  effect from the next start, since Baťa sends them at every start.
+- **The bring-up,** by the Mamka link: Mamka finds the units herself and sends up each
+  *discover* answer, its line and its kind in it, then event 3; Baťa gives each unit its number
+  by *assign*, reads its table and its boot log's newest start with how the run before it ended,
+  puts the suit against the map and writes each unit its settings; the order of the cycle's
+  places it learns from the slots the units took (see
+  [Porjadok](../porjadok/SOFTWARE.md#bring-up)). Its code is `suitmap/link.py`
+  ([software](../software/map/README.md)).
 - **How:** one Python program, the standard library only; plain HTML forms with no JavaScript,
   the page reloading itself every 2 s; the map one JSON file keyed by the UID, which can be edited
   over SSH too; listening on Baťa's local network only.
@@ -349,12 +359,12 @@ information file with each slave's init commands):
 | `lines` | the piece each line carries, line 1 to 8: 1 the left arm with its shoulder … 7 the back with the neck, 0 none |
 | `imu_mode` | register 0x01 of every unit, one for the suit: 0 eight samples at 960 Hz summed, 1 the chip's 120 Hz |
 | `ads1298` | `first` and `second`, registers 0x01–0x19 of chip 0x01 and of a module's chip 0x06, 25 B each, as [Rubaška](../rubaska/SOFTWARE.md#the-ads129xs-settings) gives them; the second's RLD_SENSP and RLD_SENSN 0x00 |
-| `units` | an entry a unit, keyed by its UID, 24 hex digits: `line`, `kind` and `ads` as the last bring-up found them; `place` 0–20, 0 not known; `number`, the one *assign* gives; `confirmed`; `bias`, 1 on the one module that drives; `shield`, register 0x03, 1 the strip's ground layers driven; `replaces`, a missing unit whose place a new one takes until confirmed |
+| `units` | an entry a unit, keyed by its UID, 24 hex digits: `line`, `kind` and `ads` as the last bring-up found them; `place` 0–20, 0 not known; `number`, the one *assign* gives, kept from bring-up to bring-up; `confirmed`; `bias`, 1 on the one module that drives; `shield`, register 0x03, 1 the strip's ground layers driven; `replaces`, a missing unit whose place a new one takes until confirmed |
 
-At every start Mamka writes each unit, to its number: chip 0x00's registers 0x00 (`bias`), 0x01
-(`imu_mode`) and 0x03 (`shield`), then the ADS1298's 25 registers a chip in one write each. Not in
-the file: what a unit reports at each start (its firmware, its chips) and what its firmware fixes
-(the IMUs' registers by the mode, PD_RLD and the lead-off check's bits).
+At every start Baťa writes each unit through Mamka, to its number: chip 0x00's registers 0x00
+(`bias`), 0x01 (`imu_mode`) and 0x03 (`shield`), then the ADS1298's 25 registers a chip in one
+write each. Not in the file: what a unit reports at each start (its firmware, its chips) and what
+its firmware fixes (the IMUs' registers by the mode, PD_RLD and the lead-off check's bits).
 
 **The place list,** the numbers behind meta 1's places (see
 [Porjadok](../porjadok/SOFTWARE.md#ci-btp)), twenty at most, with the line each takes by default;

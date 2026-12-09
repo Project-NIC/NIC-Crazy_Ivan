@@ -268,9 +268,9 @@ with the command's number back. One register is written in 8 B, more in 34 B.
 | code | kind | B | way | by the kind |
 |---|---|---|---|---|
 | 0x01 | *discover* | 8 | down | zeros |
-| 0x81 | *discover*'s answer | 34 | up | the UID, 12 B (RM0481, 67.1), the line, written by Mamka, then zeros |
-| 0x02 | *assign* | 34 | down | the UID, 12 B, the new number and the slot on its line, 1–4 |
-| 0x82 | *assign*'s answer | 8 | up | the result |
+| 0x81 | *discover*'s answer | 34 | up | the UID, 12 B (RM0481, 67.1), the line, written by Mamka, the unit's kind as its table gives it, then zeros |
+| 0x02 | *assign* | 34 | down | the UID, 12 B, the new number and the slot on its line, 1–4, written by Mamka, 0 from Baťa |
+| 0x82 | *assign*'s answer | 8 | up | the result, the slot taken |
 | 0x03 | read | 8 | down | the chip, the first register, the count, 25 at most |
 | 0x83 | its answer | 34 | up | the chip, the register, the count and 25 B of values |
 | 0x04 | write one register | 8 | down | the chip, the register, the value |
@@ -350,7 +350,7 @@ every start.
 
 | B | field |
 |---|---|
-| 0 | the table's length, so Mamka knows how many reads it takes |
+| 0 | the table's length, so Baťa knows how many reads it takes |
 | 1 | the unit's kind: 1 a module, 2 the glove and the sock; 3 and 4 free |
 | 2 | the firmware's kind: 1 a module's Staršaja, 2 the glove's and the sock's Staršaja, 6 Mamka; 3–5 free |
 | 3–4 | the firmware's version |
@@ -405,24 +405,35 @@ answer, a question of 8 B and its answer of 34 B in ~22 µs.
   pair is quiet sees its receiver hold the clock input high (the receiver's fail-safe, SLLSEY3E) and
   waits, silent. Mamka runs from her oscillator.
 - ***Discover*** (0x01) to every unit (0), down every line at once: a unit with no
-  number knows no line yet. Every unit with no number answers once, 0x81 with its whole UID, on its
-  own line's return pair, so the receiver it comes in on tells Mamka the line; she writes it into
-  the byte after the UID and makes the CRC again, so Baťa has it too. It waits first by
-  CRC-16/CCITT-FALSE over its 96-bit UID × 10 µs, 0–655 ms, and listens before it talks: its echo
-  hears the return pair, so an edge while it waits starts the wait again, and a collision shows as a
-  bad CRC, after which it waits anew, by CRC-16 over the UID and the attempt's number. 700 ms of
+  number knows no line yet. Every unit with no number answers once, 0x81 with its whole UID and
+  its kind, on its own line's return pair, so the receiver it comes in on tells Mamka the line; she
+  writes it into the byte after the UID and makes the CRC again, so Baťa has it too. It waits first
+  by CRC-16/CCITT-FALSE over its 96-bit UID × 10 µs, 0–655 ms, and listens before it talks: its
+  echo hears the return pair, so an edge while it waits starts the wait again, and a collision
+  shows as a bad CRC, after which it waits anew, after its n-th collision by its UID's n-th
+  half-word × 10 µs, the six in turn. A CRC over the UID and the attempt's number would not do: the
+  CRC being linear, two UIDs whose CRCs are the same keep the same CRC with anything after them,
+  where two UIDs differ in some half-word and part by the sixth attempt at the latest. 700 ms of
   silence closes the round; Mamka asks once more, and a second silence of 700 ms says the lines are
-  complete, all at once, in a few seconds. A unit that holds a number stays silent.
+  complete, all at once, in a few seconds. A unit that holds a number stays silent. Mamka passes
+  every answer up to Baťa as it comes, and at the second silence event 3 with how many answered
+  (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)).
 - ***Assign*** (0x02), the UID, the new number and the slot: a unit with no number knows no
   line, so the UID alone decides, and the unit with it takes the number and the slot and answers
-  from them. The number is the map's (see [Baťa](../bata/SOFTWARE.md#the-map)); the slot Mamka
-  deals on that line, in any order, a slot being only a time. The whole UID
-  cannot clash, where a tag of 16 bits could.
+  from them. The number is the map's (see [Baťa](../bata/SOFTWARE.md#the-map)): Baťa sends
+  *assign* with the slot 0, and Mamka sends it down the line its UID answered on with the slot she
+  deals there written in, in any order, a slot being only a time. The unit answers from its new
+  number with the result and the slot it took, so Baťa knows the order of the cycle's places. The
+  whole UID cannot clash, where a tag of 16 bits could.
 - **The table** is then read from each unit, from register 0x40 of its chip 0x00, one or two
-  reads.
-- **The order:** Mamka runs the lines' bring-up herself, by Baťa's map: *discover* in its
-  two rounds, then *assign* unit by unit, then the tables; an *assign* given again with the same
-  UID and number changes nothing and answers again.
+  reads, then its boot log's newest start (see [The boot log](#the-boot-log)), and the unit is
+  sent its settings from the map.
+- **The order:** Mamka runs *discover* herself, on every line at once; Baťa runs the rest by
+  question and answer through her, in datagrams of kind 3: *assign* unit by unit, the tables, the
+  boot logs, the settings. It is how a CANopen master gives node numbers by each node's identity
+  (LSS, CiA 305), the product code among it as the kind is here, and configures each node from
+  its stored settings at every boot (the configuration manager, CiA 302-3). An *assign* given
+  again with the same UID and number changes nothing and answers again.
 - **Where a unit sits** the line it answers on tells only the port it is plugged into; the piece of
   the suit that line carries is the map's, by default a piece a line (see
   [Mamka](../mamka/HARDWARE.md#lines)), and a glove or a sock found on a line tells it is a limb;
@@ -445,7 +456,8 @@ answer, a question of 8 B and its answer of 34 B in ~22 µs.
   one after another when Baťa asks for the suit (her power command 6), and reads every PG (see
   [Mamka](../mamka/HARDWARE.md#on-and-off)).
 - **Again:** Baťa asks Mamka for the lines' power off and on (her power command 3); the PGs fall
-  and rise, and she brings up the lines again by herself.
+  and rise, she runs *discover* again by herself and Baťa the rest, as at the first bring-up, each
+  unit taking its number of before from the map.
 
 ## Before the first start
 
@@ -595,8 +607,9 @@ Every sensing unit keeps **a record of each of its last 32 starts** in flash tha
 off leaves: why it reset, its firmware, each step of the start with its time and result, and how
 the run before ended, with its last words. It is the professionals' way: a PLC's diagnostic
 buffer, the reset reason of Zephyr and of ESP-IDF, the PC and the CFSR a Cortex-M fault handler
-keeps. Mamka reads every unit's newest record at the bring-up, after its table, and keeps it in
-her own log; the rest is read on the line when wanted.
+keeps. Baťa reads every unit's newest record at the bring-up, after its table, the start's half
+of record 0 and the run's half of record 1, how the run before it ended, and shows them with the
+map; the rest is read on the line when wanted.
 
 **A record, 32 B,** in two halves of 16 B, each written once: the start's half as the start
 ends, the run's half at the next start, from the backup registers where a fault or the watchdog

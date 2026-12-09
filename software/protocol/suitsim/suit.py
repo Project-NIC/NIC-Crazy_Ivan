@@ -49,10 +49,67 @@ class Unit:
     uid: bytes = b""
     kind: int = 0
     ads: int = 0                # its ADS1298 chips: two, one or none
+    answered: bool = False      # its *discover* answer went out clean, its echo whole
+    regs: dict = field(default_factory=dict)        # (chip, register) -> the value last written
+    boot: list = field(default_factory=list)        # its boot log, the newest first
 
     def __post_init__(self) -> None:
         if not self.uid:
             self.uid = bytes(self.rng.getrandbits(8) for _ in range(stp.UID_LEN))
+        if not self.boot:                # this start, and a run before it ended by the power
+            self.boot = [stp.BootRecord(2, stp.CAUSE_BOR | stp.CAUSE_PIN, stp.LAST_SUPPLY,
+                                        0x0100, steps=bytes([1, 133, 1, 1, 12, 12, 0])),
+                         stp.BootRecord(1, stp.CAUSE_BOR | stp.CAUSE_PIN, stp.LAST_SUPPLY,
+                                        0x0100, steps=bytes([1, 133, 1, 1, 12, 12, 0]))]
+            self.boot[1].power_gone()
+
+    def table(self) -> stp.UnitTable:
+        raise NotImplementedError
+
+    def hear(self, frame: bytes) -> bytes | None:
+        """The unit's answer to a frame on its line, as the pages give it; None for none.
+        *Discover*'s timing is the line's, Mamka's simulator's."""
+        f = stp.Frame.unpack(frame)
+        if f.kind == stp.K_DISCOVER:
+            return None if self.number else stp.discover_answer(self.uid, self.kind)
+        if f.kind == stp.K_ASSIGN:
+            uid, new, slot = stp.parse_assign(frame)
+            if uid != self.uid or self.number not in (0, new) or not slot:
+                return None
+            self.number, self.slot = new, slot
+            return stp.assign_answer(f)
+        if not self.number or f.unit != self.number:
+            return None
+        if f.kind == stp.K_READ:
+            chip, reg, count = f.body[:3]
+            return stp.read_answer(f, self.read(chip, reg, count))
+        if f.kind == stp.K_WRITE:
+            chip, reg, value = f.body[:3]
+            self.regs[(chip, reg)] = value
+            return stp.result(f)
+        if f.kind == stp.K_WRITE_MANY:
+            r = stp.Registers.unpack(frame)
+            for i, v in enumerate(r.values):
+                self.regs[(r.chip, r.reg + i)] = v
+            return stp.result(f)
+        return None
+
+    def read(self, chip: int, reg: int, count: int) -> bytes:
+        """Chip 0x00's table and boot log, else what was last written, 0 if nothing."""
+        if chip == stp.CHIP_UNIT and stp.REG_TABLE <= reg < stp.REG_TABLE + stp.TABLE_MAX:
+            table = self.table().pack().ljust(stp.TABLE_MAX, b"\0")
+            at = reg - stp.REG_TABLE
+            return table[at:at + count].ljust(count, b"\0")
+        if chip == stp.CHIP_UNIT and reg == stp.REG_BOOT_KEPT:
+            return bytes([len(self.boot)]).ljust(count, b"\0")
+        if chip == stp.CHIP_UNIT and reg == stp.REG_BOOT:
+            asked = self.regs.get((stp.CHIP_UNIT, stp.REG_BOOT_ASK), 0)
+            which, run = asked & 0x1F, bool(asked & 0x40)
+            if which >= len(self.boot):
+                return b"\xff" * count
+            record = self.boot[which].pack()
+            return record[stp.BOOT_HALF if run else 0:][:stp.BOOT_HALF][:count]
+        return bytes(self.regs.get((chip, reg + i), 0) for i in range(count))
 
     @property
     def sender(self) -> int:
@@ -86,6 +143,9 @@ class Module(Unit):
     kind: int = stp.KIND_EMG
     ads: int = 2
 
+    def table(self) -> stp.UnitTable:
+        return stp.module_table(self.uid, self.imus, ads=(stp.PART_ADS1298,) * self.ads)
+
     def channels(self, cycle: int, pose: float) -> list[int]:
         """Eight EMG-like channels: noise, a little muscle tone that follows the pose, the ECG."""
         t = cycle / ADS_SPS
@@ -114,6 +174,9 @@ class Glove(Module):
     imus: int = stp.HAND_IMUS
     kind: int = stp.KIND_END
     ads: int = 1
+
+    def table(self) -> stp.UnitTable:
+        return stp.end_table(self.uid, self.imus)
 
     def frames(self, cycle: int, pose: float, steps: list[bytes]) -> list[bytes | None]:
         imu = stp.imu_bytes(cycle, steps[:self.imus], stp.END_IMU)

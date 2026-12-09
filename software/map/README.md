@@ -7,13 +7,15 @@ codecs and simulator beside it.
 
 | file | what is in it |
 |---|---|
-| `suitmap/core.py` | a bring-up put against the map: the piece each line carries, set by hand, the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the settings in the service mode and the writes they make at a start |
+| `suitmap/core.py` | a bring-up put against the map: the piece each line carries, set by hand, the places known without asking, a replaced module's place to confirm, the questions and the answers, the numbers by type, the missing kept until forgotten, the numbers given at the bring-up, the settings in the service mode and the writes they make at a start |
+| `suitmap/link.py` | the Mamka link, Baťa's side of a bring-up: *discover*'s answers until event 3, the numbers by *assign*, the tables in one or two reads, the boot log's newest start and the run before it, the map, the settings written; the LED's blink; what failed, unit by unit; the order of the cycle's places from the slots taken |
 | `suitmap/web.py` | the page: the lines' pieces, the questions with the free places and the LED to blink, the table by line, the settings as buttons; reloading every 2 s, no JavaScript |
 | `suitmap/lists.py` | the place list and the pieces of the suit; the IMUs' places on the bones and the joint list, a first draft |
-| `tests/` | the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the suit's settings and a start's writes, the page over HTTP, the lists against the simulator |
+| `tests/` | a bring-up through the simulator's Mamka, the numbers kept over the lines' restart, the LED; the known places, the lines' pieces by hand, a headband on line 8, the answers and the numbers, a replacement, forgetting, one bias, the service mode, the suit's settings and a start's writes, the page over HTTP, the lists against the simulator |
 
 ```
-python3 -m suitmap --map /tmp/map.json --sim 16 --port 8080      # a simulated suit brought up
+python3 -m suitmap --map /tmp/map.json --sim 16 --port 8080      # a simulated suit, brought up
+                                                                  # through the simulated Mamka
 python3 -m unittest discover -s tests -t .
 ```
 
@@ -27,18 +29,19 @@ python3 -m unittest discover -s tests -t .
   unit can be asked about again by hand.
 - **Asked:** the three modules of each limb and line 7's two, at the first fitting, and whatever
   a line carries that is not the default: the page asks which of the free places of the piece
-  (of every piece, for a line that carries none), the unit's LED blinking at a button; the answer
-  gives the place and the number, the type's next free one (0x61… modules, 0xE1… gloves and
-  socks).
+  (of every piece, for a line that carries none), the unit's LED blinking at a button. The number
+  every unit has from the bring-up: its own from the map, or a new one's, the type's next free one
+  (0x61… modules, 0xE1… gloves and socks); a replacement keeps its own.
 - **The settings:** one module drives the bias, a second one chosen takes it over; each strip's
   ground layer driven, the default, or on ground; for the whole suit the IMU mode and the
   ADS1298's 25 registers a chip, first and second; only in the service mode, and `start_writes`
   gives what Mamka sends a unit at its next start. The file's fields are tabled in
   [Baťa](../../bata/SOFTWARE.md#the-map).
 - **Listening** on 127.0.0.1 unless given Baťa's address on the local network; never a public one.
-- **Not yet:** the Mamka link, which brings the bring-up's units, blinks the LED and sends the
-  settings; until it exists, `--sim` brings the simulator's suit up once. Storož's state is
-  shown as "unknown" until he has a file to read it from.
+- **The Mamka link** runs over two callables, a datagram sent and the datagrams come since:
+  `--sim` and the tests give it the simulator's Mamka. **Not yet:** its UDP socket, until the
+  addresses on Baťa's network are fixed; Storož's state is shown as "unknown" until he has a file
+  to read it from.
 - **The joint list, a first draft,** also as a table in [Baťa](../../bata/SOFTWARE.md#the-map):
   96 values of the 127, from the IMUs' places in Bogatyr's
   CONSTRUCTION: the spine in four joints, each side's scapula, clavicle, shoulder (swing and

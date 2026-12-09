@@ -80,15 +80,21 @@ class TestCommands(unittest.TestCase):
 
     def test_discover_and_assign(self):
         uid = bytes(range(12))
-        a = stp.Frame.unpack(stp.discover_answer(uid))
-        self.assertEqual((a.unit, a.kind, a.body[:12], a.body[12:]), (0, 0x81, uid, bytes(16)))
-        lined = stp.Frame.unpack(stp.with_line(stp.discover_answer(uid), 3))
-        self.assertEqual((lined.body[:12], lined.body[12]), (uid, 3))
-        frame = stp.assign(uid, 0x62, 2)
+        a = stp.Frame.unpack(stp.discover_answer(uid, stp.KIND_END))
+        self.assertEqual((a.unit, a.kind, a.body[:12], a.body[12:14], a.body[14:]),
+                         (0, 0x81, uid, bytes([0, stp.KIND_END]), bytes(14)))
+        lined = stp.with_line(stp.discover_answer(uid, stp.KIND_EMG), 3)
+        self.assertEqual(stp.parse_discover_answer(lined), (uid, 3, stp.KIND_EMG))
+        with self.assertRaises(ValueError):
+            stp.discover_answer(uid, 3)                               # a kind not yet given
+        from_bata = stp.assign(uid, 0x62)                             # the slot Mamka's to deal
+        self.assertEqual(stp.parse_assign(from_bata), (uid, 0x62, 0))
+        frame = stp.with_slot(from_bata, 2)
         self.assertEqual(frame[0], 0)
         self.assertEqual(stp.parse_assign(frame), (uid, 0x62, 2))
-        done = stp.Frame.unpack(stp.result(stp.Frame.unpack(frame), unit=0x62))
-        self.assertEqual((done.unit, done.kind, done.body[0]), (0x62, 0x82, 0))
+        done = stp.assign_answer(stp.Frame.unpack(frame))
+        self.assertEqual(stp.parse_assign_answer(done), (0x62, stp.DONE, 2))
+        self.assertEqual(done[1], 0x82)
         self.assertEqual(stp.MAMKA, 0x41)
         self.assertEqual(stp.address(stp.T_GLOVE, 2), 0xE2)
         self.assertIn(0xE2, stp.SENSING)
@@ -98,6 +104,20 @@ class TestCommands(unittest.TestCase):
             stp.assign(uid, 0x80, 1)                                  # every unit of a type
         self.assertLess(stp.wait_us(uid), 655_360)
         self.assertNotEqual(stp.wait_us(uid), stp.wait_us(uid, 1))
+        self.assertEqual(stp.wait_us(uid, 1), 10 * 0x0100)          # the first half-word
+        other = uid[:10] + bytes([0, 0])                             # only the last differs
+        self.assertEqual([stp.wait_us(uid, n) == stp.wait_us(other, n) for n in range(1, 7)],
+                         [True] * 5 + [False])
+
+    def test_frames_in_datagrams_and_the_found_event(self):
+        frames = [stp.discover_answer(bytes([i] * 12), stp.KIND_EMG) for i in range(50)]
+        ds = stp.frames_datagrams(frames)
+        self.assertEqual(len(ds), 2)                                  # 43 of 34 B fit in one
+        self.assertTrue(all(len(d) <= stp.DATAGRAM_MAX for d in ds))
+        back = [f for d in ds for f in stp.parse_frames(stp.parse_datagram(d)[2])]
+        self.assertEqual(back, frames)
+        self.assertEqual(stp.parse_event(stp.event(stp.EV_FOUND, 28, 0)), (stp.EV_FOUND, 28, 0))
+        self.assertIsNone(stp.parse_event(frames[0]))
 
     def test_bus_test(self):
         for n in (0, 1, 18, 300, 65535):

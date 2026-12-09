@@ -1,17 +1,23 @@
 """python3 -m suitmap --map map.json [--sim 16] [--host 127.0.0.1] [--port 8080]
 
-The map's page. Until the Mamka link exists, `--sim` brings a simulated suit up once, its units
-with their UIDs as the simulator makes them."""
+The map's page. `--sim` brings a simulated suit up through the Mamka link, the simulator's
+Mamka finding its units, their UIDs as the simulator makes them; the LED's button blinks the
+simulated unit's. The link over UDP waits for the addresses on Baťa's network."""
 import argparse
 import sys
 
-from suitmap import Map, Seen
+from suitmap import Map
+from suitmap.link import Link, loopback
 from suitmap.web import serve
 
 
-def simulated(n: int) -> list[Seen]:
-    from suitsim import Suit
-    return [Seen(u.uid.hex(), u.line, u.kind, u.ads, 0x0100) for u in Suit.standard(n).units]
+def simulated(m: Map, n: int) -> Link:
+    from suitsim import Suit, Mamka
+    link = Link(m, *loopback(Mamka(Suit.standard(n).units)))
+    link.bring_up()
+    for p in link.problems:
+        print(p)
+    return link
 
 
 def main(argv=None) -> int:
@@ -22,9 +28,8 @@ def main(argv=None) -> int:
     ap.add_argument("--port", type=int, default=8080)
     a = ap.parse_args(argv)
     m = Map(a.map)
-    if a.sim:
-        m.bring_up(simulated(a.sim))
-    server = serve(m, a.host, a.port)
+    link = simulated(m, a.sim) if a.sim else None
+    server = serve(m, a.host, a.port, blink=link.blink) if link else serve(m, a.host, a.port)
     print(f"the map on http://{a.host}:{a.port}/")
     try:
         server.serve_forever()

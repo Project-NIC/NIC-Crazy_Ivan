@@ -8,9 +8,10 @@ import urllib.request
 import suitmap                                     # noqa: F401, puts the protocol on the path
 from suitmap import JOINTS, Map, Seen
 from suitmap.lists import IMU_PLACES, joint_values
+from suitmap.link import Link, loopback
 from suitmap.web import serve
 from ci import stp
-from suitsim import Suit
+from suitsim import Mamka, Suit
 
 
 def seen_of(suit: Suit) -> list[Seen]:
@@ -57,7 +58,9 @@ class TestMap(unittest.TestCase):
         seen.append(Seen("aa" * 12, old.line, old.kind, old.ads, 0x0100))
         self.m.bring_up(seen)
         new = self.m.units["aa" * 12]
-        self.assertEqual((new.place, new.number, new.confirmed), (2, old.number, False))
+        self.assertEqual((new.place, new.confirmed), (2, False))
+        self.assertNotEqual(new.number, old.number)      # its own, given at the bring-up
+        self.assertEqual(new.number >> 5, old.number >> 5)
         again = Map(self.m.path)                         # kept over a restart
         again.bring_up(seen)
         again.confirm(new.uid)
@@ -208,3 +211,49 @@ class TestLists(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLink(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.suit = Suit.standard(16)
+        self.mamka = Mamka(self.suit.units)
+        self.m = Map(os.path.join(self.d.name, "map.json"))
+        self.link = Link(self.m, *loopback(self.mamka))
+        self.seen = self.link.bring_up()
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def test_a_bring_up_through_mamka(self):
+        self.assertEqual(self.link.problems, [])
+        self.assertEqual(len(self.seen), 20)
+        by_uid = {u.uid.hex(): u for u in self.suit.units}
+        for s in self.seen:                     # the unit holds the number the map gave it
+            u, e = by_uid[s.uid], self.m.units[s.uid]
+            self.assertEqual((u.number, s.line, s.kind, s.ads), (e.number, u.line, u.kind, u.ads))
+            self.assertIn("reset by the supply", s.diagnostics["start"])
+            self.assertEqual(s.diagnostics["the run before"], "the supply")
+        self.assertEqual(len(self.link.order), 20)
+        self.assertEqual([(line, slot) for line, slot, _ in self.link.order],
+                         sorted((u.line, u.slot) for u in self.suit.units))
+        self.assertEqual(self.m.units[self.suit.unit("glove L").uid.hex()].place, 4)
+        head = self.suit.unit("head")                   # its settings written
+        self.assertEqual(head.regs[(stp.CHIP_UNIT, stp.REG_SHIELD)], 1)
+        self.assertEqual(bytes(head.regs[(stp.CHIP_ADS2, 0x01 + i)] for i in range(25)),
+                         self.m.ads1298["second"])
+
+    def test_numbers_kept_over_a_restart_and_the_led(self):
+        before = {u: e.number for u, e in self.m.units.items()}
+        self.mamka.units.pop()                          # a sock unplugged
+        self.link.send(stp.frames_datagram([stp.power(3)]))     # the lines off and on again
+        self.link.bring_up()
+        self.assertEqual((self.link.problems, len(self.m.present)), ([], 19))
+        for u in self.mamka.units:
+            self.assertEqual(u.number, before[u.uid.hex()])
+        q = self.m.questions()[0]
+        self.link.blink(q.uid)
+        unit = next(u for u in self.mamka.units if u.uid.hex() == q.uid)
+        self.assertEqual(unit.regs[(stp.CHIP_UNIT, stp.REG_LED)], 1)
+        self.link.blink(None)
+        self.assertEqual(unit.regs[(stp.CHIP_UNIT, stp.REG_LED)], 0)

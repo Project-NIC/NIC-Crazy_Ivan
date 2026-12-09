@@ -1,0 +1,106 @@
+"""Mamka's bring-up on paper (porjadok/SOFTWARE.md, *Bring-up*): *discover* in its two rounds on
+every line, each answer up to Baťa with its line and event 3 at the end; Baťa's *assign* down the
+line its UID answered on, with the slot she deals there; whatever else Baťa sends, down the line of
+the number it is for; the answers up, all in datagrams of kind 3.
+
+No time is counted: the answers come in the order of their waits, each unit's wait starting again
+at another's edge, and two units whose waits end together collide and wait anew by the attempt's
+number."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from ci import stp
+
+from .suit import Unit
+
+POWER_AGAIN, POWER_ON = 3, 6        # her power commands that bring the lines up
+
+
+@dataclass
+class Mamka:
+    units: list[Unit]
+    line_of: dict = field(default_factory=dict)     # a UID -> the line it answered on
+    where: dict = field(default_factory=dict)       # a number -> its line, from *assign*
+    dealt: dict = field(default_factory=dict)       # a line -> {a UID: the slot dealt it}
+    collisions: int = 0
+
+    def start(self) -> list[bytes]:
+        """The lines up, as at power command 3 or 6: every unit started again with no number,
+        *discover*'s two rounds, the answers and event 3 up."""
+        for u in self.units:
+            u.number, u.slot, u.answered = 0, 0, False
+        self.line_of, self.where, self.dealt = {}, {}, {}
+        found: list[bytes] = []
+        for _ in range(2):                  # the second round after the first's 700 ms silence
+            for line in sorted({u.line for u in self.units}):
+                found += self._round(line)
+        return stp.frames_datagrams(found + [stp.event(stp.EV_FOUND, len(found), 0)])
+
+    def _round(self, line: int) -> list[bytes]:
+        waiting = [u for u in self.units
+                   if u.line == line and not u.number and not u.answered]
+        attempt = {id(u): 0 for u in waiting}
+        out = []
+        while waiting:
+            wait = {id(u): stp.wait_us(u.uid, attempt[id(u)]) for u in waiting}
+            first = min(wait.values())
+            talking = [u for u in waiting if wait[id(u)] == first]
+            if len(talking) > 1:            # a bad CRC: each waits anew by its attempt's number
+                self.collisions += 1
+                for u in talking:
+                    attempt[id(u)] += 1
+                    if attempt[id(u)] > 0xFF:   # the attempt's one byte spent: silent this round
+                        waiting.remove(u)
+                continue
+            u = talking[0]
+            answer = u.hear(stp.discover())
+            u.answered = True
+            waiting.remove(u)
+            if answer is not None:
+                self.line_of[u.uid] = line
+                out.append(stp.with_line(answer, line))
+        return out
+
+    def _slot(self, uid: bytes, line: int) -> int | None:
+        """The slot dealt to the UID on its line: the same again for an *assign* again, else the
+        next free; None when the line's four are dealt."""
+        on_line = self.dealt.setdefault(line, {})
+        if uid not in on_line:
+            if len(on_line) == 4:
+                return None
+            on_line[uid] = len(on_line) + 1
+        return on_line[uid]
+
+    def down(self, datagram: bytes) -> list[bytes]:
+        """A datagram of kind 3 from Baťa: each frame down its line, the answers up."""
+        kind, _, payload = stp.parse_datagram(datagram)
+        if kind != stp.D_FRAMES:
+            raise ValueError("frames come down in a datagram of kind 3")
+        answers: list[bytes] = []
+        for frame in stp.parse_frames(payload):
+            f = stp.Frame.unpack(frame)
+            if f.unit == stp.MAMKA:
+                if f.kind == stp.K_WRITE and f.body[1] == stp.REG_POWER:
+                    answers.append(stp.result(f))
+                    if f.body[2] in (POWER_AGAIN, POWER_ON):
+                        return stp.frames_datagrams(answers) + self.start()
+                continue
+            if f.kind == stp.K_ASSIGN:
+                uid, new, _ = stp.parse_assign(frame)
+                line = self.line_of.get(uid)
+                slot = None if line is None else self._slot(uid, line)
+                if slot is None:
+                    continue                # a UID not found, or its line full: no answer
+                frame = stp.with_slot(frame, slot)
+                self.where[new] = line
+            elif f.unit in self.where:
+                line = self.where[f.unit]
+            else:
+                continue                    # a number no unit took
+            for u in self.units:
+                if u.line == line:
+                    a = u.hear(frame)
+                    if a is not None:
+                        answers.append(a)
+        return stp.frames_datagrams(answers) if answers else []

@@ -1,7 +1,10 @@
 import unittest
 
-from suitsim import Suit, Bata, run_cycle, summarize
+import random
+
+from suitsim import Suit, Bata, Mamka, Module, run_cycle, summarize
 from ci import btp, stp
+from ci.crc import crc16
 
 
 def run(suit: Suit, cycles: int, at=None) -> Bata:
@@ -90,3 +93,59 @@ class TestSimulator(unittest.TestCase):
         bata = run(suit, 64)
         self.assertEqual(len(suit.datagrams[0]), 8 + 4 * 60 + stp.EXTRA * 34)   # 60 B a module
         self.assertEqual(bata.cycles, 64)
+
+
+def frames_of(datagrams: list[bytes]) -> list[bytes]:
+    return [f for d in datagrams for f in stp.parse_frames(stp.parse_datagram(d)[2])]
+
+
+class TestMamkaBringUp(unittest.TestCase):
+    def setUp(self):
+        self.suit = Suit.standard(16)
+        self.mamka = Mamka(self.suit.units)
+
+    def test_discover_finds_every_unit_with_its_line_and_kind(self):
+        up = frames_of(self.mamka.start())
+        answers = [stp.parse_discover_answer(f) for f in up[:-1]]
+        self.assertEqual(sorted((uid, line, kind) for uid, line, kind in answers),
+                         sorted((u.uid, u.line, u.kind) for u in self.suit.units))
+        self.assertEqual(stp.parse_event(up[-1]), (stp.EV_FOUND, 20, 0))
+        self.assertTrue(all(u.number == 0 for u in self.suit.units))
+
+    def test_assign_gets_a_slot_on_its_line_and_the_table_reads(self):
+        self.mamka.start()
+        numbers = {u.uid: stp.address(stp.T_GLOVE if u.kind == stp.KIND_END else stp.T_TWO, i + 1)
+                   for i, u in enumerate(self.suit.units)}
+        down = stp.frames_datagrams([stp.assign(uid, n, number=i + 1)
+                                     for i, (uid, n) in enumerate(numbers.items())])
+        up = frames_of([d for x in down for d in self.mamka.down(x)])
+        got = [stp.parse_assign_answer(f) for f in up]
+        self.assertEqual(sorted(n for n, _, _ in got), sorted(numbers.values()))
+        self.assertTrue(all(code == stp.DONE for _, code, _ in got))
+        for line in range(1, 8):                # 1-4 on every line, each slot once
+            slots = sorted(u.slot for u in self.suit.units if u.line == line)
+            self.assertEqual(slots, list(range(1, len(slots) + 1)))
+        glove = self.suit.unit("glove L")
+        down = stp.frames_datagrams([stp.read(glove.number, stp.CHIP_UNIT, stp.REG_TABLE, 25),
+                                     stp.read(glove.number, stp.CHIP_UNIT, 0x40 + 25, 20)])
+        r = [stp.Registers.unpack(f).values for f in frames_of(self.mamka.down(down[0]))]
+        table = stp.UnitTable.unpack(b"".join(r)[:r[0][0]])
+        self.assertEqual((table.uid, table.kind, len(table.chips)), (glove.uid, stp.KIND_END, 25))
+        again = stp.frames_datagrams([stp.write(stp.MAMKA, stp.CHIP_UNIT, stp.REG_POWER, 3)])
+        up = frames_of(self.mamka.down(again[0]))
+        self.assertEqual(stp.parse_event(up[-1])[:2], (stp.EV_FOUND, 20))   # all found again
+        self.assertTrue(all(u.number == 0 for u in self.suit.units))
+
+    def test_two_waits_alike_collide_and_both_are_found(self):
+        rng, by_crc = random.Random(7), {}
+        while True:                             # two UIDs whose CRC-16s, so waits, are the same
+            uid = bytes(rng.getrandbits(8) for _ in range(stp.UID_LEN))
+            if crc16(uid) in by_crc:
+                break
+            by_crc[crc16(uid)] = uid
+        units = [Module(1, 0, "a", uid=by_crc[crc16(uid)]), Module(1, 0, "b", uid=uid)]
+        mamka = Mamka(units)
+        up = frames_of(mamka.start())
+        self.assertEqual(mamka.collisions, 1)
+        self.assertEqual(sorted(stp.parse_discover_answer(f)[0] for f in up[:-1]),
+                         sorted(u.uid for u in units))

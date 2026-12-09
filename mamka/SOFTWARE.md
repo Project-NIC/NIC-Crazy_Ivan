@@ -40,8 +40,12 @@ datagrams down; the layout is [Porjadok](../porjadok/SOFTWARE.md#into-baťa)'s.
   missed can be asked for again by its number (*send cycles again*, 0x13); when the ring fills, the
   oldest goes, and the jump in the frames' numbers shows it.
 - **Down:** Baťa's datagrams carry the frames for the lines, for her own unit, 0x41, and the
-  firmware's frames. She puts a frame down its line's sender as it came, at the next free moment;
-  she builds none but the heartbeat.
+  firmware's frames. She puts a frame down the sender of its unit's line, the line she learned
+  from the *assign* the unit took, a frame for every unit down every line, at the next free
+  moment, each as it came but *assign*: that one she sends down the line its UID answered
+  *discover* on, with the slot she deals there written in (see
+  [Porjadok](../porjadok/SOFTWARE.md#bring-up)). She builds none but the heartbeat and
+  *discover*, whose answers she passes up with their line written in, then event 3.
 - **The link:** its state from the PHY over MDIO; a link lost is an event, the cycles meanwhile in
   the ring.
 
@@ -101,7 +105,7 @@ result, and what comes by itself an answer to a read sent unasked. The address 0
 | event, what | which |
 |---|---|
 | 1 a button pressed, 2 released, of a simple headband should one sit on line 8 | the button, 0–15 |
-| 3 free | |
+| 3 *discover*'s second round closed on every line (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)) | how many units answered |
 | 4 a BMS alarm | the alarm's bit |
 | 5, 6 and 7 free | |
 | 8 the processor reset while the suit ran: the computers kept up, the lines raised again (see [on and off](HARDWARE.md#on-and-off)) | the reset's cause, as at 0x09 |

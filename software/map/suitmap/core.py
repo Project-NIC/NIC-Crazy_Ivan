@@ -27,6 +27,7 @@ from ci import stp
 from .lists import DEFAULT_PIECE, LIMBS, PIECES, PLACES
 
 KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove or sock"}
+SENSING_KINDS = (stp.KIND_EMG, stp.KIND_END)        # the units that take a number by *assign*
 
 # The ADS1298's registers 0x01-0x19, as Rubaška SOFTWARE's table gives them, in the order of their
 # frame of 34 B: CONFIG1 0xC4 (1,920 SPS), CONFIG2, CONFIG3 0xE8, LOFF 0x01, CH1SET-CH8SET 0x60
@@ -49,6 +50,7 @@ class Seen:
     ads: int = 0
     firmware: int = 0
     diagnostics: dict = field(default_factory=dict)   # off electrodes, temperature, 3.3 V, reset
+    number: int = 0               # the number *assign* gave it at this bring-up, 0 none
 
 
 @dataclass
@@ -112,6 +114,10 @@ class Map:
             if e.line != s.line:                       # moved to another line: placed again
                 self._unplace(e)
             e.line, e.kind, e.ads = s.line, s.kind, s.ads
+            if s.number:
+                e.number = s.number
+            elif not e.number and e.kind in SENSING_KINDS:
+                e.number = self._next_number(e.kind)
             if not e.place:
                 self._known(e)
         for line in sorted({e.line for e in self.units.values()}):
@@ -140,7 +146,7 @@ class Map:
                     and m.uid not in self.present and m.kind == e.kind and m.ads == e.ads]
             if len(gone) == 1 and len(new) == 1:
                 old = gone[0]
-                e.place, e.number, e.confirmed = old.place, old.number, False
+                e.place, e.confirmed = old.place, False
                 e.bias, e.shield = old.bias, old.shield
                 e.replaces = old.uid
 
@@ -149,12 +155,20 @@ class Map:
 
     def _give(self, e: Entry, place: int, confirmed: bool) -> None:
         e.place, e.confirmed = place, confirmed
-        if not e.number and e.kind in (stp.KIND_EMG, stp.KIND_END):
-            e.number = self._next_number(e)
 
-    def _next_number(self, e: Entry) -> int:
-        t = stp.T_GLOVE if e.kind == stp.KIND_END else stp.T_TWO
-        used = {u.number for u in self.units.values()}
+    def numbers(self, found: list[tuple[str, int]]) -> dict[str, int]:
+        """The numbers for a bring-up's units, given as (UID, kind) from *discover*'s answers:
+        a unit of the map keeps its own, a new one gets its type's next free one."""
+        out: dict[str, int] = {}
+        for uid, kind in found:
+            e = self.units.get(uid)
+            out[uid] = e.number if e and e.number else self._next_number(kind, set(out.values()))
+        return out
+
+    def _next_number(self, kind: int, taken: set[int] = frozenset()) -> int:
+        """The type's next free number: 0x61... a module's, 0xE1... the glove's and the sock's."""
+        t = stp.T_GLOVE if kind == stp.KIND_END else stp.T_TWO
+        used = {u.number for u in self.units.values()} | set(taken)
         for n in range(1, 32):
             if stp.address(t, n) not in used:
                 return stp.address(t, n)
@@ -209,8 +223,8 @@ class Map:
         self.save()
 
     def confirm(self, uid: str) -> None:
-        """A replacement confirmed: the missing one leaves the map, its place and number the new
-        one's."""
+        """A replacement confirmed: the missing one leaves the map, its place the new one's; the new
+        one keeps the number it was given at the bring-up."""
         e = self.units[uid]
         if e.replaces in self.units:
             del self.units[e.replaces]
