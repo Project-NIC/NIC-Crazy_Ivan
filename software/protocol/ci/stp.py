@@ -793,6 +793,26 @@ def parse_cycle(payload: bytes, sizes: list[int]) -> tuple[list[bytes | None], l
     return p[:len(sizes)], [f for f in p[len(sizes):] if f is not None]
 
 
+def cycle_extra(payload: bytes) -> list[bytes]:
+    """A cycle's seven places, its last 238 B, whatever its places of data: the diagnostics, the
+    answers and Mamka's own frames, each whose CRC holds."""
+    tail = payload[-EXTRA * PLACE:]
+    if len(tail) != EXTRA * PLACE:
+        return []
+    try:
+        found = parse_places(tail, [PLACE] * EXTRA)
+    except ValueError:
+        return []
+    out = []
+    for f in found:
+        try:
+            if f is not None:
+                out.append(check(f))
+        except ValueError:
+            pass
+    return out
+
+
 def frames_datagram(frames: list[bytes], cycle: int = 0) -> bytes:
     """Frames one after another, each of its kind's length: Mamka's answers in the service mode,
     and all that Baťa sends down."""
@@ -909,6 +929,7 @@ def missing(block_map: bytes, blocks: int, window: int = 0) -> list[int]:
 
 EV_PRESSED, EV_RELEASED, EV_FOUND, EV_BMS_ALARM = 1, 2, 3, 4   # 5, 6 and 7 free
 EV_RESET, EV_LINK_LOST, EV_LINK_BACK, EV_BRANCH, EV_LOW_PACK = 8, 9, 10, 11, 12
+REG_STATE = 0x02                                       # Mamka's state, read
 REG_POWER, REG_REASON, REG_FAN = 0x10, 0x11, 0x12      # Mamka's writes
 REG_GPS, REG_UTC = 0xD0, 0xE0
 

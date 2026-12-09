@@ -4,11 +4,16 @@ The map's page. `--mamka` brings the suit up through the Mamka link on Baťa, it
 `--sim` brings a simulated suit up, the simulator's Mamka finding its units, their UIDs as the
 simulator makes them. The LED's button blinks the unit's."""
 import argparse
+import os
 import sys
 
 from suitmap import Map
 from suitmap.link import Link, Local, loopback
 from suitmap.web import serve
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))), "storoz"))
+from storoz import describe                    # noqa: E402  Storož's state, from his file
 
 
 def simulated(m: Map, n: int) -> Link:
@@ -36,7 +41,8 @@ def main(argv=None) -> int:
         link.bring_up(again=True)
         for p in link.problems:
             print(p)
-    server = serve(m, a.host, a.port, blink=link.blink) if link else serve(m, a.host, a.port)
+    server = serve(m, a.host, a.port, storoz=describe,
+                   **({"blink": link.blink} if link else {}))
     print(f"the map on http://{a.host}:{a.port}/")
     try:
         server.serve_forever()

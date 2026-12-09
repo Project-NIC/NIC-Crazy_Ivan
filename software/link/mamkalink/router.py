@@ -51,7 +51,7 @@ class Router:
             to_all = stp.frames_datagrams(rest, cycle) if rest else []
         else:
             to_all = [datagram]
-            for f in self._seven(payload):
+            for f in stp.cycle_extra(payload):
                 self._answer(f, mine)
         return to_all, {c: stp.frames_datagrams(fs, cycle) for c, fs in mine.items()}
 
@@ -75,22 +75,3 @@ class Router:
         f.number = number
         mine.setdefault(client, []).append(f.pack())
         return True
-
-    @staticmethod
-    def _seven(payload: bytes) -> list[bytes]:
-        """A cycle's seven places of 34 B, its last: the diagnostics, the answers, Mamka's own."""
-        tail = payload[-stp.EXTRA * stp.PLACE:]
-        if len(tail) != stp.EXTRA * stp.PLACE:
-            return []
-        try:
-            places = stp.parse_places(tail, [stp.PLACE] * stp.EXTRA)
-        except ValueError:
-            return []
-        out = []
-        for p in places:
-            try:
-                if p is not None:
-                    out.append(stp.check(p))
-            except ValueError:
-                pass
-        return out

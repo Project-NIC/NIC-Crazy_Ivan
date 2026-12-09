@@ -123,23 +123,29 @@ fault instead of a recovery branch for each.
   halted with the reason 10, an unclean start: the watchdog, a kernel panic or the power lost. The
   watchdog's driver tells no boot status (`dw_wdt.c`), so the mark is what tells the three from a
   clean start. Started again while the suit runs, after a crash of his own or his `WatchdogSec`, he
-  finds `suit.target` active and carries on; the mark decides only when neither target is up.
+  finds `suit.target` active and carries on, and while halted keeps his reason from his state's
+  file; the mark, `/var/lib/storoz/clean`, decides only at his first start after a boot, when
+  that file is not there yet.
 - **Watchdogs:** the RK3588's own, `watchdog@feaf0000` (`rockchip,rk3588-wdt`, `snps,dw-wdt`,
   enabled in mainline's `rk3588-base.dtsi`), driven by systemd, `RuntimeWatchdogSec=30s`: systemd
   pings it at least every half of it, so a hung kernel or a hung systemd reboots the board, the
   driver taking the nearest of its sixteen periods (systemd-system.conf(5)). Every service of the
   suit, and Storož, has `WatchdogSec=` of a few seconds and pings from its main loop
   (`sd_notify`, `WATCHDOG=1`): a service that hangs without dying is aborted and restarted by its
-  `Restart=` (systemd.service(5)), and one that keeps doing it is Storož's reason 8.
+  `Restart=` (systemd.service(5)), and one that keeps doing it is Storož's reason 8: its
+  `OnFailure=` runs `storoz halt 8` once its start limit is spent (`StartLimitBurst=2`,
+  `StartLimitIntervalSec=60s`, systemd.unit(5)).
 - **What he watches:** Mamka's state and events in her datagrams (a unit's place empty, a unit gone,
   a BMS alarm, the branches' PG) and her port's link; the Umnicas' PGOOD on their header GPIOs (GPIO
   events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's datagrams
   while measuring (none for a second); the SoC's and the Hailos' temperatures in sysfs; the disk
   when recording; and systemd itself (a unit that failed twice in a minute).
 - **Fatal:** an Umnica gone or her converter tripped (after the one `bind` retry of
-  [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent, a temperature over its
-  limit, a BMS alarm of the protective kind (a cell under or over its voltage, over temperature,
-  a short, over-current on discharge), two modules driving the bias, a service that keeps
+  [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent (no datagram of hers for
+  3 s, her state asked once a second), a temperature over its limit, a BMS alarm of the
+  protective kind (a cell under or over its voltage, over temperature, a short, over-current on
+  discharge: bits 1, 4, 7, 8, 11, 13, 14 and 15 of 0x12A0, JK BMS RS485 Modbus general protocol
+  V1.1), two modules driving the bias, a service that keeps
   dying, and a halt by hand; the second Umnica in the brutal fitting is not fatal, the cameras
   moving to the RK3588's NPU. **Not fatal,** handled where it happens and logged: a damaged frame
   (a gap), a unit gone from a line (the data go on with a hole), the glove missing, a sensor
@@ -158,7 +164,9 @@ fault instead of a recovery branch for each.
   itself. No reboot, no automatic retry: a person
   comes over SSH or from Borovičok, reads the journal, clears the cause and says `storoz resume`,
   which isolates `suit.target` again and writes the command 5; for the reasons 8–10 a long press
-  of the headband's button resumes too.
+  of the headband's button resumes too. His state is one line in `/run/storoz/state`, which the
+  map's page shows; `storoz halt` halts by hand, reason 9, or for a service that finds its fatal.
+  His code is `software/storoz` ([software](../software/storoz/README.md)).
 - **The Mamka link,** one small daemon outside `suit.target`, `IgnoreOnIsolate=yes`, owns the
   UDP socket to her, the spidev of the header's way and every frame to and from Mamka, as gpsd
   owns a GPS for its clients; Storož, the services and the status page speak through it, so
@@ -502,3 +510,8 @@ starting point that then adapts to each next one.
   an NVMe SSD in one of his free M.2 slots, or features only,
 - the *small* fitting: a model on the RK3588's own NPU through `accel/rocket` and Mesa's Teflon,
   how large it may be and how fast it runs,
+- Storož's ways not yet laid out, his code waiting for them: the *halted* event packet to the
+  subscribers (how he knows them while the output service is down, and Baťa's port), the
+  headband's notice and its long press (the headband link's messages), the Umnicas' PGOOD lines
+  and the Hailos gone, the temperatures' limits (from the RK3588's and the Hailo-10H's sheets), and
+  how he tells Mamka's cycles stopped by the power's command 3 from cycles lost (his reason 3),

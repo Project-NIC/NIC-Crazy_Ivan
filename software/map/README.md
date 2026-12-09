@@ -42,8 +42,8 @@ python3 -m unittest discover -s tests -t .
 - **The Mamka link** runs over two callables, a datagram sent and the datagrams come since:
   `--mamka` gives it the local socket of the link on Baťa ([link](../link/README.md)), the one
   owner of the UDP socket to her, the lines restarted first (power command 3); `--sim` and the
-  tests give it the simulator's Mamka. **Not yet:** Storož's state, shown as "unknown" until he
-  has a file to read it from.
+  tests give it the simulator's Mamka. Storož's state comes from his file
+  ([storoz](../storoz/README.md)), "unknown" where he has not run.
 - **The joint list, a first draft,** also as a table in [Baťa](../../bata/SOFTWARE.md#the-map):
   96 values of the 127, from the IMUs' places in Bogatyr's
   CONSTRUCTION: the spine in four joints, each side's scapula, clavicle, shoulder (swing and

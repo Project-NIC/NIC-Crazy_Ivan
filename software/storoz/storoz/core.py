@@ -1,0 +1,88 @@
+"""What Storož decides and where he keeps it: the reasons, the BMS's protective alarms, his state
+in a file, and the watch over Mamka's datagrams, the time given, so it is tried without a clock.
+"""
+from __future__ import annotations
+
+import os
+
+from ci import stp
+
+REASONS = {1: "an Umnica gone", 2: "an Umnica's converter (PGOOD low)",
+           3: "Mamka's datagrams silent", 4: "Mamka silent", 5: "over temperature",
+           6: "a protective BMS alarm", 8: "a service that keeps dying", 9: "by hand",
+           10: "an unclean start", 11: "two modules driving the bias"}     # 7 free
+
+# the alarms of 0x12A0 that are fatal, by their bit: JK BMS RS485 Modbus general protocol V1.1,
+# the live block's 0x00A0; the others, the charge's over-current and low temperature, the pack's
+# own voltages, the wires' and the sensors' faults among them, are shown and not fatal
+BMS_FATAL = {1: "the MOSFETs over temperature", 4: "a cell over its voltage",
+             7: "a short on charge", 8: "over temperature on charge",
+             11: "a cell under its voltage", 13: "over-current on discharge",
+             14: "a short on discharge", 15: "over temperature on discharge"}
+
+STATE = "/run/storoz/state"       # this boot's: "running", or "halted" and the reason
+MARK = "/var/lib/storoz/clean"    # left by a clean shutdown, taken at the next start
+SILENT_S = 3.0                    # s without a datagram of hers: Mamka silent, the suit's time
+RUNNING = 0
+
+
+class State:
+    """His state in one line of a file under /run, which a boot empties: "running", or "halted"
+    and the reason; written whole, a new file renamed over the old."""
+
+    def __init__(self, path: str = STATE) -> None:
+        self.path = path
+
+    def read(self) -> int | None:
+        """RUNNING, a reason, or None when this boot has none yet."""
+        try:
+            with open(self.path) as f:
+                words = f.read().split()
+        except FileNotFoundError:
+            return None
+        if words[:1] == ["halted"] and len(words) > 1 and words[1].isdigit():
+            return int(words[1])
+        return RUNNING
+
+    def write(self, reason: int) -> None:
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        tmp = self.path + ".tmp"
+        with open(tmp, "w") as f:
+            f.write("running\n" if reason == RUNNING else f"halted {reason}\n")
+        os.replace(tmp, self.path)
+
+
+def describe(path: str = STATE) -> str:
+    """His state in words, for the map's page."""
+    r = State(path).read()
+    if r is None:
+        return "unknown"
+    return "running" if r == RUNNING else f"halted: {REASONS.get(r, f'reason {r}')}"
+
+
+class Watch:
+    """Mamka's datagrams as they come through the link: a protective BMS alarm among her events,
+    in frames of kind 3 or in a cycle's seven places, is fatal; and any datagram of hers says she
+    is there, none for SILENT_S says she is silent."""
+
+    def __init__(self, now: float, silent_s: float = SILENT_S) -> None:
+        self.heard = now
+        self.silent_s = silent_s
+
+    def datagram(self, d: bytes, now: float) -> int | None:
+        """The reason it gives, or None."""
+        self.heard = now
+        try:
+            kind, _, payload = stp.parse_datagram(d)
+            frames = stp.parse_frames(payload) if kind == stp.D_FRAMES else stp.cycle_extra(
+                payload)
+        except ValueError:
+            return None
+        for f in frames:
+            ev = stp.parse_event(f)
+            if ev and ev[0] == stp.EV_BMS_ALARM and ev[1] in BMS_FATAL:
+                return 6
+        return None
+
+    def tick(self, now: float) -> int | None:
+        return 4 if now - self.heard > self.silent_s else None
