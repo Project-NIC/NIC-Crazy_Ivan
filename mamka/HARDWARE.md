@@ -78,7 +78,7 @@ a cycle, ~23 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and 
 
 - **Checked against DS14972 Rev 1** for the STM32H5F4ZJT6, the LDO part: every pin by table 14's
   LQFP144 column, every AF by tables 15 and 16, no pin twice; the USB's DM and DP are additional
-  functions, with no AF (`calc/mamka_pins144.py` in the desk lays them out). **PB11 is not a pin of
+  functions, with no AF. **PB11 is not a pin of
   this package** (pin 70 is VCAP), so TX_EN is on PA5.
 - **The sides:** lines 1 and 2, the BMS, the GPS, the USB and SWD on the right; lines 3–6, the
   fan and the clock drivers' DE on the top; lines 7 and 8, the SAI, the suit clock and the 4 V's
@@ -87,9 +87,8 @@ a cycle, ~23 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and 
 - **A second life for the header's wires,** by firmware alone, the connector the same: SPI4's SCK
   and MISO (PE12, PE13) carry FDCAN3's TX and RX as well, and SPI1's and SPI2's SCK (PB3, PB10)
   I2C2's or I3C2's SDA and SCL; the I2S's pins have no free bus, and no free UART shares a pin with
-  an SPI or the SAI, so UART8 has two pins of its own (`calc/header_second_life.py` in the desk
-  searched them). **Which header pin meets which pin of the computer the cable decides:** her box
-  header is hers, a cable made for a computer wires it to his.
+  an SPI or the SAI, so UART8 has two pins of its own. **Which header pin meets which pin of the
+  computer the cable decides:** her box header is hers, a cable made for a computer wires it to his.
 - **No DE through the firmware:** every line's driver and the BMS's take their DE from their
   U(S)ART, which raises it for a frame and drops it after, by its own timing (DEAT and DEDT).
 - **PB13 and PB14 stay free:** they are FT_c pins with slow outputs (DS14972, table 67; table 14
@@ -384,15 +383,14 @@ comparison table):
 
 - **The cell,** the house buck cell:
 
-  | position | value |
-  |---|---|
-  | inductor | 10 µH, shielded, saturation at least the 2.1 A of the LMR43610's highest peak current limit (IPEAKMAX, 7.5): Sunlord SWPA6045S100MT, 6 × 6 × 4.5 mm, 3.5 A saturation, 2.45 A rated, 48 mΩ (JLCPCB C79272) |
-  | divider on VOUT/FB, against 1.00 V | the 6 V: bottom 10 kΩ, top 49.9 kΩ → 5.99 V; the fan's 5 V: 30 kΩ over 7.5 kΩ → 5.00 V; all JLCPCB's Basic parts, their parallel 8.3 and 6 kΩ within the 5–10 kΩ TI asks (equation 5) |
-  | C_FF across the top resistor | 22 pF C0G |
-  | C_IN | 4.7 µF 50 V X7R 1206 + 100 nF |
-  | C_OUT | 3 × 10 µF 50 V 1206 + 100 nF |
-  | VCC · BOOT | 1 µF · 100 nF |
-  | MODE/SYNC | on Mamka's 3.3 V for the 6 V and the fan's 5 V, forced PWM, no bursts at light load; on ground for Mamka's own 3.3 V, auto mode |
+  | position | value | |---|---| | inductor | 10 µH, shielded, saturation at least the 2.1 A of the
+  LMR43610's highest peak current limit (IPEAKMAX, 7.5): Sunlord SWPA6045S100MT, 6 × 6 × 4.5 mm, 3.5
+  A saturation, 2.45 A rated, 48 mΩ (JLCPCB C79272) | | divider on VOUT/FB, against 1.00 V | the 6
+  V: bottom 10 kΩ, top 49.9 kΩ → 5.99 V; the fan's 5 V: 30 kΩ over 7.5 kΩ → 5.00 V; all JLCPCB's
+  Basic parts, their parallel 8.3 and 6 kΩ within the 5–10 kΩ TI asks (equation 5) | | C_FF across
+  the top resistor | 22 pF C0G | | C_IN | 4.7 µF 50 V X7R 1206 + 100 nF | | C_OUT | 3 × 10 µF 50 V
+  1206 + 100 nF | | VCC · BOOT | 1 µF · 100 nF | | MODE/SYNC | on Mamka's 3.3 V for the 6 V and the
+  fan's 5 V, forced PWM, no bursts at light load; on ground for Mamka's own 3.3 V, auto mode |
 - **TI's row at 1 MHz** (table 9-2): C_IN 4.7 µF + 100 nF, C_OUT at least 2 × 10 µF; the cell has
   three. **The inductor** by TI's equation 7 at K = 0.3 and 1 A from 12.8 V is 10.6 µH for 5.99 V
   and 8.2 µH for 3.3 V, so 10 µH serves both.

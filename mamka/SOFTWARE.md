@@ -251,7 +251,7 @@ The first *start* takes no interrupt: TIM12's TRGO starts the eight senders' DMA
 ## The core's load
 
 The suit's 20 units, however its pieces are spread over the eight lines, 20 frames of data a
-cycle: estimates (`calc/mamka_load.py` in the desk), the cost of a frame in her core measured on the
+cycle: estimates, the cost of a frame in her core measured on the
 first board.
 
 | | 1,920 SPS, 520.8 µs | 3,840 SPS, 260.4 µs |

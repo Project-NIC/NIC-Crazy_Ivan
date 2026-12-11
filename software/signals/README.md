@@ -28,8 +28,8 @@ python3 -m unittest discover -s tests -t .
   estimate carries: the mains comes in on every lead, the heart mostly on the trunk's. On 288
   channels with a mains of 5–30 µV at 50.3 Hz (tried with the range opened) it found 50.30 Hz and
   left 0.08 µV, the EMG's power kept to 99 %.
-- **Two variants of the model's input,** both made here and trained side by side (the owner;
-  [Baťa](../../bata/SIGNALS.md#the-model)): A the envelopes, B the cleaned samples
+- **Two variants of the model's input,** both made here and trained side by side
+  ([Baťa](../../bata/SIGNALS.md#the-model)): A the envelopes, B the cleaned samples
   themselves as i16 of 0.25 µV, ±8.2 mV, the heart left in and nothing late (`--raw`).
 - **The envelope:** ln of the RMS of each step, NaN where more than 2 samples of the step were
   held, the model's "absent".

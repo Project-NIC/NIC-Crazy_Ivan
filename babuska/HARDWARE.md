@@ -22,7 +22,7 @@ Mamka's converters at an estimated 85–90 %: the modules, the gloves and the so
 1.5–2.9 W, her light adding 0.3–0.5 W at night (see [Nataša](../natasa/HARDWARE.md#power)); Mamka's
 own 3.3 V ~0.35–0.5 A, ~1.3–1.9 W (see [Mamka](../mamka/HARDWARE.md#mamkas-own-supply)); the fan and
 the BMS ~0.5 W. The ROCK 5T's share is an estimate from others' measurements, not ours; the sums
-and the hours by the desk's script, not by hand:
+and the hours:
 
 | fitting | the computer | Hailo-10H | the whole suit | on 154 Wh (20–80%) |
 |---|---|---|---|---|

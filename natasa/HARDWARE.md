@@ -381,7 +381,7 @@ Her own cell, so that she runs with no cable, charged from the USB's 5 V:
 | two cameras and the detector | 0.4–0.8 W for the pair, an estimate, to be measured |
 | the light | infrared ~0.3–0.5 W at night; white ~0.5 W |
 | the 1YN | 0.1–0.3 W, an estimate |
-| **the cell** | **8 h of walking by day takes 1.5–2.9 W: ~12–23 Wh used, so ~13–25 Wh of cell with the last 8 % kept back, ~65–125 g; 8 Wh lasts ~3–5 h; colder, less; sized when measured (`calc/power_check.py` in the desk)** |
+| **the cell** | **8 h of walking by day takes 1.5–2.9 W: ~12–23 Wh used, so ~13–25 Wh of cell with the last 8 % kept back, ~65–125 g; 8 Wh lasts ~3–5 h; colder, less; sized when measured** |
 
 ## The pins and their voltages
 
