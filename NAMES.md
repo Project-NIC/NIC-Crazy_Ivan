@@ -54,9 +54,9 @@ The project's name and the picture on the front page are a joke too, nothing mor
 | [**Soňa**](sona/README.md) | as in sound | her cub who listens, for the deaf. |
 | [**Taťána**](tatana/README.md) | Tatiana of *Eugene Onegin*, who writes letters | her cub who reads and writes. |
 | [**Nikita**](nikita/README.md) | a man's name | her cub with the rhythm: a man's name suits dancing, it can lead and follow. |
-| [**Pomoščnik**](pomoscnik/README.md) | the helper | finds a part by its marking, with the glasses, on level 2. |
-| **the small family** | | level 1: the headband, Nataša and her cubs, on their own. |
-| **the big family** | | level 2: the whole household, the suit with Mamka, Baťa and the rest. |
+| [**Pomoščnik**](pomoscnik/README.md) | the helper | finds a part by its marking, with the glasses, in the big family. |
+| **the small family** | | the headband, Nataša and her cubs, on their own. |
+| **the big family** | | the whole household, the suit with Mamka, Baťa and the rest. |
 
 No grandchildren, so that no generation is skipped; brothers rather than sisters, the house having
 more women than men.

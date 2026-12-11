@@ -51,20 +51,21 @@ car (Monash University's MUARC). Blind users take a vibration for a quick warnin
 detail (KIT, ICCHP 2014; arXiv 2606.00025). Hence a quiet ring, radars for the head's height and
 for what comes quietly, vibration to warn and a voice to tell.
 
-## Her cubs and the two levels
+## Her cubs and the two families
 
 **Her cubs** are her functions, each of which once had a board of its own and now shares hers:
 
-| cub | what he or she does | level 1 (the small family), on Nataša | level 2 (the big family), the suit adds |
+| cub | what he or she does | the small family, on Nataša | the big family, the suit adds |
 |---|---|---|---|
 | [Míša](../misa/README.md) | watches: the head's height, what comes quietly from behind and the sides | the radars and the cameras | his objects go to Baťa too |
 | [Soňa](../sona/README.md) | listens, for the deaf: a siren, a bell, a horn, a cry, and from which side | YAMNet on her NPU | — |
 | [Nikita](../nikita/README.md) | the music's beat on the motors | the room's music or the phone's | Baťa's music too |
 | [Taťána](../tatana/README.md) | reads and writes | books, a text the cameras see, dictation through the phone | dictation into a computer as a keyboard |
 
-**Two levels:** level 1 (the small family) is the headband, Nataša and her cubs, with the phone or
-without it; level 2 (the big family) is the suit, Baťa with the EMG, the motion and
-[Pomoščnik](../pomoscnik/README.md) with the glasses. A wearer in the suit may keep level 1 alone.
+**Two families:** the small family is the headband, Nataša and her cubs, with the phone or without
+it; the big family is the suit, Baťa with the EMG, the motion and
+[Pomoščnik](../pomoscnik/README.md) with the glasses. A wearer in the suit may keep the small family
+alone.
 
 **When Baťa falls silent** on her USB, she tells the wearer "unit disconnected" by herself.
 Ďaďa Sem's cameras stay Baťa's (see

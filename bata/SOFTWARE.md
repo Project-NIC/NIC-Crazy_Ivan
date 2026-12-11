@@ -48,8 +48,8 @@ boot loader and support, and its build takes patches of one's own, so the kernel
   when it stops, and `headphones.service` does the same with its speakers, bound by every service
   that plays, so the stream is said to start and stop and never guessed from silence.
   Every service that listens binds to it, `BindsTo=` and `After=`: Taťána's dictation and
-  Pomoščnik, level 2 (the big family); Soňa, Nikita and Taťána's reading are the headband's own (see
-  [Nataša](../natasa/README.md#her-cubs-and-the-two-levels)). systemd starts it with the first of
+  Pomoščnik, the big family; Soňa, Nikita and Taťána's reading are the headband's own (see
+  [Nataša](../natasa/README.md#her-cubs-and-the-two-families)). systemd starts it with the first of
   them and stops it after the last, so the microphones stream to Baťa only while one listens.
 
 **Baťa does little to the data.** He checks each frame's CRC, computes the envelopes and the
@@ -249,12 +249,12 @@ recorded or synthesized on Baťa.
 | cpu0–3, A55 | the system and everything else, interrupts included |
 | cpu7, A76 | input: Mamka's datagrams, hand-off to the Hailo |
 | cpu6, A76 | output: the Hailo's results out over UDP or USB HID |
-| cpu4–5, A76 | free: sound, level 2 of the assistants, learning, applications |
+| cpu4–5, A76 | free: sound, the big family's assistants, learning, applications |
 
 - **The suit's level runs on cpu4–5 alone,** with no NPU and no Hailo: Taťána's Parakeet and
   Pomoščnik's OCR (see [Taťána](../tatana/README.md), [Pomoščnik](../pomoscnik/README.md)); Soňa,
   Nikita and Taťána's reading run on the headband (see
-  [Nataša](../natasa/README.md#her-cubs-and-the-two-levels)). The first Umnica is the suit's; the
+  [Nataša](../natasa/README.md#her-cubs-and-the-two-families)). The first Umnica is the suit's; the
   second, in the brutal fitting, is for Ďaďa Sem's cameras and Pomoščnik's "what is it" only.
   Without it the cameras go to the RK3588's NPU and "what is it" online.
 - cpu6 and cpu7 are set aside (`isolcpus=6,7`, the interrupts moved to the small cores by

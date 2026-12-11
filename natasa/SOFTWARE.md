@@ -15,7 +15,7 @@ head's tilt, the phone, the voice, the USB to Baťa, the buttons and the vibrati
 
 Linux of the module's maker, our daemon on it: the radars, the cameras' pipeline on the NPU, the
 light, the voice, the buttons, the motors' patterns, the Bluetooth to the phone and the link to
-Baťa. **Her cubs share the board** (see [Nataša](README.md#her-cubs-and-the-two-levels)): Míša's
+Baťa. **Her cubs share the board** (see [Nataša](README.md#her-cubs-and-the-two-families)): Míša's
 radars on a core and his detector on the NPU, Soňa's YAMNet on the NPU too, Nikita's BeatNet on a
 core, Taťána's Piper on a core and her OCR on the NPU when asked; four Cortex-A53 and the NPU, each
 measured first. Nothing of the suit's lines runs here; the suit's frames are

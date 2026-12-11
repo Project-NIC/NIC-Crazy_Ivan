@@ -14,7 +14,7 @@ what you dictate.
 Taťána is one of [Nataša](../natasa/README.md)'s cubs: she reads on the headband herself, and with
 the suit she also types into a computer.
 
-## On the headband: level 1 (the small family)
+## On the headband: the small family
 
 - **Books:** text to speech runs on Nataša with no internet: Piper, a neural speech synthesizer
   that runs in real time even on a Raspberry Pi 4, has a Czech voice (Jirka). A book in plain
@@ -29,7 +29,7 @@ the suit she also types into a computer.
   takes her microphones.
 - **The phone's screen** is read by the phone's own screen reader, through her.
 
-## With the suit: level 2 (the big family)
+## With the suit: the big family
 
 - **Dictation on Baťa:** you click where the text should go; once the cursor blinks, you speak.
   Speech recognition runs on Baťa's processor: NVIDIA's **Parakeet TDT 0.6B v3** through

@@ -29,9 +29,9 @@ of 16, 596 with the gloves' and the socks' 17 each (see
   fingers so that it hardly moves.
 
 **Material.** The first choice is a stud of conductive silicone in a ring of dissipative silicone
-that keeps the skin's own moisture from drying, both from one maker (a
-proposal for the beta); stainless-steel studs and sintered Ag/AgCl are tried beside it on the first
-arm. Nothing absorbent touches the skin.
+that keeps the skin's own moisture from drying, both from one maker (a proposal for the first suit);
+stainless-steel studs and sintered Ag/AgCl are tried beside it on the first arm. Nothing absorbent
+touches the skin.
 
 - The grade is **316L**, the steel of body jewellery. 316Ti is not needed: its titanium protects
   the steel at high temperatures (welding), not on the skin.
