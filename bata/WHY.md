@@ -2,7 +2,7 @@
 
 # Baťa: why not
 
-**The graveyard:** what was considered for the computers and why it is not used.
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Baťa](README.md) · [NIC-Crazy_Ivan](../README.md)
 

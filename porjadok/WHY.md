@@ -2,7 +2,7 @@
 
 # Porjadok: why not
 
-**The graveyard:** what was considered for the household's rules and why it is not used.
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Porjadok](README.md) · [NIC-Crazy_Ivan](../README.md)
 

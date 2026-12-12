@@ -2,7 +2,7 @@
 
 # Terem: why not
 
-**The graveyard:** what was considered for the Hailos' chamber and why it is not used.
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Terem](README.md) · [NIC-Crazy_Ivan](../README.md)
 

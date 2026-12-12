@@ -2,7 +2,7 @@
 
 # Babuška: why not
 
-**The graveyard:** what was considered for the battery and the backpack and why it is not used.
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Babuška](README.md) · [NIC-Crazy_Ivan](../README.md)
 
