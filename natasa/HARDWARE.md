@@ -169,15 +169,14 @@ Two, one behind each ear on the ear's board with that side's four buttons (see
 |---|---|---|
 | IM69D130 (Infineon) | 4 × 3 × 1.3 mm, port at the bottom | MEMS microphone with a PDM output (datasheet v1.0): SNR 69 dB(A), AOP 130 dBSPL; 1.62–3.6 V, 1.3 mA; the clock 0.4–3.3 MHz |
 
-- **A part that is still made:** the RV1126B takes up to 8 PDM channels, and on the LGA the data
-  is PDM_SDI0_M0 (B5) and the clock PDM_CLK0_M0 (U20), both 3.3 V, two microphones on one data
-  line; the PDM level is the supply's, 3.3 V, so no shifter. TDK marks the ICS-43434, an I2S
-  part, EOL: DigiKey's last-time-buy date has passed, LCSC holds 9,312 at
-  $3.4–4.3. The IM69D130 is listed active by DigiKey (a lead time of 39 weeks, one page showing
-  308 in stock) and by Future Electronics, discontinued by RS in one region, and no status was
-  found on Infineon's own pages; ST's MP34DT06J is obsolete, TDK's ICS-41350 not for new designs,
-  the Knowles SPH0645LM4H-B (I2S, 1.62–3.6 V) not read further. The IM69D130 is the
-  type; its status in production is read again when the board is drawn.
+- **A part that is still made:** the RV1126B takes up to 8 PDM channels, and on the LGA the data is
+  PDM_SDI0_M0 (B5) and the clock PDM_CLK0_M0 (U20), both 3.3 V, two microphones on one data line;
+  the PDM level is the supply's, 3.3 V, so no shifter. TDK marks the ICS-43434, an I2S part, EOL:
+  DigiKey's last-time-buy date has passed; LCSC sells it at $3.4–4.3. The IM69D130 is listed active
+  by DigiKey and by Future Electronics, discontinued by RS in one region, and no status was found on
+  Infineon's own pages; ST's MP34DT06J is obsolete, TDK's ICS-41350 not for new designs, the Knowles
+  SPH0645LM4H-B (I2S, 1.62–3.6 V) not read further. The IM69D130 is the type; its status in
+  production is read again when the board is drawn.
 - **Both on one data wire,** as PDM microphones do: the SELECT pins of the two, one on ground and
   one on 3.3 V, put one on each clock edge; the sheet's pin table and the data line's
   termination to be read when the board is drawn.
@@ -426,7 +425,7 @@ pin table and the parts' sheets):
   CLK_32K_OUT, off at reset and turned on by the device tree (TRM Part 1, 23.3.3), its 3.3 V inside
   the 1YN's 200–3,300 mV, its accuracy the module's crystal's, asked of Boardcon,
 - SYS under the load against the module's 3.1 V, measured,
-- the microphone: the Infineon IM69D130V01XTSA1 on the PDM pins, stocked and listed active by the
+- the microphone: the Infineon IM69D130V01XTSA1 on the PDM pins, listed active by the
   distributors (the V11XTSA2 variant obsolete), its status at Infineon read when the board is drawn,
 - the cameras' AR0235 modules: their I2C level, their addresses, their clock, the trigger brought
   out,
