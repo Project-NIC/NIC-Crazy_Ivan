@@ -93,16 +93,16 @@ A line has three pairs: two for data and one for the clock. The cable has 16 wir
 
 The units have STM32H523s, Mamka an STM32H5F4. Per their datasheets (DS14540, DS14972) the USART
 of both reaches 20 Mbaud with DMA. Both ends take their clock from the suit, 20 × 9.8304
-MHz = 196,608,000 Hz, Mamka's as her bus clock and a unit's on a PLL of its own for the USART
+MHz = 196 608 000 Hz, Mamka's as her bus clock and a unit's on a PLL of its own for the USART
 alone (see [software](SOFTWARE.md#the-clock-tree)), which VOS1 allows (200 MHz, tables 20 and 21),
 so the rates match exactly, with 8× oversampling:
 
-- **every line:** 196,608,000 / 10 = **19,660,800 Bd,** 1.7% under the stated 20 Mbaud: 1,024 B
-  a cycle at 1,920 SPS, four slots of 128 B in its first half (see
+- **every line:** 196 608 000 / 10 = **19 660 800 Bd,** 1.7% under the stated 20 Mbaud: 1 024 B
+  a cycle at 1 920 SPS, four slots of 128 B in its first half (see
   [software](SOFTWARE.md#timing-of-one-cycle)). A unit's driver
   draws ~37 mA into the terminations only while it sends, and the cable's own charge is a few mA
   (an estimate), so a frame sent in half the time costs half.
-- **24,576,000 Bd,** 196.608 MHz with USARTDIV 16 (RM0481 56.5.8), is above the datasheets' 20
+- **24 576 000 Bd,** 196.608 MHz with USARTDIV 16 (RM0481 56.5.8), is above the datasheets' 20
   Mbaud: a trial on the first board, where only BRR differs.
 
 Every line runs at the one rate, set in every firmware; nothing on a line switches it.
@@ -152,10 +152,10 @@ with a Molex **Picoflex PF-50** receptacle pressed onto it where each unit taps 
 
 **The backpack's connectors,** one a branch, eight in the backpack's shell: the **Weipu SP21 of
 12 pins** (IP68, 5 A, a screwed coupling; two pins spare), the plug SP2110/P12II-1N $7.83 at TME
-($5.22 by 20) and the socket 24.45 PLN at Piekarz, ~2,500 CZK for eight pairs, an estimate. For
+($5.22 by 20) and the socket 24.45 PLN at Piekarz, ~2 500 CZK for eight pairs, an estimate. For
 the first trials the **GX16 of 10 pins** (29 CZK a half at dratek.cz; no sealing given, the shop's
 figures unreliable), with the same pinout. Amphenol's PT 12-10 was weighed, a bayonet and IP67,
-over 10,000 CZK for eight pairs ($33.64 the plug at PEI-Genesis, 2024); see [WHY](WHY.md).
+over 10 000 CZK for eight pairs ($33.64 the plug at PEI-Genesis, 2024); see [WHY](WHY.md).
 These and Mamka's IDC headers, where there is no gel, are the only connectors that take a contact
 spray: sulfur, amines, tin compounds or oils can stop a platinum-cured silicone from curing
 (general knowledge; Dow's list not read).

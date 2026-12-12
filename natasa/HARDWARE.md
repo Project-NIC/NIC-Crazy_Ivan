@@ -137,7 +137,7 @@ Bluetooth for the phone's sound, calls and network, the Wi-Fi at home (see
 - **Its levels** (Murata Type 1YN datasheet Rev. E, tables 11–13): at VDDIO = 3.3 V the SDIO pins
   take VIH 0.625 × VDDIO and VIL 0.25 × VDDIO, and every other digital pin, which should include the
   control and wake lines though the table names no pin, VIH 2.0 V, VIL 0.8 V and drives VOH of VDDIO
-  − 0.4 V. **The sleep clock** LPO_IN is 32.768 kHz, ±200 ppm, duty 30–70 %, 200–3,300 mV peak to
+  − 0.4 V. **The sleep clock** LPO_IN is 32.768 kHz, ±200 ppm, duty 30–70 %, 200–3 300 mV peak to
   peak, square or sine, 100 kΩ ∥ 5 pF, and comes from the module's CLK_32K_OUT (AB8, 3.3 V, at the
   top of that amplitude).
 - **What the host needs** (Infineon's community answers; Murata's repositories could not be fetched
@@ -222,7 +222,7 @@ rates.
 
 | part | package | count | what it does |
 |---|---|---|---|
-| KOTL C1027B603F (LCSC C2836604) | Ø10 × 2.7 mm | 4 | coin motor, ERM: 3.0 V rated, 2.7–3.3 V, 90 mA, 9,000 rpm |
+| KOTL C1027B603F (LCSC C2836604) | Ø10 × 2.7 mm | 4 | coin motor, ERM: 3.0 V rated, 2.7–3.3 V, 90 mA, 9 000 rpm |
 | DRV2603 | WQFN-10, 2 × 2 mm | 4 | the driver, one per motor: PWM in, an ERM or an LRA out, 2.5–5.2 V (SLOS754C) |
 
 - **One on each side of the head:** left, right, the forehead (on the cameras' arc, off the skin)
@@ -423,7 +423,7 @@ pin table and the parts' sheets):
   the media it boots from (SPI NOR and NAND, eMMC, SD; RV1126B TRM Part 1, 1.2) but not their order;
   the SDMMC0 pins' switch to 1.8 V, by a GPIO regulator in software as on Rockchip's own boards; the
   CLK_32K_OUT, off at reset and turned on by the device tree (TRM Part 1, 23.3.3), its 3.3 V inside
-  the 1YN's 200–3,300 mV, its accuracy the module's crystal's, asked of Boardcon,
+  the 1YN's 200–3 300 mV, its accuracy the module's crystal's, asked of Boardcon,
 - SYS under the load against the module's 3.1 V, measured,
 - the microphone: the Infineon IM69D130V01XTSA1 on the PDM pins, listed active by the
   distributors (the V11XTSA2 variant obsolete), its status at Infineon read when the board is drawn,

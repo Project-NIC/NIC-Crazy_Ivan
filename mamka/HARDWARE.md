@@ -67,8 +67,8 @@ a cycle, ~23 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and 
 | a spare UART on the header | 2 | UART8 (AF8): TX on PE2 (1), RX on PE0 (141), to her connector's 24 and 25, high-impedance until her firmware is told |
 | "data ready" to Baťa | 1 | PB1 |
 | Baťa's 3.3 V from header pin 1 | 1 | PC0, read as "Baťa is up" |
-| the BMS | 3 | UART9 (AF11) at 115,200 Bd: RX on PD14, TX on PD15, DE on PD13 from the UART, through the CA-IS3092W |
-| the GPS, if fitted: UART and PPS | 0–3 | LPUART1 at 9,600 Bd (AF3): TX on PA9, RX on PA10; the PPS on PA0 into TIM2_CH1 (AF1), a 32-bit timer |
+| the BMS | 3 | UART9 (AF11) at 115 200 Bd: RX on PD14, TX on PD15, DE on PD13 from the UART, through the CA-IS3092W |
+| the GPS, if fitted: UART and PPS | 0–3 | LPUART1 at 9 600 Bd (AF3): TX on PA9, RX on PA10; the PPS on PA0 into TIM2_CH1 (AF1), a 32-bit timer |
 | the backpack's fan | 2 | the PWM at 25 kHz on PB8, TIM4_CH3 (AF2), open-drain on a 5 V-tolerant pin (FT); the speed on PB4 into TIM3_CH1 (AF2), pulled up to 3.3 V |
 | SWD | 2 | PA13 SWDIO, PA14 SWCLK |
 | the USB for service | 2 | OTG_FS at 12 Mbit/s: DM on PA11, DP on PA12 (pins 103 and 104); its 48 MHz from the HSI48, trimmed by the CRS on the PC's SOF (DS14972, 3.13), nothing from the suit's clock |
@@ -249,14 +249,14 @@ Every rate in the suit is the base multiplied or divided by a whole number, apar
 | to | clock | from 9.8304 MHz |
 |---|---|---|
 | ADS1298 | 1.96608 MHz | ÷ 5 |
-| ADS1298 samples | 1,920 SPS | ÷ 5,120 |
-| LSM6DSV16X, its reference REF on INT2 | 24 Hz or 15 Hz | ÷ 409,600 or ÷ 655,360 |
-| LSM6DSV16X samples, the 800 Hz setting | 960 Hz, held to REF, 40 or 64 a period (DS13510 Rev 4, 6.6; AN5763 Rev 4, 3.3; see [Rubaška](../rubaska/HARDWARE.md#the-imu)) | ÷ 10,240 |
-| IMU steps | 120 Hz, 960 / 8 | ÷ 81,920 |
-| every line | 19,660,800 Bd | × 2 |
+| ADS1298 samples | 1 920 SPS | ÷ 5 120 |
+| LSM6DSV16X, its reference REF on INT2 | 24 Hz or 15 Hz | ÷ 409 600 or ÷ 655 360 |
+| LSM6DSV16X samples, the 800 Hz setting | 960 Hz, held to REF, 40 or 64 a period (DS13510 Rev 4, 6.6; AN5763 Rev 4, 3.3; see [Rubaška](../rubaska/HARDWARE.md#the-imu)) | ÷ 10 240 |
+| IMU steps | 120 Hz, 960 / 8 | ÷ 81 920 |
+| every line | 19 660 800 Bd | × 2 |
 
 The ADS1298 accepts 1.94 to 2.25 MHz (SBAS459K); its sample rates in its high-resolution mode then
-come out as 480 to 30,720 SPS.
+come out as 480 to 30 720 SPS.
 
 A 9.8304 MHz clock means roughly 19.7 Mbit/s on the line. Its THVD1450 driver handles up to
 50 Mbit/s. The driver's and the unit's receiver's pulse skew, 3.5 ns at most each (SLLSEY3E,
@@ -437,7 +437,7 @@ for a full line.
   simulation and measurement; should it fail, the 6 V gets a TPS259474 branch of its own as well.
 - **The battery input** at Mamka's terminals carries the house input bank, doubled: two 47 µF
   50 V hybrid polymers, Panasonic **EEHZA1H470P** (ZA series, SMD 8 × 10.2 mm, 30 mΩ, 1.8 A of
-  ripple at 100 kHz, 105 °C / 10,000 h), with 10 µF 50 V 1206 and 100 nF. The bulk holds the
+  ripple at 100 kHz, 105 °C / 10 000 h), with 10 µF 50 V 1206 and 100 nF. The bulk holds the
   input up at the end of the cable from the battery; each converter keeps its own C_IN by its
   pins. The 50 V stays although the pack gives at most 14.6 V: a battery plugged into a board
   rings on the cable's inductance above its own voltage, and the hybrid's ESR damps that.
@@ -522,8 +522,8 @@ fuse → the computers' fuses and eFuses, Terem's cable and Mamka's own converte
   converters' limits, and each ROCK, which has no converter and no fuse of its own (the
   schematic V1.2 has a bead and a TVS at its jack), gets a fuse of 10 A in an SMD holder, a
   piece of wire that burns whatever happens, and its eFuse.
-- **Its values:** R(ILM) 1.10 kΩ for a breaker at ~3.0 A (R = 3,334 Ω·A / I, equation 5, ±10 %
-  above 1 A); C(dVdt) 1 nF for a rise of ~2 V/ms (C = 2,000 pF / SR in V/ms, equation 4), ~5–7.3
+- **Its values:** R(ILM) 1.10 kΩ for a breaker at ~3.0 A (R = 3 334 Ω·A / I, equation 5, ±10 %
+  above 1 A); C(dVdt) 1 nF for a rise of ~2 V/ms (C = 2 000 pF / SR in V/ms, equation 4), ~5–7.3
   ms over 10–14.6 V with the typical 2.21 µA on the pin, so the ROCK's input capacitors charge
   gently and the cable does not ring, the capacitor a 50 V C0G (rated VIN + 5 V, 6.3, note 3,
   the plug-in ring reaching ~24 V); OVLO takes a divider of its own from IN, 330 kΩ over 24 kΩ,

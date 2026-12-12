@@ -71,7 +71,7 @@ it works we do not know; studies suggest it might (see [Bogatyr](bogatyr/README.
 ## Mamka and the lines
 
 - **Mamka, one STM32H5F4** for the eight lines and the household; the suit to Baťa over Ethernet,
-  one UDP datagram a cycle, 1,446 B with the whole suit and seven places more, ~23 Mbit/s, a ring of
+  one UDP datagram a cycle, 1 446 B with the whole suit and seven places more, ~23 Mbit/s, a ring of
   ~0.38 s for a cycle asked again; the header's SPI and I2S kept as another way, chosen in software;
   her USB for service only; the lines' 4 V from an LM62460 behind eight TPS259474 branches
   ([Mamka](mamka/README.md)).
@@ -79,7 +79,7 @@ it works we do not know; studies suggest it might (see [Bogatyr](bogatyr/README.
   default a piece of the suit a line, the limbs on lines 1–4, the head and the trunk on lines 5–7,
   and the map says which piece is on which line, by hand too; line 8 a reserve, open for a simple
   headband ([Porjadok](porjadok/HARDWARE.md#links-between-boards)).
-- **1,920 SPS the rate,** the professionals', 3,840 the setting to try; the step 16 samples, 120 Hz;
+- **1 920 SPS the rate,** the professionals', 3 840 the setting to try; the step 16 samples, 120 Hz;
   one frame of data a unit, 60 B, a module's 0x24 with 6 B of IMU steps, the glove's and the sock's
   0x25; frames of 34 B and 8 B for everything else, 519 B for firmware
   ([Porjadok](porjadok/SOFTWARE.md#a-units-data)).

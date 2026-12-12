@@ -9,7 +9,7 @@ are the protocol's ([protocol](../protocol/README.md)).
 |---|---|
 | `recorder/table.py` | the units of a run, one JSON file, `table.json`, as the simulator writes it |
 | `recorder/bdf.py` | BDF+ written record by record and read back: the header, 24-bit samples, the annotations as EDF+'s TALs |
-| `recorder/record.py` | Mamka's datagrams cycle by cycle in the order of the header's number; every EMG channel at 1,920 SPS in µV, every IMU's step at 120 Hz in °/s and g; a lost frame held and marked as a gap; Mamka's events marked |
+| `recorder/record.py` | Mamka's datagrams cycle by cycle in the order of the header's number; every EMG channel at 1 920 SPS in µV, every IMU's step at 120 Hz in °/s and g; a lost frame held and marked as a gap; Mamka's events marked |
 | `tests/` | BDF+ round trips and limits, the samples as the frames carried them, the gaps, the whole suit, a reading by EDFlib where pyedflib is installed |
 
 A second of the simulated suit, then its recording:
@@ -25,7 +25,7 @@ python3 -m unittest discover -s tests -t .
   their EMG and their IMUs (`--no-imu` for the EMG alone). A file holds at most 639 signals and
   the annotations', EDFlib's limit, which pyedflib keeps; the whole suit, 288 channels and 100
   IMUs' six values, goes into two files, `rec.bdf` and `rec-2.bdf`, whole units in each.
-- **The scales:** the EMG ±333,333 µV over the chip's 24 bits, ±VREF / gain at 4 V and 12; the
+- **The scales:** the EMG ±333 333 µV over the chip's 24 bits, ±VREF / gain at 4 V and 12; the
   IMU's turn a step's mean rate at 70 mdps/LSB, its force the mean at 0.488 mg/LSB (DS13510 Rev
   4, table 3), each a 16-bit value in a 24-bit sample.
 - **A gap,** a frame that did not come, holds the unit's last samples and is written as an

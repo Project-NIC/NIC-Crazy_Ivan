@@ -75,10 +75,10 @@ change.
 | address | register | value | why |
 |---|---|---|---|
 | 0x00 | ID | read | bits 7:5 DEV_ID 100 for the ADS1298, bits 2:0 010 for eight channels (9.6.1.1) |
-| 0x01 | CONFIG1 | **0xC4**; **0xC3** to try | HR = 1, the high-resolution mode; DAISY_EN = 1, multiple readback, the chips in cascade; CLK_EN = 0; DR = 100, fMOD / 256 at fMOD = fCLK / 4: 491,520 / 256 = **1,920 SPS**, or DR = 011, fMOD / 128, **3,840 SPS** (9.6.1.2) |
+| 0x01 | CONFIG1 | **0xC4**; **0xC3** to try | HR = 1, the high-resolution mode; DAISY_EN = 1, multiple readback, the chips in cascade; CLK_EN = 0; DR = 100, fMOD / 256 at fMOD = fCLK / 4: 491 520 / 256 = **1 920 SPS**, or DR = 011, fMOD / 128, **3 840 SPS** (9.6.1.2) |
 | 0x02 | CONFIG2 | **0x00** | the test signal off, bits 7:6 and 3 written 0 as asked (9.6.1.3) |
 | 0x03 | CONFIG3 | **0xE8**, the driving module's first chip **0xEE**, **0xEA** for the bias check at start | PD_REFBUF = 1, the internal reference buffer on; bit 6 = 1 as required; VREF_4V = 1, the reference 4 V from AVDD 5 V; RLDREF_INT = 1, the mid-supply made inside; PD_RLD = 1 only on the chip that drives the body; RLD_LOFF_SENS = 1 on it, and on each module's first chip in turn for the check at start (9.6.1.4) |
-| 0x04 | LOFF | **0x01**; **0x03** for the bias check at start | FLEAD_OFF 01, the AC lead-off at fDR / 4, 480 Hz at 1,920 SPS (960 Hz at 3,840), which excites only while a check runs (LOFF_SENSP and LOFF_SENSN); the threshold bits 95 / 5 % for the bias's comparator; FLEAD_OFF 11, DC, only for the check at start; 00 is not allowed with any LOFF_SENS bit on (9.6.1.5) |
+| 0x04 | LOFF | **0x01**; **0x03** for the bias check at start | FLEAD_OFF 01, the AC lead-off at fDR / 4, 480 Hz at 1 920 SPS (960 Hz at 3 840), which excites only while a check runs (LOFF_SENSP and LOFF_SENSN); the threshold bits 95 / 5 % for the bias's comparator; FLEAD_OFF 11, DC, only for the check at start; 00 is not allowed with any LOFF_SENS bit on (9.6.1.5) |
 | 0x05–0x0C | CH1SET–CH8SET | **0x60** | on, gain 12 (110, the ADS1298's code; 0x50 would be gain 8), MUX 000 the electrode, on every chip; the bias has a lead of its own (9.6.1.6) |
 | 0x0D, 0x0E | RLD_SENSP, RLD_SENSN | **0xFF** on every module's first chip, **0x00** on the second | the sum of the first chip's sixteen inputs on RLDINV, for the bias drive on the driving module and for the strip's driver on every module (9.6.1.7) |
 | 0x0F, 0x10 | LOFF_SENSP, LOFF_SENSN | **0x00**; **0xFF** both while a check runs | no excitation but in a check, and 0x00 through the bias check at start too, so no DC flows through the studs; a check when Baťa asks, never while recording, every P and N input together for one diagnostics period, as the datasheet pairs them, the P pulled up and the N pulled down so that the currents cancel in the body (see [An electrode coming off](#an-electrode-coming-off)) |
@@ -92,15 +92,15 @@ change.
 
 The 25 registers 0x01 to 0x19 go in one frame of 34 B.
 
-**1,920 SPS, and 3,840 to try.** 1,920 is the professionals' rate for surface EMG, Delsys'
+**1 920 SPS, and 3 840 to try.** 1 920 is the professionals' rate for surface EMG, Delsys'
 Trigno 1,926, Meta's band 2,000, OT's 2,048, and the band SENIAM recommends is 10–500 Hz: the
 filter's −3 dB lies at ~503 Hz on the suit's clock (SBAS459K, Electrical Characteristics, 0.262
-fDR). 3,840 is the setting to try, CONFIG1 0xC3: the band to ~1 kHz, for twitches a trained eye
+fDR). 3 840 is the setting to try, CONFIG1 0xC3: the band to ~1 kHz, for twitches a trained eye
 might want to see whole, at twice the data and the Ethernet to Baťa at ~46 % of its 100 Mbit/s
 (see [Porjadok](../porjadok/SOFTWARE.md#into-baťa)); the step then counts 32 samples instead of
 16. The rate is set only before the first start, since the cycle, the step and the first DRDY's
 place after START all follow it (SBAS459K, 9.4.1.1.1, table 12; see
-[Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)); why 3,840 is not the rate is under
+[Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)); why 3 840 is not the rate is under
 [WHY](WHY.md#the-sensing-module).
 
 **Gain 12, not 24.** A channel takes ±VREF / gain, ±333 mV at a gain of 12 on the ADS1298's 4 V
@@ -130,7 +130,7 @@ The ADS1298 itself can tell an electrode that has come off (SBAS459K, 9.3.1.7.4)
 **by its AC lead-off, as a check on demand, never while recording:**
 
 - **What the excitation is.** The chip's AC lead-off switches each excited input up and down at
-  fDR / 4, 480 Hz at 1,920 SPS (9.3.1.7.4.2). LOFF's bit 4, VLEAD_OFF_EN, chooses the source (the
+  fDR / 4, 480 Hz at 1 920 SPS (9.3.1.7.4.2). LOFF's bit 4, VLEAD_OFF_EN, chooses the source (the
   LOFF register): 0 the current sources, their size by ILEAD_OFF, 6 nA at 00; 1 the pull-up and
   pull-down resistors, ~10 MΩ from the rails (figure 39: 3.3 MΩ and 12 pF a side, switched only
   with VLEAD_OFF_EN; "pullup resistor lead-off detection, 10 MΩ", Electrical Characteristics),
@@ -176,7 +176,7 @@ Neurophysiol 116, 799–806, 2005, fig. 2). The DC check stays only for the bias
 
 - **960 Hz, summed to 120 Hz:** REF at 24 Hz holds the LSM6DSV16X's 800 Hz setting at 960 Hz, 40
   samples a period, or at 15 Hz, 64 (see [hardware](HARDWARE.md#the-imu)): eight samples, a sample
-  every second ADS cycle, to one step of 16 ADS samples at 1,920 SPS (1/120 s), 32 at the 3,840 to
+  every second ADS cycle, to one step of 16 ADS samples at 1 920 SPS (1/120 s), 32 at the 3 840 to
   try, the same step; the module tells the step's length from CONFIG1. It sums each step's samples
   (below) and sends 12 B per IMU per step, as a 120 Hz sample would take.
 - **Over I3C,** two to a bus, each given its I3C address from its static one, 0x6A or 0x6B, by
@@ -212,7 +212,7 @@ reset values, only the field is given, and the write is a read-modify-write.
   its offset ±15 °C). The FIFO is not used: every sample is fetched as it comes, by the schedule
   from REF on every unit.
 - **The sum,** what the 12 B per step carry, strapdown integration as Movella's MTw does it on
-  the sensor at 1,000 Hz (its white paper, *Strap-Down Integration*): the turn over the step,
+  the sensor at 1 000 Hz (its white paper, *Strap-Down Integration*): the turn over the step,
   Δθ = Σ ωᵢ Δt + ½ Σ (θᵢ₋₁ × θᵢ), the eight rate samples summed with the two-sample coning
   term, which the plain sum of rates leaves out when the piece turns about two axes at once;
   and the mean specific force over the step, Σ aᵢ / 8, no sculling term, since nobody
@@ -274,7 +274,7 @@ leg's fourth slot, with four IMUs to start, up to eight:
   together (see [hardware](HARDWARE.md#the-glove)). A chip not in use sits on its park, USB1, and
   each change is a change of channel, 400 ns at most; the high-Z state is never set. A round at
   960 Hz takes the six positions in turn, both I3Cs reading their branch's two IMUs together,
-  220 µs of the 1,041.7 µs at 10 MHz (21 %): the chips set, the reads, the next position.
+  220 µs of the 1 041.7 µs at 10 MHz (21 %): the chips set, the reads, the next position.
 - **Addresses:** at the bring-up she selects each branch in turn and gives its two IMUs, 0x6A
   and 0x6B, dynamic addresses of their own by SETDASA, one an IMU (DS13510 Rev 4, table 17), so a
   branch wrongly selected answers nothing and its gap shows; a write to one IMU, chip 0x10 on,
@@ -282,7 +282,7 @@ leg's fourth slot, with four IMUs to start, up to eight:
 - **No IBI:** an IMU on a branch switched away cannot raise its in-band interrupt, so the
   glove's and the sock's IMUs and those behind a module's extension have none (INT1_CTRL 0x00, see
   [the IMUs' settings](#the-imus-settings)); she reads every IMU by her schedule from REF, whose
-  edges and the samples between them her TIM1 times, a sample every 1,041.7 µs.
+  edges and the samples between them her TIM1 times, a sample every 1 041.7 µs.
 - **REF** for every IMU of the glove is Staršaja's, made from the suit clock on her TIM1 as a
   module's, on a trace to every strip, so the IMUs sample in step with the suit. She holds REF
   low until every IMU of the board is set (see [the IMUs' settings](#the-imus-settings)).
@@ -297,10 +297,10 @@ By the suit's clock tree (see [Porjadok](../porjadok/SOFTWARE.md#the-clock-tree)
 | what | setting |
 |---|---|
 | SPI1 to the ADS1298 | PLL1Q ÷ 5 (field 4): 78.6432 MHz, SPI1SEL = 000 (RCC_CCIPR3, 11.8.42), the SPI's own ÷ 4: 19.66 MHz, under the 100 MHz kernel limit of VOS1 (DS14540, table 20) and the chips' 20 MHz; the first chip's select the NSS on PA4, the second's PA15 by software |
-| USART1 and UART4, the line | PLL3 Q, 196.608 MHz, USART1SEL and UART4SEL = 010 (RCC_CCIPR1, 11.8.40); OVER8 = 1, BRR = 0x0012: 19,660,800 Bd |
+| USART1 and UART4, the line | PLL3 Q, 196.608 MHz, USART1SEL and UART4SEL = 010 (RCC_CCIPR1, 11.8.40); OVER8 = 1, BRR = 0x0012: 19 660 800 Bd |
 | I3C1, I3C2 | the APB clocks, I3C1SEL and I3C2SEL = 00 (RCC_CCIPR4, 11.8.43): 49.152 MHz |
 | TIM3, the ADS1298 | PSC = 0, ARR = 24: CH3 in PWM at CCR3 = 12, the CLK at 1.96608 MHz, high for 12 of its 25 counts, the datasheet giving its period, 414–514 ns (SBAS459K, 7.6; 1.94–2.25 MHz, 7.3), and not its duty; CH4 takes START high at count 18, the middle of the CLK's low half (see [Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)) |
-| TIM1, the IMUs | PSC = 1,023, a tick of 20.8 µs; ARR = 1,999, CH1 at CCR1 = 1,000: REF at 24 Hz, the suit clock ÷ 409,600; ARR = 3,199 and CCR1 = 1,600 for 15 Hz; held low, CH1 forced inactive, until every IMU on it is set and in the 120 Hz mode |
+| TIM1, the IMUs | PSC = 1,023, a tick of 20.8 µs; ARR = 1,999, CH1 at CCR1 = 1 000: REF at 24 Hz, the suit clock ÷ 409 600; ARR = 3 199 and CCR1 = 1 600 for 15 Hz; held low, CH1 forced inactive, until every IMU on it is set and in the 120 Hz mode |
 | TIM2, the start and the slots | PSC = 4: a tick of the suit clock, 101.7 ns, counted from the start command to START, and from DRDY to the slot |
 
 **After a reset** the module takes the suit clock before it sets anything, and the line runs at
@@ -316,7 +316,7 @@ channels:
 
 | channel | request (REQSEL) | what | priority | how |
 |---|---|---|---|---|
-| GPDMA1 0 | 27, uart4_rx | UART4 RX: Mamka's frames, a buffer of 2 × 1,024 B, a cycle's 1,024 B and a firmware frame's 519 B | 3 | circular |
+| GPDMA1 0 | 27, uart4_rx | UART4 RX: Mamka's frames, a buffer of 2 × 1 024 B, a cycle's 1 024 B and a firmware frame's 519 B | 3 | circular |
 | GPDMA1 1 | 21, usart1_rx | USART1 RX: the echo of the module's own sending | 3 | circular |
 | GPDMA1 2 | 6, spi1_rx | SPI1 RX: a chip's 27 B in frames of 8 bits, a linked list of two nodes: the status word aside, the channels into the frame; the second chip's read the same, started by the first's end with PA15 low, into bytes 28–51 of the frame of 58 B | 3 | two blocks at each DRDY |
 | GPDMA1 4 | 122, i3c1_tc_dma | I3C1's control words, a frame of two reads | 1 | one block a sample |
@@ -379,7 +379,7 @@ ES0621 Rev 3; the STM32H523 exists only as revision A.
   draws it or the current sources, and its current, measured on the first module; the tone's
   threshold and what a poor contact looks like against an open one; the steel's offset beside
   Ag/AgCl's with a DC lead-off current and without it, on the first arm,
-- 1,920 against 3,840 SPS on recordings,
+- 1 920 against 3 840 SPS on recordings,
 - the ADS1298's register table on the first board, chip by chip, the two chips' first DRDYs
   together,
 - REF at 24 against 15 Hz: the lock, the samples' place against the cycle, the step's eight

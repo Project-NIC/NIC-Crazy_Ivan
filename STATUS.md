@@ -3,7 +3,7 @@
 # Status
 
 **Concept 0.65:** Mamka one processor, the suit to Baťa over Ethernet;
-two ADS1298 on every module, up to 288 channels at 1,920 SPS on twenty units and 100 IMUs, the sock
+two ADS1298 on every module, up to 288 channels at 1 920 SPS on twenty units and 100 IMUs, the sock
 on a bare foot and the foot's IMUs on the calf in a boot; Nataša the headband with radars and
 cameras, on her own or with the suit, her functions her cubs; still all on paper, nothing built.
 

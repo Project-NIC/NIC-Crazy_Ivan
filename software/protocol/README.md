@@ -27,7 +27,7 @@ looked for in `NIC-SDK` checked out beside this repository, or where `NIC_SDK` s
 everything else works, the boot logs are not read, and their tests are skipped.
 
 The second line writes `table.json` (the units, as the [recorder](../recorder/README.md) reads
-them), `ethernet.bin` (Mamka's datagrams, 1,446 B a cycle with the whole suit, one after another,
+them), `ethernet.bin` (Mamka's datagrams, 1 446 B a cycle with the whole suit, one after another,
 each with its header) and `output.cibtp` (the live stream at 128 frames a second in the class of
 512 B), and prints how many frames went bad, how many datagrams were lost and came again, how many
 places Baťa found empty and how many IMU steps he put together.

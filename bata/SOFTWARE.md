@@ -61,12 +61,12 @@ on the output.
   RK3588's PCIe controllers are not marked `dma-coherent` (`rk3588-base.dtsi`, `rk3588-extra.dtsi`,
   where PCIe goes through the SMMU), so devices on PCIe never see the CPU caches and read and write
   RAM directly.
-- The RAM costs nothing here: Mamka's datagram, 1,446 B a cycle, ~2.8 MB/s, ~23 cache lines.
+- The RAM costs nothing here: Mamka's datagram, 1 446 B a cycle, ~2.8 MB/s, ~23 cache lines.
 - Two copies: the network card's DMA fills the kernel's socket buffer, `recv` copies it to the
   Mamka link, and the link's send copies it once more to the reader over a local socket (see
   [Storož](#storož)); the Hailo gets only the windows of values the CPU builds from it (see
   [signals](SIGNALS.md)). Without a driver of our own there is no way round the first, the second
-  is the price of one owner of the socket, and 1,446 B a cycle cost next to nothing either way;
+  is the price of one owner of the socket, and 1 446 B a cycle cost next to nothing either way;
   the hop's time is measured on the board.
 
 ## The kernel
@@ -279,7 +279,7 @@ From a sample to the output:
 | stretch | time |
 |---|---|
 | sample to Mamka, by the unit's slot | 55–250 µs; a cycle's frames of data are complete at 250 µs |
-| Mamka to Baťa, one datagram a cycle, the frames as they came in places by the unit's kind | 1,446 B in ~121 µs at 100 Mbit/s; ~0.37 ms from DRDY in all |
+| Mamka to Baťa, one datagram a cycle, the frames as they came in places by the unit's kind | 1 446 B in ~121 µs at 100 Mbit/s; ~0.37 ms from DRDY in all |
 | a step's IMU data, carried in the frames 0–7, 0–11 or all 16 | ~4–8 ms, the step's last bytes in its eighth to sixteenth frame |
 | Linux taking the datagram | tens to ~200 µs, now and then a few ms; to be measured |
 | the step's envelope and the model's window | 8.3 ms for the step; the window of 267 ms is history, not delay (see [signals](SIGNALS.md)) |
@@ -303,7 +303,7 @@ can show in the EMG before the leg moves, which wins back part of the recognitio
   - On the ROCK 5T it goes out of the USB-C, which is dual-role and does not power the board;
     it is also the glasses' port, so the two do not run at once.
   - Between Baťa and the other computer sits a USB isolator, TI **ISOUSB211** (SLLSFC5D): a USB 2.0
-    repeater at low, full and high speed (1.5, 12 and 480 Mbit/s), 5,700 Vrms of isolation,
+    repeater at low, full and high speed (1.5, 12 and 480 Mbit/s), 5 700 Vrms of isolation,
     SSOP-28, no crystal, and automatic role reversal, so the ROCK 5T's dual-role USB-C works
     through it. It carries D+ and D− alone; CC and VBUS are the board's (SLLSFC5D, 7.3.3). Each
     side is fed on its own: side 1, the suit's, from the suit's 5 V on VBUS1 (4.25 to 5.5 V, an LDO
@@ -348,7 +348,7 @@ code runs on one core. The plan:
 - **The general part** is trained on a PC from recordings and compiled for the Hailo.
 - **Recordings** are made only when asked, and then perhaps only parts, in BDF, the events as BDF+
   annotations so that the profession's software reads them (see
-  [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): all the EMG, 288 channels of 24 bits at 1,920 SPS,
+  [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): all the EMG, 288 channels of 24 bits at 1 920 SPS,
   is 1.66 MB/s, ~6.0 GB an hour, and a part a fraction of it. The large ones go to Borovičok's
   NVMe SSD, since Baťa's PCIe goes to the Hailos in the normal and brutal fittings.
 - Learning takes more battery than plain running. That is accepted.

@@ -38,8 +38,8 @@ DHCP, one datagram a cycle up, his datagrams down; the layout is
 - **A cycle** is closed by TIM5 once slot 4's frame is due on every line: each frame checked by its
   CRC as it came and put in its place by the table's order, 60 B for a module, the glove and the
   sock, a bad or a missing one leaving its place zeros, then seven places of 34 B for the
-  diagnostics, the answers and her own frames, behind a header of 8 B — 1,446 B fully populated, one
-  datagram under the 1,472 B a frame holds; ~23 Mbit/s on the wire, at 3,840 SPS ~46.
+  diagnostics, the answers and her own frames, behind a header of 8 B — 1 446 B fully populated, one
+  datagram under the 1 472 B a frame holds; ~23 Mbit/s on the wire, at 3 840 SPS ~46.
 - **Its time:** the datagram leaves as the cycle closes, ~121 µs on the wire, against the 227 µs
   of the SPI at 37.5 MHz it replaces; the rest is Linux's (see
   [Baťa](../bata/SOFTWARE.md#latency)).
@@ -148,12 +148,12 @@ The BMS of the battery sits in the same backpack and talks over RS485. The proce
 on UART9 through the CA-IS3092W, an isolated half-duplex driver (see [hardware](HARDWARE.md)):
 the cells' voltages, the current, the temperatures and the state of charge (see
 [Babuška](../babuska/HARDWARE.md#the-bms)). JK's BMS speak their RS485 Modbus protocol (V1.1,
-115,200 Bd, 8N1, its section 1), so this is Modbus RTU.
+115 200 Bd, 8N1, its section 1), so this is Modbus RTU.
 
 - **The BMS as a slave:** its address on its switches is 1 to 15. Address 0x00 would make it a
   Modbus master that polls other packs.
-- **Protocol 001** in JK's app: JK BMS RS485 Modbus at 115,200 Bd; 013 is the same at
-  9,600 Bd. It knows only function 0x03 (read) and 0x10 (write multiple registers).
+- **Protocol 001** in JK's app: JK BMS RS485 Modbus at 115 200 Bd; 013 is the same at
+  9 600 Bd. It knows only function 0x03 (read) and 0x10 (write multiple registers).
 - **Registers:** JK numbers each one as a base plus the field's byte offset: the settings from
   0x1000, the live data from 0x1200, the device from 0x1400, the commands from 0x1600 (JK BMS
   RS485 Modbus general protocol V1.0 and V1.1).
@@ -162,7 +162,7 @@ the cells' voltages, the current, the temperatures and the state of charge (see
   current 0x1298 (mA, signed), the temperatures 0x129C and 0x129E and the MOSFETs' 0x128A
   (0.1 °C), the alarms 0x12A0 (one bit each: over- and under-voltage, over-current, short
   circuit, temperatures, the MOSFETs), the state of charge in 0x12A6 and the remaining capacity
-  0x12A8 (mAh). At 115,200 Bd the ~0.18 kB take ~16 ms.
+  0x12A8 (mAh). At 115 200 Bd the ~0.18 kB take ~16 ms.
 - The byte order of the 32-bit values is to be confirmed on a sample: JK's Modbus protocol puts a
   register's high byte first (V1.1, 5) and does not say which word of a 32-bit value comes first;
   a working configuration of syssi's `esphome-jk-bms` (its Modbus example) reads them high word
@@ -174,7 +174,7 @@ vibration through the headband, and at 20% shuts the suit down in order.
 
 ## Memory
 
-The STM32H5F4ZJT6 has 1,536 KB of contiguous SRAM, 384 KB of it with ECC, and 4 KB of backup SRAM
+The STM32H5F4ZJT6 has 1 536 KB of contiguous SRAM, 384 KB of it with ECC, and 4 KB of backup SRAM
 (DS14972 Rev 1, its features), two GPDMAs of twelve channels and the Ethernet's own DMA on the bus.
 
 - **The bus is no limit.** She moves ~1.45 kB every 521 µs, ~2.8 MB/s in from the lines and as much
@@ -182,7 +182,7 @@ The STM32H5F4ZJT6 has 1,536 KB of contiguous SRAM, 384 KB of it with ECC, and 4 
   well under the bus's capacity at 197 MHz.
 - **The reserve for Baťa.** Linux is not real time; the ring of 1 MB holds ~0.38 s of cycles (see
   [the Ethernet](#the-ethernet-to-baťa)) and leaves ~0.5 MB for the rest.
-- **The rest is small:** the lines' receive buffers, a cycle's 1,024 B each at 19.66 Mbaud, the
+- **The rest is small:** the lines' receive buffers, a cycle's 1 024 B each at 19.66 Mbaud, the
   Ethernet's descriptors and buffers, the SAI's buffers.
 - **While firmware goes down the lines** nothing is measured; she passes the blocks on and holds no
   image.
@@ -194,16 +194,16 @@ scale and the flash's wait states from the H5F's reference manual (see [firmware
 
 | what | setting |
 |---|---|
-| lines 1–8, 19,660,800 Bd | the lines' setting: OVER8 = 1, BRR = 0x0012; each line's U(S)ART receives and sends, its DE raised by the U(S)ART itself (DEM, its timing in DEAT and DEDT); USART11, the reserve, the same |
+| lines 1–8, 19 660 800 Bd | the lines' setting: OVER8 = 1, BRR = 0x0012; each line's U(S)ART receives and sends, its DE raised by the U(S)ART itself (DEM, its timing in DEAT and DEDT); USART11, the reserve, the same |
 | SAI1, the I2S to Baťa | PLL1Q ÷ 32: 12.288 MHz; the SAI's ÷ 4 to a bit clock of 3.072 MHz |
 | SPI4, the slave on the header | a slave in the Motorola mode shifts on Baťa's SCK, ~10 MHz |
 | the Ethernet | the 50 MHz reference from the LAN8742A on REF_CLK |
-| UART9 to the BMS | the APB clock, 16×, BRR = 1,707: 196.608 MHz ÷ 1,707 = 115,178 Bd, 0.02 % off |
-| LPUART1 to the GPS | the APB3 clock ÷ 8, BRR = 0xA0000: 9,600 Bd, as before |
+| UART9 to the BMS | the APB clock, 16×, BRR = 1 707: 196.608 MHz ÷ 1 707 = 115 178 Bd, 0.02 % off |
+| LPUART1 to the GPS | the APB3 clock ÷ 8, BRR = 0xA0000: 9 600 Bd, as before |
 | TIM12, the first *start* | PSC = 19: a tick of the suit clock; its TRGO at a tick T |
 | TIM5, the cycle's end | PSC = 19: a tick of the suit clock; started by a cycle's first frame, it closes the cycle once slot 4's frame is due |
 | TIM2, the GPS's PPS | PSC = 19: a tick of the suit clock, 101.7 ns |
-| TIM4, the fan | PSC = 0, ARR = 7,863: 25.0 kHz |
+| TIM4, the fan | PSC = 0, ARR = 7 863: 25.0 kHz |
 | TIM3, the fan's speed | input capture |
 | OTG_FS, the USB for service | the HSI48, trimmed by the CRS on the PC's SOF |
 
@@ -252,17 +252,17 @@ The suit's 20 units, however its pieces are spread over the eight lines, 20 fram
 cycle: estimates, the cost of a frame in her core measured on the
 first board.
 
-| | 1,920 SPS, 520.8 µs | 3,840 SPS, 260.4 µs |
+| | 1 920 SPS, 520.8 µs | 3 840 SPS, 260.4 µs |
 |---|---|---|
 | a cycle, lean: ~300 core cycles a frame | 36 µs, 7 % | 14 % |
-| a cycle, pessimistic: ~1,000 a frame | 117 µs, 22 % | 45 % |
+| a cycle, pessimistic: ~1 000 a frame | 117 µs, 22 % | 45 % |
 | the diagnostics' cycle, a frame of 34 B more a unit, lean / pessimistic | 12 % / 38 % | 23 % / 76 % |
 
 - **Each slot's burst,** a frame at once on every line that has a unit in that slot, at most eight,
   takes 12–41 µs against the 65.1 µs to the next slot.
-- **The bound,** all eight lines of four units, 32: 34 % of a cycle pessimistic at 1,920 SPS, and a
-  pessimistic diagnostics' cycle past its cycle at 3,840; the suit has no such count.
-- **One datagram:** the 20 units' places fit the 1,472 B of an Ethernet frame (see
+- **The bound,** all eight lines of four units, 32: 34 % of a cycle pessimistic at 1 920 SPS, and a
+  pessimistic diagnostics' cycle past its cycle at 3 840; the suit has no such count.
+- **One datagram:** the 20 units' places fit the 1 472 B of an Ethernet frame (see
   [Porjadok](../porjadok/SOFTWARE.md#into-baťa)).
 
 ## Firmware

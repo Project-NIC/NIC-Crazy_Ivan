@@ -50,8 +50,8 @@ thing waits in reserve, it says so.
 - **One connector for the whole suit, the Amphenol PT 24-61, or one a processor**. A connector a
   branch, eight in the backpack's shell, lets the suit come apart in its
   pieces; the Weipu SP21 of 12 pins is the part, the GX16 for the trials.
-- **The Amphenol PT 12-10 a branch**, a bayonet and IP67: over 10,000 CZK for eight
-  pairs against ~2,500 CZK for the SP21, which is IP68 and screws on.
+- **The Amphenol PT 12-10 a branch**, a bayonet and IP67: over 10 000 CZK for eight
+  pairs against ~2 500 CZK for the SP21, which is IP68 and screws on.
 - **IDC sockets of 2 × 8 at the taps**, pressed onto the cable where each unit
   plugged in, every unit coming off for the wash. The units are potted, stay on the harness and
   are rinsed with it, so a connector opens only at assembly and repair and the smallest part does:
@@ -147,23 +147,23 @@ What was tried for the frames and the modes and left:
   and four empty IMU bytes on every module every cycle, a fifth of the limbs' data to Baťa; one
   frame of 60 B, a kind of its own, carries both chips with six, the kind telling the length as with
   every frame.
-- **3,840 SPS as the suit's rate**, a band to ~1 kHz for fast movements and the
+- **3 840 SPS as the suit's rate**, a band to ~1 kHz for fast movements and the
   twitches of a nervous system that does not work as it should. With two chips a module it doubled
   the data, the lines at 45 %, for a band above the ~500 Hz that
-  surface EMG uses (SENIAM's 10–500 Hz; Delsys at 1,926 SPS, Meta at 2,000, OT at 2,048): 1,920 is
-  the rate and 3,840 the setting to try, a twitch of a few milliseconds seen at either.
-- **The IMUs' step of 60 Hz at 1,920 SPS**, thirty-two samples kept at the lower
-  rate. The step is 1/120 s at either rate, the frames counted mod 16 at 1,920 and mod 32 at 3,840.
-- **The IMUs at 1,920 Hz, sixteen samples a step**, a sample every cycle, read as
+  surface EMG uses (SENIAM's 10–500 Hz; Delsys at 1 926 SPS, Meta at 2,000, OT at 2 048): 1 920 is
+  the rate and 3 840 the setting to try, a twitch of a few milliseconds seen at either.
+- **The IMUs' step of 60 Hz at 1 920 SPS**, thirty-two samples kept at the lower
+  rate. The step is 1/120 s at either rate, the frames counted mod 16 at 1 920 and mod 32 at 3 840.
+- **The IMUs at 1 920 Hz, sixteen samples a step**, a sample every cycle, read as
   it came. Eight a step at 960 Hz, the 800 Hz setting under the same REF, is what Xsens's MTw does,
-  sampling at 1,000 Hz and sending 120 (its leaflet), and halves the I3C's load and the units'
+  sampling at 1 000 Hz and sending 120 (its leaflet), and halves the I3C's load and the units'
   work; the step, its 12 B and the frames stay.
 - **The sock as the foot's only way**: a unit in a boot hides badly and chafes.
   The sock, Kurja nožka, is for bare feet or slippers; in a boot the foot's four IMUs
   ride on the calf's module, whose extension's switch gives it eight places. A hand without the
   glove is done the same on its forearm's.
 - **Eight places more in the datagram**: twenty units of 60 B and eight would be
-  1,480 B, past the 1,472 B one Ethernet frame holds; seven carry the twenty diagnostics over three
+  1 480 B, past the 1 472 B one Ethernet frame holds; seven carry the twenty diagnostics over three
   cycles.
 - **The neck's module of one ADS1298**: eight channels are too few for the neck and
   the upper back; every module has two, 36 in the suit with the gloves' and the socks'.
@@ -185,7 +185,7 @@ What was tried for the frames and the modes and left:
   sock's IMUs herself, two on every SDA at a time (see [Rubaška](../rubaska/WHY.md)), so the
   chips, the part, the kind and the state went with them, the kinds after it moving up one.
 - **The line clock as the switch between the modes**: every
-  unit on its HSI at 38,400 Bd until Mamka raised its line's clock, then at 19.66 Mbaud, and back
+  unit on its HSI at 38 400 Bd until Mamka raised its line's clock, then at 19.66 Mbaud, and back
   when the clock went. It took a second setting of every peripheral for the HSI and a change of
   rate on every wire at once, and a unit that missed the change was deaf at the other rate.
   Professional systems start on their own oscillator, lock to the reference and stay on it, as

@@ -101,7 +101,7 @@ or too few.
 
 ### A unit's data
 
-The frame of data, sent 1,920 times a second, one a unit: kind 0x24, 60 B, from a module with its
+The frame of data, sent 1 920 times a second, one a unit: kind 0x24, 60 B, from a module with its
 two chips, and kind 0x25, 60 B too, from the glove and the sock, one chip and many IMUs:
 
 | field | 0x24, 60 B | 0x25, 60 B |
@@ -125,7 +125,7 @@ two chips, and kind 0x25, 60 B too, from the glove and the sock, one chip and ma
   steps one after another in the order of its table and sends them at once after the step, 6 B a
   frame, the frame whose number mod 16 is k carrying the bytes 6k to 6k + 5: a module's four IMUs
   in the frames 0–7 of the 16, six in 0–11, eight in all 16, zeros after them until the next
-  step. At the 3,840 SPS to try a
+  step. At the 3 840 SPS to try a
   step is 32 samples and the frames count mod 32, the bytes in the same places.
 - **The glove's and the sock's** frame, 0x25, carries its ADS1298's eight channels as a module's
   first chip's and then 30 B of its steps: its 24 IMUs, 288 B, in the frames 0–9 of the 16, then
@@ -194,7 +194,7 @@ is `v = (int32_t)(b0 << 24 | b1 << 16 | b2 << 8) >> 8`.
 
 ## Timing of one cycle
 
-520.8 µs at 1,920 SPS, every line at 19.66 Mbaud, 196.608 MHz ÷ 10: a byte in 0.51 µs, 1,024 B a
+520.8 µs at 1 920 SPS, every line at 19.66 Mbaud, 196.608 MHz ÷ 10: a byte in 0.51 µs, 1 024 B a
 cycle, a frame of 34 B in 17.3 µs. **Four slots of 128 B a line,** one a unit, the same on every
 line of the body. A unit sends its frame of data at its slot's start; the rest of the slot, 68 B
 behind the 60 B of data, is its own, for the diagnostics and an answer. The
@@ -215,7 +215,7 @@ slots take the cycle's first half; its second half is quiet.
   leg's with its hip, thigh, calf and sock; without the sock its fourth slot is free, and the
   trunk's and the head's have slots free.
   One rule for every line, one firmware.
-- **The last slot's end** falls at 284 µs, in the cycle's quiet half; at the 3,840 SPS to try, a
+- **The last slot's end** falls at 284 µs, in the cycle's quiet half; at the 3 840 SPS to try, a
   cycle of 260.4 µs, it falls 24 µs into the next cycle, while the units read their chips, which
   needs no line.
 - **The guard,** the last 1 µs of every slot, is twenty times what the drivers need: a THVD145x
@@ -223,7 +223,7 @@ slots take the cycle's first half; its second half is quiet.
   receiver on (SLLSEY3E, 7.8), and the slots are placed by the suit clock to within the ~0.2 µs
   the START spread allows.
 - **The time to build a frame** after the read is not counted; it is measured on the first board.
-- **At 3,840 SPS,** the setting to try (see
+- **At 3 840 SPS,** the setting to try (see
   [Rubaška](../rubaska/SOFTWARE.md#the-ads129xs-settings)), the cycle is 260.4 µs: the same
   slots, filling the cycle, the IMU step and the envelope counted in 32 samples instead of 16, at
   120 Hz as before; a full line at 47 %, Mamka's Ethernet at ~46 % (see [Into Baťa](#into-baťa)).
@@ -245,7 +245,7 @@ same slots and rules.
 
 Mamka's pair down is hers alone: she sends a frame whenever she has one, for the whole system, a
 line, one unit or one chip, in the service mode and the active mode alike. **Every line has a
-sender of its own,** a U(S)ART with its own DE on Mamka, 1,024 B a cycle, 29 frames of 34 B, and
+sender of its own,** a U(S)ART with its own DE on Mamka, 1 024 B a cycle, 29 frames of 34 B, and
 every unit takes what its number names and drops the rest. Little
 goes down: the heartbeat once a second, commands and the settings at the start; firmware goes to
 all at once anyway.
@@ -489,7 +489,7 @@ through Mamka: the map's bring-up the settings, Mamka's reader *get ready* and *
 
 1. Baťa sends each unit its settings, and the unit writes them into its ADS1298 and the IMUs,
    even if the chips should still remember them; the chips are reset and prepared with their
-   START pin held low. The rate, 1,920 SPS or the 3,840 to try, is set here only: a write of
+   START pin held low. The rate, 1 920 SPS or the 3 840 to try, is set here only: a write of
    CONFIG1 resets a chip's digital filter (SBAS459K, 9.3.2.3), which while running would break the
    sync.
 2. *Get ready* to each unit, as above.
@@ -501,10 +501,10 @@ through Mamka: the map's bring-up the settings, Mamka's reader *get ready* and *
 **START stays high for the whole active mode.** According to the ADS1298's datasheet (SBAS459K,
 9.4.1.1 and 9.4.1.5), conversions begin once START has been high for at least 2 CLK periods and
 go on until START goes low; a short pulse would stop them after the first conversion. The delay
-from START to the first DRDY is fixed for a given data rate: in the high-resolution mode 4,616 CLK
-periods at the 2 kSPS setting, 1,920 SPS here, 2.35 ms, and 2,312 at 4 kSPS (SBAS459K, table 12).
-**So every chip's first DRDY falls together:** 23,080 ticks of the suit clock after the body's
-START, then every 5,120 ticks, 1,024 CLK.
+from START to the first DRDY is fixed for a given data rate: in the high-resolution mode 4 616 CLK
+periods at the 2 kSPS setting, 1 920 SPS here, 2.35 ms, and 2 312 at 4 kSPS (SBAS459K, table 12).
+**So every chip's first DRDY falls together:** 23 080 ticks of the suit clock after the body's
+START, then every 5 120 ticks, 1 024 CLK.
 
 The spread between units, an estimate:
 
@@ -526,7 +526,7 @@ a phase error of ~0.2°.
 buffers (three SN74LVC126A on Mamka, straight from the oscillator), so the suit clock is the same on
 every unit apart from the drivers' and the cable's spread. The ADS clock's dividers, though, come up
 in a different phase on each unit, so they are cleared at the start: on the start command the unit
-clears its divider and starts a timer counting suit-clock ticks. After 9,830 ticks, 1.0 ms counted
+clears its divider and starts a timer counting suit-clock ticks. After 9 830 ticks, 1.0 ms counted
 from the frame's last stop bit, time enough to check the frame and its CRC, the timer takes START
 high in the middle of the ADS clock's next low half; the same count restarts REF's timer, so the
 IMUs' samples share one phase too (see [Rubaška](../rubaska/SOFTWARE.md#the-imus-settings)). The
@@ -717,10 +717,10 @@ that failed its CRC on the line is not passed on. **A datagram** is a header of 
   takes a place with zeros after it, its kind giving its length. One cycle's twenty diagnostics are
   let out of a queue over the next three cycles.
 - **Fully populated:** 20 places of 60 B, the 16 modules', the two gloves' and the two socks',
-  1,200 B; with the seven, 1,438 B, with the header 1,446 B, one datagram under the 1,472 B an
-  Ethernet frame holds; eight places would have made it 1,480 B. On the wire, with UDP's, IP's and
-  Ethernet's own, ~1,512 B in ~121 µs at 100 Mbit/s: ~23 Mbit/s, 23 % of the link, ~46 % at the
-  3,840 SPS to try.
+  1 200 B; with the seven, 1 438 B, with the header 1 446 B, one datagram under the 1 472 B an
+  Ethernet frame holds; eight places would have made it 1 480 B. On the wire, with UDP's, IP's and
+  Ethernet's own, ~1 512 B in ~121 µs at 100 Mbit/s: ~23 Mbit/s, 23 % of the link, ~46 % at the
+  3 840 SPS to try.
 - **A sample reaches Baťa** ~0.37 ms after DRDY: the last frame of data in at 250 µs, the cycle
   closed, ~121 µs on the wire; the rest is Linux's (see [Baťa](../bata/SOFTWARE.md#latency)).
 - **A cycle lost** on the way: Mamka keeps the last cycles in a ring, ~0.38 s (see
@@ -747,7 +747,7 @@ Rev 5, table 53), the glove's Staršaja's too, 2 MB on Mamka's STM32H5F4ZJT6. Th
 received shows 256 at a time, 128 KB, through a window: a module's image in one, Mamka's in as many
 as it takes, sixteen at most. A bank is erased in 64 ms, 320 ms at most, and 16 B are written in
 31 µs, 100 µs at most, so a block of 512 B in ~1 ms, 3.2 ms at most, against the 0.26 ms it takes to
-come at 19.66 Mbaud: the flash sets the pace. The program flash takes 10,000 cycles (DS14540 Rev 3,
+come at 19.66 Mbaud: the flash sets the pace. The program flash takes 10 000 cycles (DS14540 Rev 3,
 tables 49 and 50).
 
 | register (chip 0x00) | what |
@@ -884,7 +884,7 @@ own design; CI-BTP keeps packet types of its own, apart from the frames inside t
 
 | B | the frame |
 |---|---|
-| 0–3 | the sample number, u32: the frames' 16-bit number widened by Mamka and Baťa, so a recording carries its time in samples from the start, 621 hours before it wraps at 1,920 SPS |
+| 0–3 | the sample number, u32: the frames' 16-bit number widened by Mamka and Baťa, so a recording carries its time in samples from the start, 621 hours before it wraps at 1 920 SPS |
 | 4 | bits 7–6 the class: 0 128 B, 1 256 B, 2 512 B, 3 free; bits 5–0 the kind: 0 alive and empty, 1 packets |
 | 5 | the count of packets |
 | 6… | the packets, each from an 8 B boundary counted from byte 6: 120, 248 or 504 B |
@@ -952,7 +952,7 @@ for, the snapshot wanting 256, the meta packets 3, 4, 5 and 7 512.
 - **The flow** is at most 256 × 512 B = 128 kB/s, which Wi-Fi carries with room; the full set of
   128 frames of 512 B is 64 kB/s.
 - **The snapshots are the suit's own:** the IMUs give a step every 16 ADS samples, 32 at the
-  3,840 SPS to try, so every snapshot at 120 Hz is a measured one, 60 Hz takes every other and
+  3 840 SPS to try, so every snapshot at 120 Hz is a measured one, 60 Hz takes every other and
   30 Hz every fourth. UDP needs no common clock with the suit, and every snapshot carries its
   number.
 - **Ties to time.** The frame's sample is the suit's clock, so the snapshot, the ECG and an event
@@ -1028,7 +1028,7 @@ and the glove](../rubaska/SOFTWARE.md#clocks), [Mamka](../mamka/SOFTWARE.md#cloc
 | the system clock | PLL1P ÷ 2 (field 1): 196.608 MHz on Mamka; ÷ 8 (field 7): 49.152 MHz on a unit; SW = 11 (PLL1); VOS1 on both | VOS1 allows 200 MHz (DS14540, table 20) and the units' USART kernel wants it; P takes even dividers only |
 | the buses | HPRE, PPRE1, PPRE2, PPRE3 ÷ 1: AHB and APB at the system clock; TIMPRE = 0, so the timers too (RCC_CFGR1 and CFGR2, 11.8.5–6) | APB to 200 MHz in VOS1 (table 20) |
 | the flash | on Mamka from RM0517; LATENCY = 1, WRHIGHFREQ = 00 on a unit (FLASH_ACR) | 34–68 MHz in VOS1 (RM0481, table 48) |
-| the lines, 19,660,800 Bd | on Mamka the APB clock (USARTxSEL = 000); on a unit PLL3 Q, PLL3 from the HSE as PLL1, ÷ 1 and × 40, Q ÷ 2: 196.608 MHz (USARTxSEL = 010); OVER8 = 1, BRR = 0x0012 | USARTDIV = 20 at 8×, BRR[2:0] its low four bits shifted right (56.5.8); 200 MHz allowed (table 20) |
+| the lines, 19 660 800 Bd | on Mamka the APB clock (USARTxSEL = 000); on a unit PLL3 Q, PLL3 from the HSE as PLL1, ÷ 1 and × 40, Q ÷ 2: 196.608 MHz (USARTxSEL = 010); OVER8 = 1, BRR = 0x0012 | USARTDIV = 20 at 8×, BRR[2:0] its low four bits shifted right (56.5.8); 200 MHz allowed (table 20) |
 | the ADC | 49.152 MHz: CKMODE = 11, the AHB clock ÷ 4, on Mamka; = 01, ÷ 1, on a unit (ADC_CCR, 28.7.2) | at most 75 MHz (DS14540, table 89) |
 
 - **The other outputs:** PLL1 Q makes the SPI's clock (÷ 5, 78.6432 MHz) on the module, and the
@@ -1036,8 +1036,8 @@ and the glove](../rubaska/SOFTWARE.md#clocks), [Mamka](../mamka/SOFTWARE.md#cloc
   unit, off on Mamka; PLL2 off.
 - **The timers** count at the system clock, so a divider "÷ 5 of the suit clock" is ÷ 25 in a
   unit's timer and ÷ 100 in Mamka's; the pages give both.
-- **The IMUs' REF,** 24 or 15 Hz, is the suit clock ÷ 409,600 or ÷ 655,360, a timer's output on
-  every unit with IMUs, ÷ 2,048,000 or ÷ 3,276,800 in a unit's timer: on it the LSM6DSV16X's
+- **The IMUs' REF,** 24 or 15 Hz, is the suit clock ÷ 409 600 or ÷ 655,360, a timer's output on
+  every unit with IMUs, ÷ 2 048 000 or ÷ 3 276 800 in a unit's timer: on it the LSM6DSV16X's
   800 Hz setting runs at 960 Hz, +20 % of the ±33 % allowed, 40 or 64 samples a period, where at
   least 32 and 40 ms are asked (its ODR-triggered mode, DS13510 Rev 4, 6.6; AN5763 Rev 4, 3.3,
   table 15).

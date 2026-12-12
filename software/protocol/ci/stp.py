@@ -372,8 +372,8 @@ def bus_errors(frame: bytes) -> int:
 
 # --- a unit's data --------------------------------------------------------------------------------
 
-ADS_SPS = 1920         # the EMG's rate; 3,840 the setting to try, with a step of 32
-STEP = 16              # cycles a step: 16 ADS samples at 1,920 SPS, 1/120 s
+ADS_SPS = 1920         # the EMG's rate; 3 840 the setting to try, with a step of 32
+STEP = 16              # cycles a step: 16 ADS samples at 1 920 SPS, 1/120 s
 PERIOD = 32            # cycles between a unit's diagnostics
 IMU_HZ, IMU_SAMPLES = 960, 8   # every IMU: the 800 Hz setting under REF; eight samples summed a step
 IMU_STEP_LEN = 12      # an IMU's step: the turn and the mean force, three i16 each
@@ -708,7 +708,7 @@ def end_table(uid: bytes, imus: int = HAND_IMUS, version: int = 0x0100,
 
 PLACE = FRAME_LEN      # a place of 34 B: the seven places more
 EXTRA = 7              # places a cycle for the diagnostics, the answers and Mamka's own: twenty
-                       # units of 60 B and eight would be 1,480 B, past one frame's 1,472
+                       # units of 60 B and eight would be 1 480 B, past one frame's 1 472
 HEADER_LEN = 8         # the datagram's: its kind, 0, the cycle's full number (u32), the length (u16)
 DATAGRAM_MAX = 1472    # a UDP datagram in one Ethernet frame
 BATA_ADDRESS, MAMKA_ADDRESS = "172.31.255.1", "172.31.255.2"   # a /30 of their own, RFC 1918
@@ -762,7 +762,7 @@ def datagram(kind: int, cycle: int, payload: bytes) -> bytes:
     if kind not in (D_CYCLE, D_AGAIN, D_FRAMES):
         raise ValueError("a datagram is a cycle, a cycle again or frames")
     if HEADER_LEN + len(payload) > DATAGRAM_MAX:
-        raise ValueError("1,472 B at most")
+        raise ValueError("1 472 B at most")
     return struct.pack("<BBIH", kind, 0, cycle & 0xFFFFFFFF, len(payload)) + payload
 
 

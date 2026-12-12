@@ -30,7 +30,7 @@ KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove or sock"}
 SENSING_KINDS = (stp.KIND_EMG, stp.KIND_END)        # the units that take a number by *assign*
 
 # The ADS1298's registers 0x01-0x19, as Rubaška SOFTWARE's table gives them, in the order of their
-# frame of 34 B: CONFIG1 0xC4 (1,920 SPS), CONFIG2, CONFIG3 0xE8, LOFF 0x01, CH1SET-CH8SET 0x60
+# frame of 34 B: CONFIG1 0xC4 (1 920 SPS), CONFIG2, CONFIG3 0xE8, LOFF 0x01, CH1SET-CH8SET 0x60
 # (gain 12), RLD_SENSP and RLD_SENSN, LOFF_SENSP and LOFF_SENSN, LOFF_FLIP, LOFF_STATP and
 # LOFF_STATN (read only, skipped by the unit), GPIO 0x0F, PACE, RESP 0x20, CONFIG4 0x02, WCT1, WCT2.
 # The first chip sums its inputs on RLDINV (RLD_SENSP = RLD_SENSN = 0xFF), a module's second not;

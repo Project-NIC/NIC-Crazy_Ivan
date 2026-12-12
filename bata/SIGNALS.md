@@ -18,7 +18,7 @@ to hold now is only the interfaces: what the model takes, what goes out, and in 
 
 ## The EMG channel
 
-288 channels at 1,920 SPS, 24 bits, 39.74 nV a step at a gain of 12 on every ADS1298 (±333 mV
+288 channels at 1 920 SPS, 24 bits, 39.74 nV a step at a gain of 12 on every ADS1298 (±333 mV
 over 24 bits).
 
 - **A lost frame,** its place in Mamka's datagram zeros and its kind 0: the unit's last sample is
@@ -27,7 +27,7 @@ over 24 bits).
   marked absent, and the IMU step its frame carried (the frame's number mod 16) absent, so the model
   takes nothing made up (see [Porjadok](../porjadok/SOFTWARE.md#errors)).
 - **The band:** a high-pass at ~10 Hz takes the electrodes' drift and most of the movement
-  artefact; the upper edge is the chips' own, ~503 Hz at 1,920 SPS, 0.262 of the rate (SBAS459K,
+  artefact; the upper edge is the chips' own, ~503 Hz at 1 920 SPS, 0.262 of the rate (SBAS459K,
   Electrical Characteristics), the 10–500 Hz band SENIAM recommends for surface EMG. The movement
   artefact of the electrode on the skin, larger than the cables', lies at 0–20 Hz, and De Luca
   filters from 20 Hz (*Surface Electromyography: Detection and Recording*, Delsys 2002); 10 Hz
@@ -117,11 +117,11 @@ channel by channel, it is trained with dropout over the channels, and the IMU st
 each bone's frame.
 
 - **Variant A, the envelopes:** every step of 1/120 s, 288 EMG envelopes (log-RMS of the step)
-  and 100 IMU steps of 6 values, **888 values a step**; a window of **32 steps**, 267 ms, 28,416
+  and 100 IMU steps of 6 values, **888 values a step**; a window of **32 steps**, 267 ms, 28 416
   values. Baťa's core makes the envelopes; the heart is taken out of the trunk's channels first,
   which makes them 1 s late (open questions). Small and certain; it runs on the RK3588's NPU
   too, so the small fitting keeps it whatever is chosen.
-- **Variant B, the raw EMG** (the suit's first idea): every channel at 1,920 SPS into the Hailo,
+- **Variant B, the raw EMG** (the suit's first idea): every channel at 1 920 SPS into the Hailo,
   288 × 16 samples a step and the same IMU steps beside them; the window the same 267 ms, 512
   samples a channel. Baťa's core only conditions the samples, what a network does badly: the lost
   ones held, the electrode's offset taken off by the high-pass, the mains by the adaptive canceller,

@@ -43,7 +43,7 @@ touches the skin.
   plated brass (see [why not](WHY.md#the-electrodes-and-the-suit)).
 - Stainless steel has more low-frequency noise and drift than Ag/AgCl, which is acceptable for
   EMG. The chips' inputs themselves would cope even with dry contacts (SBAS459K, Electrical
-  Characteristics): 1,000 MΩ of input impedance, 500 MΩ with the lead-off current on, and a bias
+  Characteristics): 1 000 MΩ of input impedance, 500 MΩ with the lead-off current on, and a bias
   current of ±1 nA from 0 to 70 °C, so a 1 MΩ contact shifts the input by 1 mV, and the input
   range is ±VREF / gain, ±333 mV at our gain of 12 on the 4 V reference. The input filter would
   not: with 1 MΩ contacts its corner falls to ~360 Hz, inside the band.
@@ -113,12 +113,12 @@ slow EEG). So no DC lead-off current runs through the studs (see
 |---|---|---|---|
 | 316L discs, ASTM F138, 6 and 8 mm, with their posts | $0.99 a disc, $0.39 from 100; a post about the same | ~$600 | Painful Pleasures (US) |
 | titanium discs, ASTM F136, mostly 2–5 mm | $10–14 at retail; $1–2 at Alibaba from 10 pieces | for samples | Pierced Owl, Urban Body Jewelry; Right Grand |
-| sintered Ag/AgCl pellets and discs | $7–15 from 500 pieces; $8–12 with a lead, from 100 | ~$4,000–9,000 | Greentek (Wuhan), its Alibaba store |
-| sintered Ag/AgCl, 12 mm | €0.17–0.21 from 5,000 pieces | the least order ~€850–1,050 | Alibaba |
+| sintered Ag/AgCl pellets and discs | $7–15 from 500 pieces; $8–12 with a lead, from 100 | ~$4 000–9 000 | Greentek (Wuhan), its Alibaba store |
+| sintered Ag/AgCl, 12 mm | €0.17–0.21 from 5 000 pieces | the least order ~€850–1 050 | Alibaba |
 | sintered Ag/AgCl discs of 6–8 mm, and a snap with a 4 or 8 mm cavity, by the piece | €23–30, the snap €33.20; from $10.93; $18 | for samples | Medcat (NL); Neurospec; BioMed Electrodes |
 | sintered Ag/AgCl cups, single use | $19.95 for 24 | ~$480 a set | Compumedics (Neuromedical Supplies) |
 | plated AgCl snap studs for ECG, 3.9 mm | $0.04–0.09 | ~$50 | Alibaba, Honsung: disposable grade, the plating wears |
-| conductive silicone, carbon-filled, ~5 Ω·cm | a sheet 500 × 500 × 1 mm $1.2–40; a moulded part $0.30–0.60 from 1,000 | ~$400 moulded | Alibaba; Milesun, Better Silicone (Xiamen); Wave Company's ElecSil (Korea) |
+| conductive silicone, carbon-filled, ~5 Ω·cm | a sheet 500 × 500 × 1 mm $1.2–40; a moulded part $0.30–0.60 from 1 000 | ~$400 moulded | Alibaba; Milesun, Better Silicone (Xiamen); Wave Company's ElecSil (Korea) |
 
 The titanium discs take the same post as the steel ones. The sintered Ag/AgCl pieces are EEG
 discs, pellets and a snap, not studs: how they would sit in the strip is not known. A sintered
@@ -173,10 +173,10 @@ a shielding film, on the torso and on the limbs alike.
   [hardware](HARDWARE.md#the-strips-ground-layer)). A channel's P and N run side by side from where
   they meet, on thin leads, 3 mil.
 - **Less charge from friction.** In a cable the charge is made where the insulation rubs the
-  shield as it bends (US patent 6,232,789); the low-noise cables put a graphite layer there
+  shield as it bends (US patent 6 232 789); the low-noise cables put a graphite layer there
   (PCB Piezotronics, *WPL 43, Accelerometer Signals*). In a printed circuit the layers are bonded
   and do not rub, so it should make less; that is our inference, and no source gives the charge
-  in figures (makers of cables state only ratios, such as ~1,000 times less than RG58, FEMTO,
+  in figures (makers of cables state only ratios, such as ~1 000 times less than RG58, FEMTO,
   CAB-LN1), so it is measured on a sample.
 - **The moist contact eases the rest.** Charge from friction is a small current, and the
   voltage it makes is that current times the contact; at tens of kilohms instead of a megohm

@@ -15,7 +15,7 @@ marked **open**.
 
 | | requirement |
 |---|---|
-| the EMG | 1,920 SPS, its band to ~500 Hz, the professionals' rate; 3,840 SPS a setting to try, for fast movements in sport and for the twitches of a nervous system that does not work as it should |
+| the EMG | 1 920 SPS, its band to ~500 Hz, the professionals' rate; 3 840 SPS a setting to try, for fast movements in sport and for the twitches of a nervous system that does not work as it should |
 | the IMUs | in steps of 120 Hz |
 | delay | tens of milliseconds at most from a muscle to the output |
 | what comes out | gestures for a computer, and the joints' angles, wrong by units of degrees |

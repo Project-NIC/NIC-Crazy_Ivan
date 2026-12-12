@@ -24,7 +24,7 @@ thing waits in reserve, it says so.
   same energy in four cells instead of eight and ~0.74 kg lighter, 180 Wh a kilogram against 113,
   with the BMS and the chargers made for it. Sodium stays in reserve, better in the cold, and said
   to tolerate storage at 0 V.
-- **Lithium titanate (LTO).** The safest lithium chemistry and 6,000–45,000 cycles, but ~74–84 Wh
+- **Lithium titanate (LTO).** The safest lithium chemistry and 6 000–45 000 cycles, but ~74–84 Wh
   a kilogram against sodium's ~100–130: ~0.4–0.7 kg more for the same energy. It stays in
   reserve, with the 18650 and Toshiba's SCiB packs worked out, should the other two disappoint.
 - **Five cells in series.** Full, five LiFePO4 cells give 18.25 V, and Mamka's 3.3 V from it at
@@ -84,7 +84,7 @@ thing waits in reserve, it says so.
 - **One connector for the whole suit,** an Amphenol PT 24-61 (MIL-DTL-26482 Series 1, 61
   contacts, a quarter-turn bayonet, IP67). It took five lines of 11 contacts;
   eight lines take 88, and a piece of the suit is better taken off by itself.
-- **The Littelfuse 216 as the pack's fuse.** A fast-acting ceramic 5 × 20 mm, 1,500 A at
+- **The Littelfuse 216 as the pack's fuse.** A fast-acting ceramic 5 × 20 mm, 1 500 A at
   250 V AC, but its sheet (revised 06/18/15) gives no DC rating at all, and the pack is DC. The
   Optifuse FCD of the same size is rated 250 V AC and DC; Littelfuse's own 487, rated for DC,
   starts at 8 A.

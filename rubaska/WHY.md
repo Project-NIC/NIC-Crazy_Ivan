@@ -15,12 +15,12 @@ thing waits in reserve, it says so.
 
 ## The sensing module
 
-- **3,840 SPS as the suit's rate**, a band to ~1 kHz for fast movements in
+- **3 840 SPS as the suit's rate**, a band to ~1 kHz for fast movements in
   sport and the twitches of a nervous system that does not work as it should. With two chips a
   module it doubled the data, the lines at 45 % and processor 1's SPI at 87 %, for a band above
-  the ~500 Hz surface EMG uses: SENIAM's 10–500 Hz, Delsys' Trigno at 1,926 SPS, Meta's band at
-  2,000, OT Bioelettronica's at 2,048. 1,920 is the rate, its sinc filter's −3 dB at ~503 Hz and
-  0.8 against 1.1 µVrms on the ADS1298; 3,840 stays a setting to try, a twitch of a few
+  the ~500 Hz surface EMG uses: SENIAM's 10–500 Hz, Delsys' Trigno at 1 926 SPS, Meta's band at
+  2,000, OT Bioelettronica's at 2 048. 1 920 is the rate, its sinc filter's −3 dB at ~503 Hz and
+  0.8 against 1.1 µVrms on the ADS1298; 3 840 stays a setting to try, a twitch of a few
   milliseconds seen at either, and the IMUs' step is 120 Hz at both, sixteen or thirty-two samples.
 - **One ADS1299 a module**: 8 channels on 16 electrodes, 128 in a suit of 16.
   Two ADS1298 in cascade give 16 channels a module at 0.8 against 0.46 µVrms, under the contacts'
@@ -277,12 +277,12 @@ thing waits in reserve, it says so.
   the trunk comes back, not one per IMU.
 - **The chip's own 120 Hz as the only mode.** It was the first choice: the 100 Hz setting under
   CLKIN, filtered and decimated in the chip, nothing to compute. In noise it equals the sum of
-  ten samples at 1,200 Hz, but a step of 8.3 ms taken as one rotation misses the coning term
+  ten samples at 1 200 Hz, but a step of 8.3 ms taken as one rotation misses the coning term
   when a piece turns about two axes at once, a few degrees by the end of a fast swing; Movella's
-  MTw integrates at 1,000 Hz on the sensor for that reason. The block sums at the IMU's rate,
+  MTw integrates at 1 000 Hz on the sensor for that reason. The block sums at the IMU's rate,
   960 Hz (below), and the chip's own 120 Hz stays a mode for the I2C fallback and for comparison.
-- **The IMU at 1,920 Hz, sixteen samples a step**. Sixteen came from running the IMU
-  at the EMG's rate, not from what movement needs: Xsens's MTw Awinda samples at 1,000 Hz inside and
+- **The IMU at 1 920 Hz, sixteen samples a step**. Sixteen came from running the IMU
+  at the EMG's rate, not from what movement needs: Xsens's MTw Awinda samples at 1 000 Hz inside and
   sends 120 Hz ([leaflet](https://www.xsens.com/hubfs/Downloads/Leaflets/mtw-awinda%20leaflet.pdf)),
   about eight. At 960 Hz, the 800 Hz setting under the same REF (AN5763 Rev 4, table 15), the step
   is eight samples and the buses and the processors carry half (see
@@ -292,11 +292,11 @@ thing waits in reserve, it says so.
 - **TDK's ICM-45686** (the suit's IMU). The ICM-42688-P's newer
   sibling; it would reach 120 Hz too, but its gyro is noisier (3.8 against 2.8 mdps/√Hz) and its
   CLKIN takes 20–40 kHz, so the noise decided for the ICM-42688-P at first. Taken,
-  when the ICM-42688-P could not be had (DigiKey: none, 5,000 expected in August 2027) and the
-  gyro's offset drift was weighed above its noise, ±5 mdps/°C, with CLKIN at 38,400 Hz. It went for
+  when the ICM-42688-P could not be had (DigiKey: none, 5 000 expected in August 2027) and the
+  gyro's offset drift was weighed above its noise, ±5 mdps/°C, with CLKIN at 38 400 Hz. It went for
   ST's LSM6DSV16X: $3.36 against $11.94 at JLCPCB, ~$840 a suit of 98, at
   ±6 mdps/°C and 2.8 mdps/√Hz (DS13510 Rev 4, table 3), and the LSM6DSV16X's rate held to a
-  reference is documented (AN5763 Rev 4, 3.3), where the ICM-45686's 1,920 Hz under CLKIN was our
+  reference is documented (AN5763 Rev 4, 3.3), where the ICM-45686's 1 920 Hz under CLKIN was our
   inference, asked of TDK (see [hardware](HARDWARE.md#the-imu)).
 - **The ICM-42688-P as the suit's IMU**. The family's quietest gyro, but out of
   stock everywhere, and its zero no steadier than the ICM-45686's. It fitted the ICM-45686's
@@ -317,7 +317,7 @@ thing waits in reserve, it says so.
   and as hard to get (the family's table on DS-000347 Rev 1.6's first page; DS-000439; DS-000292).
   An "ICM-42688-P" from TOKMAS at JLCPCB is another maker's chip under the name, 9 mdps/√Hz and 170
   µg/√Hz by its own sheet. Should a TDK part come back, its CLKIN is the easy part: the units' suit
-  clock gives 38,400 Hz by an exact division (49.152 MHz ÷ 1,280), inside the ICM-42686-P's 31–50
+  clock gives 38 400 Hz by an exact division (49.152 MHz ÷ 1 280), inside the ICM-42686-P's 31–50
   kHz (DS-000639, table 8), and the ODR follows the external clock (4.10), the 800 Hz setting then
   at 960 Hz (our inference). TDK confirmed that it takes even a period a tick longer or shorter now
   and then, with no sample lost or doubled and no noise added, while CLKIN stays within that range
@@ -325,7 +325,7 @@ thing waits in reserve, it says so.
 
 ## The electrodes and the suit
 
-- **Ag/AgCl or titanium electrodes, for now.** Sintered Ag/AgCl comes to ~$4,000–9,000 for ~600
+- **Ag/AgCl or titanium electrodes, for now.** Sintered Ag/AgCl comes to ~$4 000–9 000 for ~600
   of them, and titanium discs cost $10 and more apiece at retail (the prices in
   [Construction](CONSTRUCTION.md#electrodes)). Stainless steel has more low-frequency noise and
   drift, which EMG bears; the four, with conductive silicone, are compared on a sample, and
@@ -350,7 +350,7 @@ thing waits in reserve, it says so.
   wires twisted, sleeved and pressed into the connector, and every lead joined to its stud by
   crimp or solder: hours of hand work on every suit, and a price that rises with it. Its bare
   fan-out also ran up to half the girth unshielded. The band's strip carries the studs itself.
-- **Free meanders in the polyimide** to stretch the band. Horseshoe meanders hold 40,000
+- **Free meanders in the polyimide** to stretch the band. Horseshoe meanders hold 40 000
   stretches of 30% only when moulded in an elastomer (Vanfleteren et al., MRS Bulletin 2012); a
   free one sewn in fabric has no such data, and a bend across its plane tears it. The strip does
   not stretch; an elastic gap in the fabric does. Moulded in silicone they come back only if the

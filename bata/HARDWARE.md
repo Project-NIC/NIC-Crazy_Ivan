@@ -62,7 +62,7 @@ RAM.
   Gen 3 ×4, 40 TOPS in INT4 and 20 in INT8, 2.5 W typical, −40 to 85 °C (Hailo's product
   brief of the M.2 ET module, 7/25). Hailo's datasheet of the 2280 (*Hailo-10H M.2 Key M ET
   Module Data Sheet* Rev. 1.0, June 2025) gives up to **8.25 W** and under 2.5 W under a typical
-  workload (ResNet-50 at 1,015 frames a second 2.5 W, Qwen2 1.5B at 11 tokens a second 2.2 W,
+  workload (ResNet-50 at 1 015 frames a second 2.5 W, Qwen2 1.5B at 11 tokens a second 2.2 W,
   section 3), 3.3 V ± 5%, parts 1.5 mm tall on top and 0.5 mm under (2.1), and no heatsink and
   no thermal resistance; it names HM22HB1C2FAE for 8 GB and HM22HB2C2FAE for 4 GB, and does
   not cover the 2242. Terem is made for the 2280, as long as the ROCK's slots, and takes the

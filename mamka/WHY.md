@@ -78,7 +78,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **A link at 19.66 Mbaud between the processors,** LPUART1 with frames of 37 B both ways: the
   limbs' power by a register, the first *start* timed by a mark byte polled with the interrupts
   masked. Four wires do it more simply: the START edge into a timer that triggers the DMA, the
-  limbs' PGOOD read by both, and a UART at 115,200 Bd for a frame of 34 B a second.
+  limbs' PGOOD read by both, and a UART at 115 200 Bd for a frame of 34 B a second.
 - **Data in the I2S,** in the 16 spare bits of each 32-bit slot, ~192 kB/s each way, as DoP
   carries DSD inside PCM. The ROCK's I2S2 is a two-channel one (`i2s2_2ch`, `rk3588-base.dtsi`),
   the sound stays bit-exact only straight from ALSA's hardware device and not through PipeWire,
@@ -124,7 +124,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   computer as the slave, so it does not matter.
 - **The family of 44.1 kHz,** an oscillator of 11.2896 MHz (256 × 44.1 kHz) instead of
   9.8304 MHz, weighed. It holds together: one PLL (× 30, ÷ 2: 169.344 MHz), the
-  ADS1299 at ÷ 6 (1.8816 MHz) and 3,675 SPS, the lines at 18.816 Mbaud with 512 B a cycle as
+  ADS1299 at ÷ 6 (1.8816 MHz) and 3 675 SPS, the lines at 18.816 Mbaud with 512 B a cycle as
   now, the sound straight from the HSE with exactly 12 samples a cycle. But no IMU step comes
   out at 120 Hz, only 75, 105 or 147 Hz, so the snapshots no longer fall on a screen's rates,
   and the speech models' 16 kHz is no longer a whole division of the sound; the family of 120
@@ -205,7 +205,7 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   [construction](CONSTRUCTION.md#the-stack)).
 - **TI's ISOW1412 for the BMS's link**: a full-duplex isolated RS-485 with its own
   DC/DC, made half-duplex by tying its driver to its receiver on the board, its emissions the best
-  documented (CISPR 32 Class B). At the BMS's 115,200 Bd inside Mrazík's aluminium the emissions
+  documented (CISPR 32 Class B). At the BMS's 115 200 Bd inside Mrazík's aluminium the emissions
   do not count; it was out of stock at JLCPCB and four to eight times the price, so Chipanalog's
   CA-IS3092W, a half-duplex one with its own DC/DC and 5 kVrms, took its place.
 - **The dividers in E96 values**: 36.5 kΩ over 12.1 kΩ for the lines' 4.02 V,

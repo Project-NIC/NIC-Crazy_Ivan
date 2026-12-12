@@ -147,7 +147,7 @@ class TestData(unittest.TestCase):
 
     def test_steps_of_a_module_and_the_glove(self):
         own = [bytes([i] * 12) for i in range(4)]
-        self.assertEqual(stp.STEP, 16)                                # 1/120 s at 1,920 SPS
+        self.assertEqual(stp.STEP, 16)                                # 1/120 s at 1 920 SPS
         self.assertEqual(stp.frames_for(4, stp.MODULE_IMU), 8)        # frames 0-7 of the 16
         self.assertEqual(stp.frames_for(6, stp.MODULE_IMU), 12)       # a calf's with its foot
         self.assertEqual(stp.frames_for(8, stp.MODULE_IMU), 16)       # all eight: every frame
@@ -210,7 +210,7 @@ class TestData(unittest.TestCase):
             stp.end_steps([bytes(11)])
 
     def test_the_imus_step(self):
-        # eight IMU samples at 960 Hz and sixteen ADS samples at 1,920 SPS: one step, 1/120 s
+        # eight IMU samples at 960 Hz and sixteen ADS samples at 1 920 SPS: one step, 1/120 s
         self.assertEqual(stp.IMU_HZ / stp.IMU_SAMPLES, stp.ADS_SPS / stp.STEP)
         self.assertEqual(stp.IMU_HZ / stp.IMU_SAMPLES, 120)
 
@@ -320,14 +320,14 @@ class TestDatagrams(unittest.TestCase):
         self.assertEqual(kind, stp.D_FRAMES)
         self.assertEqual(stp.parse_frames(payload), fw + [stp.heartbeat(1), stp.send_again(5, 3)])
         with self.assertRaises(ValueError):
-            stp.frames_datagram(fw * 2)                               # 1,472 B at most
+            stp.frames_datagram(fw * 2)                               # 1 472 B at most
         with self.assertRaises(ValueError):
             stp.parse_frames(payload[:-1])
 
 
 class TestFirmware(unittest.TestCase):
     def test_blocks(self):
-        image = stp.image_with_crc(bytes(range(256)) * 4 + b"\x55" * 7)   # 1,035 B
+        image = stp.image_with_crc(bytes(range(256)) * 4 + b"\x55" * 7)   # 1 035 B
         self.assertEqual(struct.unpack("<I", image[-4:])[0], crc32(image[:-4]))
         frames = stp.fw_frames(stp.FW_MAMKA, image)
         self.assertEqual([len(f) for f in frames], [519] * 3)

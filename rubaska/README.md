@@ -49,7 +49,7 @@ under [software](SOFTWARE.md); the electrodes, the fabric and the harness under
 | electrodes in all | 33 | 33 | 17 | 17 | **596** |
 | IMUs | up to 4 | up to 8; in a boot a calf's two and its foot's four | 24 | 4 to start, up to 8 | 44 on the modules, 48 on the gloves, 8 to 16 on the socks, **100 to 108** |
 
-The ADS1298 sample at **1,920 SPS**, 3,840 SPS a setting to try (see
+The ADS1298 sample at **1 920 SPS**, 3 840 SPS a setting to try (see
 [software](SOFTWARE.md#the-ads129xs-settings)). The IMUs sample at 960 Hz and give one step of
 eight samples per 16 ADS samples (120 Hz), interleaved into the frames; see
 [Porjadok](../porjadok/SOFTWARE.md#the-frames).

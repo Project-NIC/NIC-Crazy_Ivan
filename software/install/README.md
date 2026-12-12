@@ -54,7 +54,7 @@ sudo nmcli connection reload
 - **The coalescing on Mamka's port:** mainline's r8169 turns the RTL8125B's own interrupt
   coalescing off at every start (`rtl_hw_start_8125`, "disable interrupt coalescing") and refuses
   `ethtool -C` for the RTL8125 family (`rtl_set_coalesce` returns `-EOPNOTSUPP`); what it does
-  switch on is the kernel's software coalescing, `gro_flush_timeout` 20,000 ns and
+  switch on is the kernel's software coalescing, `gro_flush_timeout` 20 000 ns and
   `napi_defer_hard_irqs` 1 (`netdev_sw_irq_coalesce_default_on`, `net/core/dev.c`), and
   `tune.sh` writes 0 to both (Documentation/networking/napi.rst, "Software IRQ coalescing").
   Kernel v6.18, `drivers/net/ethernet/realtek/r8169_main.c`.

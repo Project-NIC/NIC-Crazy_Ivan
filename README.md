@@ -134,7 +134,7 @@ Block by block, with the rates, the frames and the power: [`PRINCIPLE.md`](PRINC
 
 ## What it must do
 
-The EMG at 1,920 SPS, the IMUs in steps of 120 Hz, tens of milliseconds at most from a muscle to the
+The EMG at 1 920 SPS, the IMUs in steps of 120 Hz, tens of milliseconds at most from a muscle to the
 output, a working day on one charge in the smaller fittings — every requirement with its range, and
 how we know it works, in [`REQUIREMENTS.md`](REQUIREMENTS.md).
 

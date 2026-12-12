@@ -12,7 +12,7 @@ from typing import Callable
 
 from ci import stp
 
-HOLD = 16                     # cycles a lost one is waited for, ~8 ms at 1,920 SPS
+HOLD = 16                     # cycles a lost one is waited for, ~8 ms at 1 920 SPS
 
 
 class Cycles:

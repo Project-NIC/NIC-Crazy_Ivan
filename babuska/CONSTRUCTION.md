@@ -135,11 +135,11 @@ Worked out from the parts' own figures; with the ROCK 5T it is still open:
   where Storož halts the suit (see [Baťa](../bata/SOFTWARE.md#storož)); from 85 °C the kernel
   already slows the cores and the GPU, the NPU not.
 - **Fan control:** a 4-pin PWM fan, the Noctua NF-A4x10 5V PWM: 40 × 40 × 10 mm, 0.07 A, up to
-  5,000 rpm and ~5 CFM in free air. It has its own driver, so Mamka needs no MOSFET or diode:
+  5 000 rpm and ~5 CFM in free air. It has its own driver, so Mamka needs no MOSFET or diode:
   Mamka's own 5 V converter feeds the fan (see [Mamka](../mamka/HARDWARE.md#mamkas-own-supply)), a
   timer gives PWM at 25 kHz and another reads the speed, two pulses a turn, so a stopped fan is
   noticed (see [Mamka](../mamka/HARDWARE.md#what-is-on-it)). At 0 %
-  the fan stops, at 20 % it turns ~1,050 rpm. The computer sets the curve from the SoC's
+  the fan stops, at 20 % it turns ~1 050 rpm. The computer sets the curve from the SoC's
   temperature, the Hailo's and the BMS's. If the fan stops, the computer lowers the Hailos'
   load.
 - **Both sides:** the board takes ~4–17 W and its two Hailos up to 16.5 W (see

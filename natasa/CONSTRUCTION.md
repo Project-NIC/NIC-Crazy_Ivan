@@ -51,7 +51,7 @@ ear and behind it least of all.
 - **A motor and the electrodes, two ways.** Electrically a motor is quieted at the source: its
   two wires a twisted pair; no capacitor across it, since the DRV2603's outputs have edge-rate
   control and need "no output filter or ferrites" (SLOS754C, 8.3.8). Mechanically no filter helps:
-  the motor turns at 9,000 rpm, 150 Hz, inside the EMG's band, and an electrode it shakes on the
+  the motor turns at 9 000 rpm, 150 Hz, inside the EMG's band, and an electrode it shakes on the
   skin makes a real signal at the contact. Hence the forehead's motor off the skin, and Baťa, who
   knows when a motor runs, marks that time in the data.
 - **The board** lies flat on the back half, which has no electrodes, the cell beside it: the

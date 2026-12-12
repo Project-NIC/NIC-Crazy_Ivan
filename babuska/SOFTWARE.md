@@ -22,13 +22,13 @@ plus the field's byte offset (JK BMS RS485 Modbus general protocol V1.0 and V1.1
 | setting | register | value | why |
 |---|---|---|---|
 | cells | 0x106C CellCount | 4 | 4S |
-| capacity | 0x107C CapBatCell | 12,000 mAh | the usable 60% of the EVE C40's 20 Ah, so that the BMS's 0–100% is the pack's 20–80% |
+| capacity | 0x107C CapBatCell | 12 000 mAh | the usable 60% of the EVE C40's 20 Ah, so that the BMS's 0–100% is the pack's 20–80% |
 | cell over-voltage, its recovery | 0x100C VolCellOV, 0x1010 | ~3.3–3.4 V, the voltage at which our charger has put ~80% in, measured on a sample; the recovery under the voltage a cell relaxes to after it | **the end of the charge:** any cell over it, the BMS opens its charge MOSFET; only when every cell is under the recovery does it close it again (JK's parameter setting manual V2.2, 12) |
-| cell under-voltage | 0x1004 VolCellUV | 2,500 mV | EVE's end of discharge above 0 °C; the suit shuts itself down at 20% |
-| shutdown | 0x1028 VolSysPwrOff | 2,000 mV | under the 2.5 V backstop, at EVE's lowest end (2.0 V at 0 °C and below); the default (2.8 V for Li-ion) would block the 2.5 V under-voltage |
+| cell under-voltage | 0x1004 VolCellUV | 2 500 mV | EVE's end of discharge above 0 °C; the suit shuts itself down at 20% |
+| shutdown | 0x1028 VolSysPwrOff | 2 000 mV | under the 2.5 V backstop, at EVE's lowest end (2.0 V at 0 °C and below); the default (2.8 V for Li-ion) would block the 2.5 V under-voltage |
 | SOC 100% · 0% | 0x1018 · 0x101C | 100% just under the over-voltage above, so the count is set right at every charge; 0% at the bottom's voltage, from the measurement on a sample | JK counts the charge and sets it to 100% when a cell passes the first, to 0% when one falls under the second, so the count re-anchors at every charge (JK's Inverter BMS documentation; to confirm on the B1A8S10P); on LiFePO4's flat curve the two voltages lie close together |
-| charge current, limit | 0x102C CurBatCOC | 6,000 mA | over the charger's 5 A |
-| discharge current, limit | 0x1038 CurBatDcOC | 5,000 mA; 10,000 mA in the 10 A variant | at the nominal 12.8 V the suit takes ~1.1–1.5 A in the small fitting, ~1.3–2.1 A in the normal one, ~3.5 A at 45 W in the brutal one, ~4.8 A at 62 W with two computers, ~6.2 A near the 10 V end (see [power variants](HARDWARE.md#power-variants)) |
+| charge current, limit | 0x102C CurBatCOC | 6 000 mA | over the charger's 5 A |
+| discharge current, limit | 0x1038 CurBatDcOC | 5 000 mA; 10 000 mA in the 10 A variant | at the nominal 12.8 V the suit takes ~1.1–1.5 A in the small fitting, ~1.3–2.1 A in the normal one, ~3.5 A at 45 W in the brutal one, ~4.8 A at 62 W with two computers, ~6.2 A near the 10 V end (see [power variants](HARDWARE.md#power-variants)) |
 | charging, low temperature | 0x105C TMPBatCUT | 0.0 °C | EVE's sheet allows charging from 0 °C, at most 0.25 C up to 5 °C, which the charger's 5 A is |
 | charging, high temperature | 0x104C TMPBatCOT | 40.0 °C | a margin under the 55 °C of EVE's sheet |
 | discharging, high temperature | 0x1054 TMPBatDcOT | 50.0 °C | a margin under the 60 °C of EVE's sheet |
@@ -53,5 +53,5 @@ plus the field's byte offset (JK BMS RS485 Modbus general protocol V1.0 and V1.1
 - the top at ~80%: the over-voltage, its recovery and SOC-100% from the measurement on a sample
   (see [hardware](HARDWARE.md#open-questions)),
 - the BMS's SOC-100% and SOC-0% re-anchoring, confirmed on the B1A8S10P itself,
-- the byte order of the 32-bit values and whether the B1A8S10P's firmware accepts 2,500 mV,
-  2,000 mV and 5,000 mA, which are asserted from the 20P family's documents.
+- the byte order of the 32-bit values and whether the B1A8S10P's firmware accepts 2 500 mV,
+  2 000 mV and 5 000 mA, which are asserted from the 20P family's documents.

@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from ci import btp, stp
 
-ECG_DECIMATION = 4      # 1,920 SPS to 480, the ECG's default
+ECG_DECIMATION = 4      # 1 920 SPS to 480, the ECG's default
 HOLD = 16               # cycles a lost one is waited for before it counts as lost
 
 

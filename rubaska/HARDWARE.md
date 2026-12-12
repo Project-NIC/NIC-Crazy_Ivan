@@ -188,7 +188,7 @@ right the line's, the top the IMUs'.
 PLL1 makes the core's 49.152 MHz, on which the timers run, and the SPI's clock from a second
 output, PLL3 the line's 196.608 MHz (see [Porjadok](../porjadok/SOFTWARE.md#the-clock-tree)).
 Timers give the ADS1298 their CLK, the suit clock ÷ 5 = 1.96608 MHz, and the IMUs their REF,
-÷ 409,600 = 24 Hz or ÷ 655,360 = 15 Hz (see [The IMU](#the-imu)), and take START high at the
+÷ 409 600 = 24 Hz or ÷ 655 360 = 15 Hz (see [The IMU](#the-imu)), and take START high at the
 start of a measurement; see [Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement).
 
 **Inputs and their protection.** The inputs keep the classic circuit from the datasheets, a
@@ -196,7 +196,7 @@ series resistor and a capacitor before each input, as cheap as it can be and no 
 resistor a lead and one capacitor a channel, nothing else fitted.
 
 - At the 2 kSPS setting a chip passes up to 0.262 of the rate (−3 dB, SBAS459K, Electrical
-  Characteristics), ~503 Hz at the suit's 1,920 SPS, SENIAM's band. The ADS1298's modulator
+  Characteristics), ~503 Hz at the suit's 1 920 SPS, SENIAM's band. The ADS1298's modulator
   samples at fCLK / 4 in its high-resolution mode, 492 kHz from the suit's 1.96608 MHz (9.6.1.2).
   Inside the chip an RC at every input acts as an EMI filter, ~3 MHz at −3 dB (9.3.1.1).
 - The datasheet's example, 4.99 kΩ and 4.7 nF, is made for EEG. For EMG: **4.99 kΩ** in each
@@ -332,7 +332,7 @@ its price:
   to ±33 % off the one set; at 800 Hz a reference period holds at least 32 samples and 40 ms
   (AN5763, table 15). The 800 Hz setting runs at **960 Hz,** +20 %, so the reference,
   **REF,** is **24 Hz,** 40 samples a period, 41.7 ms, or **15 Hz,** 64 samples, 66.7 ms: the
-  suit clock ÷ 409,600 or ÷ 655,360, five or eight steps of 120 Hz a period. The samples a period
+  suit clock ÷ 409 600 or ÷ 655,360, five or eight steps of 120 Hz a period. The samples a period
   are set in ODR_TRIG_CFG, in twos from 8 to 510, the edge by INT2_IN_LH, its pulse at least
   5 µs long, and the chip is locked four reference periods after REF starts, 167 ms at 24 Hz
   (AN5763, 3.3). The mode has the high-performance mode's noise (AN5763, 3.1 and 3.2) and leaves
@@ -666,7 +666,7 @@ back of the hand** that carries the hand's EMG and its IMUs both. What it sends,
   it, ~60 and ~43 pF at 5 pF a pin. Its edge comes in time up to 8 MHz at the IMU's guaranteed
   4 mA, up to 10 MHz at 10 mA (assumed): the bus runs at 10 MHz, 8 should the scope say so
   (estimates, our calculation).
-- **A round** of reads at 960 Hz, 1,041.7 µs: the six positions of the chips in turn, both I3Cs
+- **A round** of reads at 960 Hz, 1 041.7 µs: the six positions of the chips in turn, both I3Cs
   reading their branch's two IMUs together, 220 µs at 10 MHz (21 %), 311 µs at 6.25 MHz (30 %). The
   IMUs are read by Staršaja's schedule from REF, not on their IBI, which a branch switched away
   cannot raise, and each has a dynamic address of its own, so a branch wrongly selected answers
