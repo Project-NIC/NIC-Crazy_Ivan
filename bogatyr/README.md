@@ -2,7 +2,7 @@
 
 # Bogatyr
 
-**The meat on Kaščej's bones:** where the electrodes and the IMUs go on the body, and why.
+**The meat on Kaščej's bones: where the electrodes and the IMUs go on the body, and why.**
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 

@@ -2,8 +2,7 @@
 
 # Rubaška: hardware
 
-**The sensing module's board,** the IMU and its board, the right-leg drive, the strip's ground
-layer, the power, the extension, and the glove's and the sock's board.
+**The sensing module's board, the IMUs, the right-leg drive, the power, the glove's board.**
 
 ↑ [Rubaška](README.md) · [NIC-Crazy_Ivan](../README.md)
 

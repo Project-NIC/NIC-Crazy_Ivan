@@ -2,8 +2,7 @@
 
 # Mamka: construction
 
-**Beside the ROCK:** the flat Mrazík with the ROCK 5T and Terem on one side and Mamka on the
-other, the SoC's boss, where her connectors and parts go, and the cables between them.
+**Beside the ROCK: the flat Mrazík, where Mamka's parts go and the cables between them.**
 
 ↑ [Mamka](README.md) · [NIC-Crazy_Ivan](../README.md)
 

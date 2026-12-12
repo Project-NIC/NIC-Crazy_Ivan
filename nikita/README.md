@@ -2,8 +2,7 @@
 
 # Nikita
 
-**Nataša's cub with the rhythm:** the beat of the music as vibration, for dancing and learning to
-dance.
+**Nataša's cub with the rhythm: the beat of the music as vibration, for dancing.**
 
 ↑ [Nataša](../natasa/README.md) · [NIC-Crazy_Ivan](../README.md)
 

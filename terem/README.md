@@ -2,8 +2,7 @@
 
 # Terem
 
-**The chamber under the ROCK 5T:** one board in both of its M.2 slots, with the two Umnicas and
-a supply for each.
+**The chamber under the ROCK 5T: one board in both M.2 slots, with the two Umnicas.**
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 

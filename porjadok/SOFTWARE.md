@@ -2,9 +2,7 @@
 
 # Porjadok: software
 
-**What every unit shares in firmware:** the modes, the frames and their slots, the commands and
-the registers, the service mode, the start, the errors, the way into Baťa, the firmware and the
-output of the whole suit.
+**What every unit shares in firmware: the modes, the frames, the commands, the registers.**
 
 ↑ [Porjadok](README.md) · [NIC-Crazy_Ivan](../README.md)
 

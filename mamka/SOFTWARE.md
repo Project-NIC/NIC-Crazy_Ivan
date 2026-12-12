@@ -2,9 +2,7 @@
 
 # Mamka: software
 
-**What the processor does:** the Ethernet to Baťa, the SPI on his header, the first *start*, her
-own registers, the sound and the suit's clock on Baťa's side, the BMS's protocol, the memory, the
-clocks, the DMA, the interrupts, the firmware and its update.
+**What the processor does: the Ethernet to Baťa, the registers, the clocks and the firmware.**
 
 ↑ [Mamka](README.md) · [NIC-Crazy_Ivan](../README.md)
 

@@ -2,9 +2,7 @@
 
 # Baťa: signals
 
-**What happens to the data between the record and the output:** the EMG channel, the ECG and the
-breath, the electrodes' quality, the IMUs and the joints, what the model gets and gives, fatigue,
-and where it all runs.
+**What happens to the data between the record and the output, and where it runs.**
 
 ↑ [Baťa](README.md) · [NIC-Crazy_Ivan](../README.md)
 

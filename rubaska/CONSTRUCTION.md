@@ -2,8 +2,7 @@
 
 # Rubaška: construction
 
-**The electrodes and their leads,** the fabric, the harness and the washing, and the glove; where
-everything sits on the body is under [Bogatyr](../bogatyr/README.md).
+**The electrodes and their leads, the fabric, the harness and the washing, and the glove.**
 
 ↑ [Rubaška](README.md) · [NIC-Crazy_Ivan](../README.md)
 

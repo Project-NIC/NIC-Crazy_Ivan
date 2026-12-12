@@ -2,7 +2,7 @@
 
 # Porjadok
 
-**What holds for every module:** processor, firmware and the links between boards.
+**What holds for every module: processor, firmware and the links between boards.**
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 

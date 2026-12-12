@@ -2,7 +2,7 @@
 
 # Pomoščnik
 
-**The helper at your elbow:** looks at what you look at, reads its marking and finds it for you.
+**The helper at your elbow: looks at what you look at, reads its marking and finds it.**
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 

@@ -2,8 +2,7 @@
 
 # Nataša
 
-**The headband:** four radars, two cameras, two microphones, two speakers, vibration, a light and
-buttons on one board; the phone's headset on her own, Baťa's over USB with the suit.
+**The headband: radars, cameras, microphones, speakers and vibration on one board.**
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 

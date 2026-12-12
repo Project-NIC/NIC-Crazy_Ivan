@@ -2,8 +2,7 @@
 
 # Babuška: hardware
 
-**The battery:** the energy the suit needs, the chemistry, the pack, its limits, the BMS, the
-charging and the two power variants.
+**The battery: its chemistry, the pack and its limits, the BMS, the charging, two variants.**
 
 ↑ [Babuška](README.md) · [NIC-Crazy_Ivan](../README.md)
 

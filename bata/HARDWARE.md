@@ -2,7 +2,7 @@
 
 # Baťa: hardware
 
-**The computers:** which computer, Umnica, Borovičok and Ďaďa Sem.
+**The computers: which computer, Umnica, Borovičok and Ďaďa Sem.**
 
 ↑ [Baťa](README.md) · [NIC-Crazy_Ivan](../README.md)
 

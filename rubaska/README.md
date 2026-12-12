@@ -2,8 +2,7 @@
 
 # Rubaška
 
-**The suit itself:** the pieces with their sensing modules, up to 596 electrodes and 108 IMUs, 64
-of them in the two gloves and the two socks.
+**The suit itself: its pieces with up to 596 electrodes and 108 IMUs.**
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 

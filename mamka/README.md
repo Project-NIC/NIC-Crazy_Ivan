@@ -2,8 +2,7 @@
 
 # Mamka
 
-**The base board:** she lies beside Baťa in the flat Mrazík and carries the clock for the whole
-suit, the drivers for the eight lines, the suit's power and the Ethernet to Baťa.
+**The base board beside Baťa: the suit's clock, the eight lines, its power and Ethernet.**
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 

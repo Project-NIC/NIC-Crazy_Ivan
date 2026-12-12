@@ -2,8 +2,7 @@
 
 # Mamka: hardware
 
-**The board:** what is on it, the processor's pins, the Ethernet and the header, the lines, the
-clock, the helper functions and the whole suit's power.
+**The board: the processor's pins, the Ethernet, the lines, the clock and the suit's power.**
 
 ↑ [Mamka](README.md) · [NIC-Crazy_Ivan](../README.md)
 

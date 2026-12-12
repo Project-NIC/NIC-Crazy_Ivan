@@ -2,8 +2,7 @@
 
 # Babuška: construction
 
-**The backpack:** the shell, the insert, a connector for each piece of the suit, Mrazík round
-the computers, and the heat and the air through it.
+**The backpack: the shell, the insert, the connectors, Mrazík and the air through it.**
 
 ↑ [Babuška](README.md) · [NIC-Crazy_Ivan](../README.md)
 

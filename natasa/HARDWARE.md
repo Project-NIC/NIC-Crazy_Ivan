@@ -2,8 +2,7 @@
 
 # Nataša: hardware
 
-**The board in the headband:** the module, the radars, the cameras, the light, Bluetooth and
-Wi-Fi, the microphones, the speakers, the buttons, the motors, the IMU, the USB and the power.
+**The board in the headband: the module, the radars, the cameras, the radios and the power.**
 
 ↑ [Nataša](README.md) · [NIC-Crazy_Ivan](../README.md)
 

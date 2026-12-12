@@ -2,8 +2,7 @@
 
 # Míša
 
-**Nataša's cub who watches:** an obstacle at the head's height, and what comes fast and quietly,
-from behind and the sides too.
+**Nataša's cub who watches: an obstacle at the head's height, and what comes fast and quietly.**
 
 ↑ [Nataša](../natasa/README.md) · [NIC-Crazy_Ivan](../README.md)
 

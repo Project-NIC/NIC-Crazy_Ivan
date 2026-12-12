@@ -2,8 +2,7 @@
 
 # Terem: hardware
 
-**The board in the ROCK 5T's two M.2 slots:** the sockets and their converters, the battery in,
-and the lines to Mamka.
+**The board in the ROCK 5T's two M.2 slots: the sockets, the converters, the lines to Mamka.**
 
 ↑ [Terem](README.md) · [NIC-Crazy_Ivan](../README.md)
 

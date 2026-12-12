@@ -2,8 +2,7 @@
 
 # Nataša: software
 
-**What runs in the headband:** what she does, the radars' and the cameras' work, the light, the
-head's tilt, the phone, the voice, the USB to Baťa, the buttons and the vibration.
+**What runs in the headband: the radars, the cameras, the voice, the phone, the USB to Baťa.**
 
 ↑ [Nataša](README.md) · [NIC-Crazy_Ivan](../README.md)
 

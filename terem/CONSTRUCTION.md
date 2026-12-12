@@ -2,8 +2,7 @@
 
 # Terem: construction
 
-**The board:** its shape and its layers, the PCIe pairs, where the converters go, the heights
-under the ROCK, and what to watch when it is drawn.
+**The board: its shape and layers, the PCIe pairs, the converters, the heights under the ROCK.**
 
 ↑ [Terem](README.md) · [NIC-Crazy_Ivan](../README.md)
 

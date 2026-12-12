@@ -2,8 +2,7 @@
 
 # Soňa
 
-**Nataša's cub who listens, for the deaf:** tells by vibration what sounds around, and from which
-side.
+**Nataša's cub who listens, for the deaf: tells by vibration what sounds around, and where.**
 
 ↑ [Nataša](../natasa/README.md) · [NIC-Crazy_Ivan](../README.md)
 

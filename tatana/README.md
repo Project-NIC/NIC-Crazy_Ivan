@@ -2,8 +2,7 @@
 
 # Taťána
 
-**Nataša's cub who reads and writes:** reads books and a text the cameras see aloud, and types
-what you dictate.
+**Nataša's cub who reads and writes: reads aloud what the cameras see, types what you say.**
 
 ↑ [Nataša](../natasa/README.md) · [NIC-Crazy_Ivan](../README.md)
 

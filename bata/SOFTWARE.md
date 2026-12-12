@@ -2,8 +2,7 @@
 
 # Baťa: software
 
-**What runs on the computer:** the system, the cores, the latency, the output modes, the learning
-and the assistive use.
+**What runs on the computer: the system, the latency, the output modes and the learning.**
 
 ↑ [Baťa](README.md) · [NIC-Crazy_Ivan](../README.md)
 

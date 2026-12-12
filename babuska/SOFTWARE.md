@@ -2,8 +2,7 @@
 
 # Babuška: software
 
-**What is written into the BMS:** its thresholds, the state of charge anchored to the pack's
-20–80%, the current limits, the temperatures, and the order the registers take.
+**What is written into the BMS: thresholds, state of charge, current limits, temperatures.**
 
 ↑ [Babuška](README.md) · [NIC-Crazy_Ivan](../README.md)
 

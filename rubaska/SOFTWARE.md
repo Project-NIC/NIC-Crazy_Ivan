@@ -2,8 +2,7 @@
 
 # Rubaška: software
 
-**What the sensing module's firmware does:** the ADS1298's settings, the IMUs', the glove,
-and the rules from the errata.
+**What the sensing module's firmware does: the ADS1298's settings, the IMUs', the glove's.**
 
 ↑ [Rubaška](README.md) · [NIC-Crazy_Ivan](../README.md)
 

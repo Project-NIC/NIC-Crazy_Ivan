@@ -2,8 +2,7 @@
 
 # Porjadok: hardware
 
-**What every module shares in copper:** the power rails and their budget, the lines, the cable and
-its connectors, the drivers on a unit, and the boards.
+**What every module shares in copper: the power rails, the lines, the cable and the drivers.**
 
 ↑ [Porjadok](README.md) · [NIC-Crazy_Ivan](../README.md)
 

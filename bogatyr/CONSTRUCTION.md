@@ -2,8 +2,7 @@
 
 # Bogatyr: construction
 
-**Where everything goes on the body:** the rules, the modules and their counts, the IMUs on the
-bones, and the glove's.
+**Where everything goes on the body: the rules, the modules, the IMUs and the glove.**
 
 ↑ [Bogatyr](README.md) · [NIC-Crazy_Ivan](../README.md)
 

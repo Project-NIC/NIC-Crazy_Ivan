@@ -2,8 +2,7 @@
 
 # Nataša: construction
 
-**The headband:** where the radars, the cameras, the light, the microphones, the speakers, the
-motors, the buttons and the board sit.
+**The headband: where the radars, cameras, light, microphones, speakers and buttons sit.**
 
 ↑ [Nataša](README.md) · [NIC-Crazy_Ivan](../README.md)
 

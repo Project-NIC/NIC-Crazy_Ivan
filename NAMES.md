@@ -16,7 +16,7 @@ Latin letters the Czech way.
 
 The project's name and the picture on the front page are a joke too, nothing more.
 
-| name | meaning | why |
+| name | meaning | what it is |
 |---|---|---|
 | [**Babuška**](babuska/README.md) | grandma; in full, Babuška Jaguška | the battery: grandma keeps the pantry, and everyone eats from her. |
 | [**Ključnica**](babuska/HARDWARE.md#the-bms) | the housekeeper with the keys | the BMS: she holds the keys to Babuška's pantry and decides what goes in and out; her button switches the suit on and off. |

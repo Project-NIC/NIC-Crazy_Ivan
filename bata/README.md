@@ -2,8 +2,7 @@
 
 # Baťa
 
-**The computer in the backpack:** a Radxa ROCK 5T, with Umnica, the Hailo-10H, or with its own
-NPU alone. He reads the suit's data from Mamka, runs the model and gives the output.
+**The computer in the backpack: a Radxa ROCK 5T that runs the model on the suit's data.**
 
 ↑ [NIC-Crazy_Ivan](../README.md)
 
