@@ -25,6 +25,13 @@ marked **open**.
 | weight | **open**: to be seen |
 | price | **open**: to be seen |
 
+**The climate:** worn indoors and out in a temperate climate. The computer, a ROCK 5T, is rated 0
+to 60 °C, its Industrial V2.01 −40 to 85 °C, and either serves
+([`mamka/HARDWARE.md`](mamka/HARDWARE.md)); the battery's cells charge from 0 °C and discharge
+from −20 °C ([`babuska/HARDWARE.md`](babuska/HARDWARE.md)). Worn on the body, the backpack keeps
+them above freezing on a frosty day. A colder place, an Arctic winter of −50 °C, is not designed
+for: the builder adapts the suit on site.
+
 ## How we know it works
 
 - **As a controller:** the wearer does real work in place of a mouse and a keyboard, draws a part

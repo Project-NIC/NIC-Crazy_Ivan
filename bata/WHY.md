@@ -21,6 +21,12 @@ thing waits in reserve, it says so.
 - **Orange Pi 5 Plus, ROCK 5B+ and other RK3588 boards.** The ROCK 5T won on its two M.2 slots
   for two Hailos, its DC input that takes the battery as it is, and DisplayPort on its USB-C.
   The ROCK 5B+ shares the header but takes its power over USB-C.
+- **A computer module on a board of our own,** an RK3588 module such as Forlinx's FET3588 or
+  Geniatech's SOM3588 under a board made for the suit. The board would carry PCIe 3.0, USB 3 and
+  DisplayPort as paired lines of set impedance and equal length on six layers, connectors of
+  0.4–0.5 mm pitch that only a machine places, and supplies of several amperes, and its first
+  piece might not start. A ready computer serves whoever builds the suit better than a board made
+  once.
 - **Another computer for fast SPIs on the header**. Two of the ROCK 5T's
   three header SPIs pass slow translators (see [Mamka](../mamka/HARDWARE.md#on-baťas-header)).
   By their schematics the NanoPC-T6, FriendlyElec's CM3588 NAS kit and the Orange Pi 5 Plus give
