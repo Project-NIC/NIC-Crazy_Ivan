@@ -9,16 +9,20 @@
 - **The loop,** once a second: halted, the reason and the power's command 4 to Mamka
   (chip 0x00, registers 0x11 and 0x10), and with two modules driving the bias every unit's driver
   off; running, the thermal zones read, one at its limit halting, her state asked (register
-  0x02) and, until it has come, the BMS's block (her chip 0x04), her datagrams watched, a fatal
-  one or their silence halting, and the link's own absence, up once and then gone for LINK_S; and
+  0x02), her datagrams watched, a fatal one or their silence halting, and the link's own absence,
+  up once and then gone for LINK_S; and, halted or not, the BMS's block asked (her chip 0x04) and
   his state read again, which `storoz halt` and `storoz resume` write; WATCHDOG=1 to systemd at
   every pass.
-- **Mamka shutting the suit down,** at her power command 1 or at the pack's low voltage: Baťa
-  switched off in order, `systemctl poweroff`, halted or not; Borovičok before him, by a unit of
-  his own (`borovicok-off.service`).
+- **The battery,** halted or not: once low, the wearer told by the one who holds Baťa's port; at
+  0 % told again, and OFF_S later, the battery still there, the suit shut down in order: the
+  power's command 1 to Mamka, once a second until her event 5 says it is taken.
+- **Mamka shutting the suit down,** at the power's command 1, his or another's, or at the pack's
+  low voltage: Baťa switched off in order, `systemctl poweroff`, halted or not; Borovičok before
+  him, by a unit of his own (`borovicok-off.service`).
 - **The subscribers,** while halted: Baťa's port read, each *subscribe* answered, and once a
-  second the halted event to each (CI-BTP's event packet, what 8, the reason in which); at the
-  resume event 9 once, and the port left to the output service.
+  second the halted event to each (CI-BTP's event packet, what 8, the reason in which), the
+  battery's with it once it is low (what 10, the charge in which); at the resume event 9 once, and
+  the port left to the output service.
 - **The headband's main button,** while halted for the reasons 8-10: her input device read, and
   a press held 3 s resumes as `storoz resume` does.
 - **A halt:** the state written, then `systemctl isolate storoz.target`. **A resume:** the state
@@ -38,12 +42,13 @@ import time
 from typing import Callable
 
 from ci import btp, stp
+from ci.charge import EMPTY, Charge
 from ci.port import Subscribers
 from mamkalink import Client, notify
 
 from .buttons import BY_HOLD, Hold
-from .core import (CYCLES_S, MARK, REASONS, RUNNING, SILENT_S, STATE, THERMAL, State, Watch,
-                   limits, too_hot)
+from .core import (CYCLES_S, MARK, OFF_S, REASONS, RUNNING, SILENT_S, STATE, THERMAL, State,
+                   Watch, limits, too_hot)
 
 SUIT, HALTED, MAP = "suit.target", "storoz.target", "suit-map.service"
 LINK_S = 10.0                     # s without the link, once it was up: it keeps dying
@@ -65,8 +70,9 @@ class Systemd:
 class Storoz:
     def __init__(self, systemd=None, state: str = STATE, mark: str = MARK,
                  link: str = stp.LINK_SOCKET, tick: float = 1.0, silent_s: float = SILENT_S,
-                 cycles_s: float = CYCLES_S, link_s: float = LINK_S, thermal: str = THERMAL,
-                 port: socket.socket | None = None, buttons: Hold | None = None,
+                 cycles_s: float = CYCLES_S, link_s: float = LINK_S, off_s: float = OFF_S,
+                 thermal: str = THERMAL, port: socket.socket | None = None,
+                 buttons: Hold | None = None,
                  clock: Callable[[], float] = time.monotonic) -> None:
         self.systemd = systemd or Systemd()
         self.state = State(state)
@@ -75,7 +81,11 @@ class Storoz:
         self.tick = tick
         self.clock = clock
         self.times = (silent_s, cycles_s)
-        self.watch = Watch(clock(), *self.times)
+        self.charge = Charge()                # the battery's, for as long as he runs
+        self.empty: float | None = None       # since when it is at 0 %
+        self.off_s = off_s
+        self.low: btp.Packet | None = None    # the event that says it is low, once it is
+        self.watch = self._watch()
         self.link = Client(link)
         self.link_s = link_s
         self.linked: float | None = None      # the link's last time up, since the last resume
@@ -89,7 +99,8 @@ class Storoz:
         self.buttons = buttons
         self.sample = 0               # the suit's sample, from her last datagram's cycle
         self.count = 0                # his events' running count, as CI-BTP's event packet has it
-        self.told: int | None = None  # the state the subscribers were last told
+        self.told: int | None = None  # the state the subscribers were last told, and its event
+        self.state_event: btp.Packet | None = None
 
     # --- the start, a halt, a resume -------------------------------------------------------------
 
@@ -126,10 +137,14 @@ class Storoz:
 
     # --- the link ---------------------------------------------------------------------------------
 
+    def _watch(self) -> Watch:
+        """The watch begun anew, the battery's charge known already."""
+        return Watch(self.clock(), *self.times, self.charge)
+
     def _connect(self) -> None:
         """The link, tried at every pass until it is up; her silence counted from then."""
         if self.link.connect():
-            self.watch = Watch(self.clock(), *self.times)
+            self.watch = self._watch()
 
     def to_mamka(self, frames: list[bytes]) -> None:
         self._connect()
@@ -159,7 +174,7 @@ class Storoz:
             if kept == RUNNING:
                 self.to_mamka([stp.power(stp.POWER_RUNNING)])
             self.reason, self.asking = kept, kept == RUNNING
-            self.watch, self.linked = Watch(self.clock(), *self.times), None
+            self.watch, self.linked = self._watch(), None
         if self.reason != RUNNING:
             if self._held():
                 return
@@ -167,7 +182,7 @@ class Storoz:
                       stp.power(stp.POWER_HALTED)]
             if self.reason == 11:             # every unit's driver off, the body left to itself
                 frames.append(stp.write(stp.EVERY, stp.CHIP_UNIT, stp.REG_BIAS, 0))
-            self.to_mamka(frames)
+            self.to_mamka(frames + self._battery())
             self._tell(btp.E_HALTED, self.reason)
             return
         if self.told not in (None, RUNNING):
@@ -182,9 +197,7 @@ class Storoz:
             print(f"over its limit: {hot}", file=sys.stderr)
             self.halt(5)
             return
-        frames = [stp.read(stp.MAMKA, stp.CHIP_UNIT, stp.REG_STATE, 1)]
-        if not self.watch.battery:
-            frames.append(stp.read(stp.MAMKA, stp.CHIP_BMS, 0, stp.BMS_LEN))
+        frames = [stp.read(stp.MAMKA, stp.CHIP_UNIT, stp.REG_STATE, 1)] + self._battery()
         if self.asking and self.systemd.is_active(MAP):
             frames.append(stp.power(stp.POWER_ON))
         self.to_mamka(frames)
@@ -195,6 +208,17 @@ class Storoz:
             r = 8 if self.linked is not None and self.clock() - self.linked > self.link_s else None
         if r:
             self.halt(r)
+
+    def _battery(self) -> list[bytes]:
+        """The BMS's block asked for and, the battery at 0 % for OFF_S, the suit shut down."""
+        if self.charge.now != EMPTY:
+            self.empty = None
+        elif self.empty is None:
+            self.empty = self.clock()
+        frames = [stp.read(stp.MAMKA, stp.CHIP_BMS, 0, stp.BMS_LEN)]
+        if self.empty is not None and not self.going and self.clock() - self.empty >= self.off_s:
+            frames.append(stp.power(stp.POWER_OFF))
+        return frames
 
     def _held(self) -> bool:
         """Her main button held for a reason it may clear: the resume and the power's command 5,
@@ -207,16 +231,22 @@ class Storoz:
         print("resumed by the headband's main button", file=sys.stderr)
         self.resume()
         self.to_mamka([stp.power(stp.POWER_RUNNING)])
-        self.watch, self.linked = Watch(self.clock(), *self.times), None
+        self.watch, self.linked = self._watch(), None
         return True
 
+    def _event(self, what: int, which: int, detail: bytes = b"") -> btp.Packet:
+        """An event of his, the next of the running count."""
+        self.count = (self.count + 1) & 0xFF
+        return btp.event(self.count, what, which, detail)
+
     def _tell(self, what: int, which: int) -> None:
-        """The subscribers told, the same count for the repeats of one state."""
+        """The subscribers told his state, and that the battery is low once it is; a repeat is the
+        same event, its count with it."""
         if self.told != self.reason:
-            self.count = (self.count + 1) & 0xFF
-            self.told = self.reason
+            self.told, self.state_event = self.reason, self._event(what, which)
         if self.subscribers is not None:
-            self.subscribers.send(self.sample, [btp.event(self.count, what, which)], self.clock())
+            events = [self.state_event] + ([self.low] if self.low is not None else [])
+            self.subscribers.send(self.sample, events, self.clock())
             self.subscribers.alive(self.sample, self.clock())
 
     def _listen(self, wait: float) -> None:
@@ -244,9 +274,14 @@ class Storoz:
             for line in self.watch.said:
                 print(line, file=sys.stderr)
             self.watch.said.clear()
+            if self.watch.low is not None:
+                soc, b = self.watch.low
+                self.low = self._event(btp.E_BATTERY, soc,
+                                       btp.battery_detail(b.pack_mv, b.current_ma))
+                self.watch.low = None
             self.asking = self.asking and not self.watch.on
             if self.watch.off and not self.going:
-                self.going = True
+                self.going, self.asking = True, False
                 self.systemd.poweroff()
             if r and self.reason == RUNNING:
                 self.halt(r)

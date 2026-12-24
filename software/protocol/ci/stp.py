@@ -979,13 +979,6 @@ def bms_block(cells_mv: list[int], pack_mv: int, current_ma: int, temps_dc: list
                        remaining_mah)
 
 
-def parse_bms(values: bytes) -> tuple[int, int]:
-    """The pack's voltage (mV) and its current (mA) from her chip 0x04's block."""
-    if len(values) != BMS_LEN:
-        raise ValueError("the BMS's block is 25 B")
-    return struct.unpack_from("<Hh", values, 8)
-
-
 def event(what: int, which: int, cycle: int, unit: int = MAMKA) -> bytes:
     """An event, unasked from 0xC0: what, which, the cycle's number (u32). EV_FOUND, *discover*'s
     second round closed on every line, carries how many units answered."""

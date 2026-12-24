@@ -382,7 +382,6 @@ class TestMamka(unittest.TestCase):
         self.assertEqual(stp.Battery.unpack(bat.pack()), bat)
         self.assertEqual(bat.pack(), stp.bms_block([3300, 3301, 3302, 3303], 13206, -1500,
                                                    [250, 260, 270], 1 << 21 | 1, 55, 6600))
-        self.assertEqual(stp.parse_bms(bat.pack()), (13206, -1500))
 
 
 @unittest.skipIf(stp.bootlog is None, "NIC-SDK's tools/bootlog.py not found")

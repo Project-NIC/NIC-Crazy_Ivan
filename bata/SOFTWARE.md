@@ -153,13 +153,13 @@ fault instead of a recovery branch for each.
   (`StartLimitIntervalSec=0`): by itself systemd leaves a unit after five tries in 10 s
   (systemd-system.conf(5)), and nobody would halt the suit for them.
 - **What he watches:** Mamka's state and events in her datagrams (a unit's place empty, a unit gone,
-  a BMS alarm, the branches' PG, a reset of hers), the bias driver each module reads back into its
-  diagnostics, her port's link and the Mamka link; the Umnicas' PGOOD on their header GPIOs (GPIO
-  events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's cycles
-  while measuring (none for a second while she still answers, measuring running from her first cycle
-  to her event 5, a power command taken, her event 7, *stop*, or 8, her reset); the SoC's
-  temperatures in sysfs and the Hailos' through HailoRT; the disk when recording; and systemd itself
-  (a unit that failed twice in a minute).
+  a BMS alarm, the branches' PG, a reset of hers), the battery's charge in her chip 0x04, the bias
+  driver each module reads back into its diagnostics, her port's link and the Mamka link; the
+  Umnicas' PGOOD on their header GPIOs (GPIO events); the Hailo devices on the bus (a `remove` from
+  udev, HailoRT's errors); Mamka's cycles while measuring (none for a second while she still
+  answers, measuring running from her first cycle to her event 5, a power command taken, her event
+  7, *stop*, or 8, her reset); the SoC's temperatures in sysfs and the Hailos' through HailoRT; the
+  disk when recording; and systemd itself (a unit that failed twice in a minute).
 - **Fatal:** an Umnica gone or her converter tripped (after the one `bind` retry of
   [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent (no datagram of hers for 3 s,
   her state asked once a second) or reset twice within a minute, a temperature over its limit, a BMS
@@ -172,13 +172,22 @@ fault instead of a recovery branch for each.
   (see [Babuška](../babuska/SOFTWARE.md#the-bmss-settings)); one reset of Mamka's, after which she
   raises the lines again and the measuring begins anew; a damaged frame (a gap), a unit gone from a
   line (the data go on with a hole), the glove missing, a sensor off, a lost UDP frame; the disk
-  full, which stops the recording and not the suit; a low state of charge, which halts nobody in the
-  street: a warning on the headband at a first threshold and the power's command 1, the suit shut
-  down in order, at a second, both set on Baťa, Mamka's own threshold on the pack's voltage behind
-  them (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)).
-- **An alarm already on:** Mamka's event 4 tells of an alarm newly raised, so Storož reads those
-  that are on from her chip 0x04, once at his start, after a resume and whenever the link comes
-  back.
+  full, which stops the recording and not the suit; the battery low, which halts nobody in the
+  street (below).
+- **An alarm already on:** Mamka's event 4 tells of an alarm newly raised, so Storož takes those
+  that are on from her chip 0x04, from its first reading after his start, after a resume and
+  whenever the link comes back.
+- **The battery low:** he reads the BMS's state of charge in her chip 0x04 once a second, halted or
+  not, and three readings in a row at a threshold or under it count. **At 20 %** the wearer is
+  warned through the headband: ~31 Wh are left, ~1.5–2 h in the small fitting, ~28 min at the 65 W
+  of two computers (see [Babuška](../babuska/HARDWARE.md#the-battery)). **At 0 %,** the pack's 20 %,
+  the wearer is told again, and 20 s later, the battery still at 0 %, he writes Mamka the power's
+  command 1, once a second until her event 5 says it was taken: the suit goes off as below. The 20 %
+  and the 20 s are those of Linux on a battery, UPower's `PercentageLow` and its wait before its
+  critical action (`etc/UPower.conf` and `src/up-daemon.c`, 1.90.9, trixie's). Each threshold is
+  told once, the pack being charged with the suit off. Behind them stand Mamka's own threshold on
+  the pack's voltage, its value still open (see [Mamka](../mamka/SOFTWARE.md#open-questions)), and
+  the BMS's cut at 10 V.
 - **Two modules driving the bias** are told by each module's own reading of its driver, not by its
   setting: one "on" is right for the whole suit, two in three diagnostics each halt it with the
   reason 11, and every unit's driver is then written off, once a second (see
@@ -208,12 +217,12 @@ fault instead of a recovery branch for each.
   `/run/storoz/state`, which the map's page shows; `storoz halt` halts by hand, reason 9, or for a
   service that finds its fatal. His code is `software/storoz`
   ([software](../software/storoz/README.md)).
-- **The suit switched off:** told by Mamka, her event 5 with the command 1 or her event 12, the
-  pack's voltage low, he runs `systemctl poweroff`, halted or not. As the system goes down, a unit
-  of its own asks Borovičok over SSH to go off, with a key that can do nothing else on him, and
-  waits until he is silent, 40 s at most; the mark is written, Baťa goes, and Mamka, seeing his pin
-  1 fall, takes the pack off (see [Mamka](../mamka/HARDWARE.md#on-and-off)). Any `poweroff` of
-  Baťa's goes the same way; at a reboot Borovičok stays.
+- **The suit switched off:** told by Mamka, her event 5 with the command 1, whoever wrote it, or her
+  event 12, the pack's voltage low, he runs `systemctl poweroff`, halted or not. As the system goes
+  down, a unit of its own asks Borovičok over SSH to go off, with a key that can do nothing else on
+  him, and waits until he is silent, 40 s at most; the mark is written, Baťa goes, and Mamka, seeing
+  his pin 1 fall, takes the pack off (see [Mamka](../mamka/HARDWARE.md#on-and-off)). Any `poweroff`
+  of Baťa's goes the same way; at a reboot Borovičok stays.
 - **Mamka's reader,** a service of `suit.target` and a client of the Mamka link, on cpu7 (see [the
   cores](#cores-on-the-rock-5t)), starts the measurement at the end of every bring-up, told by the
   map's file `/run/suit/units.json`, a new one each time: it reads each unit's table for its kind
@@ -251,11 +260,12 @@ fault instead of a recovery branch for each.
   suit runs, the output service reads the *subscribe*; while it is halted, Storož does: the
   clients repeat theirs every second, so he knows them all within a second, answers each as Baťa
   answers it, and sends each once a second a frame in its class, the event 8 with the reason to
-  those who asked for events and alive and empty to the rest; the frame's sample is Mamka's last
-  cycle, and the repeats of one halt keep one count. At the resume he sends the event 9 once and
-  leaves the port. The output service, while the suit runs, sends Mamka's buttons and BMS alarms
-  as events and once a second an alive frame to each subscriber that got nothing else; its code is
-  `software/output` ([software](../software/output/README.md)).
+  those who asked for events, the event 10 with it when the battery is low, and alive and empty to
+  the rest; the frame's sample is Mamka's last cycle, and a repeat is the same event with the same
+  count. At the resume he sends the event 9 once and leaves the port. The output service, while the
+  suit runs, sends Mamka's buttons and BMS alarms as events and, every second, the event 10 when the
+  battery is low, by Storož's own rule, and an alive frame to each subscriber that got nothing else;
+  its code is `software/output` ([software](../software/output/README.md)).
 - **Reasons** (1 B): 1 an Umnica gone, 2 an Umnica's converter (PGOOD low), 3 Mamka's datagrams
   silent, 4 Mamka silent or reset twice within a minute, 5 over temperature, 6 a BMS alarm that
   touches the discharge, 7 free, 8 a service that keeps dying or the Mamka link gone, 9 by hand, 10
@@ -605,10 +615,8 @@ starting point that then adapts to each next one.
   an NVMe SSD in one of his free M.2 slots, or features only,
 - the *small* fitting: a model on the RK3588's own NPU through `accel/rocket` and Mesa's Teflon,
   how large it may be and how fast it runs,
-- Storož's ways not yet laid out, his code waiting for them: the two thresholds of the state of
-  charge, the warning on the headband and the suit shut down at the BMS's 0 %; the Umnicas' PGOOD
-  lines and the Hailos gone; and the Hailo-10H's temperature: HailoRT's
-  `Device::get_health_information` gives the chip's own limits (up to four throttling levels, each
-  with its temperature and its clock, and the orange and red thresholds, `hailo_health_info_t` in
-  `hailort.h`), and Storož would halt at its red; whether the call answers on the 10H beside a
-  running model is asked of Hailo.
+- Storož's ways not yet laid out, his code waiting for them: the Umnicas' PGOOD lines and the Hailos
+  gone; and the Hailo-10H's temperature: HailoRT's `Device::get_health_information` gives the chip's
+  own limits (up to four throttling levels, each with its temperature and its clock, and the orange
+  and red thresholds, `hailo_health_info_t` in `hailort.h`), and Storož would halt at its red;
+  whether the call answers on the 10H beside a running model is asked of Hailo.

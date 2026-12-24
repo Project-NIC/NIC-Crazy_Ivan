@@ -169,9 +169,10 @@ the cells' voltages, the current, the temperatures and the state of charge (see
   so.
 
 She keeps what she read as her chip 0x04 (see [her registers](#mamkas-own-registers)), which
-Baťa reads over [the Ethernet](#the-ethernet-to-baťa). Baťa tells the wearer, by voice or vibration
-through the headband, and at the BMS's 0 %, the pack's 20 % (see
-[Babuška](../babuska/HARDWARE.md#the-battery)), shuts the suit down in order.
+Baťa reads over [the Ethernet](#the-ethernet-to-baťa). Baťa tells the wearer of a low battery, by
+voice or vibration through the headband, and at the BMS's 0 %, the pack's 20 % (see
+[Babuška](../babuska/HARDWARE.md#the-battery)), shuts the suit down in order (see
+[Storož](../bata/SOFTWARE.md#storož)).
 
 ## Memory
 
@@ -374,5 +375,8 @@ start=211 reset=pin+iwdg fw=1.0.0 image=confirmed utc=2026-12-09T10:00:00Z cell=
 - the SPI on the flat cable at ~10 MHz, tried,
 - the BMS's SOC registers, and how long it keeps an alarm's bit up after the cause has gone, on a
   sample,
+- the value of register 0x13, the pack's voltage at which she has the computers shut down: under the
+  pack's at the BMS's 0 % with the suit's full draw and above the BMS's 10 V, from a sample's
+  discharge; no program of Baťa's writes it yet,
 - what she shows on the USB: her bootloader's DFU alone, or a small web page of her settings as a
   USB network card.

@@ -138,8 +138,10 @@ device holds.
   [Porjadok](../porjadok/SOFTWARE.md#ci-btp)), her *subscribe* once a second asking for the
   events (type 5), so it is her heartbeat to him too. When Storož halts Baťa she gets event 8,
   *halted*, the reason in `which`, once a second and says the reason; at the resume event 9 once;
-  otherwise an alive frame once a second. For the reasons 8–10 her main button held 3 s resumes
-  him (see [Baťa](../bata/SOFTWARE.md#storož)).
+  otherwise an alive frame once a second. When the battery is low, halted or not, she gets event 10
+  every second, the state of charge in `which`: she tells the wearer when it first comes, and again
+  when it says 0, the suit then about to go off. For the reasons 8–10 her main button held 3 s
+  resumes him (see [Baťa](../bata/SOFTWARE.md#storož)).
 - **The addresses:** she 172.31.254.2, Baťa 172.31.254.1, a network 172.31.254.0/30 of their
   own, as Mamka's 172.31.255.0/30 is (see [Mamka](../mamka/SOFTWARE.md#the-ethernet-to-baťa)).
 - **Laid out with her software:** her state and the radars' and the cameras' results up, Baťa's

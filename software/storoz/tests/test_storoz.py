@@ -65,6 +65,13 @@ def key(code: int, value: int) -> bytes:
     return EVENT.pack(0, 0, EV_KEY, code, value) + EVENT.pack(0, 0, 0, 0, 0)
 
 
+def block(soc: int = 80, alarms: int = 0, pack_mv: int = 13200) -> bytes:
+    """Her chip 0x04 as she answers a read of it."""
+    values = stp.bms_block([3300] * 4, pack_mv, -2000, [250, 260, 240], alarms, soc, 120 * soc)
+    ask = stp.read(stp.MAMKA, stp.CHIP_BMS, 0, stp.BMS_LEN)
+    return stp.frames_datagram([stp.read_answer(stp.Frame.unpack(ask), values)])
+
+
 def power(which: int) -> bytes:
     """Her event 5, a power command taken."""
     return stp.frames_datagram([stp.event(stp.EV_POWER, which, 0)])
@@ -104,17 +111,33 @@ class TestCore(unittest.TestCase):
         self.assertEqual(w.tick(5.1), 4)                     # 3 s without a datagram of hers
 
     def test_the_alarms_on_before_he_watched(self):
-        def block(alarms, pack_mv=13200):
-            values = stp.bms_block([3300] * 4, pack_mv, -2000, [250, 260, 240], alarms, 80, 9000)
-            ask = stp.read(stp.MAMKA, stp.CHIP_BMS, 0, stp.BMS_LEN)
-            return stp.frames_datagram([stp.read_answer(stp.Frame.unpack(ask), values)])
         w = Watch(0.0)
         self.assertIsNone(w.datagram(block(0, pack_mv=0), 0.1))   # she has not read it yet
         self.assertFalse(w.battery)
-        self.assertIsNone(w.datagram(block(1 << 4 | 1 << 17), 0.2))
+        self.assertIsNone(w.datagram(block(alarms=1 << 4 | 1 << 17), 0.2))
         self.assertTrue(w.battery)
         self.assertEqual(len(w.said), 2)                     # both into the journal
-        self.assertEqual(Watch(0.0).datagram(block(1 << 4 | 1 << 11), 0.1), 6)
+        self.assertIsNone(w.datagram(block(alarms=1 << 4 | 1 << 17), 1.2))
+        self.assertEqual(len(w.said), 2)                     # and once
+        self.assertEqual(Watch(0.0).datagram(block(alarms=1 << 4 | 1 << 11), 0.1), 6)
+
+    def test_the_battery_low_and_at_its_end(self):
+        w = Watch(0.0)
+        for _ in range(3):
+            self.assertIsNone(w.datagram(block(0, pack_mv=0), 0.5))   # no reading yet, no 0 %
+        for soc in (21, 21, 20, 20):
+            self.assertIsNone(w.datagram(block(soc), 1.0))
+        self.assertIsNone(w.low)
+        self.assertIsNone(w.datagram(block(20), 1.0))        # low, and it halts nothing
+        self.assertEqual((w.low[0], w.low[1].pack_mv), (20, 13200))
+        self.assertEqual(w.said, ["the battery at 20 %"])
+        w = Watch(2.0, charge=w.charge)                      # a new watch, the same battery
+        for soc in (20, 20, 20, 0, 0):
+            w.datagram(block(soc), 3.0)
+        self.assertEqual((w.low, w.said), (None, []))        # told once
+        w.datagram(block(0), 4.0)
+        self.assertEqual(w.low[0], 0)
+        self.assertEqual(w.said, ["the battery at 0 %, the suit shut down in 20 s"])
 
     def test_two_modules_driving_the_bias(self):
         w = Watch(0.0)
@@ -234,6 +257,30 @@ class TestStart(unittest.TestCase):
         sd = FakeSystemd({"storoz.target"})
         self.assertEqual((self.storoz(sd).start(), sd.isolated), (RUNNING, ["suit.target"]))
 
+    def test_the_wait_at_the_batterys_end(self):
+        now = [0.0]
+        s = Storoz(FakeSystemd(), self.state, self.mark, link=os.path.join(self.d.name, "none"),
+                   clock=lambda: now[0])
+
+        def commands(at, *socs):
+            now[0] = at
+            for soc in socs:
+                s.watch.datagram(block(soc), at)
+            asked = [stp.Frame.unpack(f) for f in s._battery()]
+            self.assertEqual(asked[0].body, bytes([stp.CHIP_BMS, 0, stp.BMS_LEN]))
+            return [f.body[2] for f in asked if f.kind == stp.K_WRITE]
+        self.assertEqual(commands(0.0), [])                  # nothing known of the battery
+        self.assertEqual(commands(1.0, 1, 1, 1), [])
+        self.assertEqual(commands(10.0, 0, 0, 0), [])        # the wearer told, the wait begun
+        self.assertEqual(commands(29.9, 0), [])
+        self.assertEqual(commands(30.0, 2), [])              # not at 0 %: called off
+        self.assertEqual(commands(40.0, 0, 0, 0), [])
+        self.assertEqual(commands(59.9, 0), [])
+        self.assertEqual(commands(60.0, 0), [stp.POWER_OFF])
+        self.assertEqual(commands(61.0, 0), [stp.POWER_OFF])     # until she says it is taken
+        s.going = True
+        self.assertEqual(commands(62.0, 0), [])
+
     def test_the_mark_only_of_a_suit_that_ran(self):
         self.assertFalse(mark(self.state, self.mark))        # no state of this boot
         State(self.state).write(6)
@@ -273,7 +320,8 @@ class TestThroughTheLink(unittest.TestCase):
         hold = Hold(os.path.join(self.d.name, "sys"), os.path.join(self.d.name, "dev"),
                     hold_s=0.3)
         self.s = Storoz(self.sd, self.state, self.mark, path, tick=0.05, silent_s=0.5,
-                        cycles_s=0.3, link_s=0.3, thermal=thermal, port=self.port, buttons=hold)
+                        cycles_s=0.3, link_s=0.3, off_s=0.3, thermal=thermal, port=self.port,
+                        buttons=hold)
         self.threads.append(threading.Thread(target=self.s.serve))
         for t in self.threads:
             t.start()
@@ -305,6 +353,11 @@ class TestThroughTheLink(unittest.TestCase):
         self.port.close()
         os.close(self.button)
         self.d.cleanup()
+
+    def battery(self, soc):
+        """What the BMS says of its charge from now on."""
+        self.mamka.bms = stp.Battery((3200,) * 4, 12800, -2000, (250, 260, 240), 0, soc,
+                                     120 * soc).pack()
 
     def wait_for(self, what, seconds=3.0):
         end = time.monotonic() + seconds
@@ -431,6 +484,50 @@ class TestThroughTheLink(unittest.TestCase):
         self.her.sendto(power(1), self.bata)
         time.sleep(0.2)
         self.assertEqual((self.sd.offs, State(self.state).read()), (1, RUNNING))   # once
+        c.close()
+
+    def test_the_battery_low_then_at_its_end(self):
+        self.battery(20)
+        self.assertTrue(self.wait_for(lambda: self.s.low is not None))
+        time.sleep(0.6)                                      # longer than the wait at 0 %
+        self.assertEqual((State(self.state).read(), self.commands, self.sd.offs),
+                         (RUNNING, [], 0))                   # nothing halts, nothing goes off
+        self.battery(0)
+        self.assertTrue(self.wait_for(lambda: self.sd.offs == 1))    # by her event 5
+        n = len(self.commands)
+        self.assertEqual(set(self.commands), {stp.POWER_OFF})
+        time.sleep(0.3)
+        self.assertEqual((len(self.commands), self.sd.offs), (n, 1))     # taken: no more of it
+        self.assertEqual(State(self.state).read(), RUNNING)  # a clean stop: it leaves the mark
+
+    def test_the_battery_in_a_halt(self):
+        self.battery(18)
+        time.sleep(0.3)
+        self.her.sendto(bms(14), self.bata)
+        self.assertTrue(self.wait_for(lambda: State(self.state).read() == 6))
+        c = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        c.bind(("127.0.0.1", 0))
+        c.settimeout(2.0)
+        c.sendto(btp.subscribe(1 << btp.P_EVENT, btp.RATE_32, btp.CLASS_128),
+                 self.port.getsockname())
+        c.recv(64)
+
+        def told():
+            return [p.data for p in btp.Frame.unpack(c.recv(1024)).packets]
+        halted, low = told()                                 # both in one frame, once a second
+        self.assertEqual((halted[1:3], low[1:3]), (bytes([btp.E_HALTED, 6]),
+                                                   bytes([btp.E_BATTERY, 18])))
+        self.assertEqual(low[3:7], btp.battery_detail(12800, -2000))
+        self.assertNotEqual(halted[0], low[0])               # two events, each with its count
+        self.assertEqual(told(), [halted, low])              # and repeated with it
+        self.battery(0)
+        while True:
+            e = told()
+            if e[1] != low:
+                break
+        self.assertEqual((e[0], e[1][1:3]), (halted, bytes([btp.E_BATTERY, 0])))
+        self.assertTrue(self.wait_for(lambda: self.sd.offs == 1))    # halted, it goes off too
+        self.assertEqual(State(self.state).read(), 6)
         c.close()
 
     def test_the_link_gone(self):

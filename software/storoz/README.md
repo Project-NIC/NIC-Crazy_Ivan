@@ -6,11 +6,11 @@ reaches Mamka through the Mamka link ([link](../link/README.md)), the codecs the
 
 | file | what is in it |
 |---|---|
-| `storoz/core.py` | the reasons; the BMS's alarms and which are fatal; his state and the clean shutdown's mark in files; the watch over Mamka's datagrams: the BMS's alarms, two modules driving the bias, her silence, her resets and her shutdown |
-| `storoz/daemon.py` | the start, by suit.target, this boot's state or the clean shutdown's mark; Mamka asked for the suit, her power command 6; the loop once a second; a halt and a resume through `systemctl isolate`; the reason and the power's command 4 to Mamka, 5 at a resume; Baťa shut down in order when she says so; the headband's main button held resuming for the reasons 8–10 |
+| `storoz/core.py` | the reasons; the BMS's alarms and which are fatal; his state and the clean shutdown's mark in files; the watch over Mamka's datagrams: the BMS's alarms, the battery's charge, two modules driving the bias, her silence, her resets and her shutdown |
+| `storoz/daemon.py` | the start, by suit.target, this boot's state or the clean shutdown's mark; Mamka asked for the suit, her power command 6; the loop once a second; a halt and a resume through `systemctl isolate`; the reason and the power's command 4 to Mamka, 5 at a resume; the battery low told, and at its end the power's command 1 to her; Baťa shut down in order when she says so; the headband's main button held resuming for the reasons 8–10 |
 | `storoz/buttons.py` | the headband's main button: her input device found by its name, its events read, a press held 3 s |
 | `storoz/__main__.py` | `run`, `halt`, `resume`, `status`, `mark` |
-| `tests/` | the state's file and the mark, the alarms, those on before he watched too, two drivers of the bias and the bias moved, her silence, her resets and her shutdown; a clean start, an unclean one, started again; through the link to the simulator's Mamka, a short on discharge halting and Mamka told, a resume with the suit asked for again, two drivers switched off, the link gone and her silence; the subscribers told of a halt and of the resume; her main button held, a short press and a halt it may not clear, and held resuming |
+| `tests/` | the state's file and the mark, the alarms, those on before he watched too, the battery low and at its end, the wait before the suit goes off and what calls it off, two drivers of the bias and the bias moved, her silence, her resets and her shutdown; a clean start, an unclean one, started again; through the link to the simulator's Mamka, a short on discharge halting and Mamka told, a resume with the suit asked for again, the battery's end shutting the suit down, running and halted, two drivers switched off, the link gone and her silence; the subscribers told of a halt and of the resume; her main button held, a short press and a halt it may not clear, and held resuming |
 
 ```
 python3 -m storoz              # the daemon, by systemd
@@ -35,8 +35,14 @@ python3 -m unittest discover -s tests -t .
   over-current on discharge, 14 a short on discharge and 15 over temperature on discharge; the
   others go into the journal by name. 4, a cell over its voltage, ends every charge on purpose
   ([Babuška](../../babuska/SOFTWARE.md)), so it halts nothing. Mamka's event 4 tells an alarm
-  newly raised; those that are on already he reads once from her chip 0x04 at his start, after a
-  resume and whenever the link is back.
+  newly raised; those that are on already he takes from the first reading of her chip 0x04 after his
+  start, after a resume and whenever the link is back.
+- **The battery low:** her chip 0x04 is read once a second, halted or not, and its state of charge
+  held against two thresholds, 20 % and 0 %, three readings in a row, by the rule the output service
+  shares, `ci/charge.py` of the protocol. At each a line in the journal, and the wearer told by
+  CI-BTP's event 10, his own while the suit is halted, the output service's while it runs. At 0 %
+  for 20 s he writes Mamka the power's command 1, once a second until her event 5 says it was taken;
+  a reading over 0 % calls it off (see [Baťa](../../bata/SOFTWARE.md#storož)).
 - **Two modules driving the bias:** every unit's diagnostics carry its driver as read back from
   its chip ([Porjadok](../../porjadok/SOFTWARE.md#the-diagnostics)); two that say "on" in three
   diagnostics each halt with the reason 11, and every unit's driver is written off, once a
@@ -50,9 +56,9 @@ python3 -m unittest discover -s tests -t .
   from her first cycle to her event 5, a power command taken (1, 3 or 6), her event 7, *stop*, or
   her event 8, so the cycles stopped on purpose are not counted. With her silent altogether, it is
   the 3 s of Mamka silent.
-- **Shut down by her:** her event 5 with the command 1, or her event 12, the pack low, and he
-  switches Baťa off in order, `systemctl poweroff`, halted or not; Borovičok goes before him, by a
-  unit of his own ([units](../units/README.md)).
+- **Shut down by her:** her event 5 with the command 1, his own at the battery's end or another's,
+  or her event 12, the pack low, and he switches Baťa off in order, `systemctl poweroff`, halted or
+  not; Borovičok goes before him, by a unit of his own ([units](../units/README.md)).
 - **Over temperature:** every thermal zone in sysfs, read once a second, at 90 °C: over the
   kernel's throttling of the RK3588 from 85 °C and under its shutdown at 115 °C (see
   [Baťa](../../bata/SOFTWARE.md#storož)).
@@ -61,9 +67,10 @@ python3 -m unittest discover -s tests -t .
   `storoz-halt@8.service`, every service of the suit's `OnFailure=` once its start limit is spent
   (`StartLimitBurst=2`, `StartLimitIntervalSec=60s`, `RestartMode=direct`).
 - **The subscribers:** `ci-btp.socket` holds Baťa's port, UDP 61001, and hands it to him and to
-  the output service; while halted he reads the *subscribe*, answers it and sends CI-BTP's event
-  8 once a second, at the resume 9 once (see [Baťa](../../bata/SOFTWARE.md#storož)); the port's
-  code is the protocol's, `ci/port.py`, the output service's too.
+  the output service; while halted he reads the *subscribe*, answers it and sends CI-BTP's event 8
+  once a second, 10 with it when the battery is low, at the resume 9 once (see
+  [Baťa](../../bata/SOFTWARE.md#storož)); the port's code is the protocol's, `ci/port.py`, the
+  output service's too.
 - **The headband's main button:** her buttons are Baťa's input device, a USB HID keyboard (see
   [Nataša](../../natasa/SOFTWARE.md#the-usb-to-baťa)); halted for the reasons 8–10 he opens the
   device whose name holds `Natasa`, and her `KEY_VOICECOMMAND` held 3 s resumes as `storoz resume`

@@ -125,11 +125,17 @@ def ecg(first_sample: int, channels: list[list[int]], decimation: int = 1) -> Pa
 
 
 (E_PRESSED, E_RELEASED, E_BMS, E_ELECTRODE, E_START, E_STOP, E_SOUND, E_HALTED,
- E_RUNNING) = range(1, 10)                          # the event's what
+ E_RUNNING, E_BATTERY) = range(1, 11)               # the event's what
 
 
 def event(counter: int, what: int, which: int, detail: bytes = b"") -> Packet:
     return Packet(P_EVENT, 0, bytes([counter & 0xFF, what, which]) + detail.ljust(5, b"\0")[:5])
+
+
+def battery_detail(pack_mv: int, current_ma: int) -> bytes:
+    """The detail of the events 3 and 10: the pack's voltage (u16, 10 mV) and its current (i16,
+    10 mA), both cut toward zero."""
+    return struct.pack("<Hh", pack_mv // 10, int(current_ma / 10))
 
 
 def vitals(heart_bpm: int, rmssd_ms: int, breaths: int, module_c: int, quality: int,

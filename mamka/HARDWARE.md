@@ -342,12 +342,13 @@ nothing draws from the battery in between but the BMS itself. The button and the
   the computers' eFuses, each EN/UVLO on a divider of its own (see
   [the computers' supply](#the-computers-supply)), so Baťa and Borovičok start with the pack;
   Terem's modules come as the ROCKs switch them.
-- **Stopping:** Baťa asks for it (the power's command 1), from the headband's button or his
-  application, or the pack's voltage falls under Mamka's threshold (register 0x13). She says so by
-  an event, 5 or 12, and [Storož](../bata/SOFTWARE.md#storož) switches the computers off in order,
-  Borovičok first and then Baťa himself. She waits until Baťa's pin 1 has fallen, 3 minutes at most,
-  drops the branches, the 6 V and the 4 V, and writes the BMS its *Shutdown*, 0x1604 (JK's RS485
-  Modbus protocol V1.1, the commands from 0x1600): the pack goes off, Mamka with it.
+- **Stopping:** Baťa asks for it (the power's command 1), from the headband's button, from his
+  application or at the battery's end, or the pack's voltage falls under Mamka's threshold (register
+  0x13). She says so by an event, 5 or 12, and [Storož](../bata/SOFTWARE.md#storož) switches the
+  computers off in order, Borovičok first and then Baťa himself. She waits until Baťa's pin 1 has
+  fallen, 3 minutes at most, drops the branches, the 6 V and the 4 V, and writes the BMS its
+  *Shutdown*, 0x1604 (JK's RS485 Modbus protocol V1.1, the commands from 0x1600): the pack goes off,
+  Mamka with it.
 - **Baťa off by himself,** by a `poweroff` or by his own protection against heat, ends the same way:
   his pin 1 down for longer than his restart takes, 2 minutes until that is measured on the board,
   and she drops what is hers and writes the *Shutdown*, so that nothing goes on drawing from the

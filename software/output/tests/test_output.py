@@ -27,6 +27,13 @@ def frames(c, n: int) -> list[btp.Frame]:
     return [btp.Frame.unpack(c.recv(1024)) for _ in range(n)]
 
 
+def block(soc: int, pack_mv: int = 13205, current_ma: int = -1999, alarms: int = 0) -> bytes:
+    """Her chip 0x04 as she answers a read of it."""
+    ask = stp.read(stp.MAMKA, stp.CHIP_BMS, 0, stp.BMS_LEN)
+    values = stp.bms_block([3300] * 4, pack_mv, current_ma, [250] * 3, alarms, soc, 120 * soc)
+    return stp.frames_datagram([stp.read_answer(stp.Frame.unpack(ask), values)])
+
+
 def nothing(c) -> bool:
     c.settimeout(0.2)
     try:
@@ -65,9 +72,7 @@ class TestOutput(unittest.TestCase):
         f = frames(self.events, 1)[0]
         self.assertEqual((f.sample, f.cls), (1234, btp.CLASS_128))
         self.assertEqual(f.packets[0].data, bytes([1, btp.E_PRESSED, 3, 0, 0, 0, 0, 0]))
-        self.o.datagram(stp.frames_datagram([stp.read_answer(
-            stp.Frame.unpack(stp.read(stp.MAMKA, stp.CHIP_BMS, 0, stp.BMS_LEN)),
-            stp.bms_block([3300] * 4, 13205, -1999, [250] * 3, 1 << 14, 50, 4000))]))
+        self.o.datagram(block(50, alarms=1 << 14))
         self.assertEqual(self.o.pack, (13205, -1999))
         self.o.datagram(stp.cycle_datagram(2000, [None], [stp.DATA2_LEN],
                                            [stp.event(stp.EV_BMS_ALARM, 14, 1999)]))
@@ -90,6 +95,41 @@ class TestOutput(unittest.TestCase):
         self.assertTrue(nothing(self.events))                     # it had an event this second
         self.o.one_pass()
         self.assertEqual(frames(self.events, 1)[0].kind, btp.KIND_ALIVE)
+
+    def test_the_battery_low(self):
+        self.events.recv(64)
+        self.snap.recv(64)
+
+        def one(c):
+            """The one packet of the next frame: its count, what and which, and the detail."""
+            p, = frames(c, 1)[0].packets
+            return tuple(p.data[:3]), p.data[3:]
+        for soc in (21, 20, 20):
+            self.o.datagram(block(soc))
+        self.o.one_pass()
+        self.assertEqual(frames(self.events, 1)[0].kind, btp.KIND_ALIVE)
+        self.o.datagram(block(20))                                # the third at 20 % in a row
+        low = ((1, btp.E_BATTERY, 20), btp.battery_detail(13205, -1999) + b"\0")
+        self.o.one_pass()
+        self.assertEqual(one(self.events), low)
+        self.o.datagram(stp.frames_datagram([stp.event(stp.EV_PRESSED, 3, 1234)]))
+        self.assertEqual(one(self.events)[0], (2, btp.E_PRESSED, 3))
+        self.o.datagram(block(19))
+        self.o.one_pass()
+        self.assertEqual(one(self.events), low)                   # again, the same event
+        late = client(self.port.getsockname(), 1 << btp.P_EVENT)
+        time.sleep(0.05)
+        self.o.subscribers.hear(self.now[0])
+        late.recv(64)
+        self.o.one_pass()
+        self.assertEqual(one(late), low)                          # who came later hears it too
+        for _ in range(3):
+            self.o.datagram(block(0, pack_mv=12600, current_ma=-3000))
+        self.o.one_pass()
+        self.assertEqual(one(late), ((3, btp.E_BATTERY, 0), btp.battery_detail(12600, -3000)
+                                     + b"\0"))
+        self.assertEqual({f.kind for f in frames(self.snap, 4)}, {btp.KIND_ALIVE})
+        late.close()
 
     def test_a_subscriber_lapses(self):
         self.events.recv(64)

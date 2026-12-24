@@ -94,9 +94,10 @@ balancing starts from 3.0 V a cell, over the whole plateau (see
 
 - **The bottom:** Mamka reads the state of charge from the BMS. Its 0–100% is set to the usable
   20–80% and re-anchored at every charge (see its settings below); the cells' voltages are only a
-  rough check on the flat curve. At its 0%, the pack's 20%, the suit warns the wearer and shuts
-  down in order. The BMS's under-voltage threshold, 2.5 V a cell, EVE's end of discharge above
-  0 °C, stays as the last backstop.
+  rough check on the flat curve. The wearer is warned before its 0%, and at it, the pack's 20%, told
+  again as the suit shuts down in order (see [Baťa](../bata/SOFTWARE.md#storož)). The BMS's
+  under-voltage threshold, 2.5 V a cell, EVE's end of discharge above 0 °C, stays as the last
+  backstop.
 - At the pack's 20 % its voltage is far above the ~6.5 V the 6 V rail needs.
 
 - **Four cells, not five.** Full, four cells give 14.6 V, and Mamka's own 3.3 V from it at

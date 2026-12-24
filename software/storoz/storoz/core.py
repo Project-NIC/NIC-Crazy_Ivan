@@ -1,6 +1,6 @@
 """What Storož decides and where he keeps it: the reasons, the BMS's alarms and which of them are
 fatal, his state and a clean shutdown's mark in files, and the watch over Mamka's datagrams, the
-time given, so it is tried without a clock.
+battery's charge among them, the time given, so it is tried without a clock.
 """
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import glob
 import os
 
 from ci import stp
+from ci.charge import EMPTY, Charge
 
 REASONS = {1: "an Umnica gone", 2: "an Umnica's converter (PGOOD low)",
            3: "Mamka's datagrams silent", 4: "Mamka silent, or reset twice in a minute",
@@ -37,6 +38,8 @@ MARK = "/var/lib/storoz/clean"    # left by a clean shutdown, taken at the next 
 SILENT_S = 3.0                    # s without a datagram of hers: Mamka silent, the suit's time
 CYCLES_S = 1.0                    # s without a cycle while measuring: her datagrams silent
 RESET_S = 60.0                    # s in which her second reset is no longer an accident
+OFF_S = 20.0                      # s from the battery's 0 %, which the wearer is told, to the suit
+                                  # shut down: UPower's wait before its own critical action
 DRIVES = 3                        # diagnostics, one in 32 cycles, that say a module drives the
                                   # bias before it counts: the bias moved is not two of them
 FLAGS = 16                        # their byte with the bias driver's bit
@@ -122,8 +125,10 @@ class Watch:
     """Mamka's datagrams as they come through the link, her events in frames of kind 3 or in a
     cycle's seven places:
 
-    - a BMS alarm of BMS_FATAL, in an event or in her chip 0x04's block, read once a watch, since
+    - a BMS alarm of BMS_FATAL, in an event or in a watch's first block of her chip 0x04, since
       an event tells only an alarm newly raised, is fatal;
+    - the battery's charge in every such block, one a second, is held against Baťa's two
+      thresholds (`ci/charge.py`): at each, once, `low`, the charge and the block;
     - two modules whose diagnostics say they drive the bias are fatal;
     - none of her datagrams for SILENT_S says she is silent, any of them that she is there, and
       a second reset within RESET_S that she does not hold;
@@ -132,11 +137,14 @@ class Watch:
       she still answering, says her datagrams are silent;
     - her event 5 with the command 1, and 12, the pack low, mean that Baťa shuts down: `off`."""
 
-    def __init__(self, now: float, silent_s: float = SILENT_S, cycles_s: float = CYCLES_S) -> None:
+    def __init__(self, now: float, silent_s: float = SILENT_S, cycles_s: float = CYCLES_S,
+                 charge: Charge | None = None) -> None:
         self.heard = now
         self.cycle: float | None = None       # the last cycle's time while measuring
         self.silent_s, self.cycles_s = silent_s, cycles_s
         self.battery = False                  # the BMS's block has come
+        self.charge = charge or Charge()      # the battery's, which outlasts a watch
+        self.low: tuple[int, stp.Battery] | None = None
         self.drives: dict[int, int] = {}      # a unit that drives the bias -> its diagnostics
         self.reset: float | None = None       # her last reset's time
         self.on = False                       # the power's command 6 taken
@@ -202,16 +210,23 @@ class Watch:
         return None
 
     def _block(self, f: bytes) -> int | None:
-        """Her chip 0x04 as she last read the BMS: the alarms that were on before he watched. All
-        zeros until her first reading, and asked for again."""
+        """Her chip 0x04 as she last read the BMS: the battery's charge and, in the first one, the
+        alarms that were on before he watched. All zeros until her first reading."""
         try:
             r = stp.Registers.unpack(f)
         except ValueError:
             return None
-        if self.battery or r.chip != stp.CHIP_BMS or r.reg or len(r.values) != stp.BMS_LEN:
+        if r.chip != stp.CHIP_BMS or r.reg or len(r.values) != stp.BMS_LEN:
             return None
         b = stp.Battery.unpack(r.values)
-        self.battery = b.pack_mv > 0
+        soc = self.charge.reading(b)
+        if soc is not None:
+            self.low = (soc, b)
+            self.said.append(f"the battery at {soc} %" + (
+                f", the suit shut down in {OFF_S:.0f} s" if soc == EMPTY else ""))
+        if self.battery or not b.pack_mv:
+            return None
+        self.battery = True
         reasons = [self._alarm(bit) for bit in range(32) if b.alarms >> bit & 1]
         return next((x for x in reasons if x), None)
 

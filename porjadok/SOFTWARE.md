@@ -934,7 +934,7 @@ else does, so that a listener knows the suit is still there.
 | 2 | meta | one of the eight meta packets below | which of the eight, 1–8 |
 | 3 | ECG | the ECG separated from the EMG, **2 B a sample** a channel, i16 little-endian, 1 µV a step (±32.8 mV), as the profession's systems keep 16 bits or more: the first sample's number (2 B), the count (1 B), the channels (1 B), then the bytes, channel by channel; 480 SPS by default (see [Baťa](../bata/SIGNALS.md#the-ecg-and-the-breath)) | the decimation, 1–32 |
 | 4 | free | kept for the headband's results, laid out with her software (see [Nataša](../natasa/SOFTWARE.md#the-cameras-work)) | |
-| 5 | event | 8 B: a running count of events (1 B), what (1 B: 1 a button pressed, 2 released, 3 a BMS alarm, 4 an electrode off, 5 start, 6 stop, 7 a sound Soňa heard, 8 *halted* by [Storož](../bata/SOFTWARE.md#storož), 9 running again), which (1 B: the button 0–15, the alarm's bit, the place 1–20, Storož's reason, else 0), 5 B by kind (3 the pack's voltage, u16 in 10 mV, and its current, i16 in 10 mA; 4 the pairs' mask, u16; 5 and 6 the cycle, u32; 7 YAMNet's class, u16, and its confidence, u8; else zeros); the event's time is the frame's sample | |
+| 5 | event | 8 B: a running count of events (1 B), what (1 B: 1 a button pressed, 2 released, 3 a BMS alarm, 4 an electrode off, 5 start, 6 stop, 7 a sound Soňa heard, 8 *halted* by [Storož](../bata/SOFTWARE.md#storož), 9 running again, 10 the battery low), which (1 B: the button 0–15, the alarm's bit, the place 1–20, Storož's reason, the battery's charge in %, else 0), 5 B by kind (3 and 10 the pack's voltage, u16 in 10 mV, and its current, i16 in 10 mA; 4 the pairs' mask, u16; 5 and 6 the cycle, u32; 7 YAMNet's class, u16, and its confidence, u8; else zeros); the event's time is the frame's sample | |
 | 6 | vitals | 8 B once a second: the heart rate (bpm), its variability (RMSSD, ms), the breathing rate, the module temperature (°C, the trunk modules' processors, not the skin), the ECG's quality in bits 7–4, 0–15, and the breath's source in bits 3–0 (0 none, 1 the EMG, 2 the trunk IMUs, 3 both agreeing, 4 unsure), 3 B zeros (see [Baťa](../bata/SIGNALS.md#the-ecg-and-the-breath)) | |
 | 7–255 | reserved | | |
 
@@ -985,7 +985,9 @@ for, the snapshot wanting 256, the meta packets 3, 4, 5 and 7 512.
   number.
 - **Ties to time.** The frame's sample is the suit's clock, so the snapshot, the ECG and an event
   in one frame share one time; the meta packets carry the UTC label for it. A lost frame shows as
-  a jump in the sample; a lost event would not, so the event packet counts its events.
+  a jump in the sample; a lost event would not, so the event packet counts its events. The events 8
+  and 10 say what holds, so each comes once a second while it does, the same packet with the same
+  count.
 - **The ECG at two bytes a sample,** 1 µV a step, as the profession's systems keep 16 bits or
   more, and a doctor reads a rhythm from it. What matters is the sample number: every ADS1298 in
   the suit samples in the same instant on the same clock, so the ECG samples of the trunk's
