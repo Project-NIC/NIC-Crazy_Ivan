@@ -12,9 +12,25 @@
 
 ## The system
 
-Linux of the module's maker, our daemon on it: the radars, the cameras' pipeline on the NPU, the
-light, the voice, the buttons, the motors' patterns, the Bluetooth to the phone and the link to
-Baťa. **Her cubs share the board** (see [Nataša](README.md#her-cubs-and-the-two-families)): Míša's
+**A small Linux of our own, built by [Buildroot](https://buildroot.org):** the kernel, BusyBox,
+glibc, the libraries she needs and our daemon; no packages, no desktop.
+
+- **The kernel is Rockchip's 6.1**
+  ([`develop-6.1`](https://github.com/rockchip-linux/kernel/tree/develop-6.1)), the line Boardcon
+  has on the module's reference carrier, the drivers built in and loadable modules switched off
+  (`CONFIG_MODULES=n`). The mainline kernel, read at 7.4, has the RV1126B's clocks but neither its
+  pins nor its device tree.
+- **glibc,** because Rockchip's library for the NPU (`librknnrt.so`, closed, 8 MB) is built against
+  it.
+- **On the eMMC** the system lies twice, read-only, so a cut supply does not harm it; an update
+  writes the other copy, and the older one comes back when the newer does not start. The settings,
+  the models and the journal lie apart from it. The models stay on the eMMC and take memory only
+  when used.
+- **Closed parts:** the NPU's library, and Rockchip's program in the boot loader that sets up the
+  memory.
+
+**Our daemon** does the rest: the radars, the cameras' pipeline on the NPU, the light, the
+voice, the buttons, the motors' patterns, the Bluetooth to the phone and the link to Baťa. **Her cubs share the board** (see [Nataša](README.md#her-cubs-and-the-two-families)): Míša's
 radars on a core and his detector on the NPU, Soňa's YAMNet on the NPU too, Nikita's BeatNet on a
 core, Taťána's Piper on a core and her OCR on the NPU when asked; four Cortex-A53 and the NPU, each
 measured first. Nothing of the suit's lines runs here; the suit's frames are
@@ -213,4 +229,6 @@ together.
 - the gadget's three functions on the module's kernel, the USB controller's endpoints for them given
   neither in the RV1126B's datasheet (Rev 1.3) nor in its TRM Part 1 (V1.0), and Windows taking the
   network card by its `WINNCM` (Windows 10 reported to want the driver picked by hand),
+- the two copies of the system on the RV1126B: how its boot loader chooses one and goes back,
+- Rockchip's kernel with every driver built in, the 1YN's firmware files with them,
 - her heartbeat's 3 s against Baťa's real gaps.

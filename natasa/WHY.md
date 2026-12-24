@@ -108,3 +108,9 @@ thing waits in reserve, it says so.
 - **The microphones and the cameras on one converter:** the cameras' current steps lie in the audio
   band, where the microphone's only margin is its own supply rejection, and a filter with its corner
   at 1.6 kHz does not take them out. The microphones have the logic's converter, which is steady.
+- **Debian on the module:** packages, loadable modules and services for a computer whose use
+  changes; she does one work, on 2 GB of memory and a cell on the head. **Yocto** builds the same
+  small system as Buildroot with far more to learn and to keep. **The mainline kernel** does not
+  have the RV1126B's pins, its device tree or its NPU.
+- **The whole system as one file in the memory:** right for a unit with one small program; hers
+  carries the NPU's library, the models, the Bluetooth and the sound, which would fill the memory.
