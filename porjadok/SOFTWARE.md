@@ -42,10 +42,10 @@ Two modes for the whole system:
    ADS1298. From then on DRDY is always there and **the slots always count from it.**
 
 **One rule:** on lines 1–7, no DRDY, question and answer; DRDY, the slots, each DRDY correcting the
-cycle anew. **The clock switches nothing:** it runs on every line from Mamka's start, stopped only
-while a line is off or asleep, every unit takes it straight after its reset, with a number or
-without one, and every line runs at 19.66 Mbaud (see [the clock tree](#the-clock-tree)). A unit with
-no number stays silent but for *discover*.
+cycle anew. **The clock switches nothing:** Mamka raises it with the lines and stops it only while
+they are off or asleep, every unit takes it straight after its reset, with a number or without one,
+and every line runs at 19.66 Mbaud (see [the clock tree](#the-clock-tree)). A unit with no number
+stays silent but for *discover*.
 
 **The ADS1298 run on idle through the whole active mode.** The active mode has two states,
 *stopped* and *measuring*, and a later *stop* or *start* leaves START alone: it only says from
@@ -53,17 +53,20 @@ which cycle the data count. Idle costs what a chip costs converting, 17.5 mW typ
 high-resolution mode at 5 V (SBAS459K, Electrical Characteristics), ~0.63 W for the suit's 36;
 what START low would save the datasheet does not give. Only the lines' power off and on ends the
 sync,
-Mamka's power command 3 (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)): every unit
-starts again as after power-on, in the service mode. A bring-up of 5–10 minutes is fine.
+Mamka's power command 3 (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)): every unit starts
+again as after power-on, in the service mode. The bring-up that follows takes a few seconds (see
+[Bring-up](#bring-up)).
 
 **The master's heartbeat:** while measuring Mamka speaks only when she has something to say, and
-otherwise sends *heartbeat* (0x14) every **1 s**, the cycle's number in it. A unit that has heard
-nothing for **3 s** asks *Mamka?* (0x15) in its slot, which every unit on the line hears on the
-return pair; with no frame from Mamka within **1 s** more, all of them stop: *stopped*, the ADS1298
-on idle and still in step. Stopped, a unit goes on sending its frames, which do not count, until
-Mamka's next *start*; a heartbeat whose cycle's number differs from the unit's own sets the unit's
-count to it and counts an error in its diagnostics. It is done in software, in the interrupt that
-takes Mamka's frames anyway.
+otherwise sends *heartbeat* (0x14) every **1 s**, as soon as she has closed a cycle, with that
+cycle's number: the units are in the same cycle still, with ~270 µs to their next DRDY. Sent
+earlier, before a cycle's first frame has come in, it would carry the number before. A unit that has
+heard nothing for **3 s** asks *Mamka?* (0x15) in its slot, which every unit on the line hears on
+the return pair; with no frame from Mamka within **1 s** more, all of them stop: *stopped*, the
+ADS1298 on idle and still in step. Stopped, a unit goes on sending its frames, which do not count,
+until Mamka's next *start*; a heartbeat whose cycle's number differs from the unit's own sets the
+unit's count to it and counts an error in its diagnostics. It is done in software, in the interrupt
+that takes Mamka's frames anyway.
 
 ## The frames
 
@@ -142,7 +145,8 @@ A frame of 34 B of its own kind, 0x21, from every unit on a line once every 32 c
 same cycle, the one whose number mod 32 is 31, in the free part of each unit's slot; Mamka passes
 them on in her datagrams from a queue in the next cycles. **Its bits are 1 while all is well** and
 stay 0 once anything went wrong in those 32 samples, so a scan of the words for all ones is enough,
-and a zero is looked into only when found.
+and a zero is looked into only when found; one bit alone is no fault, byte 16's bit 3, which says
+who drives the bias.
 
 | B | the diagnostics |
 |---|---|
@@ -151,7 +155,7 @@ and a zero is looked into only when found.
 | 8–11 | the sensors without an error over the 32 samples, the same bits: an ADS1298 with every DRDY on time and its status word's fixed bits as figure 61 draws them (SBAS459K, 9.4.1.3.1), an IMU answering every read with no NACK and a new sample each time |
 | 12–13 | the electrodes P1–P16 on the skin, a bit each, the second chip's eight in byte 13 |
 | 14–15 | the electrodes N1–N16 on the skin, the same way |
-| 16 | bit 0 the bias electrode on the skin, bit 1 the frames from Mamka without an error, bit 2 the first chip's PD_RLD as its setting asks (on the driving module alone); the rest 1 |
+| 16 | bit 0 the bias electrode on the skin, bit 1 the frames from Mamka without an error, bit 2 the first chip's PD_RLD as its setting asks (on the driving module alone), bit 3 the first chip's bias driver, 1 off, 0 on, as PD_RLD reads back; the rest 1 |
 | 17 | the processor's temperature, signed, in °C |
 | 18 | the lowest 3.3 V since the last diagnostics, in 10 mV above 2.00 V |
 | 19–30 | the IMUs' temperatures, the LSM6DSV16X's OUT_TEMP, 2 B each as the chip gives them, OUT_TEMP_L first, six at most |
@@ -167,6 +171,10 @@ and a zero is looked into only when found.
   byte; all ones before the first check. **The bias electrode** is the first chip's RLD_STAT,
   CONFIG3 bit 0 (9.6.1.4), 1 for off, turned over the same way. A unit with no ADS1298 sends ones,
   the glove and the sock, with one chip, ones for the second's eight.
+- **Who drives the bias:** bit 3 of byte 16 is PD_RLD read back from CONFIG3 (bit 2, 9.6.1.4) and
+  turned over, so in the whole suit exactly one unit shows a 0 there. Two are two drivers working
+  against each other through the body (see [Rubaška](../rubaska/HARDWARE.md#sensing-module)), and
+  [Storož](../bata/SOFTWARE.md#storož) halts the suit. Units without a driver send 1.
 - **The processor's temperature** stands for the board's: the ADS1298 has no temperature
   register, its sensor being read only by switching a channel's MUX to it.
 - **An IMU's temperature** is the LSM6DSV16X's OUT_TEMP (20h and 21h), a 16-bit word in two's
@@ -244,11 +252,11 @@ same slots and rules.
 ## The commands
 
 Mamka's pair down is hers alone: she sends a frame whenever she has one, for the whole system, a
-line, one unit or one chip, in the service mode and the active mode alike. **Every line has a
-sender of its own,** a U(S)ART with its own DE on Mamka, 1 024 B a cycle, 29 frames of 34 B, and
-every unit takes what its number names and drops the rest. Little
-goes down: the heartbeat once a second, commands and the settings at the start; firmware goes to
-all at once anyway.
+line, one unit or one chip, in the service mode and the active mode alike; the heartbeat alone waits
+for a cycle's end (see [the modes](#the-modes)). **Every line has a sender of its own,** a U(S)ART
+with its own DE on Mamka, 1 024 B a cycle, 29 frames of 34 B, and every unit takes what its number
+names and drops the rest. Little goes down: the heartbeat once a second, commands and the settings
+at the start; firmware goes to all at once anyway.
 
 A question goes down in 8 B; the answer comes in 8 B, a result, or in 34 B, registers' values,
 with the command's number back. One register is written in 8 B, more in 34 B.
@@ -292,12 +300,12 @@ with the command's number back. One register is written in 8 B, more in 34 B.
   the active mode, which would reset the chip's digital filter (SBAS459K, 9.3.2.3). A read that
   fails answers in its 34 B with the count 0 and the result's code in the first value byte. *Get
   ready*'s answer: 0 ready, 1 an ADS1298 does not answer, 2 an IMU missing against its table, 3
-  settings missing.
-- **The chips:** 0x00 the unit itself, 0x01 the first ADS1298, 0x04 the BMS (Mamka's), 0x06 a
-  module's second ADS1298, 0x0F every IMU, 0x10… one IMU. An LSM6DSV16X's registers
-  have an address of one byte, as a frame's register address is, and are read and written as any
-  chip's (DS13510 Rev 4, 8); its pages of the embedded functions and of the sensor hub open by a
-  write of FUNC_CFG_ACCESS (01h, 9.1) like any register.
+  settings missing, 4 refused, in the active mode already.
+- **The chips:** 0x00 the unit itself, 0x01 the first ADS1298, 0x04 the BMS and 0x05 the boot log
+  (both Mamka's), 0x06 a module's second ADS1298, 0x0F every IMU, 0x10… one IMU. An LSM6DSV16X's
+  registers have an address of one byte, as a frame's register address is, and are read and written
+  as any chip's (DS13510 Rev 4, 8); its pages of the embedded functions and of the sensor hub open
+  by a write of FUNC_CFG_ACCESS (01h, 9.1) like any register.
 - **Each unit takes only what it has:** a write to the chip 0x01 for the whole system reaches the 16
   modules, the gloves and the socks, one to 0x06 the sixteen modules; a write to every IMU
   reaches them all. The ADS1298's registers 01h–19h, 25 B, go in one frame; the unit skips
@@ -314,9 +322,9 @@ with the command's number back. One register is written in 8 B, more in 34 B.
   Conversions go on and START stays high. The bytes of a multi-byte command must be 4 CLK periods
   apart (~2.0 µs), so writing one register takes an estimated ~16 µs.
 - **Kept free for what comes later:** the kinds 0x07–0x0F, 0x17–0x1F, 0x22, 0x23, 0x26–0x2F and
-  0x31–0x7F, the chips 0x02, 0x03, 0x05 and 0x07–0x0E. A new sensor takes a chip's number and a map
-  of registers and needs no kind of its own; its slow data are read, its steady data come in the
-  free part of its unit's slot.
+  0x31–0x7F, the chips 0x02, 0x03 and 0x07–0x0E. A new sensor takes a chip's number and a map of
+  registers and needs no kind of its own; its slow data are read, its steady data come in the free
+  part of its unit's slot.
 
 **The answer to a write is its result,** no registers read back: whoever wants to check reads them
 (0x03). In the active mode the answer goes in the free part of the unit's slot, a cycle later at the
@@ -396,14 +404,13 @@ Until the first *start* there are no slots on lines 1–7, and a unit without a 
 but for *discover*, so it cannot talk into anyone else's answer. All of it is question and
 answer, a question of 8 B and its answer of 34 B in ~22 µs.
 
-- **The clock from the start.** Mamka raises the lines' clock drivers' DE at her start and lowers
-  it only while their lines are off or asleep (see
-  [hardware](HARDWARE.md#clock-a-one-way-rs-485-channel)). Every unit takes the clock straight after
-  its reset and only then sets its peripherals (see [the clock tree](#the-clock-tree)). A unit whose
-  pair is quiet sees its receiver hold the clock input high (the receiver's fail-safe, SLLSEY3E) and
-  waits, silent. Mamka runs from her oscillator.
+- **The clock from the start.** Mamka raises the lines' clock drivers' DE with the lines and lowers
+  it only while they are off or asleep (see [hardware](HARDWARE.md#clock-a-one-way-rs-485-channel)).
+  Every unit takes the clock straight after its reset and only then sets its peripherals (see [the
+  clock tree](#the-clock-tree)). A unit whose pair is quiet sees its receiver hold the clock input
+  high (the receiver's fail-safe, SLLSEY3E) and waits, silent. Mamka runs from her oscillator.
 - ***Discover*** (0x01) to every unit (0), down every line at once: a unit with no
-  number knows no line yet. Every unit with no number answers once, 0x81 with its whole UID and
+  number knows no line yet. Every unit with no number answers it once, 0x81 with its whole UID and
   its kind, on its own line's return pair, so the receiver it comes in on tells Mamka the line; she
   writes it into the byte after the UID and makes the CRC again, so Baťa has it too. It waits first
   by CRC-16/CCITT-FALSE over its 96-bit UID × 10 µs, 0–655 ms, and listens before it talks: its
@@ -412,10 +419,11 @@ answer, a question of 8 B and its answer of 34 B in ~22 µs.
   half-word × 10 µs, the six in turn. A CRC over the UID and the attempt's number would not do: the
   CRC being linear, two UIDs whose CRCs are the same keep the same CRC with anything after them,
   where two UIDs differ in some half-word and part by the sixth attempt at the latest. 700 ms of
-  silence closes the round; Mamka asks once more, and a second silence of 700 ms says the lines are
-  complete, all at once, in a few seconds. A unit that holds a number stays silent. Mamka passes
-  every answer up to Baťa as it comes, and at the second silence event 3 with how many answered
-  (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)).
+  silence closes the round; Mamka asks once more, every unit with no number answers again, so an
+  answer lost in the first round comes in the second, and another silence of 700 ms says the lines
+  are complete, all at once, in a few seconds. A unit that holds a number stays silent. Mamka passes
+  each UID up to Baťa once, as it comes, and at the second silence event 3 with how many different
+  units answered (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)).
 - ***Assign*** (0x02), the UID, the new number and the slot: a unit with no number knows no
   line, so the UID alone decides, and the unit with it takes the number and the slot and answers
   from them. The number is the map's (see [Baťa](../bata/SOFTWARE.md#the-map)): Baťa sends
@@ -448,38 +456,55 @@ answer, a question of 8 B and its answer of 34 B in ~22 µs.
   BMS shut down (see [on and off](../mamka/HARDWARE.md#on-and-off)).
 - **A unit reset while the suit runs,** or one plugged in, forgets its number and joins at the
   next bring-up: it takes the clock, stays silent with no number, and Mamka sees its slot empty;
-  Baťa tells the wearer on the headband and restarts the lines (power command 3) when the wearer
-  allows.
+  Baťa tells the wearer on the headband, and the lines are restarted (power command 3) from the
+  map's page when the wearer allows. In the service mode *discover* alone (power command 2) finds
+  it, with nothing powered off and every other unit keeping its number.
 - **Mamka brings up each line** once its branch shows its PG: she raises the 4 V and the branches
   one after another when Baťa asks for the suit (her power command 6), and reads every PG (see
   [Mamka](../mamka/HARDWARE.md#on-and-off)).
-- **Again:** Baťa asks Mamka for the lines' power off and on (her power command 3); the PGs fall
-  and rise, she runs *discover* again by herself and Baťa the rest, as at the first bring-up, each
-  unit taking its number of before from the map.
+- **Again:** Baťa asks Mamka for the lines' power off and on (her power command 3); the PGs fall and
+  rise, she runs *discover* again by herself and Baťa the rest, as at the first bring-up, each unit
+  taking its number of before from the map. After a reset of her own she does the same unasked (see
+  [Mamka](../mamka/HARDWARE.md#on-and-off)), so Baťa does his part at every event 3, whoever began
+  the bring-up.
 
 ## Before the first start
 
 Before the first *start* there is no DRDY, so everything on lines 1–7 goes as question and
 answer, the lines' answers coming in side by side.
 
-**The bus test** (0x16) runs first, and may be left running for minutes while the wearer moves,
+**The bus test** (0x16) runs first, started from the map's page for a time chosen (see
+[Baťa](../bata/SOFTWARE.md#the-map)), and may be left running for minutes while the wearer moves,
 bends and jumps, a tool for the prototype, for trying cables and connectors. Its frame of 34 B
 carries the test's running number in bytes 2–3 and 28 B of PRBS-9 in bytes 4–31: frame n of a test
 carries the sequence's bytes 28n to 28n + 27, running on from frame to frame and repeating every 511
-B. Down, the unit compares the bytes with the sequence and counts the errors; up, it sends the same
-back and Mamka counts. The result per unit and direction Mamka reads from the unit's counters, chip
-0x00 registers 0x30–0x33: the test's frames received (u16) and the bytes in error (u16), cleared
-when a test begins. The PRBS is PRBS-9 of ITU-T O.150 (05/96, 5.1), x⁹ + x⁵ + 1: nine stages, the
-fifth's and the ninth's outputs added and fed back to the first, 511 bits. Our `stp.prbs9`, seeded
-0x1FF, gives the same sequence rotated by nine bits, its nine ONEs at bit 502 where the
-Recommendation starts with them; one code makes and checks it, so the rotation is harmless. While
-measuring, the diagnostics watch the cables, so no test runs then.
+B. Baťa sends frame n to every unit, and the next once they have all come back or 50 ms have passed.
+While measuring, the diagnostics watch the cables, so no test runs then.
+
+- **Down,** the unit takes the test's frame as it came, its CRC not asked, a damaged frame being
+  what the test looks for, and counts the bytes that differ from the frame of that number. Its
+  counters are chip 0x00's registers 0x30–0x33: the test's frames received (u16) and the bytes in
+  error (u16), cleared by the test's frame 0. The number may be what was damaged, so it is the
+  frame's own or the one after the last, whichever leaves fewer bytes in error.
+- **Up,** the unit sends the frame of that number made anew; one damaged on this way fails its CRC
+  at Mamka and is not passed on, as any frame. Of the frames a unit received, those that did not
+  come back to Baťa were lost on the way up.
+
+The PRBS is PRBS-9 of ITU-T O.150 (05/96, 5.1), x⁹ + x⁵ + 1: nine stages, the fifth's and the
+ninth's outputs added and fed back to the first, 511 bits. Our `stp.prbs9`, seeded 0x1FF, gives the
+same sequence rotated by nine bits, its nine ONEs at bit 502 where the Recommendation starts with
+them; one code makes and checks it, so the rotation is harmless.
 
 ***Get ready*** (0x10) goes to each unit by itself, well under a millisecond for the whole body.
 The unit sets its ADS1298, holds START low, turns off its other interrupts and waits only for
-*start*; it answers 0x90 with its result. With no *start* within 1 s it gives up waiting, and
-Baťa calls *get ready* again. The waiting loop feeds the IWDG itself, the one task due while it
-waits, so the 1 s outlasts the watchdog's ~100 ms (see [Watchdogs](#watchdogs)).
+*start*; it answers 0x90 with its result: with 0 and with 2, an IMU missing, whose steps then go as
+zeros, it waits, with 1 and 3 it does not and stays out of the measurement. With no *start* within 1
+s it gives up waiting. When a unit has not answered, Baťa sends *get ready* to all of them once
+more, so that each one's 1 s begins anew and *start* comes while they all wait. The waiting loop
+feeds the IWDG itself, the one task due while it waits, so the 1 s outlasts the watchdog's ~100 ms
+(see [Watchdogs](#watchdogs)). In the active mode, where START is high already, a unit refuses it
+with 4: a suit stopped and to be brought up anew has its lines switched off and on first (power
+command 3).
 
 ### Starting a measurement
 
@@ -495,8 +520,10 @@ through Mamka: the map's bring-up the settings, Mamka's reader *get ready* and *
 2. *Get ready* to each unit, as above.
 3. **The first *start*** (0x11) goes down every line on its own sender at the same moment: one
    timer's trigger starts the senders' DMA channels (see
-   [Mamka](../mamka/SOFTWARE.md#the-first-start)). Each unit takes the START pin
-   of its chips high after a fixed number of suit-clock ticks (below) and leaves it there.
+   [Mamka](../mamka/SOFTWARE.md#the-first-start)). Each unit takes the START pin of its chips high
+   after a fixed number of suit-clock ticks (below) and leaves it there. Mamka's event 6 or the
+   first cycle tells Baťa that it was taken; with neither within 1 s he sends *get ready* and
+   *start* again.
 
 **START stays high for the whole active mode.** According to the ADS1298's datasheet (SBAS459K,
 9.4.1.1 and 9.4.1.5), conversions begin once START has been high for at least 2 CLK periods and
@@ -745,10 +772,11 @@ The way is made so that no unit is ever lost and a bad version returns to the ol
 image is at most one bank: 128 KB on a module's STM32H523CC (two equal banks of its 256 KB, RM0481
 Rev 5, table 53), the glove's Staršaja's too, 2 MB on Mamka's STM32H5F4ZJT6. The map of the blocks
 received shows 256 at a time, 128 KB, through a window: a module's image in one, Mamka's in as many
-as it takes, sixteen at most. A bank is erased in 64 ms, 320 ms at most, and 16 B are written in
-31 µs, 100 µs at most, so a block of 512 B in ~1 ms, 3.2 ms at most, against the 0.26 ms it takes to
-come at 19.66 Mbaud: the flash sets the pace. The program flash takes 10 000 cycles (DS14540 Rev 3,
-tables 49 and 50).
+as it takes, sixteen at most. A module's bank is erased in 64 ms, 320 ms at most, and 16 B are
+written in 31 µs, 100 µs at most, so a block of 512 B in ~1 ms, 3.2 ms at most, against the 0.26 ms
+it takes to come at 19.66 Mbaud: the flash sets the pace. The program flash takes 10 000 cycles
+(DS14540 Rev 3, tables 49 and 50). Mamka's bank of 2 MB takes 0.51 s to erase, 2.6 s at most, and is
+written as fast (DS14972 Rev 1, table 51).
 
 | register (chip 0x00) | what |
 |---|---|
@@ -768,9 +796,9 @@ once, to every unit of a kind; no unit answers a block.
 **The way:**
 
 1. ***Begin:*** Mamka writes every unit (0), chip 0x00: the firmware's kind, the image's length
-   and version, and the command 1. The units of that kind erase their other bank and clear their
-   map of the blocks received, which takes up to 320 ms (DS14540, table 49), with no answer to
-   wait for: Mamka reads each unit's 0x88 until it shows 2, receiving, before the blocks go. An
+   and version, and the command 1. The units of that kind erase their other bank and clear their map
+   of the blocks received, which takes a module up to 320 ms and Mamka up to 2.6 s, with no answer
+   to wait for: Mamka reads each unit's 0x88 until it shows 2, receiving, before the blocks go. An
    explicit *begin*, not "the first block erases the bank": a
    first block lost in the broadcast would leave the bank unerased, and sent again it would erase
    all that came meanwhile.
@@ -790,9 +818,9 @@ once, to every unit of a kind; no unit answers a block.
    3 once the unit reports its new version, so a script on Baťa can test it first and a version
    that talks but measures wrongly is never confirmed. Unconfirmed within **30 s**, or reset
    before it got its confirm, the unit goes back to the old one by itself, and its state at 0x88
-   shows 5, the last update failed. After its restart the unit has no number, and Baťa gives it
-   again (*discover*, *assign*); nothing is powered off before the confirm, which comes in the
-   service mode only. *Abort* (4) forgets the update.
+   shows 5, the last update failed. After its restart the unit has no number: Baťa asks Mamka for
+   *discover* alone (power command 2) and gives it its number again (*assign*); nothing is powered
+   off before the confirm, which comes in the service mode only. *Abort* (4) forgets the update.
 
 - **The CRC-32** is the one zlib computes: polynomial 0x04C11DB7, reflected input and output,
   initial value and final XOR 0xFFFFFFFF. The CRC unit does it with its default polynomial and
@@ -921,7 +949,7 @@ none. The meta packets 3, 4, 5 and 7 want the class of 512 B.
 | 3 | the joint table, values 0–63 | 4 B a value: the joint (u8, from the joint list), the axis (u8: 1 flexion, 2 abduction, 3 rotation, 4 swing forward, 5 swing out, 6 twist), the range's low and high ends (2 × i8, in 2°); the value's place in the snapshot is its index | 256 |
 | 4 | the joint table, values 64–126, and the contacts | 63 values as above, then the 32 contact areas (u8 each, from the area list) | 284 |
 | 5 | the electrodes | the EMG units' channels in the map's order, 16 a module, the glove's and the sock's 8, 288 × 1 B, zeros beyond the last: bit 0 P off, bit 1 N off (from the diagnostics), bit 2 the channel is on, bit 3 reserved (0), bits 4–7 the signal's quality 0–15 as Baťa rates it; then the unit driving the bias as its place in the map (u8), the bias electrodes found connected at start (u32, a bit a unit, from the diagnostics) and the driving unit's bias electrode now (u8, 1 off) | 294 |
-| 6 | temperatures and the battery | the units' processors in the map's order (20 × i16), the IMUs in the map's order, unit by unit, as many as meta 1 says (i8, °C, 0x7F none), up to 160: the IMUs fitted, the modules', the gloves' and the socks', or on the extensions; Mamka's processor and Baťa's CPU (2 × i16); the battery as the BMS gives it (23 B, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)); the power's bits (u16) and the fan (u16, rpm) | 231 |
+| 6 | temperatures and the battery | the units' processors in the map's order (20 × i16), the IMUs in the map's order, unit by unit, as many as meta 1 says (i8, °C, 0x7F none), up to 160: the IMUs fitted, the modules', the gloves' and the socks', or on the extensions; Mamka's processor and Baťa's CPU (2 × i16); the battery as the BMS gives it (25 B, see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)); the power's bits (u16) and the fan (u16, rpm) | 233 |
 | 7 | the muscles' fatigue | the muscle group of each of the 288 channels in the map's order (u8 each, 0 none), then the fatigue of groups 1–64 (u8 each, 0 fresh to 255) | 352 |
 | 8 | time and place | the UTC label: the suit's sample (u32) at which a UTC second began and that second (u32, Unix time), 0 while no PPS has come; the position (2 × i32, 10⁻⁷ °), the height (i16, m), the fix's quality (u8), the satellites (u8), 4 B zeros | 24 |
 
@@ -1036,7 +1064,7 @@ and the glove](../rubaska/SOFTWARE.md#clocks), [Mamka](../mamka/SOFTWARE.md#cloc
   unit, off on Mamka; PLL2 off.
 - **The timers** count at the system clock, so a divider "÷ 5 of the suit clock" is ÷ 25 in a
   unit's timer and ÷ 100 in Mamka's; the pages give both.
-- **The IMUs' REF,** 24 or 15 Hz, is the suit clock ÷ 409 600 or ÷ 655,360, a timer's output on
+- **The IMUs' REF,** 24 or 15 Hz, is the suit clock ÷ 409 600 or ÷ 655 360, a timer's output on
   every unit with IMUs, ÷ 2 048 000 or ÷ 3 276 800 in a unit's timer: on it the LSM6DSV16X's
   800 Hz setting runs at 960 Hz, +20 % of the ±33 % allowed, 40 or 64 samples a period, where at
   least 32 and 40 ms are asked (its ODR-triggered mode, DS13510 Rev 4, 6.6; AN5763 Rev 4, 3.3,
@@ -1053,9 +1081,9 @@ and the glove](../rubaska/SOFTWARE.md#clocks), [Mamka](../mamka/SOFTWARE.md#cloc
   itself, turns off the HSE and the PLLs and raises an NMI (RM0481 Rev 5, 11.4.10). The unit
   cannot keep its line's rate on the HSI, so it falls silent and resets, waits for the clock and
   joins at the next bring-up; Mamka sees its slot empty.
-- **Current:** a core at 49.152 MHz saves an estimated ~14 mA a processor against 196.608 MHz:
+- **Current:** a core at 49.152 MHz saves an estimated ~15 mA a processor against 196.608 MHz:
   DS14540's table 26 gives VOS1 down to 150 MHz only, 16.2 mA there against 21.3 mA at 200 MHz, and
-  below it a straight line is assumed; for the modules and the gloves' and the socks' Staršaja ~0.28
+  below it a straight line is assumed; for the modules and the gloves' and the socks' Staršaja ~0.30
   A in all. Mamka stays at 196.608 MHz.
 - **Checked on the first board:** the suit clock at the buffers' output against a counter, the
   line at its rate, the ADS1298's CLK and the IMUs' REF at their pins.

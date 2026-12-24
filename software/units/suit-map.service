@@ -1,8 +1,8 @@
-# The suit's map: the bring-up through the link, ready once it is done, then the status page,
-# which stays up in a halt. A bring-up may take 5-10 minutes (Porjadok). The page on every
-# address, the firewall letting it in from Baťa himself and Borovičok's port alone.
+# The suit's map: it listens on the link, finishes every bring-up Mamka begins and writes the units
+# that are up into /run/suit/units.json for her reader; and the page, up at once, in a halt too, on
+# every address, the firewall letting it in from Baťa himself and Borovičok's port alone.
 [Unit]
-Description=The suit's map, its bring-up and its page
+Description=The suit's map, its bring-ups and its page
 After=mamka-link.service storoz.service
 StartLimitBurst=2
 StartLimitIntervalSec=60s
@@ -11,9 +11,10 @@ OnFailure=storoz-halt@8.service
 [Service]
 Type=notify
 StateDirectory=suit
+RuntimeDirectory=suit
+RuntimeDirectoryPreserve=yes
 WorkingDirectory=/opt/crazy-ivan/software/map
 ExecStart=/usr/bin/python3 -m suitmap --map /var/lib/suit/map.json --mamka --host 0.0.0.0
-TimeoutStartSec=10min
 Restart=on-failure
 RestartMode=direct
 WatchdogSec=5s

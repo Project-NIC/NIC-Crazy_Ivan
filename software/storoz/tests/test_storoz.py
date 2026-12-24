@@ -6,7 +6,7 @@ import time
 import unittest
 
 import storoz                                      # noqa: F401, puts the protocol on the path
-from storoz import State, Storoz, Watch, describe
+from storoz import State, Storoz, Watch, describe, mark
 from storoz.buttons import EV_KEY, EVENT, KEY_VOICECOMMAND, Hold, find
 from storoz.core import limits, too_hot
 from storoz.core import RUNNING
@@ -17,14 +17,17 @@ from suitsim import Mamka, Suit
 
 class FakeSystemd:
     def __init__(self, active=()):
-        self.active, self.isolated = set(active), []
+        self.active, self.isolated, self.offs = set(active), [], 0
 
     def is_active(self, unit):
         return unit in self.active
 
     def isolate(self, unit):
         self.isolated.append(unit)
-        self.active = {unit}
+        self.active = {u for u in self.active if not u.endswith(".target")} | {unit}
+
+    def poweroff(self):
+        self.offs += 1
 
 
 def bms(bit: int) -> bytes:
@@ -62,6 +65,17 @@ def key(code: int, value: int) -> bytes:
     return EVENT.pack(0, 0, EV_KEY, code, value) + EVENT.pack(0, 0, 0, 0, 0)
 
 
+def power(which: int) -> bytes:
+    """Her event 5, a power command taken."""
+    return stp.frames_datagram([stp.event(stp.EV_POWER, which, 0)])
+
+
+def said(unit: int, driving: bool) -> bytes:
+    """A unit's diagnostics, its bias driver on or off, in a cycle."""
+    flags = 0xFF & ~stp.F_BIAS_OFF if driving else 0xFF
+    return cycle(31, [stp.Diagnostics(unit, 31, flags=flags).pack()])
+
+
 def cycle(n: int, extra=()) -> bytes:
     return stp.cycle_datagram(n, [None], [stp.DATA2_LEN], list(extra))
 
@@ -81,10 +95,57 @@ class TestCore(unittest.TestCase):
         w = Watch(0.0, silent_s=3)
         self.assertIsNone(w.datagram(bms(6), 1.0))           # the charge's over-current: shown
         self.assertEqual(w.datagram(bms(13), 1.5), 6)        # over-current on discharge
-        cycle = stp.cycle_datagram(9, [None], [stp.DATA2_LEN], [stp.event(stp.EV_BMS_ALARM, 4, 9)])
-        self.assertEqual(w.datagram(cycle, 2.0), 6)          # in a cycle's seven places too
+        self.assertIsNone(w.datagram(bms(4), 1.6))           # the end of a charge: shown
+        self.assertEqual(w.said[-1], "the BMS's alarm 4, a cell over its voltage")
+        d = cycle(9, [stp.event(stp.EV_BMS_ALARM, 11, 9)])
+        self.assertEqual(w.datagram(d, 2.0), 6)              # in a cycle's seven places too
+        w = Watch(2.0, silent_s=3)
         self.assertIsNone(w.tick(4.9))
         self.assertEqual(w.tick(5.1), 4)                     # 3 s without a datagram of hers
+
+    def test_the_alarms_on_before_he_watched(self):
+        def block(alarms, pack_mv=13200):
+            values = stp.bms_block([3300] * 4, pack_mv, -2000, [250, 260, 240], alarms, 80, 9000)
+            ask = stp.read(stp.MAMKA, stp.CHIP_BMS, 0, stp.BMS_LEN)
+            return stp.frames_datagram([stp.read_answer(stp.Frame.unpack(ask), values)])
+        w = Watch(0.0)
+        self.assertIsNone(w.datagram(block(0, pack_mv=0), 0.1))   # she has not read it yet
+        self.assertFalse(w.battery)
+        self.assertIsNone(w.datagram(block(1 << 4 | 1 << 17), 0.2))
+        self.assertTrue(w.battery)
+        self.assertEqual(len(w.said), 2)                     # both into the journal
+        self.assertEqual(Watch(0.0).datagram(block(1 << 4 | 1 << 11), 0.1), 6)
+
+    def test_two_modules_driving_the_bias(self):
+        w = Watch(0.0)
+        a, b = 0x61, 0x62
+        for _ in range(9):
+            self.assertIsNone(w.datagram(said(a, True), 1.0))    # one drives: as it should be
+            self.assertIsNone(w.datagram(said(b, False), 1.0))
+        self.assertIsNone(w.datagram(said(b, True), 1.1))        # the bias moved: b on, and a's
+        self.assertIsNone(w.datagram(said(a, False), 1.1))       # diagnostics later say it is off
+        for _ in range(9):
+            self.assertIsNone(w.datagram(said(b, True), 1.2))
+        self.assertIsNone(w.datagram(said(a, True), 1.3))
+        self.assertIsNone(w.datagram(said(a, True), 1.3))
+        self.assertEqual(w.datagram(said(a, True), 1.3), 11)     # both, three times over
+        self.assertIsNone(w.datagram(power(3), 1.4))             # the lines off: nobody drives
+        self.assertIsNone(w.datagram(said(a, True), 1.5))
+
+    def test_her_resets_and_her_shutdown(self):
+        reset = stp.frames_datagram([stp.event(stp.EV_RESET, 5, 0)])
+        w = Watch(0.0, cycles_s=1)
+        w.datagram(cycle(1), 1.0)
+        self.assertIsNone(w.datagram(reset, 2.0))            # she brings the lines up by herself
+        w.datagram(bms(6), 3.5)
+        self.assertIsNone(w.tick(3.6))                       # and no cycles are missed meanwhile
+        self.assertIsNone(w.datagram(reset, 63.0))           # over a minute later
+        self.assertEqual(w.datagram(reset, 70.0), 4)         # she does not hold
+        self.assertFalse(w.off)
+        for d in (power(1), stp.frames_datagram([stp.event(stp.EV_LOW_PACK, 0, 0)])):
+            w = Watch(0.0)
+            self.assertIsNone(w.datagram(d, 1.0))
+            self.assertTrue(w.off)
 
     def test_her_cycles_silent(self):
         w = Watch(0.0, silent_s=3, cycles_s=1)
@@ -103,7 +164,6 @@ class TestCore(unittest.TestCase):
         w.datagram(stp.frames_datagram([stp.event(stp.EV_STOPPED, 0, 5)]), 10.1)   # *stop*
         w.datagram(bms(6), 11.5)
         self.assertIsNone(w.tick(11.6))                      # stopped on purpose too
-
 
     def test_the_thermal_zones(self):
         with tempfile.TemporaryDirectory() as d:
@@ -170,10 +230,24 @@ class TestStart(unittest.TestCase):
         State(self.state).write(6)
         sd = FakeSystemd({"storoz.target"})                  # while halted: the same reason
         self.assertEqual((self.storoz(sd).start(), sd.isolated), (6, []))
+        State(self.state).write(RUNNING)                     # died before the suit's target came
+        sd = FakeSystemd({"storoz.target"})
+        self.assertEqual((self.storoz(sd).start(), sd.isolated), (RUNNING, ["suit.target"]))
+
+    def test_the_mark_only_of_a_suit_that_ran(self):
+        self.assertFalse(mark(self.state, self.mark))        # no state of this boot
+        State(self.state).write(6)
+        self.assertFalse(mark(self.state, self.mark))        # halted: the next start halted too
+        self.assertFalse(os.path.exists(self.mark))
+        State(self.state).write(RUNNING)
+        self.assertTrue(mark(self.state, self.mark))
+        self.assertTrue(os.path.exists(self.mark))
 
 
 class TestThroughTheLink(unittest.TestCase):
     """Storož, the link and the simulator's Mamka behind a UDP socket, on this machine."""
+
+    active = {"suit.target", "suit-map.service"}             # started while the suit runs
 
     def setUp(self):
         self.d = tempfile.TemporaryDirectory()
@@ -186,8 +260,11 @@ class TestThroughTheLink(unittest.TestCase):
         self.answering = True
         self.threads = [threading.Thread(target=self.link.serve),
                         threading.Thread(target=self.serve_her)]
-        self.sd = FakeSystemd({"suit.target"})
+        self.commands = []                                   # the power's commands she got
+        self.sd = FakeSystemd(self.active)
         self.state = os.path.join(self.d.name, "state")
+        self.mark = os.path.join(self.d.name, "clean")
+        open(self.mark, "w").close()
         thermal = os.path.join(self.d.name, "thermal")
         self.temp = zone(thermal, 0, "npu-thermal", [("critical", 115000)], 70000)
         self.port = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)   # as ci-btp.socket holds it
@@ -195,9 +272,8 @@ class TestThroughTheLink(unittest.TestCase):
         self.button = headband(self.d.name)
         hold = Hold(os.path.join(self.d.name, "sys"), os.path.join(self.d.name, "dev"),
                     hold_s=0.3)
-        self.s = Storoz(self.sd, self.state, os.path.join(self.d.name, "clean"), path,
-                        tick=0.05, silent_s=0.5, cycles_s=0.3, thermal=thermal, port=self.port,
-                        buttons=hold)
+        self.s = Storoz(self.sd, self.state, self.mark, path, tick=0.05, silent_s=0.5,
+                        cycles_s=0.3, link_s=0.3, thermal=thermal, port=self.port, buttons=hold)
         self.threads.append(threading.Thread(target=self.s.serve))
         for t in self.threads:
             t.start()
@@ -209,6 +285,9 @@ class TestThroughTheLink(unittest.TestCase):
                 d, _ = self.her.recvfrom(2048)
             except (TimeoutError, OSError):
                 continue
+            for f in map(stp.Frame.unpack, stp.parse_frames(stp.parse_datagram(d)[2])):
+                if f.unit == stp.MAMKA and f.kind == stp.K_WRITE and f.body[1] == stp.REG_POWER:
+                    self.commands.append(f.body[2])
             if self.answering:
                 for up in self.mamka.down(d):
                     self.her.sendto(up, self.bata)
@@ -242,9 +321,11 @@ class TestThroughTheLink(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: self.mamka.regs.get(stp.REG_POWER) == 4))
         self.assertEqual(self.mamka.regs[stp.REG_REASON], 6)
         Storoz(self.sd, self.state, link=self.s.link_path).resume()   # `storoz resume`
-        self.assertTrue(self.wait_for(lambda: self.mamka.regs.get(stp.REG_POWER) == 5))
+        self.assertTrue(self.wait_for(lambda: self.commands[-1] == 6))
         self.assertEqual(self.sd.isolated[-1], "suit.target")
         self.assertTrue(self.wait_for(lambda: self.s.reason == RUNNING))
+        time.sleep(0.3)
+        self.assertEqual(self.commands[-3:], [4, 5, 6])      # the suit asked for, and once
 
     def test_her_cycles_stopped_on_purpose_then_lost(self):
         def cycles(n):
@@ -323,15 +404,65 @@ class TestThroughTheLink(unittest.TestCase):
         time.sleep(0.5)
         self.assertEqual(State(self.state).read(), 9)
         os.write(self.button, key(KEY_VOICECOMMAND, 1))     # held
-        self.assertTrue(self.wait_for(lambda: self.mamka.regs.get(stp.REG_POWER) == 5))
+        self.assertTrue(self.wait_for(lambda: self.commands[-2:] == [5, 6]))
         self.assertEqual(State(self.state).read(), RUNNING)
         self.assertEqual(self.sd.isolated[-1], "suit.target")
         self.assertTrue(self.wait_for(lambda: self.s.buttons.fd is None))
+
+    def test_two_drivers_halt_and_are_switched_off(self):
+        time.sleep(0.2)
+        for u in self.mamka.units:
+            u.number = 0x61 + self.mamka.units.index(u)
+            u.regs[(stp.CHIP_UNIT, stp.REG_BIAS)] = 1
+        for _ in range(3):
+            for u in self.mamka.units:
+                self.her.sendto(said(u.number, True), self.bata)
+        self.assertTrue(self.wait_for(lambda: State(self.state).read() == 11))
+        self.assertTrue(self.wait_for(lambda: not any(
+            u.regs[(stp.CHIP_UNIT, stp.REG_BIAS)] for u in self.mamka.units)))
+
+    def test_mamka_shuts_the_suit_down(self):
+        time.sleep(0.2)
+        self.assertEqual(self.sd.offs, 0)
+        c = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        c.connect(self.s.link_path)
+        c.send(stp.frames_datagram([stp.power(stp.POWER_OFF)]))      # a long press, say
+        self.assertTrue(self.wait_for(lambda: self.sd.offs == 1))
+        self.her.sendto(power(1), self.bata)
+        time.sleep(0.2)
+        self.assertEqual((self.sd.offs, State(self.state).read()), (1, RUNNING))   # once
+        c.close()
+
+    def test_the_link_gone(self):
+        time.sleep(0.2)
+        self.assertEqual(State(self.state).read(), RUNNING)
+        self.link.stop()                                     # up once, and it does not come back
+        self.assertTrue(self.wait_for(lambda: State(self.state).read() == 8))
 
     def test_mamka_silent(self):
         time.sleep(0.3)
         self.answering = False
         self.assertTrue(self.wait_for(lambda: State(self.state).read() == 4))
+
+
+class TestACleanStart(TestThroughTheLink):
+    """The same, from a boot after a clean shutdown."""
+
+    active = {"storoz.target"}
+
+    def test_she_is_asked_for_the_suit_once_the_map_listens(self):
+        self.assertTrue(self.wait_for(lambda: self.sd.isolated == ["suit.target"]))
+        time.sleep(0.3)
+        self.assertEqual((self.commands, os.path.exists(self.mark)), ([], False))
+        self.sd.active.add("suit-map.service")
+        self.assertTrue(self.wait_for(lambda: self.commands))
+        time.sleep(0.3)
+        self.assertEqual(self.commands, [6])                 # her event 5 came
+        self.assertFalse(self.s.asking)
+
+
+for _name in [n for n in dir(TestThroughTheLink) if n.startswith("test_")]:
+    setattr(TestACleanStart, _name, None)                    # not run twice
 
 
 if __name__ == "__main__":

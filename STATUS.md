@@ -48,9 +48,8 @@ How the suit works, block by block, is in [`PRINCIPLE.md`](PRINCIPLE.md).
 
 Each page ends with its open questions. The largest:
 
-- a frame's time in Mamka's cycle and her core's load, her pins being checked against the
-  STM32H5F4's datasheet ([Mamka](mamka/HARDWARE.md)); her eight line headers, two rows or a
-  smaller IDC,
+- a frame's time in Mamka's cycle and her core's load ([Mamka](mamka/SOFTWARE.md#open-questions));
+  her eight line headers, two rows or a smaller IDC,
 - the electrodes' places on the body, asked of professionals, then checked by the first recordings,
   the first arm first; the bands' sizes ([Bogatyr](bogatyr/CONSTRUCTION.md#open-questions)); first
   the hand, asked before any glove is made; the foot's four IMU places, the sock's trials and a bare

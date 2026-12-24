@@ -26,10 +26,9 @@ thing waits in reserve, it says so.
 - **The Luckfox Core1106** as the module: a Cortex-A7 and an NPU of 1 TOPS, one USB 2.0. The
   Tiny1126B has four A53, 3 TOPS, a USB 3.0 and its pins made ready for Wi-Fi and Bluetooth.
 - **The Tiny1126B as the final module:** two board-to-board connectors, 34 × 30 mm and
-  thick, and a supply of 4.5–14.2 V that needs a boost on a cell of 3.5–4.4 V. The headband must be
+  thick, and a supply of 4.5–14.2 V that needs a boost on a rail of 3.2–4.4 V. The headband must be
   small and low; the LGA1126B of the same chip is 30 × 28.75 mm, soldered flat, and
-  takes 3.1–5.5 V straight from the cell's rail. The Tiny1126B stays on paper while the pins are
-  mapped and for the first trials.
+  takes 3.1–5.5 V straight from the cell's rail. The Tiny1126B stays for the first trials.
 - **RV1126B modules with half-holes:** Graperain's GR1126B, 42 × 42 mm with 160 holes
   at 1 mm, and Forlinx's FET1126Bx-S, 40 × 40 mm with 140 holes and 97 LGA pads. They solder by hand
   and show their joints, but they take twice the area of the LGA1126B and both want 5 V (Forlinx

@@ -24,7 +24,7 @@ ear and behind it least of all.
 |---|---|---|
 | the forehead, middle | the two cameras toed out, the star between them, the forehead's motor off the skin, all on the stiff arc | they look ahead; the light away from the lenses; the motor buzzes from where the wearer looks |
 | the forehead's corners, outside | the two front radars, at 45° to the front, tilted ~15° down, at the arc's ends | the head's height ahead and the sides |
-| the forehead and the temples, inside | the 16 electrodes (see [Bogatyr](../bogatyr/CONSTRUCTION.md#the-modules)) | the front half |
+| the forehead and the temples, inside | the head's 32 electrodes (see [Bogatyr](../bogatyr/CONSTRUCTION.md#the-modules)) | the front half |
 | the temple, outside | a camera's snap mount (see [Baťa](../bata/HARDWARE.md#ďaďa-sem)) | near the eye, on the outside, pressing on no electrode |
 | right behind the ear, both sides | four buttons, a microphone, a speaker, a side motor, above the head's bias, which lies low on the right mastoid behind the earlobe | the back half begins; the ear guides the hand to the buttons |
 | the back of the head, its corners | the two back radars, at 45° to the back | behind and the sides |
@@ -55,7 +55,7 @@ ear and behind it least of all.
   skin makes a real signal at the contact. Hence the forehead's motor off the skin, and Baťa, who
   knows when a motor runs, marks that time in the data.
 - **The board** lies flat on the back half, which has no electrodes, the cell beside it: the
-  headband is one piece with the head's band of 16 on its front half (see
+  headband is one piece with the head's module and its 32 electrodes on the front half (see
   [Bogatyr](../bogatyr/CONSTRUCTION.md#the-modules)).
 - **The USB-C socket** at the back, its cable down into the turtleneck and through the backpack's
   grommet; not watertight with a USB-C, a magnetic adapter the wearer's choice.

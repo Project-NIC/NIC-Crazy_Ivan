@@ -2,17 +2,16 @@
 
 run     the daemon, by systemd
 halt    halt the suit, by hand (9) or for a service that found its fatal (8, 11)
-resume  the suit's target again and the power's command 5 to Mamka, the cause cleared
+resume  the suit let run again, the cause cleared: its target, and Mamka asked for the suit
 status  running, or halted and why
-mark    the clean shutdown's mark, from a unit's ExecStop as the system goes down
+mark    the clean shutdown's mark, from a unit's ExecStop as the system goes down; none after a halt
 """
 import argparse
-import os
 import sys
 
 from storoz import REASONS, Storoz, describe
 from storoz.buttons import Hold
-from storoz.core import MARK
+from storoz.core import mark
 from ci.port import from_systemd
 
 
@@ -25,8 +24,8 @@ def main(argv=None) -> int:
     if a.what == "status":
         print(describe())
     elif a.what == "mark":
-        os.makedirs(os.path.dirname(MARK), exist_ok=True)
-        open(MARK, "w").close()
+        if not mark():
+            print("no mark: the suit did not run")
     elif a.what == "halt":
         if a.reason not in REASONS:
             ap.error(f"a reason of {sorted(REASONS)}")

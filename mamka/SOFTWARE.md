@@ -99,7 +99,7 @@ result, and what comes by itself an answer to a read sent unasked. The address 0
 | 0x07–0x08 | her temperature, 0.1 °C | read |
 | 0x09 | the last reset's cause, as a unit's (see [Porjadok](../porjadok/SOFTWARE.md#watchdogs)) | read |
 | 0x0A–0x0B | the ring's fill, in cycles | read |
-| 0x10 | the power's command: 1 the suit shut down in order and the BMS shut down (see [on and off](HARDWARE.md#on-and-off)), 2 free, 3 the branches, the 4 V and the 6 V off and on again in the order of the start, every unit starting again in the service mode, and then the lines brought up (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)), 4 Baťa halted by [Storož](../bata/SOFTWARE.md#storož): she notes it — the headband, on Baťa's USB, tells the wearer "unit disconnected" by itself when he falls silent, 5 Baťa running again, 6 the suit on: the 4 V, the branches and the 6 V raised in the order of the start and the lines brought up as for 3 | write |
+| 0x10 | the power's command: 1 the suit shut down in order and the BMS shut down (see [on and off](HARDWARE.md#on-and-off)), 2 *discover* alone, for a unit that lost its number, as after its firmware's update: nothing powered off, every unit that holds a number silent, event 3 at its end; in the service mode only, refused (4) in the active mode, 3 the branches, the 6 V and the 4 V off and on again in the order of the start, every unit starting again in the service mode, and then the lines brought up (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)), 4 Baťa halted by [Storož](../bata/SOFTWARE.md#storož): she notes it — the headband, on Baťa's USB, tells the wearer "unit disconnected" by itself when he falls silent, 5 Baťa running again, 6 the suit on: the 4 V, the 6 V and the branches raised in the order of the start and the lines brought up as for 3; with the suit on already, the same as 3 | write |
 | 0x11 | Storož's reason, 1–11 | write |
 | 0x12 | the fan's duty, % | write |
 | 0x13 | the pack's voltage, in 0.1 V, under which she shuts the computers down in order, as command 1; 0 never; the BMS cuts at 10 V below it | write |
@@ -112,20 +112,20 @@ result, and what comes by itself an answer to a read sent unasked. The address 0
 | event, what | which |
 |---|---|
 | 1 a button pressed, 2 released, of a simple headband should one sit on line 8 | the button, 0–15 |
-| 3 *discover*'s second round closed on every line (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)) | how many units answered |
-| 4 a BMS alarm | the alarm's bit |
-| 5 the power's command 1, 3 or 6 taken, sent before she carries it out: the cycles stop until measuring starts again, so Baťa tells them from cycles lost (see [Storož](../bata/SOFTWARE.md#storož)) | the command |
+| 3 *discover*'s second round closed on every line (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)) | how many different units answered |
+| 4 a BMS alarm that was not on at her reading before, one event an alarm; those on already are in her chip 0x04, for whoever starts later | the alarm's bit |
+| 5 the power's command 1, 3 or 6 taken, sent before she carries it out: the cycles stop until measuring starts again, so Baťa tells them from cycles lost; at 1 Storož then switches the computers off (see [Storož](../bata/SOFTWARE.md#storož)) | the command |
 | 6 measuring started: the first *start* or a later one, sent as it goes down the lines, the cycle its first (see [Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)) | 0 |
 | 7 measuring stopped: *stop*, the cycle the one from which the data no longer count; the cycles stop | 0 |
 | 8 the processor reset while the suit ran: the computers kept up, the lines raised again (see [on and off](HARDWARE.md#on-and-off)) | the reset's cause, as at 0x09 |
 | 9 the Ethernet's link lost, 10 back | 0 |
 | 11 a line's branch tripped while the suit ran, its PG fallen | the line, 1–8 |
-| 12 the computers shut down for the pack's voltage, at the threshold in register 0x13 | 0 |
+| 12 the pack's voltage under the threshold in register 0x13: Storož switches the computers off, as at 5 with 1 | 0 |
 
 - **The BMS is her chip 0x04,** from register 0x00, read only: its live block as she last read it,
   once a second (see [the battery](#the-battery)): the cells (4 × u16, mV), the pack (u16, mV), the
-  current (i16, mA), three temperatures (3 × i16, 0.1 °C), the alarms (u16), the state of charge
-  (u8, %), the remaining capacity (u16, mAh); 23 B, one read.
+  current (i16, mA), three temperatures (3 × i16, 0.1 °C), the alarms (u32), the state of charge
+  (u8, %), the remaining capacity (u16, mAh); 25 B, one read; all zeros until her first reading.
 - **Her boot log is her chip 0x05,** registers 0xC0–0xFF, read as a sensing unit's (see
   [the boot log](#the-boot-log)).
 - A unit gone shows as zeros in its place, the ring overflowed as a jump in the frames' numbers.
@@ -160,17 +160,18 @@ the cells' voltages, the current, the temperatures and the state of charge (see
 - **About once a second** the processor reads the live block from 0x1200 in one request and
   takes the fields by their offsets: the cells from 0x1200 (mV), the pack 0x1290 (mV), the
   current 0x1298 (mA, signed), the temperatures 0x129C and 0x129E and the MOSFETs' 0x128A
-  (0.1 °C), the alarms 0x12A0 (one bit each: over- and under-voltage, over-current, short
+  (0.1 °C), the alarms 0x12A0 (32 bits, one each: over- and under-voltage, over-current, short
   circuit, temperatures, the MOSFETs), the state of charge in 0x12A6 and the remaining capacity
   0x12A8 (mAh). At 115 200 Bd the ~0.18 kB take ~16 ms.
-- The byte order of the 32-bit values is to be confirmed on a sample: JK's Modbus protocol puts a
-  register's high byte first (V1.1, 5) and does not say which word of a 32-bit value comes first;
-  a working configuration of syssi's `esphome-jk-bms` (its Modbus example) reads them high word
-  first.
+- **A 32-bit value comes high word first,** a register's high byte first within it: the protocol's
+  own example writes 149 000 mA, 0x00024608, to 0x1038 as `00 02 46 08` (V1.1, its examples of the
+  settings), and a working configuration of syssi's `esphome-jk-bms` (its Modbus example) reads it
+  so.
 
 She keeps what she read as her chip 0x04 (see [her registers](#mamkas-own-registers)), which
-Baťa reads over [the Ethernet](#the-ethernet-to-baťa). Baťa tells the wearer, by voice or
-vibration through the headband, and at 20% shuts the suit down in order.
+Baťa reads over [the Ethernet](#the-ethernet-to-baťa). Baťa tells the wearer, by voice or vibration
+through the headband, and at the BMS's 0 %, the pack's 20 % (see
+[Babuška](../babuska/HARDWARE.md#the-battery)), shuts the suit down in order.
 
 ## Memory
 
@@ -207,9 +208,9 @@ scale and the flash's wait states from the H5F's reference manual (see [firmware
 | TIM3, the fan's speed | input capture |
 | OTG_FS, the USB for service | the HSI48, trimmed by the CRS on the PC's SOF |
 
-She raises the lines' clock drivers' DE at her start, on PG7 and PB7, lines 1–4 and lines 5–8,
-and lowers them while their lines are off or asleep; a line's data driver's DE only while she sends
-to it, raised by its U(S)ART, every line's for a broadcast (see [hardware](HARDWARE.md#clock) and
+She raises the lines' clock drivers' DE with the lines, on PG7 and PB7, lines 1–4 and lines 5–8, and
+lowers them while they are off or asleep; a line's data driver's DE only while she sends to it,
+raised by its U(S)ART, every line's for a broadcast (see [hardware](HARDWARE.md#clock) and
 [lines](HARDWARE.md#lines)).
 
 ## DMA
@@ -237,7 +238,7 @@ from the H5F's reference manual.
 | level | interrupt | what it does |
 |---|---|---|
 | 2 | the eight lines' U(S)ARTs | a frame in, on the idle line; a cycle's first frame starts TIM5 |
-| 2 | TIM5 | the cycle's end: its places laid, the datagram handed to the Ethernet |
+| 2 | TIM5 | the cycle's end: its places laid, the datagram handed to the Ethernet; once a second the heartbeat with its number sent down (see [Porjadok](../porjadok/SOFTWARE.md#the-modes)) |
 | 2 | ETH | a datagram from Baťa; a send done |
 | 4 | SPI4 | a transfer on the header's way: the next one made ready |
 | 4 | GPDMA1 channels 8 and 9 | the sound's halves, both ways |
@@ -292,7 +293,10 @@ first board.
   watches herself as every unit does (see [Porjadok](../porjadok/SOFTWARE.md#watchdogs)). She writes
   a backup register at every change of the power's state, running or stopping; on any reset she
   reads it first: running, she raises the lines again in order and sends event 8 with the cause;
-  stopping, she finishes the stop and writes the BMS its *Shutdown*; empty, she waits for Baťa.
+  stopping, she finishes the stop and writes the BMS its *Shutdown*; empty, she waits for Baťa. She
+  leaves the Ethernet's PHY as it is when it answers with its link up, no pin of hers resetting it,
+  so the link need not be made anew and she speaks again within milliseconds, under the 3 s after
+  which Storož would halt the suit.
 - **SWD pads** take a programmer on the bench, should the update itself ever go wrong. They cost
   no header pin, so nothing on the header resets her.
 - **The USB** (OTG_FS, 12 Mbit/s) is for service only, from a PC without Baťa: her settings and
@@ -320,7 +324,7 @@ watchdog, a fault, her own update; the suit's lines going off and on at Baťa's 
 - **Not filled,** and so absent from the line: the power chip's cause, the errno, the commit and the
   temperature.
 - **Her steps:** `clock`, the suit clock on OSC_IN and the PLL locked; `lines`, taken only where her
-  backup register says the suit was running: the 4 V, the branches and the 6 V raised again in
+  backup register says the suit was running: the 4 V, the 6 V and the branches raised again in
   order, each PG up (see [on and off](HARDWARE.md#on-and-off)), else it stays not reached; `phy`,
   the LAN8742A's ID read; `bms`, the BMS's first block on UART9. A step that fails is written with
   its result and she goes on, so Baťa reads which.
@@ -329,11 +333,11 @@ watchdog, a fault, her own update; the suit's lines going off and on at Baťa's 
   the page:
 
 ```log
-start=212 reset=pin+bor fw=1.0.0 image=confirmed cell=14800mV
-  steps=clock:1,lines:-,phy:1,bms:12
-  took=10ms
-start=211 reset=pin+iwdg fw=1.0.0 image=confirmed utc=2026-12-09T10:00:00Z cell=15120mV
-  steps=clock:1,lines:41,phy:1,bms:12
+start=212 reset=pin+bor fw=1.0.0 image=confirmed cell=13200mV
+  steps=clock:1,lines:-,phy:1,bms:17
+  took=20ms
+start=211 reset=pin+iwdg fw=1.0.0 image=confirmed utc=2026-12-09T10:00:00Z cell=13300mV
+  steps=clock:1,lines:41,phy:1,bms:17
   took=60ms end=command units=20 tasks=0 ran=5400s
 ```
 
@@ -361,14 +365,14 @@ start=211 reset=pin+iwdg fw=1.0.0 image=confirmed utc=2026-12-09T10:00:00Z cell=
 
 - the cost of a frame in her core, measured on the first board (see [the core's
   load](#the-cores-load)),
-- the ring's size against Baťa's real gaps, measured under load; how he asks for a missed cycle
-  again (Porjadok),
+- the ring's size against Baťa's real gaps, measured under load,
 - RM0517, the H5F's reference manual: the GPDMA's request numbers, the vectors, the flash's wait
   states; for the boot log, whether a bank's erase or SWAP_BANK touches the high-cycle data area
   and how a half-word cut by the power reads back,
 - the I2S slave with a dummy codec, tried on the board,
 - the first *start* on the eight senders at once, tried: lines 1 and 5's first DRDY on a scope,
 - the SPI on the flat cable at ~10 MHz, tried,
-- the BMS's byte order and its SOC registers, on a sample,
+- the BMS's SOC registers, and how long it keeps an alarm's bit up after the cause has gone, on a
+  sample,
 - what she shows on the USB: her bootloader's DFU alone, or a small web page of her settings as a
   USB network card.

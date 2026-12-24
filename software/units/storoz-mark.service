@@ -1,5 +1,6 @@
 # The mark of a clean shutdown: nothing at the start; stopped as the system goes down, while
-# /var is still mounted, it writes /var/lib/storoz/clean, which Storož takes at the next boot.
+# /var is still mounted, it writes /var/lib/storoz/clean, which Storož takes at the next boot;
+# nothing when he has halted the suit, so the next start stays halted too.
 [Unit]
 Description=Storož's mark of a clean shutdown
 

@@ -7,8 +7,9 @@
   clients' numbers never meet; the other frames, the bus test's and the firmware's among them,
   whose number is no command's, as they came.
 
-A read's answer is matched by its chip and register too: what a unit sends unasked is a read's
-answer with the cycle's number in it, and the number's low byte alone could meet a command's.
+An answer is matched by its kind as well as by its unit and number, and a read's by its chip and
+register too: what a unit sends unasked, Mamka's events first, is a read's answer with the cycle's
+number in it, and the number's low byte alone could meet a command's.
 """
 from __future__ import annotations
 
@@ -19,9 +20,9 @@ ASKED = frozenset((stp.K_ASSIGN, stp.K_READ, stp.K_WRITE, stp.K_WRITE_MANY, stp.
 
 class Router:
     def __init__(self) -> None:
-        # (the answering unit, the link's number) -> (the client, its number, the read's chip
-        # and register or None)
-        self.waiting: dict[tuple[int, int], tuple[object, int, tuple[int, int] | None]] = {}
+        # (the answering unit, the link's number, the command's kind) -> (the client, its number,
+        # the read's chip and register or None)
+        self.waiting: dict[tuple[int, int, int], tuple[object, int, tuple[int, int] | None]] = {}
         self._count = 0
 
     def down(self, client: object, datagram: bytes) -> list[bytes]:
@@ -36,7 +37,7 @@ class Router:
                 self._count = self._count % 255 + 1          # 1-255: a short frame's one byte
                 unit = stp.parse_assign(frame)[1] if f.kind == stp.K_ASSIGN else f.unit
                 where = (f.body[0], f.body[1]) if f.kind == stp.K_READ else None
-                self.waiting[(unit, self._count)] = (client, f.number, where)
+                self.waiting[(unit, self._count, f.kind)] = (client, f.number, where)
                 f.number = self._count
                 frame = f.pack()
             out.append(frame)
@@ -64,7 +65,7 @@ class Router:
         if not frame[1] & stp.ANSWER or frame[1] & 0x7F not in ASKED:
             return False
         f = stp.Frame.unpack(frame)
-        key = (f.unit, f.number & 0xFF)
+        key = (f.unit, f.number & 0xFF, f.kind & 0x7F)
         who = self.waiting.get(key)
         if who is None:
             return False

@@ -44,6 +44,15 @@ class TestRouter(unittest.TestCase):
         to_all, mine = r.up(stp.frames_datagram([ev]))
         self.assertEqual((frames_of(to_all), mine), ([ev], {}))
 
+    def test_an_event_is_no_answer_to_a_write_of_its_number(self):
+        r, a = Router(), object()
+        down = r.down(a, stp.frames_datagram([stp.write(stp.MAMKA, 0, stp.REG_FAN, 50)]))
+        sent = stp.Frame.unpack(frames_of(down)[0])
+        alarm = stp.event(stp.EV_BMS_ALARM, 14, sent.number)     # the write's number, by chance
+        to_all, mine = r.up(stp.frames_datagram([alarm, stp.result(sent)]))
+        self.assertEqual(frames_of(to_all), [alarm])             # to everyone, Storož among them
+        self.assertEqual([f[1] for f in frames_of(mine[a])], [stp.K_WRITE | stp.ANSWER])
+
     def test_an_answer_in_a_cycle_reaches_its_asker(self):
         r, a = Router(), object()
         down = r.down(a, stp.frames_datagram([stp.write(0x61, 0, stp.REG_LED, 1, number=7)]))
@@ -124,6 +133,27 @@ class TestDaemon(unittest.TestCase):
         answers = [f for f in heard if f[1] & stp.ANSWER and f[1] != stp.K_DISCOVER | stp.ANSWER
                    and not stp.parse_event(f)]
         self.assertEqual(answers, [])                            # not the map's answers
+
+    def test_a_client_finds_the_link_again(self):
+        local = Local(self.path)
+        ask = stp.frames_datagram([stp.read(stp.MAMKA, 0, stp.REG_STATE, 1)])
+        self.link.stop()                                         # the link ends, and is back
+        self.running.join()
+        self.assertEqual(local.receive(), [])
+        self.assertFalse(local.up)
+        self.link = Daemon(self.path, "127.0.0.1", 0, "127.0.0.1", self.her.getsockname()[1])
+        self.bata = self.link.udp.getsockname()
+        self.running = threading.Thread(target=self.link.serve)
+        self.running.start()
+        self.serving.join()                                      # she waits 0.5 s for a word
+        self.serving = threading.Thread(target=self.serve_her)
+        self.serving.start()
+        got, end = [], time.monotonic() + 2.0
+        while not got and time.monotonic() < end:
+            local.send(ask)
+            got = local.receive()
+        local.close()
+        self.assertEqual(stp.Registers.unpack(frames_of(got)[0]).values, b"\x04")
 
     def test_a_client_that_does_not_read_holds_nobody(self):
         lazy = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)

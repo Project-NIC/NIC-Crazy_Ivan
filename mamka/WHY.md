@@ -31,23 +31,23 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **Header pin 22 for "data ready".** It is a 1.8 V ADC input on the ROCK 5T; pin 36 is a plain
   GPIO.
 - **An STM32H523 for processor 1.** Its 272 KB would spare ~192 KB for the ring, ~0.10 s of
-  cycles for Baťa; the STM32H562's 640 KB give a ring of 512 KB, ~0.26 s. For processor 2 the
-  STM32H523 might still do (no SAI, so the sound through an SPI in I2S mode); both are the
-  STM32H562VG or the STM32H563VG, one footprint and one firmware base.
-- **The LQFP64**. Processor 2 needs 48 I/Os of its 49, and it lacks PB9 and
-  PB11, pins 62 and 30–32 being VCAP and the supply (ST's pin data); both processors are in
-  LQFP100, 80 I/Os.
+  cycles for Baťa; the STM32H562's 640 KB gave a ring of 512 KB, ~0.26 s. For processor 2 the
+  STM32H523 might have done (no SAI, so the sound through an SPI in I2S mode); both were to be the
+  STM32H562VG or the STM32H563VG, one footprint and one firmware base, until one processor took
+  both's work (below).
+- **The LQFP64** for the two processors. Processor 2 needed 48 I/Os of its 49, and it lacks PB9 and
+  PB11, pins 62 and 30–32 being VCAP and the supply (ST's pin data); both went into LQFP100, 80
+  I/Os.
 - **The STM32H563 in its SMPS version,** the ...Q, its core fed by a converter of its own: a
   2.2 µH inductor, 4.7 µF of at most 10 mΩ, 10 µF on VCAP and 220 pF on VLXSMPS (DS14258 Rev 6,
   table 23), a converter switching beside the clock's buffers to save a fraction of a watt, and
-  JLCPCB stocks none. The LDO version, the STM32H563VGT6, takes the STM32H562VG's
-  place as it is.
+  JLCPCB stocked none. The LDO version, the STM32H563VGT6, took the STM32H562VG's place as it was.
 - **The RP1's UARTs for the lines,** on the Raspberry Pi. They reach 6.25 Mbit/s at most,
-  without DMA; the lines run at 19.66 Mbaud into the STM32H562.
+  without DMA; the lines run at 19.66 Mbaud.
 - **Processor 1's UART to Baťa,** on header pins 8 and 10, for the modules'
-  chip settings and firmware, a leftover of the Raspberry Pi. The SPIs are full duplex and carry
-  those down in places of their own, ~2.9 MB/s against the UART's ~150 kB/s; the UART went to
-  processor 2 instead of the I2C.
+  chip settings and firmware, a leftover of the Raspberry Pi. The SPIs, full duplex, carried those
+  down in places of their own, ~2.9 MB/s against the UART's ~150 kB/s; the UART went to processor 2
+  instead of the I2C.
 - **The I2C control channel,** I2C7_M3 on header pins 3 and 5 with processor 2 as the slave at
   0x5C. It needed an overlay of our own with the ROCK's audio codec, the ES8316,
   turned off, which Radxa offers for the Industrial only, ran at 40–100 kB/s and needed a pin for
@@ -70,14 +70,14 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   the data the third SPI is not used, so either computer serves.
 - **Processor 2 through processor 1,** her frames over the link into processor 1's two SPIs,
   weighed: no third SPI was needed then, but processor 2 could reach Baťa only
-  through processor 1, and processor 1 would carry DMA channels for both. Each has her own SPIs.
+  through processor 1, and processor 1 would carry DMA channels for both. Each had SPIs of its own.
 - **SPI0_M2 at 37.5 MHz for processor 1,** striped with SPI1_M1. Its pins
-  pass a UM3204 on the ROCK's board, 24 Mbps at most (UM3204 Rev.16), so ~11 MHz. SPI1_M1, the
-  one SPI straight from a 3.3 V bank, carries the limbs alone at 50 %; SPI0_M2 and SPI3_M0, both
-  behind translators, are processor 2's, striped.
+  pass a UM3204 on the ROCK's board, 24 Mbps at most (UM3204 Rev.16), so ~11 MHz. SPI1_M1, the one
+  SPI straight from a 3.3 V bank, carried the limbs alone at 50 %; SPI0_M2 and SPI3_M0, both behind
+  translators, were processor 2's, striped.
 - **A link at 19.66 Mbaud between the processors,** LPUART1 with frames of 37 B both ways: the
   limbs' power by a register, the first *start* timed by a mark byte polled with the interrupts
-  masked. Four wires do it more simply: the START edge into a timer that triggers the DMA, the
+  masked. Four wires did it more simply: the START edge into a timer that triggers the DMA, the
   limbs' PGOOD read by both, and a UART at 115 200 Bd for a frame of 34 B a second.
 - **Data in the I2S,** in the 16 spare bits of each 32-bit slot, ~192 kB/s each way, as DoP
   carries DSD inside PCM. The ROCK's I2S2 is a two-channel one (`i2s2_2ch`, `rk3588-base.dtsi`),
@@ -138,8 +138,8 @@ Each entry says what it was and why it went, so that nobody digs it up without k
   itself.
 - **A line's clock by its driver's DE,** a processor pin each, **or the
   DE tied on.** The processor switches the lines' clock drivers on two pins, lines 1–4 on one and
-  5–8 on the other: the clock runs from her start until the suit is off, and ~0.3 A of the eight
-  drivers comes off while their lines are off or asleep.
+  5–8 on the other: the clock runs as long as the lines are on, and ~0.3 A of the eight drivers
+  comes off while their lines are off or asleep.
 
 ## The power
 
@@ -171,6 +171,11 @@ Each entry says what it was and why it went, so that nobody digs it up without k
 - **One 4 V converter for the whole suit with no branches.** A short or a faulty module would
   take every line down. One converter stands now, but behind it a TPS259474 a line keeps each
   line apart, brings them up one after another and takes each one's inrush slowly.
+- **The 6 V last,** after the lines' branches, as the rail that needs no order. But a module's
+  processor starts on its branch's 4 V and gives its ADS1298s their clock at once, their analog
+  supply still missing, and the chips want their supplies up first (SBAS459K, 11.1); the 6 V before
+  the branches costs nothing and asks no waiting of the modules (see
+  [hardware](HARDWARE.md#on-and-off)).
 - **A converter for each line,** eight LMR43610s on 4 V. The lines draw ~1.5 A
   together on average, ~2.3 A at worst, each a few hundred mA: eight converters with eight 6 × 6 mm
   inductors for that was most of Mamka's area. One converter of 3–4 A and eight eFuses do the

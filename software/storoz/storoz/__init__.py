@@ -12,5 +12,5 @@ for _part in ("protocol", "link"):
     if os.path.join(_SOFTWARE, _part) not in sys.path:
         sys.path.insert(0, os.path.join(_SOFTWARE, _part))
 
-from .core import REASONS, BMS_FATAL, Watch, State, describe   # noqa: E402,F401
+from .core import BMS_ALARMS, BMS_FATAL, REASONS, State, Watch, describe, mark  # noqa: E402,F401
 from .daemon import Storoz, Systemd                             # noqa: E402,F401

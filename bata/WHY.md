@@ -102,3 +102,6 @@ thing waits in reserve, it says so.
   there, and the way back, the pin high again, powers the module with PERST# already high and no
   100 ms, outside the M.2 sequence. The patched driver's `unbind` and `bind` do the same thing
   in order, so the hack is not used.
+- **Every alarm of the battery's as fatal.** The charge's own alarms, the cell over-voltage and its
+  kin, end every charge on purpose and say nothing of the discharge; as fatal ones they would halt
+  the suit after every charge. Only the discharge's halt it, the charge's are logged.

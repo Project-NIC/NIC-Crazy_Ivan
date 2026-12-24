@@ -85,10 +85,10 @@ source is named. What the electrodes and the strips are made of is under
 
 ## The modules
 
-Sixteen modules on the body, one a piece of the suit: the head (the headband's front half, Nataša
-on its back half), the neck with the upper back, the two shoulders, the chest with the abdomen,
-the lower back, the two hips, the two upper arms, the two forearms, the two thighs and the two
-calves; the hand's and the foot's eight channels on the glove's and the sock's own ADS1298, the
+Sixteen modules on the body, each with its own part of it: the head (the headband's front half,
+Nataša on its back half), the neck with the upper back, the two shoulders, the chest with the
+abdomen, the lower back, the two hips, the two upper arms, the two forearms, the two thighs and the
+two calves; the hand's and the foot's eight channels on the glove's and the sock's own ADS1298, the
 foot's in a boot none. Every module has 32 electrodes and a bias, the hand and the foot 16 and a
 bias. **Where they sit on each module is not laid out:** it
 waits for the professionals' advice; what was tried is under
@@ -193,7 +193,7 @@ output; see [Porjadok](../porjadok/SOFTWARE.md#output).
 | the body's modules | 44 of 80 places, 52 with the feet's in a boot |
 | the gloves | 2 × 24 |
 | the socks | 2 × 4, up to 2 × 8 |
-| all, with two gloves | 100 |
+| all, with two gloves and two socks of four, or the feet in boots | 100 |
 
 ### The glove's
 
@@ -241,7 +241,7 @@ A hand without the glove has its four on its forearm's module the same way.
   layer; and how many of the glove's eight channels the thumb wants: the opponens lies beneath the
   abductor pollicis brevis along the first metacarpal, the short flexor and the adductor in the
   palm, and the long flexor in the forearm (Gray 1918, pp. 461–462);
-- 28 IMU places left free on the modules, for trials;
+- 36 IMU places left free on the modules, 28 with the feet in boots, for trials;
 - the bands' sizes, S, M and L, and how much of a body the elastic gaps take up; how much the
   model loses after the suit comes off and goes on again.
 

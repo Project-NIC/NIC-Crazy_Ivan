@@ -19,7 +19,7 @@
 | LM62460, LM62460RPHR | VQFN-HR 16, 4.5 × 3.5 mm | 2 | a 3.3 V converter for each module, 6 A (TI SNVSBZ4A, November 2021); the LM61480 for 8 A and the LM61495 for 10 A on the same footprint |
 | polymer, 220 µF 6.3 V | | 4 | two at each socket's 3.3 V, for a card's peaks (see [the converters](#the-converters)) |
 | EEHZA1H470P | SMD 8 × 10.2 mm | 2 | the bulk on the battery input: 47 µF 50 V hybrid polymer, the house part |
-| Amass XT30 | | 1 | the battery in from Mamka, ~1.6 A with two Hailos at their most, ~2.6 A with two cards at M.2's 11.55 W each near the pack's 10 V |
+| Amass XT30 | | 1 | the battery in from Mamka, near the pack's 10 V ~1.8 A with two Hailos at their most, ~2.6 A with two cards at M.2's 11.55 W each |
 | chip fuse, 1206 or 1812 | SMD | 1 | right at the input, before the bank: fast-acting, ~2–5 A by the cards fitted, its value from the measured start (see [Babuška](../babuska/HARDWARE.md#power-variants)) |
 | IDC box header, 2 × 5 | 2.54 mm grid | 1 | to Mamka on a 10-wire flat cable: each converter's EN and PGOOD, six grounds; Mamka's line part |
 | stiffener | aluminium or 1.6 mm FR4 bar | 1 | screwed across the back plate and the rails, keeping the 0.8 mm frame flat (see [construction](CONSTRUCTION.md#the-board)) |
@@ -117,10 +117,10 @@ is ~103 ns against the 81 ns minimum at most.
   its EN goes low.
 - **What the module sees** is only this 3.3 V; it makes its own 1.8 V and core voltages from it,
   so the two converters, the ROCK's and Terem's, share no node and no frequency.
-- **Current:** two modules at their typical 2.5 W are ~0.4 A from the battery at its nominal
-  12.8 V, at the datasheet's 8.25 W ~1.3 A, two cards at M.2's 11.55 W ~2.0 A, ~2.6 A near
-  its 10 V end; the XT30 carries 15 A
-  continuous by its distributors (Amass's sheet to be read).
+- **Current,** the converters' ~10 % with it, an estimate: two modules at their typical 2.5 W are
+  ~0.4 A from the battery at its nominal 12.8 V, at the datasheet's 8.25 W ~1.4 A, ~1.8 A near its
+  10 V end, two cards at M.2's 11.55 W ~2.0 and ~2.6 A; the XT30 carries 15 A continuous by its
+  distributors (Amass's sheet to be read).
 - **Off with the suit:** with the ROCK down, both ENs rest at their pull-downs, at 0 V, under EN's
   low threshold, and each converter sleeps at 0.66 µA, 7.5 µA at most (I_SD, SNVSBZ4A), so
   Terem may hang on the battery unswitched, as Mamka's own converters do: it comes from Mamka's

@@ -87,7 +87,7 @@ points below describe the closed form.
   vent for the pressure; no oil, which holds dust and creeps into the ports.
 - **Condensation:** the inside is warm while it runs, so above the dew point; condensation
   threatens after switching off and at a cold start.
-- **Its heat** is ~8–23 W in the small fitting and up to ~40 W in the brutal one, and Borovičok's
+- **Its heat** is ~7–12 W in the small fitting and up to ~39 W in the brutal one, and Borovičok's
   block takes +4–17 W (see [Heat](#heat)).
 - **Drawn at home** from Radxa's 3D model of the ROCK 5T V1.2 and from Mamka's and Terem's boards
   once they are drawn in EasyEDA.
@@ -101,7 +101,7 @@ Worked out from the parts' own figures; with the ROCK 5T it is still open:
 |---|---|
 | the ROCK 5T | ~4–17 W |
 | Hailo-10H, none, one or two | 0–16.5 W, 8.25 W each at most (Hailo's datasheet) |
-| Mamka's own 3.3 V: the processor, the Ethernet's PHY and the line drivers, ~0.35–0.5 A | ~1.3–1.9 W from the battery, through her converter |
+| Mamka's own 3.3 V: the processor, the Ethernet's PHY and the line drivers, ~0.35–0.5 A as a rule, ~0.8 A at the most | ~1.3–1.9 W from the battery, through her converter, ~3 W at the most |
 | the fan, the BMS, the eFuses | under 1 W |
 | the converters (Mamka's LM62460 and three LMR43610, Terem's two LM62460) | ~1–3 W, an estimate from their efficiency, to check in their datasheets |
 | **total** | **~7–39 W** |

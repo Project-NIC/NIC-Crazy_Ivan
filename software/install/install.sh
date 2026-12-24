@@ -8,9 +8,10 @@ set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)            # the repository's software/
 DST=/opt/crazy-ivan/software
 
-# the services' language, tune.sh's ip and the firewall; nothing the suit does not use
+# the services' language, tune.sh's ip, the firewall, and borovicok-off.sh's ssh and ping; nothing
+# the suit does not use
 apt-get update
-apt-get install -y --no-install-recommends python3 iproute2 nftables
+apt-get install -y --no-install-recommends python3 iproute2 nftables openssh-client iputils-ping
 
 # the code, each package run from its folder
 if [ "$SRC" != "$DST" ]; then
@@ -27,7 +28,8 @@ if [ -d /run/systemd/system ]; then              # booted with systemd (sd_boote
     systemctl daemon-reload
 fi
 systemctl enable storoz.service storoz-mark.service ci-btp.socket mamka-link.service \
-    suit-map.service suit-reader.service suit-output.service bata-tune.service
+    suit-map.service suit-reader.service suit-output.service bata-tune.service \
+    borovicok-off.service
 systemctl set-default storoz.target
 
 # the network: Mamka's port, the headband's and Borovičok's fixed addresses, read by
@@ -40,6 +42,16 @@ install -m 644 "$DST"/install/network/*.network "$DST"/install/network/*.link \
 # the firewall, loaded before the network comes up (Debian's nftables.service), from the next boot
 install -m 755 "$DST"/install/nftables.conf /etc/nftables.conf
 systemctl enable nftables.service
+
+# the key that switches Borovičok off and can do nothing else on him, made once; its line goes
+# into /root/.ssh/authorized_keys on Borovičok
+KEY=/etc/crazy-ivan/borovicok
+if [ ! -f "$KEY" ]; then
+    install -d -m 700 "$(dirname "$KEY")"
+    ssh-keygen -q -t ed25519 -N "" -C "bata, Borovicok's power-off" -f "$KEY"
+fi
+echo "for /root/.ssh/authorized_keys on Borovičok, one line:"
+echo "restrict,command=\"systemctl poweroff\" $(cat "$KEY.pub")"
 
 # SSH by keys only, once a key is there to log in with; until then passwords stay on
 if grep -qsE '^(ssh-|ecdsa-|sk-)' /root/.ssh/authorized_keys /home/*/.ssh/authorized_keys; then

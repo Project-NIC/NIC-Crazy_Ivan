@@ -118,6 +118,28 @@ class TestRecorder(unittest.TestCase):
             if a > 0:
                 self.assertEqual(ch[a:a + n], [ch[a - 1]] * n)      # the last sample held
 
+    def test_her_events_at_their_own_cycles(self):
+        suit = Suit.standard(1, gloves=False, socks=False, feet=False)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "r.bdf")
+            rec = Recorder(table_of(suit), path, START, imus=False)
+            rec.feed(stp.frames_datagram([stp.event(stp.EV_STARTED, 0, 0)]))   # before the cycles
+            for c in range(3 * stp.ADS_SPS):
+                suit.cycle()
+                rec.feed(suit.datagrams[-1])
+                if c == 960:
+                    rec.feed(stp.frames_datagram([stp.event(stp.EV_BMS_ALARM, 4, 480)]))
+                if c == 2000:                                      # stopped, and started again
+                    rec.feed(stp.frames_datagram([stp.event(stp.EV_STOPPED, 0, 1920)]))
+                    rec.feed(stp.frames_datagram([stp.event(stp.EV_STARTED, 0, 2400)]))
+            stats = rec.close()
+            r = bdf.read(path)
+        self.assertEqual(r.annotations, [(0.0, None, "Mamka event 6 0"),
+                                         (0.25, None, "Mamka event 4 4"),
+                                         (1.0, None, "Mamka event 7 0"),
+                                         (1.25, None, "Mamka event 6 0")])
+        self.assertEqual((stats["events"], stats["annotations unwritten"]), (4, 0))
+
     def test_the_whole_suit_in_two_files(self):
         suit = Suit.standard(16)
         with tempfile.TemporaryDirectory() as d:

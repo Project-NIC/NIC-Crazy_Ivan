@@ -36,8 +36,8 @@ processor at its datasheet maximum and the line driver sending:
   Characteristics), so a module draws ~7 mA from the 6 V (see
   [Rubaška](../rubaska/HARDWARE.md#power)).
 - **The processor is counted as at 200 MHz in VOS0,** for margin (see
-  [Rubaška](../rubaska/HARDWARE.md#power)); its core at 49.152 MHz saves an estimated ~14 mA
-  more (see [software](SOFTWARE.md#the-clock-tree)), not taken off here.
+  [Rubaška](../rubaska/HARDWARE.md#power)); its core at 49.152 MHz saves an estimated ~15 mA more
+  (see [software](SOFTWARE.md#the-clock-tree)), not taken off here.
 - **On a line only one driver sends at a time,** so an arm's line, three modules and the glove at
   ~0.085 A on average and ~0.15 A at worst (see [Rubaška](../rubaska/HARDWARE.md#the-glove)), takes
   ~0.29 A on the 4 V rail on average and ~0.45 A at worst, the most any line of the body draws; a
@@ -214,10 +214,10 @@ measurement.
 ## Clock: a one-way RS-485 channel
 
 [Mamka](../mamka/README.md) sends the clock straight from her oscillator through three buffers and
-eight drivers, one per line. **Mamka switches the clock drivers on two pins,** lines 1–4's and
-lines 5–8's: their DE up from her start, so the clock runs on the lines from then on (see
-[Bring-up](SOFTWARE.md#bring-up)), and down only while their lines are off or asleep, ~20–25 mA a
-driver. Each line's data driver has a DE of its own, on only while Mamka sends to it.
+eight drivers, one per line. **Mamka switches the clock drivers on two pins,** lines 1–4's and lines
+5–8's: their DE up as she raises the lines, before their first branch, so the clock is there as a
+unit starts (see [Bring-up](SOFTWARE.md#bring-up)), and down only while they are off or asleep,
+~20–25 mA a driver. Each line's data driver has a DE of its own, on only while Mamka sends to it.
 The units on a line receive the clock from one pair.
 
 ## Drivers on a unit
@@ -263,11 +263,11 @@ RS-422/485 because of what the drivers and the parts around them consume.
 
 ## Boards
 
-Six boards are drawn, every one of them with the same four layers: signal, ground, power with
+There are six boards, every one of them with the same four layers: signal, ground, power with
 ground, signal, so that every trace has a plane under it and the ground is never cut by a trace.
-Even the small ones take it: a four-layer board costs little more than a two-layer one at the
-sizes here (an estimate; the house's price list decides), and one stack means one set of rules,
-one impedance table and one order.
+Even the small ones take it: a four-layer board costs little more than a two-layer one at the sizes
+here (an estimate; the house's price list decides), and one stack means one set of rules, one
+impedance table and one order.
 
 | board | where | what asks for the planes |
 |---|---|---|

@@ -149,9 +149,9 @@ What was tried for the frames and the modes and left:
   every frame.
 - **3 840 SPS as the suit's rate**, a band to ~1 kHz for fast movements and the
   twitches of a nervous system that does not work as it should. With two chips a module it doubled
-  the data, the lines at 45 %, for a band above the ~500 Hz that
-  surface EMG uses (SENIAM's 10–500 Hz; Delsys at 1 926 SPS, Meta at 2,000, OT at 2 048): 1 920 is
-  the rate and 3 840 the setting to try, a twitch of a few milliseconds seen at either.
+  the data, the lines at 47 %, for a band above the ~500 Hz that surface EMG uses (SENIAM's 10–500
+  Hz; Delsys at 1 926 SPS, Meta at 2 000, OT at 2 048): 1 920 is the rate and 3 840 the setting to
+  try, a twitch of a few milliseconds seen at either.
 - **The IMUs' step of 60 Hz at 1 920 SPS**, thirty-two samples kept at the lower
   rate. The step is 1/120 s at either rate, the frames counted mod 16 at 1 920 and mod 32 at 3 840.
 - **The IMUs at 1 920 Hz, sixteen samples a step**, a sample every cycle, read as
@@ -172,7 +172,7 @@ What was tried for the frames and the modes and left:
 - **The foot's and the hand's IMUs on their module's bus**, two beyond the joint on the strip that
   crosses it. The hand and the foot want more than a module's four places, losing their detail
   making no sense, so a unit of the glove's kind in the limb's fourth slot carries them, the sock
-  Kurja nožka up to eight and the glove 20, in frames of 60 B with the hand's eight channels; the
+  Kurja nožka up to eight and the glove 24, in frames of 60 B with the hand's eight channels; the
   modules keep four IMUs each.
 - **The glove's frame of 34 B of steps alone, and the Bratiški as units behind their Staršaja**,
   with numbers of their own from *discover* passed on down their wires and
@@ -190,8 +190,8 @@ What was tried for the frames and the modes and left:
   rate on every wire at once, and a unit that missed the change was deaf at the other rate.
   Professional systems start on their own oscillator, lock to the reference and stay on it, as
   a studio's clocks do, and change their states by command at one rate, as EtherCAT and CANopen
-  do; so the clock runs from Mamka's start and every wire keeps one rate, a change
-  in the software alone.
+  do; so the clock runs as long as the lines are on and every wire keeps one rate, a change in the
+  software alone.
 - **"The first block erases the bank"** instead of an explicit *begin*. A first block lost in the
   broadcast would leave the bank unerased, and sent again it would erase all that came meanwhile.
 - **Mamka's record of 768 B in two halves of 384 B,** a half on each SPI with a header and

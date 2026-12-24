@@ -2,12 +2,20 @@
 
 - **The start:** suit.target active, he carries on, started again while the suit runs; else this
   boot's state, if /run holds one; else the mark a clean shutdown left: found, taken and the
-  suit's target isolated; missing, halted with reason 10, an unclean start.
+  suit let run; missing, halted with reason 10, an unclean start.
+- **The suit let run,** at a clean start and at a resume: suit.target isolated and, once the map
+  is there to listen, the power's command 6 to Mamka, the suit on, once a second until her event 5
+  says it is taken; he alone asks her for it.
 - **The loop,** once a second: halted, the reason and the power's command 4 to Mamka
-  (chip 0x00, registers 0x11 and 0x10); running, the thermal zones read, one at its limit
-  halting, her state asked (register 0x02), her datagrams watched, a fatal one or their silence
-  halting; and his state read again, which `storoz halt` and `storoz resume` write; WATCHDOG=1
-  to systemd at every pass.
+  (chip 0x00, registers 0x11 and 0x10), and with two modules driving the bias every unit's driver
+  off; running, the thermal zones read, one at its limit halting, her state asked (register
+  0x02) and, until it has come, the BMS's block (her chip 0x04), her datagrams watched, a fatal
+  one or their silence halting, and the link's own absence, up once and then gone for LINK_S; and
+  his state read again, which `storoz halt` and `storoz resume` write; WATCHDOG=1 to systemd at
+  every pass.
+- **Mamka shutting the suit down,** at her power command 1 or at the pack's low voltage: Baťa
+  switched off in order, `systemctl poweroff`, halted or not; Borovičok before him, by a unit of
+  his own (`borovicok-off.service`).
 - **The subscribers,** while halted: Baťa's port read, each *subscribe* answered, and once a
   second the halted event to each (CI-BTP's event packet, what 8, the reason in which); at the
   resume event 9 once, and the port left to the output service.
@@ -34,10 +42,11 @@ from ci.port import Subscribers
 from mamkalink import Client, notify
 
 from .buttons import BY_HOLD, Hold
-from .core import (CYCLES_S, MARK, RUNNING, SILENT_S, STATE, THERMAL, State, Watch, limits,
-                   too_hot)
+from .core import (CYCLES_S, MARK, REASONS, RUNNING, SILENT_S, STATE, THERMAL, State, Watch,
+                   limits, too_hot)
 
-SUIT, HALTED = "suit.target", "storoz.target"
+SUIT, HALTED, MAP = "suit.target", "storoz.target", "suit-map.service"
+LINK_S = 10.0                     # s without the link, once it was up: it keeps dying
 
 
 class Systemd:
@@ -49,11 +58,14 @@ class Systemd:
     def isolate(self, unit: str) -> None:
         subprocess.run(["systemctl", "--no-block", "isolate", unit], check=False)
 
+    def poweroff(self) -> None:
+        subprocess.run(["systemctl", "--no-block", "poweroff"], check=False)
+
 
 class Storoz:
     def __init__(self, systemd=None, state: str = STATE, mark: str = MARK,
                  link: str = stp.LINK_SOCKET, tick: float = 1.0, silent_s: float = SILENT_S,
-                 cycles_s: float = CYCLES_S, thermal: str = THERMAL,
+                 cycles_s: float = CYCLES_S, link_s: float = LINK_S, thermal: str = THERMAL,
                  port: socket.socket | None = None, buttons: Hold | None = None,
                  clock: Callable[[], float] = time.monotonic) -> None:
         self.systemd = systemd or Systemd()
@@ -65,8 +77,12 @@ class Storoz:
         self.times = (silent_s, cycles_s)
         self.watch = Watch(clock(), *self.times)
         self.link = Client(link)
+        self.link_s = link_s
+        self.linked: float | None = None      # the link's last time up, since the last resume
         self.running = False
         self.reason = RUNNING
+        self.asking = False           # the suit let run, Mamka not yet asked for it
+        self.going = False            # Baťa's shutdown asked for
         self.thermal = thermal
         self.zones: dict[str, tuple[str, int]] = {}
         self.subscribers = Subscribers(port) if port is not None else None
@@ -80,30 +96,31 @@ class Storoz:
     def start(self) -> int:
         """The state he starts in: RUNNING or a reason."""
         self.zones = limits(self.thermal)
+        kept = self.state.read()
         if self.systemd.is_active(SUIT):
             self.reason = RUNNING
             self.state.write(RUNNING)
-        elif self.state.read() is not None:
-            self.reason = self.state.read()
-        elif os.path.exists(self.mark):
-            os.unlink(self.mark)
-            self.reason = RUNNING
-            self.state.write(RUNNING)
-            self.systemd.isolate(SUIT)
+        elif kept:
+            self.reason = kept
+        elif kept == RUNNING or os.path.exists(self.mark):
+            if kept is None:
+                os.unlink(self.mark)
+            self.resume()
         else:
             self.halt(10)
         return self.reason
 
     def halt(self, reason: int) -> None:
-        print(f"halted, reason {reason}", file=sys.stderr)
-        self.reason = reason
+        print(f"halted, reason {reason}: {REASONS.get(reason, 'unknown')}", file=sys.stderr)
+        self.reason, self.asking = reason, False
         self.state.write(reason)
         self.systemd.isolate(HALTED)
 
     def resume(self) -> None:
-        """The state running and the suit's target; the daemon, seeing it, sends the power's
-        command 5, so no command 4 of his can come after it."""
-        self.reason = RUNNING
+        """The suit let run: the state running, the suit's target, and Mamka to be asked for the
+        suit; at `storoz resume`, another process, the daemon sees the state and asks her, the
+        power's command 5 first, so no command 4 of his can come after it."""
+        self.reason, self.asking = RUNNING, True
         self.state.write(RUNNING)
         self.systemd.isolate(SUIT)
 
@@ -140,14 +157,17 @@ class Storoz:
         kept = self.state.read()
         if kept is not None and kept != self.reason:          # `storoz halt` or `resume`
             if kept == RUNNING:
-                self.to_mamka([stp.power(5)])
-            self.reason = kept
-            self.watch = Watch(self.clock(), *self.times)
+                self.to_mamka([stp.power(stp.POWER_RUNNING)])
+            self.reason, self.asking = kept, kept == RUNNING
+            self.watch, self.linked = Watch(self.clock(), *self.times), None
         if self.reason != RUNNING:
             if self._held():
                 return
-            self.to_mamka([stp.write(stp.MAMKA, stp.CHIP_UNIT, stp.REG_REASON, self.reason),
-                           stp.power(4)])
+            frames = [stp.write(stp.MAMKA, stp.CHIP_UNIT, stp.REG_REASON, self.reason),
+                      stp.power(stp.POWER_HALTED)]
+            if self.reason == 11:             # every unit's driver off, the body left to itself
+                frames.append(stp.write(stp.EVERY, stp.CHIP_UNIT, stp.REG_BIAS, 0))
+            self.to_mamka(frames)
             self._tell(btp.E_HALTED, self.reason)
             return
         if self.told not in (None, RUNNING):
@@ -162,9 +182,18 @@ class Storoz:
             print(f"over its limit: {hot}", file=sys.stderr)
             self.halt(5)
             return
-        self.to_mamka([stp.read(stp.MAMKA, stp.CHIP_UNIT, stp.REG_STATE, 1)])
-        r = self.watch.tick(self.clock()) if self.link.up else None
-        if r:                         # the link down is not her silence: systemd restarts it
+        frames = [stp.read(stp.MAMKA, stp.CHIP_UNIT, stp.REG_STATE, 1)]
+        if not self.watch.battery:
+            frames.append(stp.read(stp.MAMKA, stp.CHIP_BMS, 0, stp.BMS_LEN))
+        if self.asking and self.systemd.is_active(MAP):
+            frames.append(stp.power(stp.POWER_ON))
+        self.to_mamka(frames)
+        if self.link.up:
+            self.linked = self.clock()
+            r = self.watch.tick(self.clock())
+        else:                         # not her silence: systemd starts the link again
+            r = 8 if self.linked is not None and self.clock() - self.linked > self.link_s else None
+        if r:
             self.halt(r)
 
     def _held(self) -> bool:
@@ -177,8 +206,8 @@ class Storoz:
             return False
         print("resumed by the headband's main button", file=sys.stderr)
         self.resume()
-        self.to_mamka([stp.power(5)])
-        self.watch = Watch(self.clock(), *self.times)
+        self.to_mamka([stp.power(stp.POWER_RUNNING)])
+        self.watch, self.linked = Watch(self.clock(), *self.times), None
         return True
 
     def _tell(self, what: int, which: int) -> None:
@@ -212,5 +241,12 @@ class Storoz:
             except ValueError:
                 pass
             r = self.watch.datagram(d, self.clock())
+            for line in self.watch.said:
+                print(line, file=sys.stderr)
+            self.watch.said.clear()
+            self.asking = self.asking and not self.watch.on
+            if self.watch.off and not self.going:
+                self.going = True
+                self.systemd.poweroff()
             if r and self.reason == RUNNING:
                 self.halt(r)

@@ -37,9 +37,10 @@ Rockchip's model zoo carries it for the RV1126B: the network with its own log-me
 exported from TensorFlow Hub, takes a window of 3 s of raw sound, in FP16, at a real-time factor
 of 0.005, 15 ms for the 3 s, its inference alone at the NPU's top clock
 ([rknn_model_zoo](https://github.com/airockchip/rknn_model_zoo) v2.5.0: its benchmark table and
-`examples/yamnet`). Her cores stay free for the others; on a core it would still take only a small
-part of one Cortex-A53. A smaller model trained for the classes above is not needed; each class
-gets a threshold of its own.
+`examples/yamnet`). The window moves on by a second, each run on the last 3 s, ~1.5 % of the NPU's
+time. Her cores stay free for the others; on a core it would still take only a small part of one
+Cortex-A53. A smaller model trained for the classes above is not needed; each class gets a threshold
+of its own.
 
 - **The side:** the two microphones sit behind the ears, and the sound's arrival and its level
   between them tell left from right; the warning buzzes on that side.
@@ -60,6 +61,7 @@ and a short one for attention, for example. The motors are described under
 ## Open questions
 
 - each class's threshold, set on recordings of real sirens, bells and alarms,
-- the time from the sound to the vibration: a frame is 0.96 s, so about a second (an estimate),
+- the time from the sound to the vibration: about a second where a sound tells its class as soon as
+  it fills one frame of 0.96 s, up to 3 s where it must fill the window (an estimate),
 - YAMNet's time on her NPU beside Míša's detector, and the side told by two microphones, tried,
 - the patterns: which tell apart best on the head.

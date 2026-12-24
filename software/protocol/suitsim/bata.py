@@ -140,14 +140,18 @@ class Bata:
         joints = bytes(int(128 + 100 * math.sin(cycle / stp.ADS_SPS * math.pi + i / 10)) & 0xFF
                        for i in range(127))
         contacts = 0b11 << 28 | 0b11 << 30   # the heels and the balls of the feet: standing
-        pk = [btp.snapshot(step % 256, joints, contacts)]
+        pk, ecg = [btp.snapshot(step % 256, joints, contacts)], []
         if self.ecg and self.ecg[0]:
-            pk.append(btp.ecg(self.ecg_first, [list(e) for e in self.ecg], ECG_DECIMATION))
+            ecg = [btp.ecg(self.ecg_first, [list(e) for e in self.ecg], ECG_DECIMATION)]
             for e in self.ecg:
                 e.clear()
+        if self.rate != btp.RATE_256:
+            pk += ecg
         pk += self.pending
         self.pending = []
         self.frames_out.append(btp.Frame(cycle, pk, self.cls).pack())
+        if self.rate == btp.RATE_256 and ecg:       # there the bulk has frames of its own
+            self.frames_out.append(btp.Frame(cycle, ecg, self.cls).pack())
         # beyond the snapshots, a meta packet after every fifteenth: eight a second at 128 frames
         self.meta_cycle += 1
         if self.meta_cycle % 15 == 0:
@@ -155,8 +159,9 @@ class Bata:
             self.frames_out.append(btp.Frame(cycle, [self.meta_packet(which)], self.cls).pack())
 
     def map_units(self) -> list[btp.MapUnit]:
-        return [btp.MapUnit(u.number, u.kind, i, u.imus, 0x0100)
-                for i, u in enumerate(self.table)]
+        """The units with their places on the body: a line's places in its slots' order."""
+        return [btp.MapUnit(u.number, u.kind, btp.PLACE_LINES[u.line - 1][u.slot - 1], u.imus,
+                            0x0100) for u in self.table]
 
     def meta_packet(self, which: int) -> btp.Packet:
         units = self.table
@@ -179,14 +184,17 @@ class Bata:
                     p, n = (d.p_on, d.n_on) if d else (0xFFFF, 0xFFFF)
                     channels += bytes(0x04 | (~p >> i & 1) | (~n >> i & 1) << 1
                                       for i in range(8 * u.ads))
-            return btp.meta_electrodes(bytes(channels), 0, 0xFFFF, 0)
+            driving = next((i for i, u in enumerate(units) if u.number in self.diagnostics
+                            and self.diagnostics[u.number].drives_bias), 0)
+            return btp.meta_electrodes(bytes(channels), driving, 0xFFFF, 0)
         if which == 6:
             temps = [10 * d.temp_c if d else 0x7FFF
                      for d in (self.diagnostics.get(u.number) for u in units)]
             imus = sum(u.imus for u in units)
             battery = stp.Battery((3300,) * 4, 13200, -1500, (250, 260, 270), 0, 55, 6600).pack()
-            return btp.meta_temperatures((temps + [0x7FFF] * btp.UNITS)[:btp.UNITS], [26] * min(imus, btp.IMUS),
-                                         (300, 450), battery, 0x3FF, 2100)
+            return btp.meta_temperatures((temps + [0x7FFF] * btp.UNITS)[:btp.UNITS],
+                                         [26] * min(imus, btp.IMUS), (300, 450), battery, 0x3FF,
+                                         2100)
         if which == 7:
             return btp.meta_fatigue(bytes(btp.CHANNELS), bytes(64))
         return btp.meta_time(0, 0, 0, 0, 0, 0, 0)

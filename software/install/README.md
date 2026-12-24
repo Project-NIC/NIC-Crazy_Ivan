@@ -3,11 +3,12 @@
 **Baťa's install:** the code and the [units](../units/README.md) into place and the system set
 as [Baťa](../../bata/SOFTWARE.md#the-system) gives it. Run in a container without systemd, as in
 an image's chroot, twice, and its units checked there with `systemd-analyze verify`; not yet run
-on the board. Borovičok takes one file, his end of the cable to Baťa.
+on the board. Borovičok takes one file, his end of the cable to Baťa, and one line, Baťa's key
+that switches him off.
 
 | file | what is in it |
 |---|---|
-| `install.sh` | Python 3, iproute2 and nftables from Debian; the code to `/opt/crazy-ivan/software`; the units installed and enabled, `storoz.target` the default; the network's four files; the firewall; SSH by keys only once a key is there; the board's watchdog; the journal; APT's timers and irqbalance masked, unattended-upgrades purged; the kernel's arguments |
+| `install.sh` | Python 3, iproute2, nftables, ssh and ping from Debian; the code to `/opt/crazy-ivan/software`; the units installed and enabled, `storoz.target` the default; the network's four files; the firewall; the key for Borovičok's power-off; SSH by keys only once a key is there; the board's watchdog; the journal; APT's timers and irqbalance masked, unattended-upgrades purged; the kernel's arguments |
 | `network/05-mamka.network` | Mamka's port, J6: 172.31.255.1/30 and nothing else, set with no carrier too; the system online once it is set |
 | `network/05-natasa.network` | the headband's NCM function on Baťa's USB: 172.31.254.1/30 |
 | `network/05-natasa.link` | the headband's link named `natasa`, so the firewall can name it |
@@ -16,6 +17,7 @@ on the board. Borovičok takes one file, his end of the cable to Baťa.
 | `nftables.conf` | Baťa's firewall, `/etc/nftables.conf`: in, only what the suit uses; out, everything |
 | `ssh/bata.conf` | SSH by keys only, `/etc/ssh/sshd_config.d/` |
 | `tune.sh` | at every boot, by `bata-tune.service`: Mamka's port found by Baťa's address on it, the kernel's software coalescing off on it, its interrupts on cpu7, ASPM off on its link; cpu7's deep idle state off |
+| `borovicok-off.sh` | as Baťa is switched off, by `borovicok-off.service`: Borovičok asked over SSH to shut down, and waited for until he is silent, 40 s at most |
 
 ```
 sudo software/install/install.sh                   # on Baťa, from the repository
@@ -37,6 +39,21 @@ sudo install -m 600 software/install/borovicok/bata.nmconnection \
 sudo nmcli connection reload
 ```
 
+and, as one line more in `/root/.ssh/authorized_keys` there, the one `install.sh` prints on Baťa:
+
+```
+restrict,command="systemctl poweroff" ssh-ed25519 <Baťa's public key>
+```
+
+- **Borovičok off before Baťa.** Mamka watches Baťa's pin 1 and then cuts the pack off
+  ([Mamka](../../mamka/HARDWARE.md#on-and-off)), under Borovičok too, so Baťa, whenever he is
+  switched off and not at a reboot (a job for `poweroff.target` in `systemctl list-jobs`),
+  switches Borovičok off first. The key, `/etc/crazy-ivan/borovicok`, made once by `install.sh`,
+  opens nothing else: `restrict` and `command=` in his `authorized_keys` (sshd(8), "AUTHORIZED_KEYS
+  FILE FORMAT") run `systemctl poweroff` whatever is asked. Off the cable, or off already, he is
+  passed over. Tried with OpenSSH 9.6 at both ends, `systemctl` and `ping` played by scripts: a
+  reboot, a Borovičok who is not there, one who goes silent and one who does not, another command
+  with the same key, and a key he does not know.
 - **The board's watchdog:** `RuntimeWatchdogSec=30s` in `/etc/systemd/system.conf.d/bata.conf`
   (systemd-system.conf(5)).
 - **The journal** on the eMMC, `Storage=persistent`, `SystemMaxUse=256M` (journald.conf(5)), a

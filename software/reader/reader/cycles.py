@@ -1,6 +1,7 @@
-"""Her cycles in order (porjadok/SOFTWARE.md, *Into Baťa*): a jump in the full numbers asked for
-again (*send cycles again*, at most 255 a frame), a cycle missing longer than HOLD cycles counted
-lost; each cycle's places by the frames' own units, the IMU steps put together.
+"""Her cycles in order (porjadok/SOFTWARE.md, *Into Baťa*), from the first that *start* gave: a
+jump in the full numbers, the first cycles' too, asked for again (*send cycles again*, at most 255
+a frame), a cycle missing longer than HOLD cycles counted lost; each cycle's places by the frames'
+own units, the IMU steps put together.
 
 Where the pages leave a detail to the code: the places of data are the payload less the seven
 places of 34 B, in places of 60 B, each frame's unit in its own first byte, so the reader needs no
@@ -17,15 +18,17 @@ HOLD = 16                     # cycles a lost one is waited for, ~8 ms at 1 920 
 
 class Cycles:
     def __init__(self, units: dict[int, tuple[int, int]],
-                 on_cycle: Callable[[int, dict[int, bytes]], None] | None = None) -> None:
-        """`units`: a unit's number -> its kind and its IMUs, from its table."""
+                 on_cycle: Callable[[int, dict[int, bytes]], None] | None = None,
+                 first: int = 0) -> None:
+        """`units`: a unit's number -> its kind and its IMUs, from its table; `first`: the full
+        number of the first cycle that counts."""
         self.assemblers = {n: stp.StepAssembler(imus, stp.END_IMU if kind == stp.KIND_END
                                                 else stp.MODULE_IMU)
                            for n, (kind, imus) in units.items()}
         self.on_cycle = on_cycle
         self.waiting: dict[int, bytes] = {}    # a cycle's full number -> its payload
-        self.next: int | None = None           # the next cycle to go on
-        self.newest = -1
+        self.next = first                      # the next cycle to go on
+        self.newest = first - 1
         self.asks: list[tuple[int, int]] = []
         self.count = {"cycles": 0, "lost": 0, "again": 0, "empty": 0, "out of step": 0,
                       "steps": 0}
@@ -34,11 +37,9 @@ class Cycles:
         """A cycle as it came, kind 1 or 2."""
         if kind == stp.D_AGAIN:
             self.count["again"] += 1
-        if self.next is None:
-            self.next = cycle
         if cycle >= self.next and cycle not in self.waiting:
             self.waiting[cycle] = payload
-        if kind == stp.D_CYCLE and self.newest >= 0 and cycle > self.newest + 1:
+        if kind == stp.D_CYCLE and cycle > self.newest + 1:
             first = self.newest + 1
             while first < cycle:
                 n = min(cycle - first, stp.AGAIN_MAX)
@@ -54,7 +55,7 @@ class Cycles:
         return out
 
     def _release(self) -> None:
-        while self.next is not None:
+        while True:
             if self.next in self.waiting:
                 self._cycle(self.next, self.waiting.pop(self.next))
             elif self.newest - self.next >= HOLD:

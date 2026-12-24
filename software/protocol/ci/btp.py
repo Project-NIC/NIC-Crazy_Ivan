@@ -1,4 +1,4 @@
-"""CI-BTP: Baťa's output frames in three classes and their packets (porjadok/SOFTWARE.md, "Output")."""
+"""CI-BTP: Baťa's output frames in three classes, their packets (porjadok/SOFTWARE.md, Output)."""
 from __future__ import annotations
 
 import struct
@@ -18,6 +18,7 @@ CHANNELS, IMUS = 288, 160     # the suit's EMG channels at most (16 × 16 + 4 ×
                               # in meta 6, fitted: the modules' 44, the gloves' 48, the socks' 8 to
                               # 16, or the feet's and a bare hand's on the extensions; room to 160
 UNITS = 20                    # units in the map at most, on lines 1-7
+BATTERY_LEN = 25              # the BMS's live block in meta 6, Mamka's chip 0x04 as it is
 EVENT_SIZE = VITALS_SIZE = 4 + 8
 LARGEST = {P_SNAPSHOT: 4 + SNAPSHOT_LEN, P_META: 4 + max(META_FIXED.values()),
            P_EVENT: EVENT_SIZE, P_VITALS: VITALS_SIZE}   # with the header, for Baťa's answer; an
@@ -71,7 +72,8 @@ class Frame:
         room = data_len(self.cls)
         if len(area) > room:
             raise ValueError(f"the packets do not fit the {room} B")
-        head = struct.pack("<IBB", self.sample & 0xFFFFFFFF, self.cls << 6 | self.kind, len(self.packets))
+        head = struct.pack("<IBB", self.sample & 0xFFFFFFFF, self.cls << 6 | self.kind,
+                           len(self.packets))
         body = head + area + bytes(room - len(area))
         return body + struct.pack("<H", crc16(body))
 
@@ -96,7 +98,7 @@ class Frame:
 
 
 def frame_len(first_bytes: bytes) -> int:
-    """A frame's length from its byte 4, so a stream, or a file it was captured to, can be walked."""
+    """A frame's length from its byte 4, so a stream, or a file it was written to, can be walked."""
     return CLASS_LEN[first_bytes[4] >> 6]
 
 
@@ -132,11 +134,13 @@ def event(counter: int, what: int, which: int, detail: bytes = b"") -> Packet:
 
 def vitals(heart_bpm: int, rmssd_ms: int, breaths: int, module_c: int, quality: int,
            source: int = 0) -> Packet:
-    """8 B once a second: the heart rate, its variability, the breathing rate, the module temperature
-    (the trunk modules' processors, not the skin), the ECG's quality 0-15 in bits 7-4 and the
-    breath's source in 3-0 (0 none, 1 the EMG, 2 the trunk IMUs, 3 both agreeing, 4 unsure)."""
+    """8 B once a second: the heart rate, its variability, the breathing rate, the module
+    temperature (the trunk modules' processors, not the skin), the ECG's quality 0-15 in bits 7-4
+    and the breath's source in 3-0 (0 none, 1 the EMG, 2 the trunk IMUs, 3 both agreeing, 4
+    unsure)."""
     shared = (quality & 0x0F) << 4 | (source & 0x0F)
-    return Packet(P_VITALS, 0, struct.pack("<BBBbB3x", heart_bpm, rmssd_ms, breaths, module_c, shared))
+    return Packet(P_VITALS, 0,
+                  struct.pack("<BBBbB3x", heart_bpm, rmssd_ms, breaths, module_c, shared))
 
 
 # --- the meta packets -----------------------------------------------------------------------------
@@ -179,13 +183,15 @@ class MapUnit:
 
 
 def meta_suit(serial: bytes, run: int, start: int, bata_ver: int, mamka_ver: int,
-              rate: int, joints: int, contacts: int, ecg_ch: int, units: list[MapUnit], present: int) -> Packet:
+              rate: int, joints: int, contacts: int, ecg_ch: int, units: list[MapUnit],
+              present: int) -> Packet:
     """Meta 1: the suit, the run and the map, 6 B a unit, up to 20 units."""
     if len(units) > UNITS:
         raise ValueError("up to 20 units")
     data = serial.ljust(8, b"\0")[:8] + struct.pack("<IIHH", run, start, bata_ver, mamka_ver)
     data += bytes([rate, joints, contacts, ecg_ch, len(units)])
-    data += b"".join(struct.pack("<BBBBH", u.addr, u.kind, u.place, u.imus, u.firmware) for u in units)
+    data += b"".join(struct.pack("<BBBBH", u.addr, u.kind, u.place, u.imus, u.firmware)
+                     for u in units)
     return meta(1, data + struct.pack("<I", present))
 
 
@@ -197,12 +203,13 @@ def parse_meta_suit(data: bytes) -> tuple[list[MapUnit], int]:
 
 def meta_bones(height_mm: int, mass_01kg: int, lengths_mm: list[int]) -> Packet:
     if len(lengths_mm) != 16:
-        raise ValueError("neck, torso, shoulder width, pelvis width, then left and right: upper arm, "
-                         "forearm, hand, thigh, shin, foot")
+        raise ValueError("neck, torso, shoulder width, pelvis width, then left and right: upper "
+                         "arm, forearm, hand, thigh, shin, foot")
     return meta(2, struct.pack("<HH16H", height_mm, mass_01kg, *lengths_mm))
 
 
-def meta_joints(sub: int, entries: list[tuple[int, int, int, int]], contacts: list[int] | None = None) -> Packet:
+def meta_joints(sub: int, entries: list[tuple[int, int, int, int]],
+                contacts: list[int] | None = None) -> Packet:
     """sub 3: values 0-63; sub 4: values 64-126 and the 32 contact areas."""
     if sub == 3 and len(entries) == 64 and contacts is None:
         return meta(3, b"".join(struct.pack("<BBbb", *e) for e in entries))
@@ -212,20 +219,22 @@ def meta_joints(sub: int, entries: list[tuple[int, int, int, int]], contacts: li
 
 
 def meta_electrodes(channels: bytes, bias_unit: int, bias_found: int, bias_stat: int) -> Packet:
-    """Meta 5: the EMG units' channels in the map's order, 16 a module, the glove's and the sock's 8, 288 B, zeros beyond the last; the unit driving the bias as its
-    place in the map; the bias electrodes found (u32); BIAS_STAT now."""
+    """Meta 5: the EMG units' channels in the map's order, 16 a module, the glove's and the sock's
+    8, 288 B, zeros beyond the last; the unit driving the bias as its place in the map; the bias
+    electrodes found (u32); BIAS_STAT now."""
     if len(channels) > CHANNELS:
         raise ValueError("288 channel bytes at most")
-    return meta(5, channels.ljust(CHANNELS, b"\0") + struct.pack("<BIB", bias_unit, bias_found, bias_stat))
+    return meta(5, channels.ljust(CHANNELS, b"\0")
+                + struct.pack("<BIB", bias_unit, bias_found, bias_stat))
 
 
 def meta_temperatures(processors: list[int], imus: list[int], boards: tuple[int, int],
                       battery: bytes, power: int, fan_rpm: int) -> Packet:
     """Meta 6: the units' processors (20 × i16), the IMUs as many as meta 1 says (i8), up to 160:
     the IMUs fitted, the modules', the gloves' and the socks'; Mamka's processor and
-    Baťa's CPU (2 × i16), the battery's 23 B, the power's bits (u16) and the fan."""
-    if len(processors) != UNITS or len(imus) > IMUS or len(battery) != 23:
-        raise ValueError("20 processors, up to 160 IMUs, 23 B of the battery")
+    Baťa's CPU (2 × i16), the battery's 25 B, the power's bits (u16) and the fan."""
+    if len(processors) != UNITS or len(imus) > IMUS or len(battery) != BATTERY_LEN:
+        raise ValueError("20 processors, up to 160 IMUs, 25 B of the battery")
     data = struct.pack(f"<{UNITS}h", *processors) + struct.pack(f"<{len(imus)}b", *imus)
     data += struct.pack("<2h", *boards) + battery + struct.pack("<HH", power, fan_rpm)
     return meta(6, data)
@@ -238,7 +247,8 @@ def meta_fatigue(groups: bytes, fatigue: bytes) -> Packet:
     return meta(7, groups + fatigue)
 
 
-def meta_time(utc_sample: int, utc_second: int, lat: int, lon: int, height_m: int, fix: int, sats: int) -> Packet:
+def meta_time(utc_sample: int, utc_second: int, lat: int, lon: int, height_m: int, fix: int,
+              sats: int) -> Packet:
     return meta(8, struct.pack("<IIiihBB4x", utc_sample, utc_second, lat, lon, height_m, fix, sats))
 
 

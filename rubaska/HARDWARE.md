@@ -33,7 +33,9 @@ reference electrode (see [Right-leg drive](#right-leg-drive)).
 | TPS7A2033 | X2SON 1 × 1 mm, or SOT-23-5 | 4 → 3.3 V for the rest |
 | THVD1450, 3 | VSON-8 or VSSOP-8, or SOIC-8 | the line: the pair from the master and the clock, receive only; the return pair, driving it and reading it back |
 | TLV9001S | SOT-23-6 | the strip's ground layer's driver, see [The strip's ground layer](#the-strips-ground-layer) |
-| 2N7002, JSCJ's | SOT-23 | pulls the driver's SHDN low from PA2, see [The strip's ground layer](#the-strips-ground-layer) |
+| AO3400A, AOS's | SOT-23 | pulls the driver's SHDN low from PA2, see [The strip's ground layer](#the-strips-ground-layer) |
+| TS3USB3031 | VQFN-12, 1.8 × 1.8 mm | the [extension](#the-extension)'s switch: each I3C's SDA to the module's own IMUs or to the far branch's |
+| SN74LVC1G34, 2 | SOT-553 | the [extension](#the-extension)'s SCL, a gate for each I3C |
 
 The smallest packages of a part come first. Leadless packages (QFN, X2SON, VSON) need machine
 assembly, which the boards get anyway.
@@ -55,7 +57,7 @@ Digital and analog parts so stay apart; the ADS1298's datasheet asks that return
 digital parts never cross the analog return path (SBAS459K, section 11).
 
 **The processor's pins.** The STM32H523 in UFQFPN48 has 35 I/Os, four SPIs (three of them also
-I2S), three USARTs, two UARTs and two I3C controllers (DS14540, table 2). The module needs 25:
+I2S), three USARTs, two UARTs and two I3C controllers (DS14540, table 2). The module needs 27:
 
 | what | pins |
 |---|---|
@@ -82,7 +84,7 @@ right the line's, the top the IMUs'.
 | 8, 9 | VSSA, VDDA | | |
 | 10 | PA0 | ADS1298 RESET, both chips | GPIO |
 | 11 | PA1 | the extension's switch SEL0 (see [The extension](#the-extension)) | GPIO |
-| 12 | PA2 | the strip's ground layer's driver: the 2N7002's gate, high shuts the TLV9001S down (see [The strip's ground layer](#the-strips-ground-layer)) | GPIO |
+| 12 | PA2 | the strip's ground layer's driver: the AO3400A's gate, high shuts the TLV9001S down (see [The strip's ground layer](#the-strips-ground-layer)) | GPIO |
 | 13 | PA3 | the extension's switch SEL1 | GPIO |
 | 14 | PA4 | the first ADS1298's CS: SPI1_NSS | AF5 |
 | 15 | PA5 | ADS1298 SCLK: SPI1_SCK, both chips | AF5 |
@@ -140,7 +142,7 @@ right the line's, the top the IMUs'.
   alternate function with its pull-up on (RM0481 Rev 5, GPIOx_MODER reset values), which holds the
   second chip deselected until the firmware takes the pin, as a select should be, rising with the
   chip's own 3.3 V, not before it (our reading of 11.1); PA2 comes up analog, a 100 kΩ holds the
-  2N7002's gate low, and the TLV9001S runs as soon as its 5 V is up: the strip's ground layer is
+  AO3400A's gate low, and the TLV9001S runs as soon as its 5 V is up: the strip's ground layer is
   driven from reset (see [The strip's ground layer](#the-strips-ground-layer)).
 - The chips' PWDN and CLKSEL pins are not driven: they are tied through resistors of 10 kΩ or
   more, as the datasheets ask for their mode pins, PWDN high and CLKSEL low for the external
@@ -331,13 +333,12 @@ its price:
   Rev 4, 3.3). The rates it takes then, ODRsel, are 12.5 Hz × 2ⁿ, and the real rate may lie up
   to ±33 % off the one set; at 800 Hz a reference period holds at least 32 samples and 40 ms
   (AN5763, table 15). The 800 Hz setting runs at **960 Hz,** +20 %, so the reference,
-  **REF,** is **24 Hz,** 40 samples a period, 41.7 ms, or **15 Hz,** 64 samples, 66.7 ms: the
-  suit clock ÷ 409 600 or ÷ 655,360, five or eight steps of 120 Hz a period. The samples a period
-  are set in ODR_TRIG_CFG, in twos from 8 to 510, the edge by INT2_IN_LH, its pulse at least
-  5 µs long, and the chip is locked four reference periods after REF starts, 167 ms at 24 Hz
-  (AN5763, 3.3). The mode has the high-performance mode's noise (AN5763, 3.1 and 3.2) and leaves
-  out the chip's sensor fusion, its pedometer, its DRDY mask and its EIS (3.3), none of which the
-  suit uses.
+  **REF,** is **24 Hz,** 40 samples a period, 41.7 ms, or **15 Hz,** 64 samples, 66.7 ms: the suit
+  clock ÷ 409 600 or ÷ 655 360, five or eight steps of 120 Hz a period. The samples a period are set
+  in ODR_TRIG_CFG, in twos from 8 to 510, the edge by INT2_IN_LH, its pulse at least 5 µs long, and
+  the chip is locked four reference periods after REF starts, 167 ms at 24 Hz (AN5763, 3.3). The
+  mode has the high-performance mode's noise (AN5763, 3.1 and 3.2) and leaves out the chip's sensor
+  fusion, its pedometer, its DRDY mask and its EIS (3.3), none of which the suit uses.
 - **A steady zero:** the gyro's offset drifts ±6 mdps/°C, typical (DS13510, table 3). With no
   magnetometer a joint's turn about the vertical rests on the zero between the moments at rest,
   so the drift weighs more than the noise: a warming of ~12 °C, the room to the skin, moves the
@@ -348,8 +349,8 @@ its price:
 - **960 Hz to 120 Hz.** The module sums each step's eight samples into the step's turn and
   mean force (see [software](SOFTWARE.md#the-imus-settings)); in noise that equals the chip's own
   filtering to 120 Hz, and it keeps the turn right in fast swings.
-- **Its current,** 0.65 mA with both sensors on in the high-performance mode, at a VDD of 1.8 V,
-  the sheet's condition (DS13510, table 4).
+- **Its current,** 0.65 mA typical with both sensors on in the high-performance mode, at a VDD of
+  1.8 V, the sheet's condition; it gives no maximum (DS13510, table 4).
 
 Its ±2000 °/s can be exceeded in a violent swing or throw; ordinary movement stays well within
 it, and ±4000 °/s is a setting away (FS_G, CTRL6, DS13510 9.19). The Bosch BMI570 has lower
@@ -475,12 +476,13 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   The cable's 6 V shorted onto the lead returns through the inputs' diodes with only
   the ~0.4 V over the supply, a few microamps; nothing above 6 V reaches the suit, the pack's
   14.6 V staying in the backpack. Two drivers are a firmware fault, and three things catch it:
-  every module's PD_RLD read back with CONFIG3 once in 32 cycles, so Baťa sees two set (see
-  [Porjadok](../porjadok/SOFTWARE.md#the-diagnostics)); the driving module's RLDOUT, tied to its
-  RLDIN, measured into one channel (RLD_MEAS and MUX 010, SBAS459K 9.3.1.7.2, figure 34) at the
-  start and every 30 minutes, no oftener, since the channel leaves its electrode and its filter
-  settles meanwhile; and every channel's offset jumping at once. Baťa then turns the drive off
-  and Storož halts the suit with its reason (see [Baťa](../bata/SOFTWARE.md#storož)).
+  every module's driver read back with CONFIG3 once in 32 cycles and sent up as it is, on or off, so
+  Baťa sees two on, whatever was set (see [Porjadok](../porjadok/SOFTWARE.md#the-diagnostics)); the
+  driving module's RLDOUT, tied to its RLDIN, measured into one channel (RLD_MEAS and MUX 010,
+  SBAS459K 9.3.1.7.2, figure 34) at the start and every 30 minutes, no oftener, since the channel
+  leaves its electrode and its filter settles meanwhile; and every channel's offset jumping at once.
+  Storož then halts the suit with its reason and writes every module's drive off (see
+  [Baťa](../bata/SOFTWARE.md#storož)).
 - **Checks at start:** the bias lead-off check (SBAS459K, 9.3.1.7.5, figure 42). With the
   amplifier off (PD_RLD = 0) and RLD_LOFF_SENS = 1, a current source and a comparator on the
   RLD pin tell whether the electrode is connected: RLD_STAT 0 connected, 1 not. TI's figure
@@ -555,21 +557,21 @@ contact at 50 kΩ ± 50 %: scaled from the one layer's figures, to be measured o
   the layers' capacitance is measured on the sample and the resistor chosen for it. A driver cut off
   above ~1 MHz leaves the bias loop's stability alone, one at 10–100 kHz adds phase to it, so the
   two are tried side by side. The two levels are compared on the arm by a register: register 0x03
-  of chip 0x00, 1 by default, set by Baťa in the service mode (see
-  [software](SOFTWARE.md#the-ads129xs-settings)).
+  of chip 0x00, 1 by default, set on Baťa's map while nothing is measured (see
+  [Baťa](../bata/SOFTWARE.md#the-map)).
 - **SHDN from the driver's own 5 V:** SHDN may not rise above V+ + 0.5 V (SBOS833R, 8.5), and
   the driver's 5 V comes from the line's 6 V, which Mamka switches for every line at once while
-  each line's 4 V is a branch of its own. So a 100 kΩ pulls SHDN up to the driver's own 5 V and a
-  2N7002 pulls it down from PA2: SHDN never above its V+, PA2 sees only a gate. Driven straight
-  from PA2, SHDN would sit at 3.3 V over a V+ of 0 when the 6 V is off; a pull-up to 5 V on PA2
-  itself would put ~5 V on the pin of an unpowered processor, over an FT pin's
-  min(VDD + 4.0 V, 6.0 V) (DS14540 Rev 3, table 16); and the chip's own pull-up on SHDN, ~40–150 nA
-  typical (SBOS833R, 7.10), is weaker than PA2's leakage, up to ±200 nA (DS14540, table 56). The
-  2N7002 by JSCJ's sheet (Sep 2016): VGS(th) 1–2.5 V at 250 µA, RDS(on) at most 7 Ω at VGS 5 V; at
-  3.3 V on its gate it sinks the 50 µA with millivolts across it (our estimate from those figures),
-  under the 0.2 V of a valid low (SBOS833R, 8.5), and its leakages, at most 80 nA, leave ≤ 8 mV
-  across 100 kΩ. A 100 kΩ holds the gate low from reset: the layers are driven as soon as the
-  driver's 5 V is up, PA2 high shuts it down.
+  each line's 4 V is a branch of its own. So a 100 kΩ pulls SHDN up to the driver's own 5 V and an
+  AO3400A, an N-MOSFET, pulls it down from PA2: SHDN never above its V+, PA2 sees only a gate.
+  Driven straight from PA2, SHDN would sit at 3.3 V over a V+ of 0 when the 6 V is off; a pull-up to
+  5 V on PA2 itself would put ~5 V on the pin of an unpowered processor, over an FT pin's min(VDD +
+  4.0 V, 6.0 V) (DS14540 Rev 3, table 16); and the chip's own pull-up on SHDN, ~40–150 nA typical
+  (SBOS833R, 7.10), is weaker than PA2's leakage, up to ±200 nA (DS14540, table 56). The AO3400A's
+  sheet (AOS, Rev 3.1) gives its resistance from 2.5 V on the gate, at most 48 mΩ, so 3.3 V holds it
+  fully on and the 50 µA leave microvolts across it, under the 0.2 V of a valid low (SBOS833R, 8.5);
+  off, it leaks at most 1 µA, 5 µA at 55 °C, both at 30 V, ≤ 0.5 V across the 100 kΩ, so SHDN stays
+  over 4 V, far above the 1.2 V of a valid high. A 100 kΩ holds the gate low from reset: the layers
+  are driven as soon as the driver's 5 V is up, PA2 high shuts it down.
 - **The followers** live on the strip alone: the first strip is drawn with a follower's place at
   every stud, bridged by a 0 Ω part, likely never fitted, and a +5 V trace from the connector's
   +5 V way, fed through 10 Ω from the module's analog rail, **the trace laid only on a strip that
@@ -721,7 +723,8 @@ the three switches, plain outputs:
 
 PA15 is not a SEL: JTDI's pull-up after reset (RM0481 Rev 5, GPIOx_MODER reset values) would lift
 a SEL against the switch's own pull-downs and take its chip out of the park; it stays free with
-PB15, PC13–PC15 and PH1. 29 of the 35 I/Os are used, the module's 25 less two and the six SELs.
+PB15, PC13–PC15 and PH1. 29 of the 35 I/Os are used, the module's 27 less four, the second chip's CS
+and DRDY and the extension's two SELs, and the six SELs here.
 
 **The glove's current,** an estimate on the 4 V rail, counted as the modules are, on the safe
 side:
@@ -731,7 +734,7 @@ side:
 | Staršaja | counted as a module's processor, 53.3 mA typical, 84 mA at most | DS14540, table 26 (see [power](#power)) |
 | the ADS1298, digital side | 0.5 mA | SBAS459K, Power Supply |
 | the IMUs' switches and gates: three TS3USB3031, SCL's gates and switching | ~2.6 mA, an estimate | SCDS348D; SCES519O; our calculation |
-| 24 LSM6DSV16X | 24 × 0.65 mA, both sensors on in the high-performance mode, 15.6 mA | DS13510 Rev 4, table 4 |
+| 24 LSM6DSV16X | 24 × 0.65 mA typical, both sensors on in the high-performance mode, 15.6 mA; the sheet gives no maximum | DS13510 Rev 4, table 4 |
 | the line's drivers, three THVD1450, their receivers on | ~3 × 2.4–3 mA, ~8 mA | SLLSEY3E, ICC |
 | status LED | ~2 mA | estimate |
 | the driver while it sends | ~37 mA, ~8 % of the time | estimate |
@@ -783,11 +786,11 @@ A sensing module takes the suit's two rails, 4 V and 6 V (see
   ~300 µF TI's guidance allows. It damps the cable: a module plugged into a live line peaks at ≤
   4.52 V on 4 V, under the TPS7A2033's 6.5 V (SBVS338H, 5.1), and at ≤ 7.18 V on 6 V, under the
   LP2985's 16 V (SNVS018AB), computed for a line of 0.2–1.0 µH and 0.08–0.35 Ω (the 3M 3811 ~0.44
-  µH/m, an estimate). An input holds ~26 µF, which each line's converter charges at start (see
-  [Mamka](../mamka/HARDWARE.md#converters)); the driver's ~37 mA for ~31 µs, a frame of 60 B, takes
-  ~44 mV from it. The 6 V branch draws a steady ~7 mA, so its RC stores nothing worth speaking of:
-  it damps the cable and the π filter behind it. The glove and the sock take the same RC at their
-  inputs.
+  µH/m, an estimate). An input holds ~26 µF, which its line's branch on Mamka charges at the start
+  (see [Mamka](../mamka/HARDWARE.md#converters)); the driver's ~37 mA for ~31 µs, a frame of 60 B,
+  takes ~44 mV from it. The 6 V branch draws a steady ~7 mA, so its RC stores nothing worth speaking
+  of: it damps the cable and the π filter behind it. The glove and the sock take the same RC at
+  their inputs.
 
 **Budget of one module**
 
@@ -795,7 +798,7 @@ A sensing module takes the suit's two rails, 4 V and 6 V (see
 |---|---|---|---|
 | STM32H523 at 49.152 MHz in VOS1 | 3.3 V | counted as at 200 MHz in VOS0, for margin: 24.5–53.3 mA typical, 84 mA at most (TJ 105 °C); VOS1 itself gives 21.3–46.5 mA and 72 mA | DS14540, table 26 |
 | ADS1298, 2, digital side | 3.3 V | 2 × 0.5 mA in the high-resolution mode | SBAS459K, Power Supply |
-| LSM6DSV16X, 4 | 3.3 V | 4 × 0.65 mA, both sensors on in the high-performance mode, given at a VDD of 1.8 V; 8 with the extension | DS13510 Rev 4, table 4 |
+| LSM6DSV16X, 4 | 3.3 V | 4 × 0.65 mA typical, both sensors on in the high-performance mode, given at a VDD of 1.8 V, with no maximum; 8 with the extension | DS13510 Rev 4, table 4 |
 | THVD receivers, 3 | 3.3 V | ~2 mA each; 2.4 mA typical with no load, given at 5 V | TI |
 | the driver while it sends | 3.3 V | ~37 mA more, ~2 V into the two 120 Ω terminations (~60 Ω; the datasheet tests with 54 Ω), ~8% of the time | estimate |
 | status LED | 3.3 V | ~2 mA | estimate |
@@ -858,16 +861,17 @@ section 11, Power Supply Recommendations):
   settled. Only then does CLK start; after tPOR (2¹⁸ CLK periods, 133 ms at 1.96608 MHz, counted
   only once CLK is present) and with VCAP1 above 1.1 V the ADS gets a reset. The module starts
   the timer output to the ADS CLK only once it runs on the suit clock (see
-  [Porjadok](../porjadok/SOFTWARE.md#bring-up)), and the ADS supplies come up with the line
-  before that.
+  [Porjadok](../porjadok/SOFTWARE.md#bring-up)), and the ADS's supplies stand before that: Mamka
+  raises the 6 V before the lines' branches of 4 V (see [Mamka](../mamka/HARDWARE.md#on-and-off)),
+  and DVDD is up with the processor's own 3.3 V.
 
 ## Open questions
 
-- the pin map: checked against DS14540's pin and alternate-function tables: every
-  signal exists on its pin at the AF given, no pin or peripheral twice, and any GPDMA request
-  goes to any of the 16 channels; PA2, PA15 and PB10, given as plain GPIO and
-  EXTI10, to be checked the same way; the clock tree (see [software](SOFTWARE.md#clocks)) and
-  the DMA table (see [software](SOFTWARE.md#dma)), checked on the first board,
+- the pin map: checked against DS14540's pin and alternate-function tables: every signal exists on
+  its pin at the AF given, no pin or peripheral twice, PA2, PA15 and PB10 plain I/Os, EXTI2 and
+  EXTI10 lines of their own, and any GPDMA request goes to any of the 16 channels; the clock tree
+  (see [software](SOFTWARE.md#clocks)) and the DMA table (see [software](SOFTWARE.md#dma)), checked
+  on the first board,
 - the two chips in cascade on one SPI: the second's select on PA15, both reads within 24 µs, the
   second chip's DRDY against the first's, on the first board,
 - the LSM6DSV16X held by REF: the 800 Hz setting at 960 Hz, REF at 24 against 15 Hz, the lock
@@ -894,13 +898,12 @@ section 11, Power Supply Recommendations):
   its contact through the openings and its shielding after washing,
 - the IMU board: the strip's tail in the lever connector on the first arm, and the strip soldered
   and potted in a series, bent and pulled,
-- the glove: Staršaja's pins above checked against DS14540's tables 14 and 15, the board's size and
-  its place on the back of the hand with the hand's strip, the zones' strips' six wires in their
-  connectors; the carpus's four places, whether IMUs on its skin follow its bones or the skin
-  sliding over them; the IMU's SDA pin capacitance and drive on a scope, which set the bus's clock,
-  10 MHz or 8; the switches' change of channel between reads, and the branches switched away quiet;
-  the extension: the foot's IMU strips across the ankle, the far branch's SCL on a scope; the IMUs'
-  addresses by SDO/SA0 and a dynamic address an IMU by SETDASA, branch by branch, tried on the
-  bench,
+- the glove: the board's size and its place on the back of the hand with the hand's strip, the
+  zones' strips' six wires in their connectors; the carpus's four places, whether IMUs on its skin
+  follow its bones or the skin sliding over them; the IMU's SDA pin capacitance and drive on a
+  scope, which set the bus's clock, 10 MHz or 8; the switches' change of channel between reads, and
+  the branches switched away quiet; the extension: the foot's IMU strips across the ankle, the far
+  branch's SCL on a scope; the IMUs' addresses by SDO/SA0 and a dynamic address an IMU by SETDASA,
+  branch by branch, tried on the bench,
 - the module and the glove's Staršaja at 49.152 MHz: their currents, and the glove's SCL
   switching, measured.

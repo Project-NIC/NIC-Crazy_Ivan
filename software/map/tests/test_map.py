@@ -1,15 +1,18 @@
+import json
 import os
 import tempfile
 import threading
+import time
 import unittest
+import urllib.error
 import urllib.parse
 import urllib.request
 
 import suitmap                                     # noqa: F401, puts the protocol on the path
 from suitmap import JOINTS, Map, Seen
 from suitmap.lists import IMU_PLACES, joint_values
-from suitmap.link import Link, loopback
-from suitmap.web import serve
+from suitmap.link import Hands, Link, Simulated, read_up
+from suitmap.web import line_page, page, serve
 from ci import stp
 from suitsim import Mamka, Suit
 
@@ -125,16 +128,71 @@ class TestMap(unittest.TestCase):
         self.assertEqual(self.m.free_places(8), sorted(set(range(1, 21)) -
                          {e.place for e in self.m.units.values() if e.place}))
 
-    def test_one_bias_and_the_service_mode(self):
+    def drivers(self) -> list[str]:
+        return [e.uid for e in self.m.units.values() if e.bias]
+
+    def test_one_bias_and_the_modes(self):
         a, b = [s.uid.hex() for s in self.suit.units[:2]]
+        self.assertTrue(self.m.no_bias())                 # none by default: the page asks
         self.m.set(a, bias=True)
         self.m.set(b, bias=True)
-        self.assertEqual([e.uid for e in self.m.units.values() if e.bias], [b])
-        self.m.service = False
+        self.assertEqual(self.drivers(), [b])
+        self.assertFalse(self.m.no_bias())
+        self.assertEqual(self.m.mode, "service")
+        self.m.cycled()                                   # a cycle of hers
+        self.assertEqual(self.m.mode, "measuring")
         with self.assertRaises(PermissionError):
             self.m.set(a, shield=1)
         with self.assertRaises(PermissionError):
             self.m.set_suit(imu_mode=1)
+        self.m.still()                                    # her event 7: the active mode still
+        self.assertEqual(self.m.mode, "stopped")
+        self.m.set(a, shield=0)
+        self.m.down()                                     # the lines off
+        self.assertEqual(self.m.mode, "service")
+
+    def test_the_bias_moves_and_is_never_copied(self):
+        for q in self.m.questions():
+            self.m.answer(q.uid, self.m.free_places(q.line)[0])
+        old = next(e for e in self.m.units.values() if e.place == 2)
+        self.m.set(old.uid, bias=True)
+        others = [s for s in seen_of(self.suit) if s.uid != old.uid]
+        new = Seen("aa" * 12, old.line, old.kind, old.ads, 0x0100)
+        self.m.bring_up(others + [new])                   # replaced: the new one drives
+        self.assertEqual(self.drivers(), [new.uid])
+        self.m.bring_up(seen_of(self.suit) + [new])       # the old one back beside it
+        self.assertEqual(self.drivers(), [new.uid])
+        self.m.unplace(new.uid)                           # placed again: gives it up
+        self.assertEqual(self.drivers(), [])
+        self.assertTrue(self.m.no_bias())
+
+    def test_a_driving_module_missing_is_asked_about(self):
+        first = self.suit.units[0].uid.hex()
+        self.m.set(first, bias=True)
+        self.m.bring_up([s for s in seen_of(self.suit) if s.uid != first])
+        self.assertEqual((self.drivers(), self.m.no_bias()), ([first], True))
+        other = self.suit.units[1].uid.hex()
+        self.m.set(other, bias=True)                      # chosen: the missing one's is gone
+        self.m.bring_up(seen_of(self.suit))
+        self.assertEqual((self.drivers(), self.m.no_bias()), ([other], False))
+
+    def test_two_drivers_in_the_file(self):
+        with open(self.path) as f:
+            kept = json.load(f)
+        for u in self.suit.units[:3]:
+            kept["units"][u.uid.hex()]["bias"] = True     # as a hand over SSH could leave it
+        with open(self.path, "w") as f:
+            json.dump(kept, f)
+        self.m = Map(self.path)
+        gone = self.suit.units[0].uid.hex()
+        self.m.bring_up([s for s in seen_of(self.suit) if s.uid != gone])
+        self.assertEqual(self.drivers(), [self.suit.units[1].uid.hex()])
+
+    def test_nothing_forgotten_while_nothing_is_up(self):
+        self.m.down()
+        with self.assertRaises(ValueError):
+            self.m.forget(self.suit.units[0].uid.hex())
+        self.assertNotIn("forget", page(self.m, "running"))
 
     def test_the_suit_settings_and_the_start_writes(self):
         mods = [e for e in self.m.units.values() if e.kind == stp.KIND_EMG]
@@ -167,28 +225,116 @@ class TestMap(unittest.TestCase):
 
 
 class TestPage(unittest.TestCase):
-    def test_the_page_and_an_answer(self):
-        with tempfile.TemporaryDirectory() as d:
-            m = Map(os.path.join(d, "map.json"))
-            m.bring_up(seen_of(Suit.standard(4, gloves=False, socks=False, feet=False)))
-            blinked = []
-            server = serve(m, "127.0.0.1", 0, storoz=lambda: "running", blink=blinked.append)
-            t = threading.Thread(target=server.serve_forever, daemon=True)
+    """The page over HTTP, the simulator's Mamka behind it, the listener in a thread of its own."""
+
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.mamka = Mamka(Suit.standard(4, gloves=False, socks=False, feet=False).units)
+        self.m = Map(os.path.join(self.d.name, "map.json"))
+        way = Simulated(self.mamka).way
+        self.link = Link(self.m, *way())
+        self.server = serve(self.m, "127.0.0.1", 0, storoz=lambda: "running",
+                            hands=Hands(self.m, way))
+        self.threads = [threading.Thread(target=self.link.serve),
+                        threading.Thread(target=self.server.serve_forever)]
+        for t in self.threads:
             t.start()
-            url = f"http://127.0.0.1:{server.server_address[1]}"
-            body = urllib.request.urlopen(url + "/").read().decode()
-            self.assertIn("http-equiv=refresh content=2", body)
-            self.assertIn("Storož: running", body)
-            self.assertNotIn("<script", body)
-            q = m.questions()[0]
-            for path, form in (("/ask", {"uid": q.uid}),
-                               ("/answer", {"uid": q.uid, "place": m.free_places(q.line)[0]})):
-                data = urllib.parse.urlencode(form).encode()
-                urllib.request.urlopen(url + path, data)
-            self.assertEqual(blinked, [q.uid, None])
-            self.assertTrue(m.units[q.uid].place)
-            server.shutdown()
-            server.server_close()
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        self.wait_for(lambda: len(self.m.present) == 4)
+
+    def tearDown(self):
+        self.link.stop()
+        self.server.shutdown()
+        self.server.server_close()
+        for t in self.threads:
+            t.join()
+        self.d.cleanup()
+
+    def wait_for(self, what, seconds=5.0):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end and not what():
+            time.sleep(0.01)
+        self.assertTrue(what())
+
+    def get(self, path):
+        return urllib.request.urlopen(self.url + path).read().decode()
+
+    def post(self, path, **form):
+        """The page the browser lands on."""
+        r = urllib.request.urlopen(self.url + path, urllib.parse.urlencode(form).encode())
+        return r.url[len(self.url):], r.read().decode()
+
+    def test_the_page_and_an_answer(self):
+        body = self.get("/")
+        self.assertIn("http-equiv=refresh content=2", body)
+        self.assertIn("Storož: running", body)
+        self.assertNotIn("<script", body)
+        self.assertNotIn("<select", body)                 # no choice on a page that reloads
+        q = self.m.questions()[0]
+        unit = next(u for u in self.mamka.units if u.uid.hex() == q.uid)
+        self.assertIn(f"/place?uid={q.uid}", body)
+        self.assertNotIn("http-equiv=refresh", self.get(f"/place?uid={q.uid}"))
+        at, body = self.post("/ask", uid=q.uid)
+        self.assertEqual(at, f"/place?uid={q.uid}")       # and stays on the choice
+        self.assertIn("its LED blinks", body)
+        self.assertEqual(unit.regs[(stp.CHIP_UNIT, stp.REG_LED)], 1)
+        self.post("/answer", uid=q.uid, place=self.m.free_places(q.line)[0])
+        self.assertEqual(unit.regs[(stp.CHIP_UNIT, stp.REG_LED)], 0)
+        self.assertTrue(self.m.units[q.uid].place)
+        for path in ("/nothing", "/line?line=9", "/place?uid=ff"):
+            with self.assertRaises(urllib.error.HTTPError):
+                self.get(path)
+
+    def test_the_piece_of_now_is_chosen_first(self):
+        self.assertIn("<option value=1 selected>1 left arm", self.get("/line?line=1"))
+        self.post("/line", line=1, piece=2)
+        self.assertIn("<option value=2 selected>2 right arm", line_page(self.m, 1))
+        self.assertIn("<option value=0 selected>0 open", line_page(self.m, 8))
+
+    def test_the_problems_and_the_bias_are_said(self):
+        self.assertIn("Which module drives the bias?", self.get("/"))
+        self.post("/set", uid=next(iter(self.m.units)), bias=1)
+        self.assertNotIn("Which module drives the bias?", self.get("/"))
+        self.m.problems.append("AB12: no answer to assign")
+        self.assertIn("<p class=wrong>AB12: no answer to assign</p>", self.get("/"))
+
+    def test_brought_up_again_by_a_button(self):
+        before = {u.uid: u.number for u in self.mamka.units}
+        fell = self.link.fell
+        self.post("/again")
+        self.wait_for(lambda: self.link.fell == fell + 1 and len(self.m.present) == 4)
+        self.assertEqual({u.uid: u.number for u in self.mamka.units}, before)
+        lost = self.mamka.units[1]
+        lost.restart()                                    # as after its firmware's update
+        self.post("/find")                                # *discover* alone, nothing powered off
+        self.wait_for(lambda: lost.number == before[lost.uid])
+        self.assertEqual((self.link.fell, len(self.m.present)), (fell + 1, 4))
+        self.mamka.down(stp.frames_datagram([stp.start(0)]))
+        for running in (True, False):                     # measuring, then stopped
+            self.mamka.measuring = running
+            with self.assertRaises(urllib.error.HTTPError):
+                self.post("/find")                        # the service mode only
+
+    def test_the_bus_test(self):
+        poor = self.mamka.units[2]
+        hear = poor.hear
+
+        def damaged(frame):                               # a cable that damages every tenth frame
+            if frame[1] == stp.K_BUS_TEST and int.from_bytes(frame[2:4], "little") % 10 == 9:
+                frame = frame[:20] + bytes([frame[20] ^ 0x81]) + frame[21:]
+            return hear(frame)
+        poor.hear = damaged
+        at, body = self.post("/test", seconds=1)
+        self.assertEqual(at, "/test")
+        self.assertIn("It runs.", body)
+        self.assertIn("http-equiv=refresh", body)
+        self.wait_for(lambda: "It runs." not in self.get("/test"))
+        body = self.get("/test")
+        self.assertIn(poor.uid.hex()[-4:].upper(), body)
+        sent = poor.test[1]                               # every frame came to it
+        self.assertGreater(sent, 50)
+        self.assertEqual(poor.test[2], sent // 10)
+        self.assertIn(f"<td>{sent}</td><td>{sent}</td><td>{sent // 10}</td><td>{sent}</td>", body)
 
 
 class TestLists(unittest.TestCase):
@@ -222,7 +368,9 @@ class TestLink(unittest.TestCase):
         self.suit = Suit.standard(16)
         self.mamka = Mamka(self.suit.units)
         self.m = Map(os.path.join(self.d.name, "map.json"))
-        self.link = Link(self.m, *loopback(self.mamka))
+        self.up = os.path.join(self.d.name, "units.json")
+        self.way = Simulated(self.mamka).way
+        self.link = Link(self.m, *self.way(), up=self.up)
         self.seen = self.link.bring_up()
 
     def tearDown(self):
@@ -243,8 +391,8 @@ class TestLink(unittest.TestCase):
             self.assertTrue(s.diagnostics["the run before"].endswith(" took=160ms end=unknown"))
         if not NO_BOOT:                         # Mamka's own two, from her chip 0x05
             self.assertEqual(self.link.mamka["start"], "start=2 reset=pin+bor fw=1.0.0 "
-                             "image=confirmed cell=14800mV steps=clock:1,lines:-,phy:1,bms:12 "
-                             "took=10ms")
+                             "image=confirmed cell=13200mV steps=clock:1,lines:-,phy:1,bms:17 "
+                             "took=20ms")
             self.assertTrue(self.link.mamka["the run before"].endswith(
                 " end=command units=20 tasks=0 ran=5400s"))
         self.assertEqual(len(self.link.order), 20)
@@ -264,8 +412,92 @@ class TestLink(unittest.TestCase):
         for u in self.mamka.units:
             self.assertEqual(u.number, before[u.uid.hex()])
         q = self.m.questions()[0]
-        self.link.blink(q.uid)
+        hands = Hands(self.m, self.way)
+        hands.blink(q.uid)
         unit = next(u for u in self.mamka.units if u.uid.hex() == q.uid)
         self.assertEqual(unit.regs[(stp.CHIP_UNIT, stp.REG_LED)], 1)
-        self.link.blink(None)
+        hands.blink(None)
         self.assertEqual(unit.regs[(stp.CHIP_UNIT, stp.REG_LED)], 0)
+
+    def test_the_listener_finishes_what_another_asked_for(self):
+        units, order = read_up(self.up)
+        self.assertEqual((len(units), order), (20, self.link.order))
+        send, _ = self.way()                              # Storož, say, with the suit on again
+        send(stp.frames_datagram([stp.power(stp.POWER_ON)]))
+        self.link.receive, receive = lambda: [], self.link.receive
+        for d in receive():
+            if stp.parse_datagram(d)[0] == stp.D_FRAMES and any(
+                    f[1] == stp.K_DISCOVER | stp.ANSWER
+                    for f in stp.parse_frames(stp.parse_datagram(d)[2])):
+                break
+            self.link.heard(d)                            # event 5 first: nobody is up
+        self.assertEqual((self.m.present, os.path.exists(self.up)), ({}, False))
+        self.link.receive = receive
+        send(stp.frames_datagram([stp.power(stp.POWER_ON)]))
+        self.link.listen()                                # event 5, *discover* and event 3
+        self.assertEqual((self.link.problems, len(self.m.present)), (NO_BOOT, 20))
+        self.assertEqual(len(read_up(self.up)[0]), 20)
+        send(stp.frames_datagram([stp.power(stp.POWER_OFF)]))
+        self.link.listen()                                # off in order: nobody, and no *discover*
+        self.assertEqual((self.m.present, self.link.due), ({}, None))
+        self.assertIsNone(read_up(self.up))
+
+    def test_no_event_3_is_said_and_the_rest_done(self):
+        self.link.patience = 0.0
+        found = [u for u in self.mamka.start() if stp.parse_frames(stp.parse_datagram(u)[2])]
+        for d in found:
+            frames = [f for f in stp.parse_frames(stp.parse_datagram(d)[2])
+                      if stp.parse_event(f) is None]      # her event 3 lost
+            self.link.heard(stp.frames_datagram(frames))
+        self.link.listen()
+        self.assertEqual(self.link.problems[0], "no event 3: the discover's end did not come")
+        self.assertEqual(self.m.problems, self.link.problems)
+        self.assertEqual(len(self.m.present), 20)
+
+    def test_the_lines_down_while_it_reads(self):
+        send, exchange = self.way()[0], self.link.exchange
+        os.unlink(self.up)
+
+        def cut(frames):                                  # as the tables are read, the lines go
+            if frames and frames[0][1] == stp.K_READ:
+                self.link.exchange = exchange
+                self.link.heard(stp.frames_datagram([stp.event(stp.EV_POWER, stp.POWER_AGAIN, 0)]))
+            return exchange(frames)
+        send(stp.frames_datagram([stp.power(stp.POWER_AGAIN)]))
+        self.link.exchange = cut
+        self.link.listen()
+        self.assertEqual((self.m.present, os.path.exists(self.up)), ({}, False))
+
+    def test_the_map_started_again_while_the_suit_runs(self):
+        numbers = {u.uid: u.number for u in self.mamka.units}
+        gone = self.mamka.units.pop(3)
+        with open(self.up) as f:
+            before = f.read()
+        again = Map(self.m.path)
+        link = Link(again, *self.way(), up=self.up)
+        link.restore()
+        self.assertEqual(sorted(again.present), sorted(u.uid.hex() for u in self.mamka.units))
+        self.assertEqual(again.problems, [f"{gone.uid.hex()[-4:].upper()}: no answer to the "
+                                          "table's read"])
+        self.assertEqual({u.uid: u.number for u in self.mamka.units},
+                         {k: v for k, v in numbers.items() if k != gone.uid})
+        with open(self.up) as f:
+            self.assertEqual(f.read(), before)            # untouched: the reader goes on
+        self.assertEqual(len(link.order), 19)
+
+    def test_the_diagnostics_and_measuring_from_her_cycles(self):
+        self.mamka.measuring = True
+        head = self.suit.unit("head")
+        for i in range(64):
+            for d in self.mamka.tick():
+                self.link.heard(d)
+        self.assertEqual(self.m.mode, "measuring")
+        shown = next(r for r in self.m.table() if r["uid"] == head.uid.hex())["diagnostics"]
+        self.assertEqual((shown["electrodes off"], shown["temperature"], shown["lowest 3.3 V"]),
+                         ("none", "32 °C", "3.27 V"))
+        frame = stp.Diagnostics(head.number, 95, p_on=0xFFFB, n_on=0xEFFB, low_mv=3400).pack()
+        self.m.diagnosed(frame)
+        shown = next(r for r in self.m.table() if r["uid"] == head.uid.hex())["diagnostics"]
+        self.assertEqual((shown["electrodes off"], shown["lowest 3.3 V"]), ("3 13", "3.27 V"))
+        self.link.heard(stp.frames_datagram([stp.event(stp.EV_STOPPED, 0, 64)]))
+        self.assertEqual(self.m.mode, "stopped")

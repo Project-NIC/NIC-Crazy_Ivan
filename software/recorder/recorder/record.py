@@ -2,9 +2,10 @@
 chips gave it, every IMU's step at 120 Hz, the gaps and Mamka's events as annotations.
 
 A cycle goes on in the order of the header's full number, as Baťa's reader hands it on
-(`suitsim.Bata`); a cycle sent again comes in its place, one already past is dropped. A frame that did not come is a gap: its samples hold the
-unit's last ones, as Baťa holds them before any filter (porjadok/SOFTWARE.md), and the gap is
-written as an annotation, so nobody takes the held samples for the body's.
+(`suitsim.Bata`); a cycle sent again comes in its place, one already past is dropped. A frame that
+did not come is a gap: its samples hold the unit's last ones, as Baťa holds them before any filter
+(porjadok/SOFTWARE.md), and the gap is written as an annotation, so nobody takes the held samples
+for the body's.
 """
 from __future__ import annotations
 
@@ -69,6 +70,7 @@ class Recorder:
             self.files.append(self._writer(path, start, group))
         self.writer_of = {u.number: w for w, us in self.files for u in us}
         self.first: int | None = None              # the first cycle recorded, a step's start
+        self.marks: list[tuple[int, str]] = []     # events not yet annotated: the cycle, the text
         self.emg = {u.number: [] for u in self.units}           # a row of channels a cycle
         self.held = {u.number: [0] * u.channels for u in self.units}
         self.steps = {u.number: [[] for _ in range(u.imus)] for u in self.units}
@@ -106,27 +108,37 @@ class Recorder:
 
     def feed(self, datagram: bytes) -> None:
         kind, cycle, payload = stp.parse_datagram(datagram)
-        if kind == stp.D_FRAMES:
-            return                                  # the service mode's frames: nothing to record
+        if kind == stp.D_FRAMES:                    # *start* and *stop* come so: the events alone
+            for f in stp.parse_frames(payload):
+                self._event(f)
+            return
         if self.first is not None and cycle < self.first + self.cycles:
             return                                  # a cycle already written or given up
         data, extra = stp.parse_cycle(payload, [u.place for u in self.table])
         for f in extra:
-            self._extra(cycle, f)
+            self._event(f)
         self._cycle(cycle, data)
+        self._annotate()
 
-    def _extra(self, cycle: int, frame: bytes) -> None:
-        """Mamka's events from the seven places, as annotations; the rest is not recorded."""
-        f = stp.Frame.unpack(frame)
-        if f.kind != stp.K_READ | stp.ANSWER:
-            return
-        r = stp.Registers.unpack(frame)
-        if r.unit == stp.MAMKA and r.chip == stp.CHIP_UNIT and r.reg == stp.REG_EVENTS:
+    def _event(self, frame: bytes) -> None:
+        """Mamka's events, from the seven places and from between the cycles, as annotations at
+        their own cycles; the rest is not recorded."""
+        ev = stp.parse_event(frame)
+        if ev is not None:
             self.events += 1
-            if self.first is not None:
+            self.marks.append((ev[2], f"Mamka event {ev[0]} {ev[1]}"))
+            self._annotate()
+
+    def _annotate(self) -> None:
+        """The events since the last time, once the recording has begun; one from before its
+        first cycle has no place in it."""
+        if self.first is None:
+            return
+        for cycle, text in self.marks:
+            if cycle >= self.first:
                 for w, _ in self.files:
-                    w.annotate((cycle - self.first) / self.rate,
-                               f"Mamka event {r.values[0]} {r.values[1]}")
+                    w.annotate((cycle - self.first) / self.rate, text)
+        self.marks.clear()
 
     def _cycle(self, c: int, data: list) -> None:
         if self.first is None:

@@ -72,7 +72,8 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(stp.short_value(stp.stop(70000)), 70000 & 0xFFFF)
         self.assertEqual(stp.short_value(stp.heartbeat(5)), 5)
         self.assertEqual(stp.short_value(stp.send_again(300, 2)), 300)
-        self.assertEqual(stp.parse_send_again(stp.send_again(70000 & 0xFFFF, 255)), (70000 & 0xFFFF, 255))
+        self.assertEqual(stp.parse_send_again(stp.send_again(70000 & 0xFFFF, 255)),
+                         (70000 & 0xFFFF, 255))
         self.assertEqual(stp.send_again(1, 1)[:2], bytes([0x41, 0x13]))
         with self.assertRaises(ValueError):
             stp.send_again(1, 0)
@@ -85,6 +86,9 @@ class TestCommands(unittest.TestCase):
                          (0, 0x81, uid, bytes([0, stp.KIND_END]), bytes(14)))
         lined = stp.with_line(stp.discover_answer(uid, stp.KIND_EMG), 3)
         self.assertEqual(stp.parse_discover_answer(lined), (uid, 3, stp.KIND_EMG))
+        self.assertEqual(stp.parse_discover_answer(stp.with_line(lined, 8))[1], 8)  # the reserve
+        with self.assertRaises(ValueError):
+            stp.with_line(lined, 9)
         with self.assertRaises(ValueError):
             stp.discover_answer(uid, 3)                               # a kind not yet given
         from_bata = stp.assign(uid, 0x62)                             # the slot Mamka's to deal
@@ -123,12 +127,17 @@ class TestCommands(unittest.TestCase):
         for n in (0, 1, 18, 300, 65535):
             b = stp.bus_test(0x11, n)
             self.assertEqual(struct.unpack_from("<H", b, 2)[0], n)
-            self.assertEqual(stp.bus_errors(b), 0)
+            self.assertEqual(stp.bus_errors(b, 0x11), (n, 0))
         seq = stp.prbs9(1022)
         self.assertEqual(stp.pattern(1), bytes(seq[28:56]))           # running on from frame 0
-        bad = bytearray(stp.bus_test(0x11, 7)); bad[10] ^= 0x81
-        bad[32:34] = struct.pack("<H", crc16(bytes(bad[:32])))
-        self.assertEqual(stp.bus_errors(bytes(bad)), 2)
+        bad = bytearray(stp.bus_test(0x11, 7)); bad[10] ^= 0x81; bad[20] ^= 1
+        with self.assertRaises(ValueError):
+            stp.check(bytes(bad))
+        self.assertEqual(stp.bus_errors(bytes(bad), 0x11, 6), (7, 2))  # bytes, whatever the CRC
+        bad = bytearray(stp.bus_test(0x11, 7)); bad[2] ^= 0x10         # the number itself damaged
+        self.assertEqual(stp.bus_errors(bytes(bad), 0x11, 6), (7, 1))
+        self.assertEqual(stp.bus_errors(stp.bus_test(0x11, 9), 0x11, 6), (9, 0))  # two lost
+        self.assertEqual(stp.bus_errors(stp.bus_test(0x11, 9)[:30], 0x11, 8), (9, 4))
 
     def test_prbs9(self):
         s = stp.prbs9(1022)
@@ -221,17 +230,20 @@ class TestDiagnostics(unittest.TestCase):
         d = stp.Diagnostics(7, 31, 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFB, 0xFFFF, 0xFE, -5, 3270,
                             [132, -265, 0, 1, 2, 3])
         b = d.pack()
-        self.assertEqual(b[4:19], bytes.fromhex("feffffff ffffffff fbff ffff fe fb 7f".replace(" ", "")))
+        self.assertEqual(b[4:19], bytes.fromhex("feffffff ffffffff fbff ffff fe fb 7f"))
         self.assertEqual(b[19:21], b"\x84\x00")                       # OUT_TEMP as the chip gives
         self.assertEqual(b[31], 0)                                    # a power-on
         self.assertEqual(stp.Diagnostics.unpack(b), d)
         self.assertFalse(d.all_well)
         self.assertTrue(stp.Diagnostics(7, 31).all_well)
+        drives = stp.Diagnostics(7, 31, flags=0xF7)                   # bit 3: the bias driver on
+        self.assertTrue(drives.drives_bias and drives.all_well)
+        self.assertFalse(stp.Diagnostics(7, 31).drives_bias or d.drives_bias)
         w = stp.Diagnostics(7, 31, imu_temps=[1, 2], reset=stp.RESET_IWDG).pack()
         self.assertEqual(w[23:31], bytes(8))                          # zeros after two temps
         self.assertEqual(w[31], 1)                                    # byte 31: the IWDG
         self.assertEqual(stp.Diagnostics.unpack(w, imus=2).reset, stp.RESET_IWDG)
-        self.assertEqual(stp.skin_word(0xFB), 0xFFFB)                  # one chip: the high byte ones
+        self.assertEqual(stp.skin_word(0xFB), 0xFFFB)               # one chip: the high byte ones
         self.assertEqual(stp.skin_word(0xFF, 0x7F), 0x7FFF)
         self.assertAlmostEqual(stp.temp_c(256), 26.0, places=2)                     # LSM6DSV16X
         self.assertAlmostEqual(stp.temp_c(-2560), 15.0, places=2)
@@ -356,15 +368,21 @@ class TestFirmware(unittest.TestCase):
 class TestMamka(unittest.TestCase):
     def test_event_gps_utc_battery(self):
         e = stp.Registers.unpack(stp.event(stp.EV_PRESSED, 3, 123456))
-        self.assertEqual((e.unit, e.kind, e.number, e.reg), (stp.MAMKA, 0x83, 123456 & 0xFFFF, 0xC0))
+        self.assertEqual((e.unit, e.kind, e.number, e.reg),
+                         (stp.MAMKA, 0x83, 123456 & 0xFFFF, 0xC0))
         self.assertEqual(e.values, struct.pack("<BBI", 1, 3, 123456))
         self.assertEqual(len(stp.Registers.unpack(stp.gps(1, 2, 3, 4, 5, 0)).values), 12)
         self.assertEqual(stp.Registers.unpack(stp.utc(9, 10, )).reg, 0xE0)
         self.assertEqual(stp.Frame.unpack(stp.power(3)).body, bytes([0, 0x10, 3]))
         self.assertEqual(stp.Frame.unpack(stp.power(3)).unit, stp.MAMKA)
-        bat = stp.Battery((3300, 3301, 3302, 3303), 13206, -1500, (250, 260, 270), 0, 55, 6600)
-        self.assertEqual(stp.BATTERY_LEN, 23)
+        self.assertEqual((stp.POWER_OFF, stp.POWER_DISCOVER, stp.POWER_ON), (1, 2, 6))
+        bat = stp.Battery((3300, 3301, 3302, 3303), 13206, -1500, (250, 260, 270), 1 << 21 | 1, 55,
+                          6600)                                       # the alarms' 32 bits
+        self.assertEqual((stp.BMS_LEN, len(bat.pack())), (25, 25))    # one read
         self.assertEqual(stp.Battery.unpack(bat.pack()), bat)
+        self.assertEqual(bat.pack(), stp.bms_block([3300, 3301, 3302, 3303], 13206, -1500,
+                                                   [250, 260, 270], 1 << 21 | 1, 55, 6600))
+        self.assertEqual(stp.parse_bms(bat.pack()), (13206, -1500))
 
 
 @unittest.skipIf(stp.bootlog is None, "NIC-SDK's tools/bootlog.py not found")

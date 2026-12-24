@@ -129,17 +129,18 @@ him only over Ethernet.
 - **HID over the cable:** Baťa sends the gestures as key presses and mouse moves in the same UDP,
   and a small program on Borovičok turns them into a keyboard and a mouse through Linux's `uinput`.
   Inside the backpack there is no USB between them and no isolator: both run from Babuška.
-- **Recordings,** when made, go over the same cable to Borovičok's SSD, so Baťa needs none; all
-  the EMG in BDF, ~1.6 MB/s, is far inside what a PCIe 3.0 ×2 slot carries.
+- **Recordings,** when made, go over the same cable to Borovičok's SSD, so Baťa needs none; all the
+  EMG in BDF, 1.66 MB/s, is far inside what a PCIe 3.0 ×2 slot carries.
 - **Baťa then needs little memory,** since the data are ~2.8 MB/s from Mamka and ~3.4 MB/s of the
   model's windows (32 × 888 values 120 times a second, INT8; variant B's raw windows ~35 MB/s), and
   the model sits in Umnica's own 8 GB; in the small fitting it sits in the ROCK's own memory, so
   whether the smallest, 4 GB (Radxa's product brief), leaves room for it and for learning is to be
   tried.
 - **Power:** Borovičok's eFuse sits on Mamka beside Baťa's (see
-  [Mamka](../mamka/HARDWARE.md#the-computers-supply)), so Mamka
-  switches both computers, and the backpack takes the 10 A power variant (see
-  [Babuška](../babuska/HARDWARE.md#power-variants)).
+  [Mamka](../mamka/HARDWARE.md#the-computers-supply)), so Mamka switches both computers, and the
+  backpack takes the 10 A power variant (see [Babuška](../babuska/HARDWARE.md#power-variants)). His
+  Linux is shut down before Baťa's, asked over SSH as Baťa goes off, so the pack is never cut off
+  under it (see [Storož](SOFTWARE.md#storož)).
 - **His block:** the same Mrazík as Baťa's, with the plate, or an SSD's card, under his ROCK and no
   Mamka (see [Babuška](../babuska/CONSTRUCTION.md#mrazík)). Its fan runs from his ROCK's own fan
   connector (schematic V1.2, sheet 34, *Power_DC 5V/FAN*): U90087, two pins at 1.25 mm, pin 2 on

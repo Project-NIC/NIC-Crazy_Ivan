@@ -132,6 +132,7 @@ def widen(near: int, low: int) -> int:
 # --- the commands and their answers ---------------------------------------------------------------
 
 def discover(number: int = 0) -> bytes:
+    """To every unit: whoever has no number answers, in the second round again."""
     return Frame(EVERY, K_DISCOVER, number).pack()
 
 
@@ -164,8 +165,8 @@ def with_line(frame: bytes, line: int) -> bytes:
     """Mamka's touch on a *discover* answer: the line it came in on, written after the UID, and
     the CRC made again."""
     f = Frame.unpack(frame)
-    if f.kind != K_DISCOVER | ANSWER or not 1 <= line <= 7:
-        raise ValueError("a discover answer and a line 1-7")
+    if f.kind != K_DISCOVER | ANSWER or not 1 <= line <= 8:
+        raise ValueError("a discover answer and a line 1-8")
     body = bytearray(f.body)
     body[UID_LEN] = line
     return Frame(f.unit, f.kind, f.number, bytes(body)).pack()
@@ -301,7 +302,8 @@ def stop(cycle: int, number: int = 0) -> bytes:
 
 
 def heartbeat(cycle: int) -> bytes:
-    """Mamka's every second: her cycle's number."""
+    """Mamka's every second, sent as she closes a cycle, with that cycle's number: before the next
+    one's first frame comes in, she and every unit count the same."""
     return Frame(EVERY, K_HEARTBEAT, 0, u16(cycle)).pack()
 
 
@@ -364,10 +366,17 @@ def bus_test(unit: int, n: int) -> bytes:
     return Frame(unit, K_BUS_TEST, n, pattern(n)).pack()
 
 
-def bus_errors(frame: bytes) -> int:
-    """The bits that differ from the pattern its number asks for."""
-    f = Frame.unpack(frame)
-    return sum(bin(a ^ b).count("1") for a, b in zip(f.body, pattern(f.number)))
+def bus_errors(came: bytes, unit: int, last: int = -1) -> tuple[int, int]:
+    """A test's frame as it came: its running number and its bytes in error against the frame that
+    number asks for, a byte missing or too many one more. The CRC is not asked, a frame damaged on
+    the way being what the test counts; the number may be what was damaged, so it is the frame's
+    own or the one after `last`, whichever leaves fewer bytes in error."""
+    best = None
+    for n in {struct.unpack_from("<H", came, 2)[0] if len(came) >= 4 else 0, (last + 1) & 0xFFFF}:
+        wrong = sum(a != b for a, b in zip(came, bus_test(unit, n))) + abs(len(came) - FRAME_LEN)
+        if best is None or wrong < best[1]:
+            best = n, wrong
+    return best
 
 
 # --- a unit's data --------------------------------------------------------------------------------
@@ -375,9 +384,9 @@ def bus_errors(frame: bytes) -> int:
 ADS_SPS = 1920         # the EMG's rate; 3 840 the setting to try, with a step of 32
 STEP = 16              # cycles a step: 16 ADS samples at 1 920 SPS, 1/120 s
 PERIOD = 32            # cycles between a unit's diagnostics
-IMU_HZ, IMU_SAMPLES = 960, 8   # every IMU: the 800 Hz setting under REF; eight samples summed a step
+IMU_HZ, IMU_SAMPLES = 960, 8   # every IMU: the 800 Hz setting under REF; eight samples a step
 IMU_STEP_LEN = 12      # an IMU's step: the turn and the mean force, three i16 each
-MODULE_IMU, END_IMU = 6, 30        # IMU bytes a frame: a module's, up to 8 IMUs; the glove's and the sock's
+MODULE_IMU, END_IMU = 6, 30   # IMU bytes a frame: a module's, up to 8 IMUs; the glove's, the sock's
 
 
 def s24(b: bytes) -> int:
@@ -444,8 +453,9 @@ def module_data(unit: int, cycle: int, channels: list[int], imu: bytes) -> bytes
 
 
 def end_data(unit: int, cycle: int, channels: list[int], imu: bytes) -> bytes:
-    """The glove's and the sock's frame of data: 0x25, 60 B, its ADS1298's eight channels as the chip sends them
-    in bytes 4-27, as a module's first chip's, and 30 B of its IMUs' steps in bytes 28-57."""
+    """The glove's and the sock's frame of data: 0x25, 60 B, its ADS1298's eight channels as the
+    chip sends them in bytes 4-27, as a module's first chip's, and 30 B of its IMUs' steps in bytes
+    28-57."""
     if len(channels) != 8 or len(imu) != END_IMU:
         raise ValueError("8 channels and 30 IMU bytes")
     return Frame(unit, K_END, cycle, b"".join(b24(c) for c in channels) + imu).pack()
@@ -467,7 +477,7 @@ def parse_data(frame: bytes) -> tuple[int, int, list[int], bytes]:
 
 # --- the glove's and the sock's IMUs, read by Staršaja herself (rubaska/HARDWARE.md, the glove) ---
 
-END_BUSES, END_BRANCHES, BRANCH_IMUS = 2, 6, 2   # her two I3Cs, six branches each, two IMUs a branch
+END_BUSES, END_BRANCHES, BRANCH_IMUS = 2, 6, 2  # her two I3Cs, six branches each, two IMUs a branch
 END_IMUS = END_BUSES * END_BRANCHES * BRANCH_IMUS  # 24 places on the board
 
 
@@ -482,6 +492,8 @@ def end_steps(steps: list[bytes | None]) -> list[bytes]:
 
 
 # --- the diagnostics ------------------------------------------------------------------------------
+
+F_BIAS_SKIN, F_FRAMES, F_BIAS_SET, F_BIAS_OFF = 1, 2, 4, 8     # byte 16's bits, the rest 1
 
 DIAGNOSTICS_CYCLE = 31     # every unit's in the cycle whose number mod PERIOD is 31
 IMU_TEMPS = 6              # IMU temperatures a diagnostics frame
@@ -559,7 +571,8 @@ class Diagnostics:
     clean: int = 0xFFFFFFFF        # without an error over the 32 samples, the same bits
     p_on: int = 0xFFFF             # P1-P16 on the skin, the second chip's eight in the high byte
     n_on: int = 0xFFFF             # N1-N16
-    flags: int = 0xFF              # bit 0 the bias electrode on the skin, 1 Mamka's frames clean, 2 PD_RLD as set
+    flags: int = 0xFF              # bit 0 the bias electrode on the skin, 1 Mamka's frames clean,
+                                   # 2 PD_RLD as set, 3 PD_RLD as read back: 1 the driver off
     temp_c: int = 0                # the processor's, signed
     low_mv: int = 3300             # the lowest 3.3 V since the last
     imu_temps: list[int] = field(default_factory=list)   # OUT_TEMP, six at most
@@ -586,10 +599,16 @@ class Diagnostics:
                    f.body[RESET_AT])
 
     @property
+    def drives_bias(self) -> bool:
+        """The unit's bias driver on, as read back from its chip: true in one unit of the suit."""
+        return not self.flags & F_BIAS_OFF
+
+    @property
     def all_well(self) -> bool:
-        """The scan for all ones: a zero is looked into only when found."""
+        """The scan for all ones: a zero is looked into only when found. The bias driver's bit is
+        left out, 0 in the one unit that drives it."""
         return ((self.alive & self.clean) == 0xFFFFFFFF and (self.p_on & self.n_on) == 0xFFFF
-                and self.flags == 0xFF)
+                and self.flags | F_BIAS_OFF == 0xFF)
 
 
 def chip_bits(chips: int, ok: list[bool]) -> int:
@@ -607,6 +626,8 @@ REG_BIAS, REG_IMU_MODE = 0x00, 0x01            # the settings, 0x00-0x3F
 REG_LED = 0x02                                 # a module's status LED, 1 blinking; not kept
 REG_SHIELD = 0x03                              # the strip's ground layer: 0 on ground, 1 driven
 REG_CHECK = 0x04                               # the lead-off check: 1 one in the next period
+REG_BUS_TEST, BUS_TEST_LEN = 0x30, 4           # the test's counters, read only: the frames
+                                               # received, the bytes in error, u16 each
 REG_TABLE = 0x40                               # the unit's table, read only, 0x40-0x7F
 TABLE_MAX = 0x40                               # its 64 B at most
 REG_FIRMWARE = 0x80                            # the firmware's update, 0x80-0xBF
@@ -676,7 +697,7 @@ class UnitTable:
 
 
 MODULE_IMUS, LIMB_END_IMUS = 8, 4   # a module's places: 4 on its two buses, 8 with the extension;
-                                    # the foot's on the calf, a hand without the glove on the forearm
+                                    # the foot's on the calf, a bare hand's on the forearm
 
 
 def module_table(uid: bytes, imus: int = 4, version: int = 0x0100, imu: int = PART_LSM6DSV16X,
@@ -704,12 +725,12 @@ def end_table(uid: bytes, imus: int = HAND_IMUS, version: int = 0x0100,
     return UnitTable(KIND_END, FW_GLOVE, version, uid, chips)
 
 
-# --- into Baťa: Mamka's datagrams ------------------------------------------------------------------
+# --- into Baťa: Mamka's datagrams ----------------------------------------------------------------
 
 PLACE = FRAME_LEN      # a place of 34 B: the seven places more
 EXTRA = 7              # places a cycle for the diagnostics, the answers and Mamka's own: twenty
                        # units of 60 B and eight would be 1 480 B, past one frame's 1 472
-HEADER_LEN = 8         # the datagram's: its kind, 0, the cycle's full number (u32), the length (u16)
+HEADER_LEN = 8         # the datagram's: its kind, 0, the cycle's number (u32), the length (u16)
 DATAGRAM_MAX = 1472    # a UDP datagram in one Ethernet frame
 BATA_ADDRESS, MAMKA_ADDRESS = "172.31.255.1", "172.31.255.2"   # a /30 of their own, RFC 1918
 UDP_PORT = 61000       # on both ends: above Linux's ephemeral ports, never assigned (RFC 6335, 6)
@@ -795,11 +816,14 @@ def parse_cycle(payload: bytes, sizes: list[int]) -> tuple[list[bytes | None], l
     return p[:len(sizes)], [f for f in p[len(sizes):] if f is not None]
 
 
+_NO_EXTRA = bytes(EXTRA * PLACE)       # the seven places empty, as in most cycles
+
+
 def cycle_extra(payload: bytes) -> list[bytes]:
     """A cycle's seven places, its last 238 B, whatever its places of data: the diagnostics, the
     answers and Mamka's own frames, each whose CRC holds."""
     tail = payload[-EXTRA * PLACE:]
-    if len(tail) != EXTRA * PLACE:
+    if len(tail) != EXTRA * PLACE or tail == _NO_EXTRA:
         return []
     try:
         found = parse_places(tail, [PLACE] * EXTRA)
@@ -935,24 +959,30 @@ EV_RESET, EV_LINK_LOST, EV_LINK_BACK, EV_BRANCH, EV_LOW_PACK = 8, 9, 10, 11, 12
 REG_STATE = 0x02                                       # Mamka's state, read
 REG_POWER, REG_REASON, REG_FAN = 0x10, 0x11, 0x12      # Mamka's writes
 REG_GPS, REG_UTC = 0xD0, 0xE0
+# the power's command, register 0x10: 1 off in order, 2 *discover* alone with nothing powered off,
+# 3 the lines off and on, 4 Baťa halted, 5 running again, 6 the suit on
+(POWER_OFF, POWER_DISCOVER, POWER_AGAIN, POWER_HALTED, POWER_RUNNING, POWER_ON) = range(1, 7)
+LINES_UP = (POWER_AGAIN, POWER_ON)     # the two that bring the lines up anew, *discover* after them
 
-
-BMS_LEN = 23           # her chip 0x04 from register 0x00: the BMS's live block as she last read it
+# her chip 0x04 from register 0x00, the BMS's live block as she last read it, 25 B, one read: the
+# cells, the pack, the current, three temperatures, the alarms' 32 bits, the charge, the capacity
+BMS_LAYOUT = "<4HHh3hIBH"
+BMS_LEN = struct.calcsize(BMS_LAYOUT)
 
 
 def bms_block(cells_mv: list[int], pack_mv: int, current_ma: int, temps_dc: list[int],
               alarms: int, soc: int, remaining_mah: int) -> bytes:
     """Her chip 0x04: the cells (4 × u16, mV), the pack (u16, mV), the current (i16, mA), three
-    temperatures (3 × i16, 0.1 °C), the alarms (u16), the state of charge (u8, %), the remaining
-    capacity (u16, mAh); 23 B."""
-    return struct.pack("<4HHh3hHBH", *cells_mv, pack_mv, current_ma, *temps_dc, alarms, soc,
+    temperatures (3 × i16, 0.1 °C), the alarms (u32, as the BMS gives them), the state of charge
+    (u8, %), the remaining capacity (u16, mAh); 25 B."""
+    return struct.pack(BMS_LAYOUT, *cells_mv, pack_mv, current_ma, *temps_dc, alarms, soc,
                        remaining_mah)
 
 
 def parse_bms(values: bytes) -> tuple[int, int]:
     """The pack's voltage (mV) and its current (mA) from her chip 0x04's block."""
     if len(values) != BMS_LEN:
-        raise ValueError("the BMS's block is 23 B")
+        raise ValueError("the BMS's block is 25 B")
     return struct.unpack_from("<Hh", values, 8)
 
 
@@ -988,14 +1018,15 @@ def utc(cycle: int, second: int) -> bytes:
 
 
 def power(command: int, number: int = 0) -> bytes:
-    """Mamka's power command, register 0x10: 1 off in order, the BMS shut down, 2 free, 3 the
-    lines off and on, 4 Baťa halted, 5 running again, 6 the suit on."""
+    """Mamka's power command, register 0x10: 1 off in order, the BMS shut down; 2 *discover* alone,
+    nothing powered off, in the service mode; 3 the lines off and on; 4 Baťa halted; 5 running
+    again; 6 the suit on, with the suit on already as 3."""
     return write(MAMKA, CHIP_UNIT, REG_POWER, command, number)
 
 
 @dataclass
 class Battery:
-    """Chip 0x04 of Mamka from 0x00: the BMS's live block as she last read it, 23 B."""
+    """Chip 0x04 of Mamka from 0x00: the BMS's live block as she last read it, 25 B."""
     cells: tuple[int, int, int, int]
     pack_mv: int
     current_ma: int
@@ -1005,16 +1036,13 @@ class Battery:
     remaining_mah: int = 0
 
     def pack(self) -> bytes:
-        return struct.pack("<4HHh3hHBH", *self.cells, self.pack_mv, self.current_ma, *self.temps,
+        return struct.pack(BMS_LAYOUT, *self.cells, self.pack_mv, self.current_ma, *self.temps,
                            self.alarms, self.soc, self.remaining_mah)
 
     @classmethod
     def unpack(cls, b: bytes) -> "Battery":
-        v = struct.unpack_from("<4HHh3hHBH", b)
+        v = struct.unpack_from(BMS_LAYOUT, b)
         return cls(tuple(v[0:4]), v[4], v[5], tuple(v[6:9]), v[9], v[10], v[11])
-
-
-BATTERY_LEN = struct.calcsize("<4HHh3hHBH")
 
 
 # --- a sensing unit's boot log (porjadok/SOFTWARE.md, *The boot log*) -----------------------------

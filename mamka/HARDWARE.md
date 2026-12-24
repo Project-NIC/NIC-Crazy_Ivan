@@ -18,7 +18,7 @@
 | SWD pads | | 1 | for a programmer on the bench |
 | USB-C receptacle, USB 2.0 only | | 1 | the service way from a PC: her settings and her firmware without Baťa; CC1 and CC2 each 5.1 kΩ to ground, so the PC takes her as a device; VBUS feeds nothing |
 | ST USBLC6-2SC6 | SOT-23-6 | 1 | the USB's ESD protection beside the receptacle |
-| SCTF SX7M9.8304M20F30TNN | 7.0 × 5.0 mm | 1 | the suit's clock, 9.8304 MHz: a quartz oscillator, CMOS, 1.62–3.63 V, 10 mA at most, duty 45–55 %, edges ≤ 5 ns, ±20 ppm at 25 °C, ±30 ppm over −40…+85 °C, ±3 ppm the first year (SCTF's sheet, revision 05/12/2026); pin 1 its tri-state, on at 1 or open, tied to its 3.3 V; 0.1 µF at its VDD; JLCPCB C21547509, the cheapest. For whoever wants ±20 ppm in all: SiTime's SiT8008 MEMS oscillator in the same 7.0 × 5.0 mm, pins alike: SiT8008BI-81-33N-9.830400Y, a reel of 1,000, or in bulk without the Y (8 the 7.0 × 5.0 mm, 1 ±20 ppm in all, N pin 1 without function at any level or open; SiTime's SiT8008B sheet 1.08, tables 1 and 2, the ordering information) |
+| SCTF SX7M9.8304M20F30TNN | 7.0 × 5.0 mm | 1 | the suit's clock, 9.8304 MHz: a quartz oscillator, CMOS, 1.62–3.63 V, 10 mA at most, duty 45–55 %, edges ≤ 5 ns, ±20 ppm at 25 °C, ±30 ppm over −40…+85 °C, ±3 ppm the first year (SCTF's sheet, revision 05/12/2026); pin 1 its tri-state, on at 1 or open, tied to its 3.3 V; 0.1 µF at its VDD; JLCPCB C21547509, the cheapest. For whoever wants ±20 ppm in all: SiTime's SiT8008 MEMS oscillator in the same 7.0 × 5.0 mm, pins alike: SiT8008BI-81-33N-9.830400Y, a reel of 1 000, or in bulk without the Y (8 the 7.0 × 5.0 mm, 1 ±20 ppm in all, N pin 1 without function at any level or open; SiTime's SiT8008B sheet 1.08, tables 1 and 2, the ordering information) |
 | SN74LVC126A | quad buffer, 14 pins | 3 | the suit clock from the oscillator to the processor's OSC_IN and the eight lines' clock drivers, three spare gates |
 | THVD1452 | VSSOP-10 | 8 | a line's data: drives the pair to the units only while Mamka sends, its DE a pin of its own, and receives the return pair; each line its own U(S)ART, its TX and the U(S)ART's own DE |
 | THVD1450 | SOIC-8, VSSOP-8 or VSON-8 | 8 | drive the lines' clock, their DE on one pin for lines 1–4 and one for lines 5–8 |
@@ -241,10 +241,11 @@ Every rate in the suit is the base multiplied or divided by a whole number, apar
   line's THVD1450, their nine OE tied on, and three spare with their OE on ground. One short trace
   takes the oscillator to the three buffers' inputs.
 - **The processor switches the lines' clock drivers on two pins,** lines 1–4 on one and 5–8 on the
-  other, PG7 and PB7 (see the pins above): DE up at her start, so the clock goes out on the
-  lines from then on, and down only while their lines are off or asleep, which takes ~20–25 mA a
-  driver off. A unit that sees a quiet pair, its receiver holding the clock input high (fail-safe,
-  SLLSEY3E), waits for the clock (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)).
+  other, PG7 and PB7 (see the pins above): DE up as she raises the lines, before their first branch,
+  so a unit finds the clock there as it starts, and down only while they are off or asleep, which
+  takes ~20–25 mA a driver off. A unit that sees a quiet pair, its receiver holding the clock input
+  high (fail-safe, SLLSEY3E), waits for the clock (see
+  [Porjadok](../porjadok/SOFTWARE.md#bring-up)).
 
 | to | clock | from 9.8304 MHz |
 |---|---|---|
@@ -307,8 +308,10 @@ in auto mode.
 | LAN8742A at 100 Mbit/s | 59 mA typical with traffic, 102 mA with the magnetics' centre taps, REF_CLK out and its own regulator on (its datasheet, DS00001989, table 5.5) |
 | 8 × THVD1452, each driver on only while Mamka sends to its line, into the far end's terminator | ~20–25 mA each while it sends, little on average, an estimate |
 | 8 × THVD1450 driving the clock, the same load, DE up while the lines run | ~20–25 mA each |
+| CA-IS3092W to the BMS | 17 mA typical and 28 mA at most idle; while it sends, ~1 ms a second, 57 and 88 mA into 120 Ω, 94 and 125 mA into 54 Ω (Version 1.11, 7.8, at 3.3 V) |
+| the GPS, if fitted | ~30 mA, up to ~70 mA while it looks for a fix, an estimate |
 | the receivers, the buffers, the LED | a few mA |
-| **total** | **~0.35–0.5 A of the 1 A** |
+| **total** | **~0.35–0.5 A as a rule; every row at its most, ~0.8 A of the 1 A** |
 
 - Every branch sits behind the house π filter, and the processor's branch has the bead too
   (see [Rubaška](../rubaska/HARDWARE.md#power)).
@@ -339,26 +342,26 @@ nothing draws from the battery in between but the BMS itself. The button and the
   the computers' eFuses, each EN/UVLO on a divider of its own (see
   [the computers' supply](#the-computers-supply)), so Baťa and Borovičok start with the pack;
   Terem's modules come as the ROCKs switch them.
-- **The suit on:** the lines' 4 V, their branches and the 6 V wait for Baťa (the power's command
-  6, see [software](SOFTWARE.md#mamkas-own-registers)); the processor raises the 4 V, then the
-  lines' branches one after another, each when the last one's PG is up or after 5 ms, the limbs'
-  four first, then the 6 V. Their ENs are her plain pins with 100 kΩ to ground (SNVSBY5B and
-  SNVSBZ4A: EN must not float).
 - **Stopping:** Baťa asks for it (the power's command 1), from the headband's button or his
-  application. The processor tells the computers to halt, waits until Baťa's
-  pin 1 has fallen and Borovičok has answered, or for a timeout, drops the branches, the 4 V and
-  the 6 V,
-  and writes the BMS its *Shutdown*, 0x1604 (JK's RS485 Modbus protocol V1.1, the commands from
-  0x1600): the pack goes off, Mamka with it. Held, the button switches the BMS off at once, a
-  choice in JK's settings (from experience with an earlier JK BMS; not in the documents read): the
-  emergency stop, the computers unwarned.
+  application, or the pack's voltage falls under Mamka's threshold (register 0x13). She says so by
+  an event, 5 or 12, and [Storož](../bata/SOFTWARE.md#storož) switches the computers off in order,
+  Borovičok first and then Baťa himself. She waits until Baťa's pin 1 has fallen, 3 minutes at most,
+  drops the branches, the 6 V and the 4 V, and writes the BMS its *Shutdown*, 0x1604 (JK's RS485
+  Modbus protocol V1.1, the commands from 0x1600): the pack goes off, Mamka with it.
+- **Baťa off by himself,** by a `poweroff` or by his own protection against heat, ends the same way:
+  his pin 1 down for longer than his restart takes, 2 minutes until that is measured on the board,
+  and she drops what is hers and writes the *Shutdown*, so that nothing goes on drawing from the
+  pack. It counts only once pin 1 has been up since her start, so she runs on the bench without him.
+- **The button held** switches the BMS off at once, a choice in JK's settings (from experience with
+  an earlier JK BMS; not in the documents read): the emergency stop, the computers unwarned.
 - **A reset** of the processor, by the watchdog or by her own update, drops only what she drives,
   the lines and the 6 V; her own 3.3 V and the computers stay up on their dividers. She comes back
   in milliseconds, reads her backup register and, the suit having been running, raises the lines
   again in order, Baťa told by an event with the reset's cause; the units start again in the service
-  mode and Baťa brings them up (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)). A processor that
-  stays dead leaves the computers running: they halt as Baťa tells them, and the button held takes
-  the pack off.
+  mode, Baťa brings them up (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)) and the measuring
+  begins anew. A second reset within a minute, and Storož halts the suit. A processor that stays
+  dead leaves the computers running: they halt as Baťa tells them, and the button held takes the
+  pack off.
 
 ## Converters
 
@@ -382,14 +385,16 @@ comparison table):
 
 - **The cell,** the house buck cell:
 
-  | position | value | |---|---| | inductor | 10 µH, shielded, saturation at least the 2.1 A of the
-  LMR43610's highest peak current limit (IPEAKMAX, 7.5): Sunlord SWPA6045S100MT, 6 × 6 × 4.5 mm, 3.5
-  A saturation, 2.45 A rated, 48 mΩ (JLCPCB C79272) | | divider on VOUT/FB, against 1.00 V | the 6
-  V: bottom 10 kΩ, top 49.9 kΩ → 5.99 V; the fan's 5 V: 30 kΩ over 7.5 kΩ → 5.00 V; all JLCPCB's
-  Basic parts, their parallel 8.3 and 6 kΩ within the 5–10 kΩ TI asks (equation 5) | | C_FF across
-  the top resistor | 22 pF C0G | | C_IN | 4.7 µF 50 V X7R 1206 + 100 nF | | C_OUT | 3 × 10 µF 50 V
-  1206 + 100 nF | | VCC · BOOT | 1 µF · 100 nF | | MODE/SYNC | on Mamka's 3.3 V for the 6 V and the
-  fan's 5 V, forced PWM, no bursts at light load; on ground for Mamka's own 3.3 V, auto mode |
+  | position | value |
+  |---|---|
+  | inductor | 10 µH, shielded, saturation at least the 2.1 A of the LMR43610's highest peak current limit (IPEAKMAX, 7.5): Sunlord SWPA6045S100MT, 6 × 6 × 4.5 mm, 3.5 A saturation, 2.45 A rated, 48 mΩ (JLCPCB C79272) |
+  | divider on VOUT/FB, against 1.00 V | the 6 V: bottom 10 kΩ, top 49.9 kΩ → 5.99 V; the fan's 5 V: 30 kΩ over 7.5 kΩ → 5.00 V; all JLCPCB's Basic parts, their parallel 8.3 and 6 kΩ within the 5–10 kΩ TI asks (equation 5) |
+  | C_FF across the top resistor | 22 pF C0G |
+  | C_IN | 4.7 µF 50 V X7R 1206 + 100 nF |
+  | C_OUT | 3 × 10 µF 50 V 1206 + 100 nF |
+  | VCC · BOOT | 1 µF · 100 nF |
+  | MODE/SYNC | on Mamka's 3.3 V for the 6 V and the fan's 5 V, forced PWM, no bursts at light load; on ground for Mamka's own 3.3 V, auto mode |
+
 - **TI's row at 1 MHz** (table 9-2): C_IN 4.7 µF + 100 nF, C_OUT at least 2 × 10 µF; the cell has
   three. **The inductor** by TI's equation 7 at K = 0.3 and 1 A from 12.8 V is 10.6 µH for 5.99 V
   and 8.2 µH for 3.3 V, so 10 µH serves both.
@@ -417,16 +422,16 @@ for a full line.
 | 4 V, lines 5 and 6, a module each; line 7, two modules | ~0.07 A on average, ~0.14 A at worst; ~0.14 and ~0.23 A | ~140 µF, an estimate; ~230 µF with two | the same |
 | 4 V, line 8 | a reserve, nothing yet | — | — |
 | 4 V, all the lines | ~1.5 A on average, ~2.3 A at worst | the converter's own C_OUT; the lines come through their branches | the LM62460's soft start, 1.7–2.7 ms (SNVSBZ4A) |
-| 6 V, the whole suit | ~0.10 A, ~7 mA a module | ~0.3 mF, an estimate: the units' inputs, ~15 µF each at 6 V, an RC of 10 µF beside the input's ceramics | at the current limit, ~2 ms |
+| 6 V, the whole suit | ~0.12 A, ~7 mA a module | ~0.3 mF, an estimate: the units' inputs, ~15 µF each at 6 V, an RC of 10 µF beside the input's ceramics | at the current limit, ~2 ms |
 
 - **A branch a line:** a **TPS259474LRPWR** (SLVSFC9C) from the 4 V to the line's connector — its
   current limit set by a resistor (ILIM, 0.5–6 A) to ~1 A, above a line's worst 0.45 A; its
   output's slope by a capacitor on dVdt, so a line charges its ~400 µF slowly and the 4 V never
   sees it at once; its EN and PG on the processor, the PG's threshold set on PGTH; the reverse
   current blocked. Its values from SLVSFC9C's equations when she is drawn.
-- **The lines come up one after another:** the processor raises the 4 V, then the branches'
-  ENs one by one, each when the last one's PG is up or after 5 ms, in the order of the lines, so the
-  converter takes one line's start at a time.
+- **The lines come up one after another:** the processor raises the 4 V and the 6 V, then the
+  branches' ENs one by one, each when the last one's PG is up or after 5 ms, in the order of the
+  lines, so the converter takes one line's start at a time.
 - **Each line on its own:** a short or a faulty module trips only its own branch, and its PG tells
   the processor which; the others stand, as with a converter a line.
 - **The 6 V at the current limit** holds the inductor's current between its high-side peak and
@@ -457,8 +462,9 @@ parts:
    sits at the board's outputs: the lines' inputs are damped at the units, and one here would only
    add to what the converter charges at start. The converters sit on one side of the board with
    copper poured under them, away from the clock and the processor.
-2. **The cable:** every supply wire runs twisted with a ground wire as a pair, so plus and minus
-   lie against each other. Mamka is up to about a metre from the modules.
+2. **The cable:** a flat one, untwisted, the supply's wires beside its grounds (see
+   [Porjadok](../porjadok/HARDWARE.md#cable-and-connectors-in-the-suit)), so plus and minus lie
+   against each other. Mamka is up to about a metre from the modules.
 3. **On the module:** capacitors at the input, the LDO, and behind it a π filter with a choke
    whose self-resonance lies at 69 MHz (see [Rubaška](../rubaska/HARDWARE.md#power)). The digital
    branch has the same.
@@ -546,8 +552,8 @@ fuse → the computers' fuses and eFuses, Terem's cable and Mamka's own converte
   30–45 µF of ceramics and her two EEHZA1H470P rings to 15.1–23.8 V, the worst a long cable and
   little resistance; the hybrids' 15 mΩ together damp little, the path's resistance does. The
   cells' ≤ 3 mΩ are EVE's figure, the rest estimates.
-- Under 9 V, 2.25 V a cell, below LiFePO4's 2.5 V end, the ROCK 5T would go out; the suit shuts
-  down at 20% long before, and the BMS's 10 V is the backstop.
+- Under 9 V, 2.25 V a cell, below LiFePO4's 2.5 V end, the ROCK 5T would go out; the suit shuts down
+  at the pack's 20 % long before, and the BMS's 10 V is the backstop.
 - **TI's Schottky from OUT to ground** at each eFuse, for the DC cable's negative spike when the
   breaker opens (SLVSFC9C, 8.3.1); the battery's connector keyed against a reversal; a TVS at
   Mamka's input only if the plug-in's ring, measured, asks for one.
@@ -565,9 +571,6 @@ fuse → the computers' fuses and eFuses, Terem's cable and Mamka's own converte
 
 - the clock tree (see [software](SOFTWARE.md#clocks)) and the DMA table, 24 of 24 channels (see
   [software](SOFTWARE.md#dma)), to check on the first board,
-- the STM32H5F4ZJT6 to be had, and its price: not yet looked for (the LQFP100's VJT6 is not on LCSC,
-  RS sells it),
-- the LAN8742A's own current and its strap pins for RMII with the 50 MHz out, from its datasheet,
 - the flat cable from the header: the SPI's clock it takes, tried,
 - the USB for service: how her bootloader is entered over it (a pad for BOOT0, or her firmware's
   jump to the system memory) and whether it needs an HSE there, from AN2606; where the receptacle

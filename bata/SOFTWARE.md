@@ -129,14 +129,16 @@ fault instead of a recovery branch for each.
   the SSH session that said it. Storož and the link carry `IgnoreOnIsolate=yes` besides. The
   units are `software/units` ([software](../software/units/README.md)).
 - **Baťa always starts halted:** the default target is `storoz.target`, and Storož looks for the
-  mark a clean shutdown leaves, a file written as the system goes down. Found, he removes it and
-  isolates `suit.target`, which asks Mamka for the suit (her power command 6); missing, he stays
-  halted with the reason 10, an unclean start: the watchdog, a kernel panic or the power lost. The
-  watchdog's driver tells no boot status (`dw_wdt.c`), so the mark is what tells the three from a
-  clean start. Started again while the suit runs, after a crash of his own or his `WatchdogSec`, he
-  finds `suit.target` active and carries on, and while halted keeps his reason from his state's
-  file; the mark, `/var/lib/storoz/clean`, decides only at his first start after a boot, when
-  that file is not there yet.
+  mark a clean shutdown leaves, a file written as the system goes down, unless the suit is halted
+  then. Found, he removes it, isolates `suit.target` and asks Mamka for the suit, her power command
+  6, as soon as the map is up to hear the bring-up, and once a second until her event 5 says it was
+  taken; missing, he stays halted with the reason 10, an unclean start, and asks her for nothing:
+  the watchdog, a kernel panic, the power lost, or a halt that nobody has resumed. The watchdog's
+  driver tells no boot status (`dw_wdt.c`), so the mark is what tells the three from a clean start.
+  Started again while the suit runs, after a crash of his own or his `WatchdogSec`, he finds
+  `suit.target` active and carries on, and while halted keeps his reason from his state's file; the
+  mark, `/var/lib/storoz/clean`, decides only at his first start after a boot, when that file is not
+  there yet.
 - **Watchdogs:** the RK3588's own, `watchdog@feaf0000` (`rockchip,rk3588-wdt`, `snps,dw-wdt`,
   enabled in mainline's `rk3588-base.dtsi`), driven by systemd, `RuntimeWatchdogSec=30s`: systemd
   pings it at least every half of it, so a hung kernel or a hung systemd reboots the board, the
@@ -146,28 +148,41 @@ fault instead of a recovery branch for each.
   `Restart=` (systemd.service(5)), and one that keeps doing it is Storož's reason 8: its
   `OnFailure=` runs `storoz halt 8` once its start limit is spent (`StartLimitBurst=2`,
   `StartLimitIntervalSec=60s`, systemd.unit(5)), with `RestartMode=direct`, without which every
-  failure passes through the failed state and runs `OnFailure=` at once (systemd.service(5)).
+  failure passes through the failed state and runs `OnFailure=` at once (systemd.service(5)). Storož
+  himself and the Mamka link are started again without end, a second between the tries
+  (`StartLimitIntervalSec=0`): by itself systemd leaves a unit after five tries in 10 s
+  (systemd-system.conf(5)), and nobody would halt the suit for them.
 - **What he watches:** Mamka's state and events in her datagrams (a unit's place empty, a unit gone,
-  a BMS alarm, the branches' PG) and her port's link; the Umnicas' PGOOD on their header GPIOs (GPIO
+  a BMS alarm, the branches' PG, a reset of hers), the bias driver each module reads back into its
+  diagnostics, her port's link and the Mamka link; the Umnicas' PGOOD on their header GPIOs (GPIO
   events); the Hailo devices on the bus (a `remove` from udev, HailoRT's errors); Mamka's cycles
   while measuring (none for a second while she still answers, measuring running from her first cycle
-  to her event 5, a power command taken, or her event 7, *stop*); the SoC's temperatures in sysfs
-  and the Hailos' through HailoRT; the disk when recording; and systemd itself (a unit that failed
-  twice in a minute).
+  to her event 5, a power command taken, her event 7, *stop*, or 8, her reset); the SoC's
+  temperatures in sysfs and the Hailos' through HailoRT; the disk when recording; and systemd itself
+  (a unit that failed twice in a minute).
 - **Fatal:** an Umnica gone or her converter tripped (after the one `bind` retry of
-  [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent (no datagram of hers for
-  3 s, her state asked once a second), a temperature over its limit, a BMS alarm of the
-  protective kind (a cell under or over its voltage, over temperature, a short, over-current on
-  discharge: bits 1, 4, 7, 8, 11, 13, 14 and 15 of 0x12A0, JK BMS RS485 Modbus general protocol
-  V1.1), two modules driving the bias, a service that keeps
-  dying, and a halt by hand; the second Umnica in the brutal fitting is not fatal, the cameras
-  moving to the RK3588's NPU. **Not fatal,** handled where it happens and logged: a damaged frame
-  (a gap), a unit gone from a line (the data go on with a hole), the glove missing, a sensor
-  off, a lost UDP frame; the disk full, which stops the recording and not the suit; a low state of
-  charge, which halts nobody in the street: a warning on
-  the headband at a first threshold and the power's command 1, the suit shut down in order, at
-  a second, both set on Baťa, Mamka's own threshold on the pack's voltage behind them (see
-  [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)).
+  [the kernel](#the-kernel)), Mamka's datagrams silent, Mamka silent (no datagram of hers for 3 s,
+  her state asked once a second) or reset twice within a minute, a temperature over its limit, a BMS
+  alarm that touches the discharge (the MOSFETs over temperature, a cell under its voltage,
+  over-current, a short or over temperature on discharge: bits 1, 11, 13, 14 and 15 of 0x12A0, JK
+  BMS RS485 Modbus general protocol V1.1), two modules driving the bias, a service that keeps dying,
+  the Mamka link gone for 10 s, and a halt by hand; the second Umnica in the brutal fitting is not
+  fatal, the cameras moving to the RK3588's NPU. **Not fatal,** handled where it happens and logged:
+  the BMS's other alarms, a cell over its voltage among them, which ends every charge on purpose
+  (see [Babuška](../babuska/SOFTWARE.md#the-bmss-settings)); one reset of Mamka's, after which she
+  raises the lines again and the measuring begins anew; a damaged frame (a gap), a unit gone from a
+  line (the data go on with a hole), the glove missing, a sensor off, a lost UDP frame; the disk
+  full, which stops the recording and not the suit; a low state of charge, which halts nobody in the
+  street: a warning on the headband at a first threshold and the power's command 1, the suit shut
+  down in order, at a second, both set on Baťa, Mamka's own threshold on the pack's voltage behind
+  them (see [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)).
+- **An alarm already on:** Mamka's event 4 tells of an alarm newly raised, so Storož reads those
+  that are on from her chip 0x04, once at his start, after a resume and whenever the link comes
+  back.
+- **Two modules driving the bias** are told by each module's own reading of its driver, not by its
+  setting: one "on" is right for the whole suit, two in three diagnostics each halt it with the
+  reason 11, and every unit's driver is then written off, once a second (see
+  [Rubaška](../rubaska/HARDWARE.md#sensing-module)).
 - **The temperatures:** mainline's `rk3588-base.dtsi` makes the TSADC's seven sensors seven thermal
   zones: the package, two of the big cores, the little cores, the centre, the GPU and the NPU. The
   cores and the GPU are throttled from 85 °C (a passive trip), the NPU not at all (no trip but the
@@ -186,34 +201,48 @@ fault instead of a recovery branch for each.
   [Mamka](../mamka/SOFTWARE.md#mamkas-own-registers)), who notes it; the lines, the headband and
   Mamka run on without Baťa. Should Baťa fall silent altogether, the headband says "unit
   disconnected" by itself. No reboot, no automatic retry: a person comes over SSH or from Borovičok,
-  reads the journal, clears the cause and says `storoz resume`, which isolates `suit.target` again
-  and writes the command 5; for the reasons 8–10 the headband's main button held 3 s resumes too,
-  Storož reading her buttons as Baťa's input device (see
-  [Nataša](../natasa/SOFTWARE.md#the-usb-to-baťa)). His state is one line in `/run/storoz/state`,
-  which the map's page shows; `storoz halt` halts by hand, reason 9, or for a service that finds its
-  fatal. His code is `software/storoz` ([software](../software/storoz/README.md)).
-- **Mamka's reader,** a service of `suit.target` and a client of the Mamka link, on cpu7 (see
-  [the cores](#cores-on-the-rock-5t)), starts the measurement once the map's bring-up is done, the
-  map's unit `Type=notify` ready after it and the reader's `After=` it: it reads each unit's table
-  for its kind and its IMUs, sends each *get ready*, once more to one that has not answered, and
-  then the first *start*, cycle 0, which Mamka sends down every line at her timer's tick,
-  reporting event 6. It takes her cycles in order by their full numbers, asks for a jump again
-  (*send cycles again*) and waits 16 cycles, ~8 ms, before a cycle counts as lost; it puts the
-  IMU steps together and writes its counts to the journal once a minute. At its end it sends
-  *stop*, which Mamka reports as event 7; her event 5 ends it too, a new start waiting for the
-  map's next bring-up. The windows for the model come with the model. Its code is
-  `software/reader` ([software](../software/reader/README.md)).
+  reads the journal, clears the cause and says `storoz resume`, which isolates `suit.target` again,
+  writes the command 5 and asks for the suit anew, the command 6; for the reasons 8–10 the
+  headband's main button held 3 s resumes too, Storož reading her buttons as Baťa's input device
+  (see [Nataša](../natasa/SOFTWARE.md#the-usb-to-baťa)). His state is one line in
+  `/run/storoz/state`, which the map's page shows; `storoz halt` halts by hand, reason 9, or for a
+  service that finds its fatal. His code is `software/storoz`
+  ([software](../software/storoz/README.md)).
+- **The suit switched off:** told by Mamka, her event 5 with the command 1 or her event 12, the
+  pack's voltage low, he runs `systemctl poweroff`, halted or not. As the system goes down, a unit
+  of its own asks Borovičok over SSH to go off, with a key that can do nothing else on him, and
+  waits until he is silent, 40 s at most; the mark is written, Baťa goes, and Mamka, seeing his pin
+  1 fall, takes the pack off (see [Mamka](../mamka/HARDWARE.md#on-and-off)). Any `poweroff` of
+  Baťa's goes the same way; at a reboot Borovičok stays.
+- **Mamka's reader,** a service of `suit.target` and a client of the Mamka link, on cpu7 (see [the
+  cores](#cores-on-the-rock-5t)), starts the measurement at the end of every bring-up, told by the
+  map's file `/run/suit/units.json`, a new one each time: it reads each unit's table for its kind
+  and its IMUs and sends each *get ready*, to all once more when one has not answered, a unit
+  waiting for *start* 1 s at most; then the first *start*, cycle 0, which Mamka sends down every
+  line at her timer's tick, reporting event 6. With neither the event nor a cycle within 1 s it
+  begins with *get ready* again, three times at most. A unit with an IMU missing measures, the
+  missing one's steps zeros; one with an ADS1298 or its settings missing does not. It takes her
+  cycles in order by their full numbers, from cycle 0 on, asks for a jump again (*send cycles
+  again*) and waits 16 cycles, ~8 ms, before a cycle counts as lost; it puts the IMU steps together
+  and writes its counts to the journal once a minute.
+- **The reader's end:** it sends *stop*, which Mamka reports as event 7; her event 5 or 8 ends the
+  measuring too, and the next bring-up's end begins it anew. With no bring-up for 20 s it fails, and
+  the second time in a minute Storož halts the suit; units still in the active mode it has brought
+  up anew, the power's command 3. Started again after a crash of its own, it reads on from the cycle
+  that comes. The windows for the model come with the model. Its code is `software/reader`
+  ([software](../software/reader/README.md)).
 - **The Mamka link,** one small daemon outside `suit.target`, `IgnoreOnIsolate=yes`, owns the UDP
   socket to her, the spidev of the header's way and every frame to and from Mamka, as gpsd owns a
   GPS for its clients; Storož, the services and the status page speak through it, so command 4 and
   the events still reach her while `storoz.target` holds. They connect to its Unix socket, a
   connection a subscription, and speak in her own datagrams: each gets every datagram she sends, a
   cycle as it came, and sends its frames down in datagrams of kind 3; the link numbers the commands
-  anew on the way down and gives each answer back to the one who asked, its number restored, in a
-  datagram of kind 3, from a cycle's seven places too. A client that does not read in time loses
-  datagrams and holds nobody. The header's way waits for the board. Its code is `software/link`
-  ([software](../software/link/README.md)). The headband needs no link of this kind: her buttons are
-  Baťa's input device and his events reach her on his port. The status page stays up in a halt.
+  anew on the way down and gives each answer, known by its unit, its number and its kind, back to
+  the one who asked, its number restored, in a datagram of kind 3, from a cycle's seven places too.
+  A client that does not read in time loses datagrams and holds nobody. The header's way waits for
+  the board. Its code is `software/link` ([software](../software/link/README.md)). The headband
+  needs no link of this kind: her buttons are Baťa's input device and his events reach her on his
+  port. The status page stays up in a halt.
 - **Baťa's port,** UDP 61001, CI-BTP's *subscribe* and frames (see
   [Porjadok](../porjadok/SOFTWARE.md#ci-btp)), is held by systemd in `ci-btp.socket`
   (`ListenDatagram=61001`), outside `suit.target`, so it stays open in a halt. The output service
@@ -228,8 +257,9 @@ fault instead of a recovery branch for each.
   as events and once a second an alive frame to each subscriber that got nothing else; its code is
   `software/output` ([software](../software/output/README.md)).
 - **Reasons** (1 B): 1 an Umnica gone, 2 an Umnica's converter (PGOOD low), 3 Mamka's datagrams
-  silent, 4 Mamka silent, 5 over temperature, 6 a protective BMS alarm, 7 free, 8 a service that
-  keeps dying, 9 by hand, 10 an unclean start, 11 two modules driving the bias.
+  silent, 4 Mamka silent or reset twice within a minute, 5 over temperature, 6 a BMS alarm that
+  touches the discharge, 7 free, 8 a service that keeps dying or the Mamka link gone, 9 by hand, 10
+  an unclean start, 11 two modules driving the bias.
 
 ## Budilnik
 
@@ -358,7 +388,7 @@ code runs on one core. The plan:
     100 IMUs' 6 values of each step, 888 values a step, variant A's (see [signals](SIGNALS.md)).
     Variant B's EMG comes as 1 × 512 × 288, the raw samples, into a front of convolutions over
     time with a stride of 16 down to the 32 steps, then 1 × 1 across the channels, joined to the
-    IMUs' 1 × 32 × 648; the body after it is variant A's.
+    IMUs' 1 × 32 × 600; the body after it is variant A's.
   - **Convolutions over time** with a kernel of 1 × k, **1 × 1 across the channels**, which also
     stands for the fully connected head; the 32 steps are covered by stacking layers or by a
     stride of 2, not by dilation.
@@ -380,8 +410,8 @@ unit's UID; a unit keeps nothing in its flash but its firmware and its boot log,
 the settings through Mamka at every start (see
 [Porjadok](../porjadok/SOFTWARE.md#the-registers)). Where a
 unit sits on the body no unit can tell, so Baťa asks: an application over plain HTTP, minimal in
-what it needs and in its graphics, opened in the browser of a phone, of Borovičok or of the
-glasses.
+what it needs and in its graphics, opened in the browser of a phone, of Borovičok or of the glasses,
+up from Baťa's boot and in a halt too.
 
 - **What it knows without asking:** the line a unit answers on tells only the port it is plugged
   into. By default a piece of the suit is a line, so a first fitting is read that way: 1 the left
@@ -390,9 +420,9 @@ glasses.
   kind tells the glove and the sock, so a line that carries one of them carries a limb, whatever
   its number. A module replaced, a new UID on a line where one of the map is missing, takes the
   missing one's place, and the application only confirms it.
-- **What it asks:** the order on a line, at the first fitting or when two modules of one line
-  change at once, and the piece a line carries wherever it is not the default. The module's
-  status LED blinks (register 0x02, see
+- **What it asks:** the order on a line, at the first fitting or when two modules of one line change
+  at once, the piece a line carries wherever it is not the default, and which module drives the
+  bias, whenever none of those that are up does. The module's status LED blinks (register 0x02, see
   [Porjadok](../porjadok/SOFTWARE.md#the-registers)) and the application asks which place it is,
   offering the line's free places. Every unit has its number from the bring-up, its own from the
   map or, a new one, its type's next free one, so its LED blinks before its place is known; a
@@ -401,21 +431,31 @@ glasses.
 - **What it shows,** one page, a table by line: the place, the UID's last four hex digits, the
   kind, the firmware's version, present or missing; for a module whether it drives the bias and
   its strip's ground layer; from the diagnostics, the electrodes off by the last check, the
-  temperature, the lowest 3.3 V and the last reset's cause; and Storož's state, running or
-  halted and why, with no button: resuming stays over SSH.
-- **What it sets by hand,** at any time: which piece of the suit each line carries (any piece
-  on any line, or none) and the place of every unit, a unit's place asked again at a button.
-- **What it sets in the service mode only:** which module drives the bias and each unit's strip's
-  ground layer, driven by default; for the whole suit the IMU mode and the ADS1298's registers; in
-  effect from the next start, since Baťa sends them at every start.
-- **The bring-up,** by the Mamka link: Mamka finds the units herself and sends up each
-  *discover* answer, its line and its kind in it, then event 3; Baťa gives each unit its number
-  by *assign*, reads its table and its boot log's newest start with how the run before it ended,
-  and Mamka's own the same way,
-  puts the suit against the map and writes each unit its settings; the order of the cycle's
-  places it learns from the slots the units took (see
-  [Porjadok](../porjadok/SOFTWARE.md#bring-up)). Its code is `suitmap/link.py`
-  ([software](../software/map/README.md)).
+  temperature, the lowest 3.3 V and the last reset's cause; what went wrong at the last bring-up,
+  unit by unit; whether the suit is in the service mode, measuring or stopped; and Storož's state,
+  running or halted and why, with no button: resuming stays over SSH.
+- **What it sets by hand,** at any time: which piece of the suit each line carries (any piece on any
+  line, or none) and the place of every unit, a unit's place asked again at a button; each on a page
+  of its own that does not reload, so nothing chosen is lost.
+- **What it sets while nothing is measured:** which module drives the bias, one alone: a second one
+  chosen takes it over, a replacement takes it with its place, and a module placed again gives it
+  up; each unit's strip's ground layer, driven by default; for the whole suit the IMU mode and the
+  ADS1298's registers. In effect from the next bring-up, since Baťa sends them at every one.
+- **What it does at a button:** the bring-up again, the lines off and on, at any time; in the
+  service mode *discover* alone, for a unit that lost its number, as after its firmware's update,
+  with nothing powered off, and the bus test on every unit, for a time chosen, 10 minutes at most
+  (see [Porjadok](../porjadok/SOFTWARE.md#bring-up)).
+- **The bring-up,** by the Mamka link: the map listens as long as it runs and does Baťa's part of
+  every one, whoever asked for it, Storož at a start or a resume, a person on the page, or Mamka
+  herself after a reset; by itself it raises no line. Mamka finds the units herself and sends up
+  each *discover* answer, its line and its kind in it, then event 3; Baťa gives each unit its number
+  by *assign*, reads its table and its boot log's newest start with how the run before it ended, and
+  Mamka's own the same way, puts the suit against the map and writes each unit its settings; the
+  order of the cycle's places it learns from the slots the units took (see
+  [Porjadok](../porjadok/SOFTWARE.md#bring-up)). At its end it writes the units that are up into
+  `/run/suit/units.json`, the word for the reader to begin, and takes the file away at Mamka's event
+  5 or 8; started again while the suit runs, it takes the units from the file and writes them
+  nothing. Its code is `suitmap/link.py` ([software](../software/map/README.md)).
 - **How:** one Python program, the standard library only; plain HTML forms with no JavaScript,
   the page reloading itself every 2 s; the map one JSON file keyed by the UID, which can be edited
   over SSH too; listening on Baťa's local network only.
@@ -455,10 +495,11 @@ the line does not fix the place, the map does; 0 an unknown place:
 (see [Porjadok](../porjadok/SOFTWARE.md#ci-btp)): 56 joints, 96 of the snapshot's 127 values, each
 the turn of its child bone in its parent bone's frame, from the IMUs' places in Bogatyr's
 CONSTRUCTION ([the IMUs](../bogatyr/CONSTRUCTION.md#the-imus)); the bones' IMUs in the order of each
-unit's table, the glove's zones taken as index, middle, ring, little, thumb, carpus and the foot's
-four, on the sock or the calf, guessed until their tables are fixed. The ranges are first guesses
-with room to spare, set by the recordings, in the table in 2° steps; the shoulder and the hip as a
-swing and a twist (see [Porjadok](../porjadok/SOFTWARE.md#output)). In code:
+unit's table, the glove's zones in the order of its branches, the thumb first, then the index,
+middle, ring and little fingers and the carpus (see [Rubaška](../rubaska/HARDWARE.md#the-glove)),
+and the foot's four, on the sock or the calf, guessed until the sock's table is fixed. The ranges
+are first guesses with room to spare, set by the recordings, in the table in 2° steps; the shoulder
+and the hip as a swing and a twist (see [Porjadok](../porjadok/SOFTWARE.md#output)). In code:
 `software/map/suitmap/lists.py`.
 
 | joint | name | parent → child | axes, degrees |
@@ -538,8 +579,8 @@ starting point that then adapts to each next one.
 
 ## Open questions
 
-- the joint list's first draft: its ranges, the spine's four joints, the glove's zone order and
-  the foot's four places, on the first recordings,
+- the joint list's first draft: its ranges, the spine's four joints and the foot's four places, on
+  the first recordings,
 - the ROCK's header 3.3 V off at a poweroff, tried on the first ROCK: on paper it goes off, pins 1
   and 17 being VCC_3V3_S3 from the RK806's BUCK8 (schematic v1.24, pages 29 and 31), the RK806 the
   mainline's `system-power-controller`, whose power-off writes DEV_OFF (`rk8xx-core.c`), and its
@@ -564,8 +605,10 @@ starting point that then adapts to each next one.
   an NVMe SSD in one of his free M.2 slots, or features only,
 - the *small* fitting: a model on the RK3588's own NPU through `accel/rocket` and Mesa's Teflon,
   how large it may be and how fast it runs,
-- Storož's ways not yet laid out, his code waiting for them: the Umnicas' PGOOD lines and the Hailos
-  gone, and the Hailo-10H's temperature: HailoRT's `Device::get_health_information` gives the chip's
-  own limits (up to four throttling levels, each with its temperature and its clock, and the orange
-  and red thresholds, `hailo_health_info_t` in `hailort.h`), and Storož would halt at its red;
-  whether the call answers on the 10H beside a running model is asked of Hailo,
+- Storož's ways not yet laid out, his code waiting for them: the two thresholds of the state of
+  charge, the warning on the headband and the suit shut down at the BMS's 0 %; the Umnicas' PGOOD
+  lines and the Hailos gone; and the Hailo-10H's temperature: HailoRT's
+  `Device::get_health_information` gives the chip's own limits (up to four throttling levels, each
+  with its temperature and its clock, and the orange and red thresholds, `hailo_health_info_t` in
+  `hailort.h`), and Storož would halt at its red; whether the call answers on the 10H beside a
+  running model is asked of Hailo.

@@ -153,14 +153,14 @@ class TestThroughTheLink(unittest.TestCase):
         end = time.monotonic() + 2.0
         while self.o.pack == (0, 0) and time.monotonic() < end:
             time.sleep(0.02)
-        self.assertEqual(self.o.pack, (14800, -2000))             # the simulator's battery
+        self.assertEqual(self.o.pack, (13200, -2000))             # the simulator's battery
         self.her.sendto(stp.frames_datagram([stp.event(stp.EV_BMS_ALARM, 7, 4321)]), self.bata)
         while True:
             f = frames(c, 1)[0]
             if f.kind == btp.KIND_PACKETS:
                 break
         self.assertEqual(f.sample, 4321)
-        self.assertEqual(f.packets[0].data, bytes([1, btp.E_BMS, 7]) + struct.pack("<Hhx", 1480,
+        self.assertEqual(f.packets[0].data, bytes([1, btp.E_BMS, 7]) + struct.pack("<Hhx", 1320,
                                                                                       -200))
         c.close()
 

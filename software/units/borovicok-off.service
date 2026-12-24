@@ -1,0 +1,14 @@
+# Borovičok switched off before Baťa: nothing at the start; stopped as the system goes down, before
+# the network does, its script asks him over SSH to shut down and waits until he is silent.
+[Unit]
+Description=Borovičok's power-off before Baťa's
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStop=/opt/crazy-ivan/software/install/borovicok-off.sh
+TimeoutStopSec=60s
+
+[Install]
+WantedBy=multi-user.target

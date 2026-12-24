@@ -17,11 +17,11 @@ thing waits in reserve, it says so.
 
 - **3 840 SPS as the suit's rate**, a band to ~1 kHz for fast movements in
   sport and the twitches of a nervous system that does not work as it should. With two chips a
-  module it doubled the data, the lines at 45 % and processor 1's SPI at 87 %, for a band above
-  the ~500 Hz surface EMG uses: SENIAM's 10–500 Hz, Delsys' Trigno at 1 926 SPS, Meta's band at
-  2,000, OT Bioelettronica's at 2 048. 1 920 is the rate, its sinc filter's −3 dB at ~503 Hz and
-  0.8 against 1.1 µVrms on the ADS1298; 3 840 stays a setting to try, a twitch of a few
-  milliseconds seen at either, and the IMUs' step is 120 Hz at both, sixteen or thirty-two samples.
+  module it doubled the data, the lines at 47 % and processor 1's SPI at 87 %, for a band above the
+  ~500 Hz surface EMG uses: SENIAM's 10–500 Hz, Delsys' Trigno at 1 926 SPS, Meta's band at 2 000,
+  OT Bioelettronica's at 2 048. 1 920 is the rate, its sinc filter's −3 dB at ~503 Hz and 0.8
+  against 1.1 µVrms on the ADS1298; 3 840 stays a setting to try, a twitch of a few milliseconds
+  seen at either, and the IMUs' step is 120 Hz at both, sixteen or thirty-two samples.
 - **One ADS1299 a module**: 8 channels on 16 electrodes, 128 in a suit of 16.
   Two ADS1298 in cascade give 16 channels a module at 0.8 against 0.46 µVrms, under the contacts'
   ~1 µVrms and the skin's 1–20, and cheaper, $40 against $62 a module at JLCPCB;
@@ -67,14 +67,17 @@ thing waits in reserve, it says so.
   handle leaves ~0.5 mA for 50 ns in an input, which the 4.99 kΩ and the chips' own diodes take
   (computed on a simple model, see [hardware](HARDWARE.md#sensing-module)); a TVS would add
   capacitance and leakage to every input for a case that does not come.
+- **A 2N7002 on the driver's SHDN.** Its sheet gives its resistance from 5 V on the gate, and the
+  processor's pin has 3.3 V; at the 50 µA it would most likely do, but nobody promises it. The
+  AO3400A is given from 2.5 V and is a Basic part at JLCPCB; it leaks more, up to 0.5 V across the
+  100 kΩ, which SHDN does not mind (see [hardware](HARDWARE.md#the-strips-ground-layer)).
 - **Followers at every stud from the start,** BioSemi's active electrode. They
   cost 32 op-amps a module, a potted strip and the chips' impedance check, for a current the
   bonded strip may not generate; their places wait under 0 Ω parts, fitted only if the dummy
   body shows the strip generating (see [hardware](HARDWARE.md#the-strips-ground-layer)).
-- **The sock as the foot's only way**: a unit in a boot hides badly and chafes
-  The sock, Kurja nožka, is for a bare foot or slippers; in a boot the foot's four
-  IMUs ride on the calf's module, on the extension's switch, the glove's chip A (see
-  [hardware](HARDWARE.md#the-extension)).
+- **The sock as the foot's only way**: a unit in a boot hides badly and chafes. The sock, Kurja
+  nožka, is for a bare foot or slippers; in a boot the foot's four IMUs ride on the calf's module,
+  on the extension's switch, the glove's chip A (see [hardware](HARDWARE.md#the-extension)).
 - **The neck's module of one ADS1298,** 8 channels on 16 electrodes, the second chip's places
   empty: too few for the neck and the upper back; every module has
   two.
@@ -87,7 +90,7 @@ thing waits in reserve, it says so.
 - **The foot's and the hand's IMUs on their module's bus**, two beyond the
   joint on the strip. Losing the hand's and the foot's detail makes no sense; the
   sock, Kurja nožka, a unit of the glove's kind in the limb's fourth slot, carries up to eight, the
-  glove 20, and the modules keep four IMUs each (see [Porjadok](../porjadok/WHY.md)).
+  glove 24, and the modules keep four IMUs each (see [Porjadok](../porjadok/WHY.md)).
 - **The glove as a unit of IMUs alone,** Staršaja on the sleeve with five Bratiški on the fingers:
   22 IMUs and no EMG, the hand's three channels going across the wrist to the
   forearm's module. The forearm's module got its sixteen channels for the forearm, and the hand
@@ -178,7 +181,7 @@ thing waits in reserve, it says so.
   day), its tone at 480 Hz taken out by Baťa and its amplitude the contact's measure,
   reckoned at the 6 nA of the DC mode's current sources. Through the chip's resistors (VLEAD_OFF_EN
   1; SBAS459K, figure 39) the excitation is ~±0.25 µA, forty times that: ~27 mV pp across a pair at
-  a 50 kΩ contact, ~4 % of the range at a gain of 12, and one side at a time sends 280 inputs'
+  a 50 kΩ contact, ~4 % of the range at a gain of 12, and one side at a time sends 288 inputs'
   currents through the one bias electrode, ~70 µA, past the drive's 75 µA; with the 6 nA sources,
   which LOFF 0x01 most likely takes, a tone of ~0.7 mV pp under every channel, the size of an EMG,
   all the time. Now a check on demand with P and N together, nothing under the recording (see
@@ -359,7 +362,7 @@ thing waits in reserve, it says so.
 - **Stretchable circuits, copper on TPU,** for the limbs' strips and the fingers (Würth's
   STRETCH.flex, Murata's alike). Set aside: made in China at German
   prices. The torso's rule holds on the limbs: the strip does not stretch, an elastic gap in the
-  fabric does, two or three short polyimide strips a module meeting at it; the arm flexed against
+  fabric does, a module's short polyimide strips, two at most, meeting at it; the arm flexed against
   relaxed, 33.4 → 35.3 cm in men and 29.3 → 29.8 in women (Frontiers in Nutrition 2025, DOI
   10.3389/fnut.2025.1534453), is the swell the gap takes. Their meanders as a shield went with
   them (see [construction](CONSTRUCTION.md#electrodes)).

@@ -24,10 +24,10 @@ socks, on a suit you put together from pieces like a sleeve, a trouser leg, the 
 ## What it is
 
 A suit covered in electrodes and motion sensors. It is made of pieces: a sleeve, a trouser
-leg, the torso, a headband around the head and more. Each piece is a module of its own, and you
-can join pieces in any combination. A bigger suit is simply more pieces on the same bus. Each
-wearer takes only the pieces that make sense for them, a quadriplegic for instance. It measures
-the body alone, the muscles (EMG) and the motion (IMUs), on one time base.
+leg, the torso, a headband around the head and more. Each piece has its own line and its own sensing
+modules, and you can join pieces in any combination. A bigger suit is simply more pieces on the same
+bus. Each wearer takes only the pieces that make sense for them, a quadriplegic for instance. It
+measures the body alone, the muscles (EMG) and the motion (IMUs), on one time base.
 
 The muscles' own signals and the body's motion go to a computer in the backpack, a Radxa ROCK 5T
 with its own NPU or up to two Hailo-10H AI accelerators, and the whole body becomes the
@@ -118,10 +118,10 @@ react.
 
 ## How it works
 
-The electrodes and the IMUs sit on the sensing modules, one in every piece of the suit, and on the
-gloves and the socks. Each hangs on one of Mamka's eight lines, which bring it power, the suit's
-clock and its commands. Mamka gathers every unit's frame on the one clock and sends the whole suit
-to Baťa over Ethernet; Baťa turns the signals into gestures and the joints' angles, for whoever
+The electrodes and the IMUs sit on the sensing modules, one to three in every piece of the suit, and
+on the gloves and the socks. Each hangs on one of Mamka's eight lines, which bring it power, the
+suit's clock and its commands. Mamka gathers every unit's frame on the one clock and sends the whole
+suit to Baťa over Ethernet; Baťa turns the signals into gestures and the joints' angles, for whoever
 asks.
 
 The channels are a "tomography", in quotes: not every electrode against every other, but channels

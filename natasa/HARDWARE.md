@@ -12,11 +12,11 @@
 
 ## The module
 
-A **Boardcon RV1126B module**, the module bought and the board ours. The **Tiny1126B** is the one
-drawn so far; the board is meant for the **LGA1126B**, the same chip and memory soldered flat,
-smaller and lower, once its pins are mapped (see [WHY](WHY.md)). Boardcon's *Tiny1126B Reference
-User Manual* V2.202606 and *LGA1126B Reference User Manual* V1.202605; Rockchip's RV1126B datasheet
-Rev 1.3.
+A **Boardcon RV1126B module**, the module bought and the board ours: the **LGA1126B**, soldered
+flat, small and low, its pins below (see [the pins](#the-pins-and-their-voltages)). The
+**Tiny1126B**, the same chip and memory on two board-to-board connectors, is for the first trials
+(see [WHY](WHY.md)). Boardcon's *Tiny1126B Reference User Manual* V2.202606 and *LGA1126B Reference
+User Manual* V1.202605; Rockchip's RV1126B datasheet Rev 1.3.
 
 **The Tiny1126B:**
 
@@ -78,7 +78,7 @@ is 17.7 × 12 mm, certified for FCC and CE, fed with 2.6–4.7 V (UG105041 Revis
   twice; the front two tilted ~15° down, for an obstacle at the head's height and below it.
 - **On the module's SPI,** a chip select each; each DIO4 on a GPIO, so that a detection wakes the
   sleeping module.
-- **From the cell's rail,** the charger's SYS, 3.5–4.4 V, inside the module's 2.6–4.7 V.
+- **From the cell's rail,** the charger's SYS, 3.2–4.4 V, inside the module's 2.6–4.7 V.
 - **Logic at 1.8 V:** the chip's I/O supply is 1.71–1.89 V (datasheet V1.10, operating conditions),
   and the module's Vref is that 1.8 V, to hold RST_N up through 1 kΩ and to reference a level
   shifter if one is used; LDO_EN follows Vin (UG105041, table 5).
@@ -206,7 +206,7 @@ own, for a deaf wearer too. Two serve every day; the rest are for whoever wants 
 | part | package | count | what it does |
 |---|---|---|---|
 | C&K KSC2 | SMD, 6.2 × 6.2 × 3.5 mm, soft actuator | 8 | sealed tactile switch, IP67 against sweat; the stiffer KSC241J (3 N) so that a cap or a headrest does not press it |
-| TPD4E05U06 | | 2 | ESD, one four-channel array for each side's four lines, at the connector |
+| TPD6E05U06 | USON-14 | 2 | ESD, one six-channel array for each side's six lines, the four buttons and the PDM's clock and data, at the connector: 5.5 V of stand-off, 0.47 pF a line (SLVSBO7O, 5.4) |
 
 - **Each button between a GPIO of the module and ground,** on the pin's pull-up, with 33 Ω at the
   module, the house rule for a line that leaves the board. Eight pins.
@@ -234,7 +234,7 @@ rates.
 - **The duty sets the drive:** 100 % full forward, 50 % nothing, 0 % full reverse; the motor
   runs at ~94 % for its 3.0 V, 100 % only for the 20–50 ms of overdrive at a start; braked at 0 %
   with EN high, so short pulses stay crisp.
-- **From the cell's rail,** SYS, 3.5–4.4 V (see [power](#power)), not through a regulator, so the
+- **From the cell's rail,** SYS, 3.2–4.4 V (see [power](#power)), not through a regulator, so the
   motors' current stays off the sound and the module. The driver asks for the motor's highest
   voltage plus 250 mV: 3.25 V for the 3.0 V, 3.55 V for the overdrive, which is weaker while the
   cell is near its bottom.
@@ -264,7 +264,7 @@ Her own cell, so that she runs with no cable, charged from the USB's 5 V:
 
 | part | what it does |
 |---|---|
-| TI BQ25895 | the charger, 3.9–14 V in, its input limit set to the port's (900 mA on USB 3.0), the cell's peaks covering the rest; its SYS the board's rail, 3.5–4.4 V (SLUSC88C) |
+| TI BQ25895 | the charger, 3.9–14 V in, its input limit set to the port's (900 mA on USB 3.0), the cell's peaks covering the rest; its SYS the board's rail, 3.2–4.4 V, a cold cell's peaks down to 3.24 V in it (SLUSC88C; see the cell's window below) |
 | ADI MAX17055 | the fuel gauge: the cell's charge and its voltage, on I2C |
 | a Li-ion cell | its size set by the measured draw, below |
 
@@ -283,7 +283,7 @@ Her own cell, so that she runs with no cable, charged from the USB's 5 V:
   the cold peak leaves SYS at 3.24 V. What it costs is the last ~8 % of the charge. In that last
   tenth the vibration is weaker, the motors' drivers wanting 3.25 V of VDD for the 3.0 V motor and
   3.55 V for the overdrive. The 1YN's operating VBAT is 3.0–4.8 V and its specification 3.2–4.2 V
-  (Murata, Rev. E), SYS reaching 4.4 V while it charges. `calc/power_check.py` runs the curve.
+  (Murata, Rev. E), SYS reaching 4.4 V while it charges.
 
 - **On a USB port** the charger starts at 500 mA: with D+ and D− unconnected it reads nothing and
   takes the source for an unknown adapter, 500 mA (SLUSC88C, Table 8-3; that open pins end there is
@@ -323,11 +323,11 @@ Her own cell, so that she runs with no cable, charged from the USB's 5 V:
   RESETn, pulled up inside by 1 kΩ, open or on a button; Recover and Mask-rom, 1.8 V, open.
 
 - **The logic's levels,** read in the sheets: the radars 1.8 V only (the chip's VDDIO 1.71–1.89 V);
-  the IMU (VDDIO 1.08–3.6 V, DS13510), the microphones (1.65–3.63 V), the motors' drivers (inputs
-  1.8 V compatible, 5 V tolerant, VIH 1.2 V, SLOS754C), the charger (I2C and logic pins to 7 V, VIH
-  1.3 V, SLUSC88C), the speakers' amplifiers (MAX98357A: VDD 2.5–5.5 V, inputs VIH 1.3 V and VIL 0.6
-  V, to VDD + 0.3 V) and the gauge (MAX17055: 2.3–4.9 V from the cell, SDA and SCL VIH 1.5 V, to 6
-  V, rev 0) all take 3.3 V as well as 1.8 V.
+  the IMU (VDDIO 1.08–3.6 V, DS13510), the microphones (1.62–3.6 V), the motors' drivers (inputs 1.8
+  V compatible, 5 V tolerant, VIH 1.2 V, SLOS754C), the charger (I2C and logic pins to 7 V, VIH 1.3
+  V, SLUSC88C), the speakers' amplifiers (MAX98357A: VDD 2.5–5.5 V, inputs VIH 1.3 V and VIL 0.6 V,
+  to VDD + 0.3 V) and the gauge (MAX17055: 2.3–4.9 V from the cell, SDA and SCL VIH 1.5 V, to 6 V,
+  rev 0) all take 3.3 V as well as 1.8 V.
 
 - **Two rails of logic.** 1.8 V from the module's VCC_1V8 (400 mA, a few mA of load) for the
   cameras' control. **3.3 V** from a **TPS63031** buck-boost on SYS, EN tied to its input, for the

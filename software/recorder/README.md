@@ -31,7 +31,8 @@ python3 -m unittest discover -s tests -t .
 - **A gap,** a frame that did not come, holds the unit's last samples and is written as an
   annotation, `gap 61` with its onset and length, so nobody takes the held samples for the
   body's; a gap open at a second's end is written to it and opened again, so every annotation
-  lies in its own record. Mamka's events are written into every file.
+  lies in its own record. Mamka's events, *start* and *stop* among them, are written into every
+  file at their own cycles.
 - **The start** is a step's first cycle, so the IMUs' steps line up with the records. A unit
   sends a step's turn in the step after it, so each step is written where it was measured and a
   second is written a step after its end; the last second's last step is held, the part of a

@@ -1,5 +1,6 @@
-"""What Storož decides and where he keeps it: the reasons, the BMS's protective alarms, his state
-in a file, and the watch over Mamka's datagrams, the time given, so it is tried without a clock.
+"""What Storož decides and where he keeps it: the reasons, the BMS's alarms and which of them are
+fatal, his state and a clean shutdown's mark in files, and the watch over Mamka's datagrams, the
+time given, so it is tried without a clock.
 """
 from __future__ import annotations
 
@@ -9,22 +10,36 @@ import os
 from ci import stp
 
 REASONS = {1: "an Umnica gone", 2: "an Umnica's converter (PGOOD low)",
-           3: "Mamka's datagrams silent", 4: "Mamka silent", 5: "over temperature",
+           3: "Mamka's datagrams silent", 4: "Mamka silent, or reset twice in a minute",
+           5: "over temperature",
            6: "a protective BMS alarm", 8: "a service that keeps dying", 9: "by hand",
            10: "an unclean start", 11: "two modules driving the bias"}     # 7 free
 
-# the alarms of 0x12A0 that are fatal, by their bit: JK BMS RS485 Modbus general protocol V1.1,
-# the live block's 0x00A0; the others, the charge's over-current and low temperature, the pack's
-# own voltages, the wires' and the sensors' faults among them, are shown and not fatal
-BMS_FATAL = {1: "the MOSFETs over temperature", 4: "a cell over its voltage",
-             7: "a short on charge", 8: "over temperature on charge",
-             11: "a cell under its voltage", 13: "over-current on discharge",
-             14: "a short on discharge", 15: "over temperature on discharge"}
+# the alarms of 0x12A0 by their bit: JK BMS RS485 Modbus general protocol V1.1, the live block's
+# 0x00A0; fatal are those of a pack that cannot go on feeding the suit, the rest are written into
+# the journal, the cell over its voltage among them, which ends every charge on purpose
+BMS_ALARMS = {
+    0: "a balancing wire's resistance", 1: "the MOSFETs over temperature",
+    2: "the count of cells wrong", 3: "the current's sensor", 4: "a cell over its voltage",
+    5: "the pack over its voltage", 6: "over-current on charge", 7: "a short on charge",
+    8: "over temperature on charge", 9: "low temperature on charge",
+    10: "its inner communication", 11: "a cell under its voltage",
+    12: "the pack under its voltage", 13: "over-current on discharge",
+    14: "a short on discharge", 15: "over temperature on discharge",
+    16: "the charge's MOSFET at fault",
+    17: "the discharge's MOSFET at fault: it may not cut the pack off", 18: "its GPS gone",
+    19: "its password to be changed", 20: "the discharge does not switch on",
+    21: "the battery over temperature"}
+BMS_FATAL = (1, 11, 13, 14, 15)
 
 STATE = "/run/storoz/state"       # this boot's: "running", or "halted" and the reason
 MARK = "/var/lib/storoz/clean"    # left by a clean shutdown, taken at the next start
 SILENT_S = 3.0                    # s without a datagram of hers: Mamka silent, the suit's time
 CYCLES_S = 1.0                    # s without a cycle while measuring: her datagrams silent
+RESET_S = 60.0                    # s in which her second reset is no longer an accident
+DRIVES = 3                        # diagnostics, one in 32 cycles, that say a module drives the
+                                  # bias before it counts: the bias moved is not two of them
+FLAGS = 16                        # their byte with the bias driver's bit
 RUNNING = 0
 THERMAL = "/sys/class/thermal"
 LIMIT_MC = 90000                  # m°C, any thermal zone: over the kernel's throttling, 85 °C,
@@ -65,6 +80,16 @@ def describe(path: str = STATE) -> str:
     return "running" if r == RUNNING else f"halted: {REASONS.get(r, f'reason {r}')}"
 
 
+def mark(state: str = STATE, path: str = MARK) -> bool:
+    """The mark of a clean shutdown, left only by a suit that ran: after a halt the next start
+    stays halted too, until a person has looked."""
+    if State(state).read() != RUNNING:
+        return False
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w").close()
+    return True
+
+
 def _text(path: str) -> str:
     with open(path) as f:
         return f.read().strip()
@@ -94,16 +119,29 @@ def too_hot(zones: dict[str, tuple[str, int]]) -> str | None:
 
 
 class Watch:
-    """Mamka's datagrams as they come through the link: a protective BMS alarm among her events,
-    in frames of kind 3 or in a cycle's seven places, is fatal; any datagram of hers says she is
-    there, none for SILENT_S says she is silent. Measuring runs from her first cycle to her event
-    5, a power command taken: no cycle for CYCLES_S meanwhile, she still answering, says her
-    datagrams are silent."""
+    """Mamka's datagrams as they come through the link, her events in frames of kind 3 or in a
+    cycle's seven places:
+
+    - a BMS alarm of BMS_FATAL, in an event or in her chip 0x04's block, read once a watch, since
+      an event tells only an alarm newly raised, is fatal;
+    - two modules whose diagnostics say they drive the bias are fatal;
+    - none of her datagrams for SILENT_S says she is silent, any of them that she is there, and
+      a second reset within RESET_S that she does not hold;
+    - measuring runs from her first cycle to her event 5, a power command taken, 7, *stop*, or 8, a
+      reset, after which she brings the lines up again by herself: no cycle for CYCLES_S meanwhile,
+      she still answering, says her datagrams are silent;
+    - her event 5 with the command 1, and 12, the pack low, mean that Baťa shuts down: `off`."""
 
     def __init__(self, now: float, silent_s: float = SILENT_S, cycles_s: float = CYCLES_S) -> None:
         self.heard = now
         self.cycle: float | None = None       # the last cycle's time while measuring
         self.silent_s, self.cycles_s = silent_s, cycles_s
+        self.battery = False                  # the BMS's block has come
+        self.drives: dict[int, int] = {}      # a unit that drives the bias -> its diagnostics
+        self.reset: float | None = None       # her last reset's time
+        self.on = False                       # the power's command 6 taken
+        self.off = False                      # she is about to switch Baťa off
+        self.said: list[str] = []             # lines for the journal
 
     def datagram(self, d: bytes, now: float) -> int | None:
         """The reason it gives, or None."""
@@ -116,13 +154,70 @@ class Watch:
             return None
         if kind == stp.D_CYCLE:
             self.cycle = now
+        reason = None
         for f in frames:
-            ev = stp.parse_event(f)
-            if ev and ev[0] == stp.EV_BMS_ALARM and ev[1] in BMS_FATAL:
-                return 6
-            if ev and ev[0] in (stp.EV_POWER, stp.EV_STOPPED):
-                self.cycle = None             # the cycles stop on purpose, until the next one
+            if f[1] == stp.K_DIAGNOSTICS:
+                r = self._bias(f)
+            elif f[0] == stp.MAMKA:
+                r = self._hers(f, now)
+            else:
+                continue
+            reason = reason or r
+        return reason
+
+    def _bias(self, f: bytes) -> int | None:
+        if f[FLAGS] & stp.F_BIAS_OFF:
+            self.drives.pop(f[0], None)
+            return None
+        self.drives[f[0]] = self.drives.get(f[0], 0) + 1
+        both = [f"{u:#04x}" for u, n in self.drives.items() if n >= DRIVES]
+        if len(both) < 2:
+            return None
+        self.said.append("driving the bias: " + ", ".join(both))
+        return 11
+
+    def _hers(self, f: bytes, now: float) -> int | None:
+        ev = stp.parse_event(f)
+        if ev is None:
+            return self._block(f)
+        what, which, _ = ev
+        if what == stp.EV_BMS_ALARM:
+            return self._alarm(which)
+        if what in (stp.EV_POWER, stp.EV_STOPPED, stp.EV_RESET):
+            self.cycle = None                 # the cycles stop on purpose, until the next one
+            self.drives.clear()
+        if what == stp.EV_POWER and which == stp.POWER_ON:
+            self.on = True
+        elif what == stp.EV_POWER and which == stp.POWER_OFF or what == stp.EV_LOW_PACK:
+            self.off = True
+            self.said.append("Mamka shuts the suit down" + (
+                ", the pack low" if what == stp.EV_LOW_PACK else ""))
+        elif what == stp.EV_BRANCH:
+            self.said.append(f"line {which}: its branch tripped")
+        elif what == stp.EV_RESET:
+            self.said.append(f"Mamka reset, cause {which}")
+            again = self.reset is not None and now - self.reset < RESET_S
+            self.reset = now
+            return 4 if again else None
         return None
+
+    def _block(self, f: bytes) -> int | None:
+        """Her chip 0x04 as she last read the BMS: the alarms that were on before he watched. All
+        zeros until her first reading, and asked for again."""
+        try:
+            r = stp.Registers.unpack(f)
+        except ValueError:
+            return None
+        if self.battery or r.chip != stp.CHIP_BMS or r.reg or len(r.values) != stp.BMS_LEN:
+            return None
+        b = stp.Battery.unpack(r.values)
+        self.battery = b.pack_mv > 0
+        reasons = [self._alarm(bit) for bit in range(32) if b.alarms >> bit & 1]
+        return next((x for x in reasons if x), None)
+
+    def _alarm(self, bit: int) -> int | None:
+        self.said.append(f"the BMS's alarm {bit}, {BMS_ALARMS.get(bit, 'unknown')}")
+        return 6 if bit in BMS_FATAL else None
 
     def tick(self, now: float) -> int | None:
         if now - self.heard > self.silent_s:

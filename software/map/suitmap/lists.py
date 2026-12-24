@@ -1,6 +1,6 @@
 """The lists behind the numbers (porjadok/SOFTWARE.md, *CI-BTP*): the place list and the
-pieces of the suit as Baťa's SOFTWARE has them; the IMUs' places on the bones and the joint list, a first draft from Bogatyr's
-CONSTRUCTION (*The IMUs*), to be tuned on the recordings.
+pieces of the suit as Baťa's SOFTWARE has them; the IMUs' places on the bones and the joint list,
+a first draft from Bogatyr's CONSTRUCTION (*The IMUs*), to be tuned on the recordings.
 
 A joint's value is the turn of its child bone in its parent bone's frame; `axes` the joint
 table's (1 flexion, 2 abduction, 3 rotation, 4 swing forward, 5 swing out, 6 twist); the range
@@ -31,7 +31,9 @@ DEFAULT_PIECE = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 0}     # 0 none: o
 
 
 # --- the IMUs' places: a unit's IMU k sits on this bone ----------------------------------------
-# In each place, the IMUs in the order of Bogatyr's table, the order of the unit's table.
+# In each place, the IMUs in the order of Bogatyr's table, the order of the unit's table; the
+# glove's in the order of its branches, I3C1's first, two a branch: the thumb, the index and the
+# middle finger, then I3C2's ring, little finger and carpus (rubaska/HARDWARE.md, the glove).
 
 def _side(side: str, items: list[str]) -> list[str]:
     return [f"{side} {i}" for i in items]
@@ -42,11 +44,11 @@ for side, base in (("left", 0), ("right", 4)):
     IMU_PLACES[1 + base] = _side(side, ["scapula", "scapula", "clavicle"])   # acromion, spine
     IMU_PLACES[2 + base] = _side(side, ["humerus"] * 4)
     IMU_PLACES[3 + base] = _side(side, ["ulna", "radius"])
-    hand = ["index proximal", "index middle", "index distal", "thumb metacarpal",
+    hand = ["thumb metacarpal", "thumb proximal", "thumb distal", "hand",
+            "index proximal", "index middle", "index distal", "thumb metacarpal",
             "middle proximal", "middle middle", "middle distal", "hand",
             "ring proximal", "ring middle", "ring distal", "hand",
             "little proximal", "little middle", "little distal", "hand",
-            "thumb metacarpal", "thumb proximal", "thumb distal", "hand",
             "hand", "hand", "hand", "hand"]
     IMU_PLACES[4 + base] = _side(side, hand)
 for side, base in (("left", 8), ("right", 12)):

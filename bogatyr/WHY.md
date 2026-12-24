@@ -93,9 +93,10 @@ thing waits in reserve, it says so.
 - **Pairs from one muscle each**: the first eight on named muscles at
   SENIAM's spots, each N 4–8 cm along the fibres or across by turns, the second eight as rings and
   crossings on the same muscles. Half the channels were long pairs on one muscle, half oblique,
-  neither the classic pair nor the network the suit was meant for. The model by regions
-  took its place: networks of crossed chords on the limbs and across the trunk's regions, scaled to
-  the body, short pairs on muscles only on the hand, the foot and the head.
+  neither the classic pair nor the network the suit was meant for. The model by regions took its
+  place, networks of crossed chords on the limbs and across the trunk's regions, scaled to the body,
+  short pairs on muscles only on the hand, the foot and the head, and went with the rest of our
+  layouts (the first entry).
 
 - **The head's second eight in the hair**: the temporalis' middle and back high
   above the ear, the occipitalis at the back half's sides, their N higher still. It broke what
@@ -111,12 +112,12 @@ thing waits in reserve, it says so.
   obliquely through the limb, the crossing called "tomography" in quotes, and the torso's units as
   areas whose chords crossed from one half to the other. Long pairs gather more crosstalk (De Luca
   et al., J Biomech 45, 2012) and, on the trunk, more of the heart (Nedios et al., J Electrocardiol
-  47, 2014); the layout in use keeps the pairs at 4–8 cm and crosses only the spine,
-  diagonally. That layout's picture and its script went with it.
+  47, 2014); the layout after it kept the pairs at 4–8 cm and crossed only the spine, diagonally,
+  and was set aside too. That layout's picture and its script went with it.
 - **A single ring of sixteen,** scored by a script of ours, gone with it, over every pairing on a
   model limb: neighbours told the muscles apart best but changed by half when the band moved ~1 cm,
   chords across the limb least. The model was a sketch, not anatomy; the ring gave way to two rings,
-  and those to the layout in use.
+  and those to the layouts above, none of which stands.
 - **A reference electrode not fitted on the suit**, the room for one kept on
   every module; then one on every module. The body's ADS1298 have no SRB1, so
   the reference stayed on the head and the neck, where an ADS1299's SRB1, switched by its MISC1,
@@ -127,17 +128,16 @@ thing waits in reserve, it says so.
   for the suit, and the head and the neck lose their reference electrode, 596 electrodes in all. A
   module wired against a reference on the first arm, to form every pair in software from one
   recording, went with it; two strips are compared instead.
-- **The sock as the foot's only way**: a unit in a boot hides badly and chafes
-  The sock, Kurja nožka, is for a bare foot or slippers; in a boot the foot's four
-  IMUs ride on the calf's module through the extension, the glove's switch (see
-  [Rubaška](../rubaska/HARDWARE.md#the-extension)).
+- **The sock as the foot's only way**: a unit in a boot hides badly and chafes. The sock, Kurja
+  nožka, is for a bare foot or slippers; in a boot the foot's four IMUs ride on the calf's module
+  through the extension, the glove's switch (see [Rubaška](../rubaska/HARDWARE.md#the-extension)).
 - **The neck's module of one ADS1298,** 16 electrodes and a bias: too few for the
   neck and the upper back; it has two, as every module.
 - **The foot behind the calf's module and the hand behind the forearm's,** an extension of up to
   four IMUs on a processor of its own, then **two IMUs beyond the joint on the
   calf's and the forearm's module's strip**. The hand and the foot want more than
-  a module's four places, losing their detail making no sense, so the sock, Kurja nožka, a
-  unit of the glove's kind in the limb's fourth slot, carried up to eight and the glove 20 (see
+  a module's four places, losing their detail making no sense, so the sock, Kurja nožka, a unit of
+  the glove's kind in the limb's fourth slot, carries up to eight and the glove 24 (see
   [Rubaška](../rubaska/WHY.md#the-sensing-module)).
 
 ## The places weighed
@@ -148,11 +148,11 @@ thing waits in reserve, it says so.
 - **Rings round the chest and the waist,** two modules each. A ring takes the torso at one
   height only; the torso's modules take areas, the neck to the skull, the shoulders, the front,
   the lower back and the hips, each muscle with its pair.
-- **The deltoid on the upper arm's module.** The shoulder has a module of its own; the upper
-  arm keeps a ring of eight with their N.
+- **The deltoid on the upper arm's module.** The shoulder has a module of its own.
 - **One ring on a limb with its pairs square across the fibres.** It crosses the fibres only;
   pairs along and across by turns held up better when electrodes shifted (Young, Hargrove and
-  Kuiken 2012). The limbs' bands now are two rows of pairs leaning 30° off the square.
+  Kuiken 2012). The limbs' bands became two rows of pairs leaning 30° off the square, until those
+  too were set aside for the professionals' advice.
 - **A module on the hand**: its three pairs went across the wrist to the
   forearm's module, which kept a ring of five with their N, the hand carrying only the glove's
   IMUs. With sixteen channels a module the forearm has its own eight and more, and the glove's

@@ -47,13 +47,14 @@ by the ID register, and one table of values serves every chip, the bias's bits a
   back, bit 0 being RLD_STAT (0 connected). Baťa then picks a module whose bias electrode is
   connected; while it drives, CONFIG3 = 0xEE keeps RLD_LOFF_SENS on, and its RLD_STAT going to 1
   means the drive has run to a rail (see [hardware](HARDWARE.md#right-leg-drive)). The module reads
-  CONFIG3 back once in every 32 cycles and puts RLD_STAT and whether its PD_RLD (bit 2) matches its
-  setting in the diagnostics (see [Porjadok](../porjadok/SOFTWARE.md#the-diagnostics)); Baťa passes
-  them on in the electrodes' meta packet. **The drive measured:** at the start and every 30 minutes
-  the driving module sets RLD_MEAS (CONFIG3 bit 4), its first chip's channel 8 to MUX 010 at gain 1
-  (CH8SET 0x12) and channel 8 out of the bias's sum (RLD_SENSP and RLD_SENSN 0x7F), reads
-  RLDOUT against RLDREF, its own mid-supply, for 32 samples, and puts the channel back (SBAS459K
-  9.3.1.7.2, figure 34); the channel's samples meanwhile are marked as a gap.
+  CONFIG3 back once in every 32 cycles and puts into the diagnostics RLD_STAT, whether its PD_RLD
+  (bit 2) matches its setting, and PD_RLD itself, so that two modules driving are seen whatever was
+  set (see [Porjadok](../porjadok/SOFTWARE.md#the-diagnostics)); Baťa passes them on in the
+  electrodes' meta packet. **The drive measured:** at the start and every 30 minutes the driving
+  module sets RLD_MEAS (CONFIG3 bit 4), its first chip's channel 8 to MUX 010 at gain 1 (CH8SET
+  0x12) and channel 8 out of the bias's sum (RLD_SENSP and RLD_SENSN 0x7F), reads RLDOUT against
+  RLDREF, its own mid-supply, for 32 samples, and puts the channel back (SBAS459K 9.3.1.7.2, figure
+  34); the channel's samples meanwhile are marked as a gap.
 - **The unit's own bits:** PD_RLD, RLD_LOFF_SENS and LOFF_SENSP and LOFF_SENSN are the unit's,
   set over whatever Baťa writes; its read-back after a write skips RLD_STAT and LOFF_STATP and
   LOFF_STATN (12h, 13h), which the chip sets itself; a write of CONFIG1 or RESP in the active mode
@@ -92,12 +93,12 @@ change.
 
 The 25 registers 0x01 to 0x19 go in one frame of 34 B.
 
-**1 920 SPS, and 3 840 to try.** 1 920 is the professionals' rate for surface EMG, Delsys'
-Trigno 1,926, Meta's band 2,000, OT's 2,048, and the band SENIAM recommends is 10–500 Hz: the
-filter's −3 dB lies at ~503 Hz on the suit's clock (SBAS459K, Electrical Characteristics, 0.262
-fDR). 3 840 is the setting to try, CONFIG1 0xC3: the band to ~1 kHz, for twitches a trained eye
-might want to see whole, at twice the data and the Ethernet to Baťa at ~46 % of its 100 Mbit/s
-(see [Porjadok](../porjadok/SOFTWARE.md#into-baťa)); the step then counts 32 samples instead of
+**1 920 SPS, and 3 840 to try.** 1 920 is the professionals' rate for surface EMG, Delsys' Trigno
+1 926, Meta's band 2 000, OT's 2 048, and the band SENIAM recommends is 10–500 Hz: the filter's −3
+dB lies at ~503 Hz on the suit's clock (SBAS459K, Electrical Characteristics, 0.262 fDR). 3 840 is
+the setting to try, CONFIG1 0xC3: the band to ~1 kHz, for twitches a trained eye might want to see
+whole, at twice the data and the Ethernet to Baťa at ~46 % of its 100 Mbit/s (see
+[Porjadok](../porjadok/SOFTWARE.md#into-baťa)); the step then counts 32 samples instead of
 16. The rate is set only before the first start, since the cycle, the step and the first DRDY's
 place after START all follow it (SBAS459K, 9.4.1.1.1, table 12; see
 [Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)); why 3 840 is not the rate is under
@@ -200,7 +201,7 @@ reset values, only the field is given, and the write is a read-modify-write.
 | 0x16 | CTRL7 | **0x01** | LPF1_G_EN, the gyro's first filter on; the analog hub off (9.20) |
 | 0x17 | CTRL8 | **0x23** | ±16 g (FS_XL 11); HP_LPF2_XL_BW 001, the accelerometer's filter at ODR / 10, ~96 Hz; **0x03** for the 120 Hz mode, ODR / 4, 30 Hz (9.21, table 69) |
 | 0x18 | CTRL9 | **0x08** | LPF2_XL_EN, the accelerometer's second filter in the path (9.22) |
-| 0x06 | ODR_TRIG_CFG | **0x14**, 40 samples a REF period at 24 Hz; **0x20**, 64 at 15 Hz | the samples a period, in twos, 8 to 510 (9.4; AN5763 Rev 2, 3.3) |
+| 0x06 | ODR_TRIG_CFG | **0x14**, 40 samples a REF period at 24 Hz; **0x20**, 64 at 15 Hz | the samples a period, in twos, 8 to 510 (9.4; AN5763 Rev 4, 3.3) |
 | 0x10, 0x11 | CTRL1, CTRL2 | **0x30**, then **0x39** | first the ODR-triggered mode with both sensors still powered down (OP_MODE 011), then the 800 Hz setting (ODR 1001), **960 Hz** under REF, written after REF has started (9.14, 9.15; AN5763, 3.3, table 15); **0x06** for the 120 Hz mode, the high-performance mode at the chip's own 120 Hz (tables 52 and 55) |
 | 0x13 | CTRL4 | **0x01** | INT2_IN_LH: REF's rising edge (9.17) |
 | 0x0D | INT1_CTRL | **0x00** | no in-band interrupt on any unit, INT1 itself open on the board (9.11): every IMU is read by the schedule from REF, one way for the module and the glove, a branch switched away being unable to raise one anyway |
@@ -300,7 +301,7 @@ By the suit's clock tree (see [Porjadok](../porjadok/SOFTWARE.md#the-clock-tree)
 | USART1 and UART4, the line | PLL3 Q, 196.608 MHz, USART1SEL and UART4SEL = 010 (RCC_CCIPR1, 11.8.40); OVER8 = 1, BRR = 0x0012: 19 660 800 Bd |
 | I3C1, I3C2 | the APB clocks, I3C1SEL and I3C2SEL = 00 (RCC_CCIPR4, 11.8.43): 49.152 MHz |
 | TIM3, the ADS1298 | PSC = 0, ARR = 24: CH3 in PWM at CCR3 = 12, the CLK at 1.96608 MHz, high for 12 of its 25 counts, the datasheet giving its period, 414–514 ns (SBAS459K, 7.6; 1.94–2.25 MHz, 7.3), and not its duty; CH4 takes START high at count 18, the middle of the CLK's low half (see [Porjadok](../porjadok/SOFTWARE.md#starting-a-measurement)) |
-| TIM1, the IMUs | PSC = 1,023, a tick of 20.8 µs; ARR = 1,999, CH1 at CCR1 = 1 000: REF at 24 Hz, the suit clock ÷ 409 600; ARR = 3 199 and CCR1 = 1 600 for 15 Hz; held low, CH1 forced inactive, until every IMU on it is set and in the 120 Hz mode |
+| TIM1, the IMUs | PSC = 1 023, a tick of 20.8 µs; ARR = 1 999, CH1 at CCR1 = 1 000: REF at 24 Hz, the suit clock ÷ 409 600; ARR = 3 199 and CCR1 = 1 600 for 15 Hz; held low, CH1 forced inactive, until every IMU on it is set and in the 120 Hz mode |
 | TIM2, the start and the slots | PSC = 4: a tick of the suit clock, 101.7 ns, counted from the start command to START, and from DRDY to the slot |
 
 **After a reset** the module takes the suit clock before it sets anything, and the line runs at

@@ -12,14 +12,24 @@ by UID; what is known without asking, what is asked, the numbers given, the sett
   answer gives the unit its place and its number, its type's next free one.
 - **Missing** units stay in the map until the person forgets them.
 - **The settings,** which module drives the bias (one) and each strip's ground layer, the glove's
-  and the sock's too; the IMU mode and the ADS1298's registers, one for the suit; all set only in
-  the service mode and sent to every unit at its next start (`start_writes`).
+  and the sock's too; the IMU mode and the ADS1298's registers, one for the suit; all set only
+  while nothing is measured and sent to every unit at its next start (`start_writes`).
+- **The bias moves, it is never copied:** a replacement takes it from the unit it replaces, a unit
+  placed again gives it up, and with none of the present modules driving it the page asks which.
 - **A unit moved** to another line is placed again, and so is a unit asked to be, by hand.
+- **Up:** `present` holds the units of the last bring-up until their lines go down; `mode` is
+  "service" from there to the first *start*, then "measuring" while her cycles come and "stopped"
+  while they do not, the active mode's two states.
+
+The map is one, the link's listener and the page's requests two and more threads: each takes
+`lock` around what it does with it.
 """
 from __future__ import annotations
 
 import json
 import os
+import threading
+import time
 from dataclasses import asdict, dataclass, field, fields
 
 from ci import stp
@@ -28,6 +38,7 @@ from .lists import DEFAULT_PIECE, LIMBS, PIECES, PLACES
 
 KIND_NAMES = {stp.KIND_EMG: "module", stp.KIND_END: "glove or sock"}
 SENSING_KINDS = (stp.KIND_EMG, stp.KIND_END)        # the units that take a number by *assign*
+STILL_S = 1.0                       # s without a cycle of hers: she is not measuring
 
 # The ADS1298's registers 0x01-0x19, as Rubaška SOFTWARE's table gives them, in the order of their
 # frame of 34 B: CONFIG1 0xC4 (1 920 SPS), CONFIG2, CONFIG3 0xE8, LOFF 0x01, CH1SET-CH8SET 0x60
@@ -41,6 +52,17 @@ ADS_SECOND = ADS_FIRST[:12] + bytes([0x00, 0x00]) + ADS_FIRST[14:]
 assert len(ADS_FIRST) == len(ADS_SECOND) == stp.VALUES
 
 
+def write_whole(path: str, what: dict) -> None:
+    """A JSON file written whole: a new one, on the disk before it is renamed over the old, so
+    the power lost at any moment leaves the one or the other."""
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(what, f, indent=1, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 @dataclass
 class Seen:
     """A unit as a bring-up found it: Mamka's report of a line."""
@@ -49,8 +71,10 @@ class Seen:
     kind: int
     ads: int = 0
     firmware: int = 0
-    diagnostics: dict = field(default_factory=dict)   # off electrodes, temperature, 3.3 V, reset
+    diagnostics: dict = field(default_factory=dict)   # the boot log's two newest runs, as lines
     number: int = 0               # the number *assign* gave it at this bring-up, 0 none
+    health: stp.Diagnostics | None = None      # its last diagnostics, while measuring
+    lowest_mv: int = 0            # its lowest 3.3 V since the bring-up, 0 none yet
 
 
 @dataclass
@@ -78,8 +102,11 @@ class Map:
         self.imu_mode = 0                         # 0 eight samples at 960 Hz summed, 1 the 120 Hz
         self.ads1298 = {"first": ADS_FIRST, "second": ADS_SECOND}
         self.present: dict[str, Seen] = {}
-        self.service = True                       # the settings only in the service mode
+        self.cycle_at = -STILL_S                  # when her last cycle came, or event 6
+        self.active = False                       # the active mode, until the lines go down
         self.blinking: str | None = None          # the UID whose LED blinks, asked about
+        self.problems: list[str] = []             # what went wrong in the last bring-up
+        self.lock = threading.RLock()
         if os.path.exists(path):
             with open(path) as f:
                 kept = json.load(f)
@@ -93,19 +120,43 @@ class Map:
                     self.ads1298[chip] = bytes(regs)
 
     def save(self) -> None:
-        tmp = self.path + ".tmp"
-        with open(tmp, "w") as f:
-            json.dump({"lines": {str(k): v for k, v in sorted(self.lines.items())},
-                       "imu_mode": self.imu_mode,
-                       "ads1298": {c: list(r) for c, r in self.ads1298.items()},
-                       "units": {u: asdict(e) for u, e in sorted(self.units.items())}}, f,
-                      indent=1, ensure_ascii=False)
-        os.replace(tmp, self.path)
+        write_whole(self.path, {"lines": {str(k): v for k, v in sorted(self.lines.items())},
+                                "imu_mode": self.imu_mode,
+                                "ads1298": {c: list(r) for c, r in self.ads1298.items()},
+                                "units": {u: asdict(e) for u, e in sorted(self.units.items())}})
+
+    # --- the modes -------------------------------------------------------------------------------
+
+    @property
+    def measuring(self) -> bool:
+        return time.monotonic() - self.cycle_at < STILL_S
+
+    @property
+    def mode(self) -> str:
+        return "measuring" if self.measuring else "stopped" if self.active else "service"
+
+    @property
+    def service(self) -> bool:
+        return self.mode == "service"
+
+    def cycled(self) -> None:
+        """A cycle of hers came, or her event 6, *start* on its way down."""
+        self.cycle_at, self.active = time.monotonic(), True
+
+    def still(self) -> None:
+        """Her event 7, *stop*: the cycles end."""
+        self.cycle_at = -STILL_S
 
     # --- a bring-up --------------------------------------------------------------------------
 
+    def down(self) -> None:
+        """The lines off, or Mamka reset: no unit is up until the next bring-up's end."""
+        self.present, self.blinking, self.problems = {}, None, []
+        self.still()
+        self.active = False
+
     def bring_up(self, seen: list[Seen]) -> None:
-        """What Mamka found, put against the map."""
+        """What is up now, as Mamka found it, put against the map."""
         self.present = {s.uid: s for s in seen}
         for s in seen:
             e = self.units.get(s.uid)
@@ -122,6 +173,7 @@ class Map:
                 self._known(e)
         for line in sorted({e.line for e in self.units.values()}):
             self._replacements(line)
+        self._one_bias()
         self.save()
 
     def _known(self, e: Entry) -> None:
@@ -147,8 +199,23 @@ class Map:
             if len(gone) == 1 and len(new) == 1:
                 old = gone[0]
                 e.place, e.confirmed = old.place, False
-                e.bias, e.shield = old.bias, old.shield
+                e.bias, old.bias = e.bias or old.bias, False       # moved, never copied
+                e.shield = old.shield
                 e.replaces = old.uid
+
+    def _one_bias(self) -> None:
+        """One module at most drives the bias in the whole map, whatever its file held: a present
+        one before a missing one, else the first by line and place."""
+        drivers = sorted((e for e in self.units.values() if e.bias),
+                         key=lambda e: (e.uid not in self.present, e.kind != stp.KIND_EMG, e.line,
+                                        e.place, e.uid))
+        for i, e in enumerate(drivers):
+            e.bias = i == 0 and e.kind == stp.KIND_EMG
+
+    def no_bias(self) -> bool:
+        """Modules are up and none of them drives the bias: the page asks which should."""
+        up = [e for e in self.units.values() if e.uid in self.present and e.kind == stp.KIND_EMG]
+        return bool(up) and not any(e.bias for e in up)
 
     def _taken(self, place: int, but: str = "") -> bool:
         return any(e.place == place and e.uid != but and e.confirmed for e in self.units.values())
@@ -208,7 +275,7 @@ class Map:
 
     @staticmethod
     def _unplace(e: Entry) -> None:
-        e.place, e.confirmed, e.replaces = 0, False, ""
+        e.place, e.confirmed, e.replaces, e.bias = 0, False, "", False
 
     def ask(self, uid: str | None) -> None:
         """The LED of the unit asked about blinks (chip 0x00 register 0x02), the others not."""
@@ -232,6 +299,8 @@ class Map:
         self.save()
 
     def forget(self, uid: str) -> None:
+        if not self.present:
+            raise ValueError("no unit is up: who is missing is not known")
         if uid in self.present:
             raise ValueError("only a missing unit is forgotten")
         del self.units[uid]
@@ -240,8 +309,8 @@ class Map:
     # --- the settings -------------------------------------------------------------------------
 
     def set(self, uid: str, bias: bool | None = None, shield: int | None = None) -> None:
-        if not self.service:
-            raise PermissionError("settings only in the service mode")
+        if self.measuring:
+            raise PermissionError("no settings while measuring")
         e = self.units[uid]
         if bias and e.kind != stp.KIND_EMG:
             raise ValueError("only a module drives the bias")
@@ -257,8 +326,8 @@ class Map:
     def set_suit(self, imu_mode: int | None = None, chip: str | None = None,
                  regs: bytes | None = None) -> None:
         """The suit's settings: the IMU mode, and an ADS1298 table, "first" or "second"."""
-        if not self.service:
-            raise PermissionError("settings only in the service mode")
+        if self.measuring:
+            raise PermissionError("no settings while measuring")
         if imu_mode is not None:
             if imu_mode not in (0, 1):
                 raise ValueError("the IMU mode is 0 or 1")
@@ -285,6 +354,30 @@ class Map:
             out.append(stp.write_many(n, stp.CHIP_ADS2, 0x01, self.ads1298["second"]))
         return out
 
+    # --- the diagnostics --------------------------------------------------------------------------
+
+    def diagnosed(self, frame: bytes) -> None:
+        """A unit's diagnostics from her datagrams, kept for the page; its lowest 3.3 V kept over
+        them all."""
+        s = next((s for s in self.present.values() if s.number == frame[0]), None)
+        if s is None:
+            return
+        s.health = stp.Diagnostics.unpack(frame)
+        s.lowest_mv = min(s.lowest_mv or 0xFFFF, s.health.low_mv)
+
+    @staticmethod
+    def _shown(s: Seen) -> dict:
+        """What the page's diagnostics say of a unit: from its last frame of them and its boot
+        log."""
+        out: dict = {}
+        if s.health is not None:
+            pairs = s.health.p_on & s.health.n_on
+            off = [k + 1 for k in range(16) if not pairs >> k & 1]
+            out["electrodes off"] = " ".join(map(str, off)) or "none"
+            out["temperature"] = f"{s.health.temp_c} °C"
+            out["lowest 3.3 V"] = f"{s.lowest_mv / 1000:.2f} V"
+        return {**out, **s.diagnostics}
+
     # --- what is shown -------------------------------------------------------------------------
 
     def table(self) -> list[dict]:
@@ -299,7 +392,7 @@ class Map:
                 "kind": KIND_NAMES.get(e.kind, str(e.kind)), "number": e.number,
                 "firmware": s.firmware if s else None, "present": s is not None,
                 "confirmed": e.confirmed, "bias": e.bias, "shield": e.shield,
-                "diagnostics": s.diagnostics if s else {},
+                "diagnostics": self._shown(s) if s else {},
                 "blinking": e.uid == self.blinking, "replaces": e.replaces[-4:].upper(),
                 "sensing": e.kind in (stp.KIND_EMG, stp.KIND_END)})
         return rows

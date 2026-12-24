@@ -51,8 +51,8 @@ python3 -m unittest discover -s tests -t .
   1 g; a unit's gyros' offsets taken from any second all its IMUs stay under 2 °/s. A joint is the
   relative turn of its two bones, each IMU turned into its bone by the calibration pose; out as
   angles about x, y, z (flexion, abduction, rotation) or, for the shoulder and the hip, as a swing
-  across the bone's axis and a twist about it from a rest; each into a byte by its range. Not
-  yet: the joint list (which two IMUs a joint), to be written with Baťa's map, and the joints'
-  own constraints on the turn about the vertical, for the recordings.
+  across the bone's axis and a twist about it from a rest; each into a byte by its range. The joint
+  list, which two IMUs a joint, is the map's ([map](../map/README.md)). Not yet: the joints' own
+  constraints on the turn about the vertical, for the recordings.
 - **Speed:** the whole suit's 288 channels, 12 s of the simulator, in ~0.6 s with the reading of
   the files, the chain alone ~0.25 s; the 100 IMUs' 6 s ~1 s with their files; one core.

@@ -23,9 +23,10 @@ ponožkách, na obleku, který si skládáš z dílů, jako je rukáv, nohavice,
 ## Co to je
 
 Oblek pokrytý elektrodami a čidly pohybu. Skládá se z dílů: rukáv, nohavice, trup, čelenka kolem
-hlavy a další. Každý díl je samostatný modul a díly se dají spojit v jakékoli kombinaci. Větší
-oblek je prostě víc dílů na stejné sběrnici. Každý si vezme jen díly, které mu dávají smysl,
-třeba kvadruplegik. Měří jen tělo, svaly (EMG) a pohyb (IMU), na jedné časové základně.
+hlavy a další. Každý díl má vlastní linku a vlastní snímací moduly a díly se dají spojit v jakékoli
+kombinaci. Větší oblek je prostě víc dílů na stejné sběrnici. Každý si vezme jen díly, které mu
+dávají smysl, třeba kvadruplegik. Měří jen tělo, svaly (EMG) a pohyb (IMU), na jedné časové
+základně.
 
 Vlastní signály svalů a pohyb těla jdou do počítače v batohu, Radxa ROCK 5T s vlastním NPU nebo
 až se dvěma AI akcelerátory Hailo-10H, a celé tělo se stává ovladačem počítače nebo hry.
@@ -111,10 +112,10 @@ blízký kontakt by Míšu spouštěl pořád a poplach je vidět na tom, jak li
 
 ## Jak to funguje
 
-Elektrody a IMU sedí na snímacích modulech, jeden v každém dílu obleku, a na rukavicích a ponožkách.
-Každý visí na jedné z osmi Mamčiných linek, které mu nesou napájení, hodiny obleku a příkazy. Mamka
-sbírá rámec každé jednotky na jedněch hodinách a posílá celý oblek Baťovi po Ethernetu; Baťa mění
-signály na gesta a úhly kloubů, pro toho, kdo o ně požádá.
+Elektrody a IMU sedí na snímacích modulech, jeden až tři v každém dílu obleku, a na rukavicích a
+ponožkách. Každý visí na jedné z osmi Mamčiných linek, které mu nesou napájení, hodiny obleku a
+příkazy. Mamka sbírá rámec každé jednotky na jedněch hodinách a posílá celý oblek Baťovi po
+Ethernetu; Baťa mění signály na gesta a úhly kloubů, pro toho, kdo o ně požádá.
 
 Kanály jsou „tomografie“, v uvozovkách: ne každá elektroda proti každé, ale kanály, z nichž každý
 zachytí směs svalů, tětiva napříč kusem těla. Oblek se nikdy neoblékne přesně stejně, takže
