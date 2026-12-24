@@ -112,5 +112,7 @@ thing waits in reserve, it says so.
   changes; she does one work, on 2 GB of memory and a cell on the head. **Yocto** builds the same
   small system as Buildroot with far more to learn and to keep. **The mainline kernel** does not
   have the RV1126B's pins, its device tree or its NPU.
+- **The detector and the pictures' sums in the kernel:** the NPU already reads the memory the camera
+  writes, so nothing would be faster, and a mistake there would stop the whole headband.
 - **The whole system as one file in the memory:** right for a unit with one small program; hers
   carries the NPU's library, the models, the Bluetooth and the sound, which would fill the memory.

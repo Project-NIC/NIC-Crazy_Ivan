@@ -70,6 +70,13 @@ full resolution while she stands. The results join the radars' list; with the su
 as messages, "a door 2 m ahead, on the left". Whether her pictures also go to Baťa, as Ďaďa Sem's
 do, is a thought, not decided.
 
+**The pictures are never copied.** The camera's input writes a picture into the memory by itself,
+and the NPU reads it from there: the kernel's driver hands the buffer over as a dma-buf (Rockchip's
+`cif/capture.c`), and the NPU's library takes it as it is (`rknn_create_mem_from_fd` in
+`rknn_api.h`). The size the detector wants is made on the way, by the sensor or the ISP, not by the
+cores. In the kernel are the drivers, the AR0235's among them, which is ours to write; the detector,
+the disparity and the list are in the daemon, where a mistake starts only the daemon again.
+
 ## The light
 
 **The infrared** comes on by itself when the picture is too dark and she walks, and goes off when
@@ -231,5 +238,6 @@ together.
   neither in the RV1126B's datasheet (Rev 1.3) nor in its TRM Part 1 (V1.0), and Windows taking the
   network card by its `WINNCM` (Windows 10 reported to want the driver picked by hand),
 - the two copies of the system on the RV1126B: how its boot loader chooses one and goes back,
+- a picture's way from the camera to the NPU with no copy, the ISP in between, tried on the module,
 - Rockchip's kernel with every driver built in, the 1YN's firmware files with them,
 - her heartbeat's 3 s against Baťa's real gaps.
