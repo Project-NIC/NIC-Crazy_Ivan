@@ -43,6 +43,37 @@ K čemu je:
 - **Vedle toho čelenka** [Nataša](natasa/README.md) a její medvíďata (níže), která fungují i sama,
   pro nevidomé a neslyšící.
 
+## Víte to?
+
+Nic z toho ještě není postavené, takže odpověď může návrh změnit. Stačí jedna věta, i „nemá to
+cenu“. GitHub chce účet, e-mail ne.
+
+- **Chodíte s bílou holí?** Nosili byste čelenku, která vibrací upozorní na překážku ve výšce
+  hlavy? Na co by měla upozornit a na co ne?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Chod%C3%ADte%20s%20b%C3%ADlou%20hol%C3%AD%3F&body=Chod%C3%ADte%20s%20b%C3%ADlou%20hol%C3%AD%3F%20Nosili%20byste%20%C4%8Delenku%2C%20kter%C3%A1%20vibrac%C3%AD%20upozorn%C3%AD%20na%20p%C5%99ek%C3%A1%C5%BEku%20ve%20v%C3%BD%C5%A1ce%20hlavy%3F%20Na%20co%20by%20m%C4%9Bla%20upozornit%20a%20na%20co%20ne%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Chod%C3%ADte%20s%20b%C3%ADlou%20hol%C3%AD%3F&body=Chod%C3%ADte%20s%20b%C3%ADlou%20hol%C3%AD%3F%20Nosili%20byste%20%C4%8Delenku%2C%20kter%C3%A1%20vibrac%C3%AD%20upozorn%C3%AD%20na%20p%C5%99ek%C3%A1%C5%BEku%20ve%20v%C3%BD%C5%A1ce%20hlavy%3F%20Na%20co%20by%20m%C4%9Bla%20upozornit%20a%20na%20co%20ne%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Ovládáte počítač jinak než rukama, nebo s tím někomu pomáháte?** Co na dnešním řešení nejvíc
+  vadí?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Ovl%C3%A1d%C3%A1te%20po%C4%8D%C3%ADta%C4%8D%20jinak%20ne%C5%BE%20rukama%2C%20nebo%20s%20t%C3%ADm%20n%C4%9Bkomu%20pom%C3%A1h%C3%A1te%3F&body=Ovl%C3%A1d%C3%A1te%20po%C4%8D%C3%ADta%C4%8D%20jinak%20ne%C5%BE%20rukama%2C%20nebo%20s%20t%C3%ADm%20n%C4%9Bkomu%20pom%C3%A1h%C3%A1te%3F%20Co%20na%20dne%C5%A1n%C3%ADm%20%C5%99e%C5%A1en%C3%AD%20nejv%C3%ADc%20vad%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Ovl%C3%A1d%C3%A1te%20po%C4%8D%C3%ADta%C4%8D%20jinak%20ne%C5%BE%20rukama%2C%20nebo%20s%20t%C3%ADm%20n%C4%9Bkomu%20pom%C3%A1h%C3%A1te%3F&body=Ovl%C3%A1d%C3%A1te%20po%C4%8D%C3%ADta%C4%8D%20jinak%20ne%C5%BE%20rukama%2C%20nebo%20s%20t%C3%ADm%20n%C4%9Bkomu%20pom%C3%A1h%C3%A1te%3F%20Co%20na%20dne%C5%A1n%C3%ADm%20%C5%99e%C5%A1en%C3%AD%20nejv%C3%ADc%20vad%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Lepíte lidem elektrody na EMG?** Kde na těle je signál dobrý pokaždé a kde skoro nikdy?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Lep%C3%ADte%20lidem%20elektrody%20na%20EMG%3F&body=Lep%C3%ADte%20lidem%20elektrody%20na%20EMG%3F%20Kde%20na%20t%C4%9Ble%20je%20sign%C3%A1l%20dobr%C3%BD%20poka%C5%BEd%C3%A9%20a%20kde%20skoro%20nikdy%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Lep%C3%ADte%20lidem%20elektrody%20na%20EMG%3F&body=Lep%C3%ADte%20lidem%20elektrody%20na%20EMG%3F%20Kde%20na%20t%C4%9Ble%20je%20sign%C3%A1l%20dobr%C3%BD%20poka%C5%BEd%C3%A9%20a%20kde%20skoro%20nikdy%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+
+<details>
+<summary><b>Další otázky</b></summary>
+
+- **Neslyšíte a tancujete?** Pomohla by vám čelenka, která vibruje do rytmu hudby? Jak dnes rytmus
+  chytáte?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Nesly%C5%A1%C3%ADte%20a%20tancujete%3F&body=Nesly%C5%A1%C3%ADte%20a%20tancujete%3F%20Pomohla%20by%20v%C3%A1m%20%C4%8Delenka%2C%20kter%C3%A1%20vibruje%20do%20rytmu%20hudby%3F%20Jak%20dnes%20rytmus%20chyt%C3%A1te%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Nesly%C5%A1%C3%ADte%20a%20tancujete%3F&body=Nesly%C5%A1%C3%ADte%20a%20tancujete%3F%20Pomohla%20by%20v%C3%A1m%20%C4%8Delenka%2C%20kter%C3%A1%20vibruje%20do%20rytmu%20hudby%3F%20Jak%20dnes%20rytmus%20chyt%C3%A1te%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Necháváte si číst text nahlas?** Co vám na dnešních čtečkách nejvíc vadí?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Nech%C3%A1v%C3%A1te%20si%20%C4%8D%C3%ADst%20text%20nahlas%3F&body=Nech%C3%A1v%C3%A1te%20si%20%C4%8D%C3%ADst%20text%20nahlas%3F%20Co%20v%C3%A1m%20na%20dne%C5%A1n%C3%ADch%20%C4%8Dte%C4%8Dk%C3%A1ch%20nejv%C3%ADc%20vad%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Nech%C3%A1v%C3%A1te%20si%20%C4%8D%C3%ADst%20text%20nahlas%3F&body=Nech%C3%A1v%C3%A1te%20si%20%C4%8D%C3%ADst%20text%20nahlas%3F%20Co%20v%C3%A1m%20na%20dne%C5%A1n%C3%ADch%20%C4%8Dte%C4%8Dk%C3%A1ch%20nejv%C3%ADc%20vad%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Pracujete v rehabilitaci?** Co byste chtěli o svalech pacienta vidět, co dnes nevidíte?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Pracujete%20v%20rehabilitaci%3F&body=Pracujete%20v%20rehabilitaci%3F%20Co%20byste%20cht%C4%9Bli%20o%20svalech%20pacienta%20vid%C4%9Bt%2C%20co%20dnes%20nevid%C3%ADte%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Pracujete%20v%20rehabilitaci%3F&body=Pracujete%20v%20rehabilitaci%3F%20Co%20byste%20cht%C4%9Bli%20o%20svalech%20pacienta%20vid%C4%9Bt%2C%20co%20dnes%20nevid%C3%ADte%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Máte oblečení s elektrodami nebo vodivou látkou?** Kolik praní vydrželo a co se zničilo první?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20M%C3%A1te%20oble%C4%8Den%C3%AD%20s%20elektrodami%20nebo%20vodivou%20l%C3%A1tkou%3F&body=M%C3%A1te%20oble%C4%8Den%C3%AD%20s%20elektrodami%20nebo%20vodivou%20l%C3%A1tkou%3F%20Kolik%20pran%C3%AD%20vydr%C5%BEelo%20a%20co%20se%20zni%C4%8Dilo%20prvn%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20M%C3%A1te%20oble%C4%8Den%C3%AD%20s%20elektrodami%20nebo%20vodivou%20l%C3%A1tkou%3F&body=M%C3%A1te%20oble%C4%8Den%C3%AD%20s%20elektrodami%20nebo%20vodivou%20l%C3%A1tkou%3F%20Kolik%20pran%C3%AD%20vydr%C5%BEelo%20a%20co%20se%20zni%C4%8Dilo%20prvn%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Oblékáte oblek na snímání pohybu?** Jak dlouho to trvá a co se během nošení posune?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Obl%C3%A9k%C3%A1te%20oblek%20na%20sn%C3%ADm%C3%A1n%C3%AD%20pohybu%3F&body=Obl%C3%A9k%C3%A1te%20oblek%20na%20sn%C3%ADm%C3%A1n%C3%AD%20pohybu%3F%20Jak%20dlouho%20to%20trv%C3%A1%20a%20co%20se%20b%C4%9Bhem%20no%C5%A1en%C3%AD%20posune%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Obl%C3%A9k%C3%A1te%20oblek%20na%20sn%C3%ADm%C3%A1n%C3%AD%20pohybu%3F&body=Obl%C3%A9k%C3%A1te%20oblek%20na%20sn%C3%ADm%C3%A1n%C3%AD%20pohybu%3F%20Jak%20dlouho%20to%20trv%C3%A1%20a%20co%20se%20b%C4%9Bhem%20no%C5%A1en%C3%AD%20posune%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+
+</details>
+
 ## Části
 
 | část | co to je |

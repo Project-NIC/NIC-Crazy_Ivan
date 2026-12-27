@@ -14,6 +14,10 @@
 [Rubaška](../rubaska/CONSTRUCTION.md#harness-and-washing)); dressed in the electrodes on the
 muscles and the IMUs on the bones, he is a bogatyr.
 
+> **Do you place EMG electrodes on people?** Where on the body is the signal good every time, and
+> where almost never?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=Bogatyr%3A%20Do%20you%20place%20EMG%20electrodes%20on%20people%3F&body=Do%20you%20place%20EMG%20electrodes%20on%20people%3F%20Where%20on%20the%20body%20is%20the%20signal%20good%20every%20time%2C%20and%20where%20almost%20never%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Bogatyr%3A%20Do%20you%20place%20EMG%20electrodes%20on%20people%3F&body=Do%20you%20place%20EMG%20electrodes%20on%20people%3F%20Where%20on%20the%20body%20is%20the%20signal%20good%20every%20time%2C%20and%20where%20almost%20never%3F%0A%0AAnswer%3A%20)
+
 **The electrodes' places are not laid out yet.** We do not know how to lay them out well, and we
 are asking professionals for advice; the pictures will come with the layout. What is settled is
 how many there are, the rules any layout keeps, and the IMUs. Where a place is an estimate, it

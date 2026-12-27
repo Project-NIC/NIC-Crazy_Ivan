@@ -13,6 +13,9 @@
 Taťána is one of [Nataša](../natasa/README.md)'s cubs: she reads on the headband herself, and with
 the suit she also types into a computer.
 
+> **Do you have text read aloud to you?** What bothers you most about today's readers?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=Ta%C5%A5%C3%A1na%3A%20Do%20you%20have%20text%20read%20aloud%20to%20you%3F&body=Do%20you%20have%20text%20read%20aloud%20to%20you%3F%20What%20bothers%20you%20most%20about%20today%27s%20readers%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Ta%C5%A5%C3%A1na%3A%20Do%20you%20have%20text%20read%20aloud%20to%20you%3F&body=Do%20you%20have%20text%20read%20aloud%20to%20you%3F%20What%20bothers%20you%20most%20about%20today%27s%20readers%3F%0A%0AAnswer%3A%20)
+
 ## On the headband: the small family
 
 - **Books:** text to speech runs on Nataša with no internet: Piper, a neural speech synthesizer

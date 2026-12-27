@@ -46,6 +46,41 @@ What it is for:
 - **Beside them, the headband** [Nataša](natasa/README.md) and her cubs (below), which work on
   their own too, for the blind and the deaf.
 
+## Do you know this?
+
+Nothing is built yet, so an answer can still change the design. One sentence is enough, “not worth
+it” too. GitHub needs an account, e-mail does not.
+
+- **Do you walk with a white cane?** Would you wear a headband that warns by vibration of an
+  obstacle at head height? What should it warn of, and what not?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Do%20you%20walk%20with%20a%20white%20cane%3F&body=Do%20you%20walk%20with%20a%20white%20cane%3F%20Would%20you%20wear%20a%20headband%20that%20warns%20by%20vibration%20of%20an%20obstacle%20at%20head%20height%3F%20What%20should%20it%20warn%20of%2C%20and%20what%20not%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Do%20you%20walk%20with%20a%20white%20cane%3F&body=Do%20you%20walk%20with%20a%20white%20cane%3F%20Would%20you%20wear%20a%20headband%20that%20warns%20by%20vibration%20of%20an%20obstacle%20at%20head%20height%3F%20What%20should%20it%20warn%20of%2C%20and%20what%20not%3F%0A%0AAnswer%3A%20)
+- **Do you work a computer other than by hand, or help someone who does?** What is worst about the
+  way it is done today?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Do%20you%20work%20a%20computer%20other%20than%20by%20hand%2C%20or%20help%20someone%20who%20does%3F&body=Do%20you%20work%20a%20computer%20other%20than%20by%20hand%2C%20or%20help%20someone%20who%20does%3F%20What%20is%20worst%20about%20the%20way%20it%20is%20done%20today%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Do%20you%20work%20a%20computer%20other%20than%20by%20hand%2C%20or%20help%20someone%20who%20does%3F&body=Do%20you%20work%20a%20computer%20other%20than%20by%20hand%2C%20or%20help%20someone%20who%20does%3F%20What%20is%20worst%20about%20the%20way%20it%20is%20done%20today%3F%0A%0AAnswer%3A%20)
+- **Do you place EMG electrodes on people?** Where on the body is the signal good every time, and
+  where almost never?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Do%20you%20place%20EMG%20electrodes%20on%20people%3F&body=Do%20you%20place%20EMG%20electrodes%20on%20people%3F%20Where%20on%20the%20body%20is%20the%20signal%20good%20every%20time%2C%20and%20where%20almost%20never%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Do%20you%20place%20EMG%20electrodes%20on%20people%3F&body=Do%20you%20place%20EMG%20electrodes%20on%20people%3F%20Where%20on%20the%20body%20is%20the%20signal%20good%20every%20time%2C%20and%20where%20almost%20never%3F%0A%0AAnswer%3A%20)
+
+<details>
+<summary><b>More questions</b></summary>
+
+- **Are you deaf, and do you dance?** Would a headband that vibrates to the beat help? How do you
+  catch the beat today?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Are%20you%20deaf%2C%20and%20do%20you%20dance%3F&body=Are%20you%20deaf%2C%20and%20do%20you%20dance%3F%20Would%20a%20headband%20that%20vibrates%20to%20the%20beat%20help%3F%20How%20do%20you%20catch%20the%20beat%20today%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Are%20you%20deaf%2C%20and%20do%20you%20dance%3F&body=Are%20you%20deaf%2C%20and%20do%20you%20dance%3F%20Would%20a%20headband%20that%20vibrates%20to%20the%20beat%20help%3F%20How%20do%20you%20catch%20the%20beat%20today%3F%0A%0AAnswer%3A%20)
+- **Do you have text read aloud to you?** What bothers you most about today's readers?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Do%20you%20have%20text%20read%20aloud%20to%20you%3F&body=Do%20you%20have%20text%20read%20aloud%20to%20you%3F%20What%20bothers%20you%20most%20about%20today%27s%20readers%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Do%20you%20have%20text%20read%20aloud%20to%20you%3F&body=Do%20you%20have%20text%20read%20aloud%20to%20you%3F%20What%20bothers%20you%20most%20about%20today%27s%20readers%3F%0A%0AAnswer%3A%20)
+- **Do you work in rehabilitation?** What would you want to see of a patient's muscles that you
+  cannot see today?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Do%20you%20work%20in%20rehabilitation%3F&body=Do%20you%20work%20in%20rehabilitation%3F%20What%20would%20you%20want%20to%20see%20of%20a%20patient%27s%20muscles%20that%20you%20cannot%20see%20today%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Do%20you%20work%20in%20rehabilitation%3F&body=Do%20you%20work%20in%20rehabilitation%3F%20What%20would%20you%20want%20to%20see%20of%20a%20patient%27s%20muscles%20that%20you%20cannot%20see%20today%3F%0A%0AAnswer%3A%20)
+- **Do you have clothes with electrodes or conductive fabric?** How many washes did they last, and
+  what went first?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Do%20you%20have%20clothes%20with%20electrodes%20or%20conductive%20fabric%3F&body=Do%20you%20have%20clothes%20with%20electrodes%20or%20conductive%20fabric%3F%20How%20many%20washes%20did%20they%20last%2C%20and%20what%20went%20first%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Do%20you%20have%20clothes%20with%20electrodes%20or%20conductive%20fabric%3F&body=Do%20you%20have%20clothes%20with%20electrodes%20or%20conductive%20fabric%3F%20How%20many%20washes%20did%20they%20last%2C%20and%20what%20went%20first%3F%0A%0AAnswer%3A%20)
+- **Do you wear a motion capture suit?** How long does it take to put on, and what shifts while
+  you wear it?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=NIC-Crazy_Ivan%3A%20Do%20you%20wear%20a%20motion%20capture%20suit%3F&body=Do%20you%20wear%20a%20motion%20capture%20suit%3F%20How%20long%20does%20it%20take%20to%20put%20on%2C%20and%20what%20shifts%20while%20you%20wear%20it%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20Do%20you%20wear%20a%20motion%20capture%20suit%3F&body=Do%20you%20wear%20a%20motion%20capture%20suit%3F%20How%20long%20does%20it%20take%20to%20put%20on%2C%20and%20what%20shifts%20while%20you%20wear%20it%3F%0A%0AAnswer%3A%20)
+
+</details>
+
 ## The parts
 
 | part | what it is |

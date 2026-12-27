@@ -10,6 +10,10 @@
 
 ---
 
+> **Do you walk with a white cane?** Would you wear a headband that warns by vibration of an
+> obstacle at head height? What should it warn of, and what not?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=Nata%C5%A1a%3A%20Do%20you%20walk%20with%20a%20white%20cane%3F&body=Do%20you%20walk%20with%20a%20white%20cane%3F%20Would%20you%20wear%20a%20headband%20that%20warns%20by%20vibration%20of%20an%20obstacle%20at%20head%20height%3F%20What%20should%20it%20warn%20of%2C%20and%20what%20not%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Nata%C5%A1a%3A%20Do%20you%20walk%20with%20a%20white%20cane%3F&body=Do%20you%20walk%20with%20a%20white%20cane%3F%20Would%20you%20wear%20a%20headband%20that%20warns%20by%20vibration%20of%20an%20obstacle%20at%20head%20height%3F%20What%20should%20it%20warn%20of%2C%20and%20what%20not%3F%0A%0AAnswer%3A%20)
+
 ## What it does
 
 Nataša is the headband, a unit of her own on a **Rockchip module** with Linux. She watches where

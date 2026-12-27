@@ -10,6 +10,10 @@
 
 ---
 
+> **Do you have clothes with electrodes or conductive fabric?** How many washes did they last, and
+> what went first?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=Ruba%C5%A1ka%3A%20Do%20you%20have%20clothes%20with%20electrodes%20or%20conductive%20fabric%3F&body=Do%20you%20have%20clothes%20with%20electrodes%20or%20conductive%20fabric%3F%20How%20many%20washes%20did%20they%20last%2C%20and%20what%20went%20first%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Ruba%C5%A1ka%3A%20Do%20you%20have%20clothes%20with%20electrodes%20or%20conductive%20fabric%3F&body=Do%20you%20have%20clothes%20with%20electrodes%20or%20conductive%20fabric%3F%20How%20many%20washes%20did%20they%20last%2C%20and%20what%20went%20first%3F%0A%0AAnswer%3A%20)
+
 ## Pieces
 
 A piece is what one line serves (see [Porjadok](../porjadok/HARDWARE.md#links-between-boards)): a

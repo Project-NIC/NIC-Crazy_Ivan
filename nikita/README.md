@@ -10,6 +10,10 @@
 
 ---
 
+> **Are you deaf, and do you dance?** Would a headband that vibrates to the beat help? How do you
+> catch the beat today?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/issues/new?title=Nikita%3A%20Are%20you%20deaf%2C%20and%20do%20you%20dance%3F&body=Are%20you%20deaf%2C%20and%20do%20you%20dance%3F%20Would%20a%20headband%20that%20vibrates%20to%20the%20beat%20help%3F%20How%20do%20you%20catch%20the%20beat%20today%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Nikita%3A%20Are%20you%20deaf%2C%20and%20do%20you%20dance%3F&body=Are%20you%20deaf%2C%20and%20do%20you%20dance%3F%20Would%20a%20headband%20that%20vibrates%20to%20the%20beat%20help%3F%20How%20do%20you%20catch%20the%20beat%20today%3F%0A%0AAnswer%3A%20)
+
 ## What he does
 
 A deaf person does not hear the music, and someone leading them has to keep giving the beat by
