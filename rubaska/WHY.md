@@ -201,8 +201,15 @@ thing waits in reserve, it says so.
   would pass ~0.36 mA of direct current, seven times what IEC 60601-1 allows under a single
   fault, and only firmware would notice. Computed on the loop's own model, the small resistor
   bought no stability either: the loop's pole at 106 Hz met the body's, 15° of phase margin in
-  most corners. Now 100 kΩ, the datasheet's protection resistor of figure 42, and 47 nF (see
+  most corners. Now 100 kΩ, the datasheet's protection resistor of figure 42, and another loop (see
   [hardware](HARDWARE.md#right-leg-drive)).
+- **A capacitor alone in the bias loop, 47 nF across the 1 MΩ.** It put the crossover right on the
+  body's own pole: 31–42° of phase margin with the strips' layers driven and ~20° on ground, the
+  body's common mode raised up to twice at 140–200 Hz, in the middle of the EMG's band, and only a
+  quarter of it left at 50 Hz. An engineer on EEVblog's forum named it and gave the way out, a
+  resistor in series with a smaller capacitor
+  ([the answer](https://www.eevblog.com/forum/index.php?msg=6403247)).
+  A larger capacitor alone, 100 nF, buys margin with the gain at 50 Hz, ~2.
 - **A current limiter of FETs on the bias lead:** back-to-back
   depletion FETs or current-regulator diodes at ~50 µA. A limit so low needs a source resistor of
   tens of kilohms, so the pair is no more transparent to the loop than a resistor, and it adds a

@@ -33,6 +33,7 @@ reference electrode (see [Right-leg drive](#right-leg-drive)).
 | TPS7A2033 | X2SON 1 × 1 mm, or SOT-23-5 | 4 → 3.3 V for the rest |
 | THVD1450, 3 | VSON-8 or VSSOP-8, or SOIC-8 | the line: the pair from the master and the clock, receive only; the return pair, driving it and reading it back |
 | TLV9001S | SOT-23-6 | the strip's ground layer's driver, see [The strip's ground layer](#the-strips-ground-layer) |
+| MBR0520LT1G | SOD-123 | from the 3.3 V to the 4 V, so that the programmer may feed the module, see [the programmer's pads](#the-programmers-pads) |
 | AO3400A, AOS's | SOT-23 | pulls the driver's SHDN low from PA2, see [The strip's ground layer](#the-strips-ground-layer) |
 | TS3USB3031 | VQFN-12, 1.8 × 1.8 mm | the [extension](#the-extension)'s switch: each I3C's SDA to the module's own IMUs or to the far branch's |
 | SN74LVC1G34, 2 | SOT-553 | the [extension](#the-extension)'s SCL, a gate for each I3C |
@@ -80,7 +81,7 @@ right the line's, the top the IMUs'.
 | 2–4 | PC13–PC15 | free | |
 | 5 | PH0-OSC_IN | the suit clock, 9.8304 MHz, into the HSE in bypass | |
 | 6 | PH1-OSC_OUT | free | |
-| 7 | NRST | to the SWD pads; 100 nF to ground | |
+| 7 | NRST | to [the programmer's pads](#the-programmers-pads); 100 nF to ground | |
 | 8, 9 | VSSA, VDDA | | |
 | 10 | PA0 | ADS1298 RESET, both chips | GPIO |
 | 11 | PA1 | the extension's switch SEL0 (see [The extension](#the-extension)) | GPIO |
@@ -218,7 +219,7 @@ resistor a lead and one capacitor a channel, nothing else fitted.
   corner of a moist contact down into the band, and electrodes with different contacts would
   then turn the common-mode voltage into a difference.
 - The datasheet asks for C0G in the input filter's capacitors (SBAS459K, 12.1), and the same
-  vibration argument as for VCAP1 makes the bias loop's 47 nF C0G too. The capacitor is across
+  vibration argument as for VCAP1 makes the bias loop's 10 nF C0G too. The capacitor is across
   the pair, not to ground, so that no mismatch of two capacitors to ground turns the common mode
   into a difference, which "causes common-mode rejection degradation" (10.1.3).
 - **Empty places** for a 10 pF C0G from every input to ground, TI's common-mode capacitors against
@@ -269,6 +270,32 @@ whole with their connectors mated and stay on the harness (see
 - **The IMU buses** go out the same way, each on a polyimide strip of six leads, SCL, SDA,
   +3.3 V, ground, REF and a second ground: in a Hirose FH12-6S, a lever connector, on the first
   arm (JLCPCB C202118), soldered in a series (see [the IMU board](#the-imu-board)).
+
+### The programmer's pads
+
+**The first firmware goes in through eight bare pads,** the land of JST's SM08B-GHS-TB (GH, eight
+pins at 1.25 mm), before the module is potted; every later one comes over the line (see
+[Porjadok](../porjadok/SOFTWARE.md)). The glove and the sock have the same.
+
+| pad | net | to |
+|---|---|---|
+| 1 | NRST | the processor's pin 7 |
+| 2, 5 | the two resistors | 33 kΩ 1 % to ground from each |
+| 3 | the processor's 3.3 V | its VDD |
+| 4 | SWCLK | PA14, pin 37 |
+| 6 | SWO | PB3, pin 39 |
+| 7 | ground | ground |
+| 8 | SWDIO | PA13, pin 34 |
+
+- **NIC-SDK's Universal Programmer may feed the module,** and 33 kΩ tell it so: 3.3 V, the module's
+  ~133 mA at the peak under the 170 mA it is sure to give (see [power](#power)). There are two of
+  them, so that a bad contact shows: it reads both and they have to agree. The line is unplugged
+  meanwhile.
+- **One Schottky diode makes it safe,** an MBR0520LT1G from the TPS7A2033's output to its input. The
+  LDO bears no more on its output than its input and 0.3 V (SBVS338H, 5.1); the diode lifts the
+  input along and drops at most 0.300 V at 0.1 A (onsemi, 25 °C), and the input's ~33 µF beside the
+  ~77 µF of the 3.3 V take 0.1 A of the programmer's 0.33 A at the most. In the suit it is closed.
+  Not tried.
 
 ### The noise
 
@@ -434,24 +461,34 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   confirms it with that very check, RLD_STAT through a 50 kΩ resistor.
 - **All channels measure** on every module, the driving one too, so every input of every chip is
   an electrode: 512 in a suit of 16 modules.
-- **The loop:** 1 MΩ ∥ 47 nF between RLDINV and RLDOUT, the resistor the datasheet's (figure 43,
-  "typical values"), the capacitor ours, C0G, changed with a soldering iron. Each selected input
-  reaches RLDINV through 220 kΩ (figure 43; the electrical table says "internal 200-kΩ", the
-  figure's value taken), so the common-mode gain is Rf · N / 220 kΩ, our reading: with the driving
-  chip's sixteen inputs summed (RLD_SENSP = RLD_SENSN = 0xFF), ~73 at DC; the capacitor puts the
-  pole at 1 / (2π · 1 MΩ · 47 nF) ≈ 3.4 Hz, so the loop holds the body at mid-supply with a gain of
-  only ~5 at 50 Hz. The body node has a pole of its own through the lead's 100 kΩ and the bias
-  electrode's contact: with the strips' ground layers driven at the common mode, the default, the
-  strips and their leads drop out of it and the chips' own 20 pF an input stay (SBAS459K, Electrical
-  Characteristics), ~11.5 nF for the suit's 576, ~140 Hz at a 2 kΩ contact (a lead read on a sweaty
-  hand, the way not recorded; 50 kΩ stays the working figure for the inputs until
-  measured) and ~95 Hz at the datasheet's 51 kΩ; with the layers on ground every input's lead joins
-  them, 576 × (20 + ~86) pF ≈ 61 nF before the strips' own capacitance to the skin, the pole at
-  ~20–25 Hz. The two poles set the phase margin: ~35–40° with the layers driven, ~20° on ground
-  (computed, the leads an estimate; see [The strip's ground layer](#the-strips-ground-layer)). The
-  capacitor is tuned on a sample, module by module, between 22 nF (a gain of ~10 at 50 Hz, less
-  margin) and 100 nF (~2, more); TI's forum warns the amplifier off large capacitive loads (E2E,
-  *bias shield drive*, as the search summarised it).
+- **The loop:** between RLDINV and RLDOUT 1 MΩ, and across it 220 kΩ in series with 10 nF; the
+  1 MΩ the datasheet's (figure 43, "typical values"), the pair ours. Each selected input reaches
+  RLDINV through 220 kΩ (figure 43; the electrical table says "internal 200-kΩ", the figure's value
+  taken), so the common-mode gain is the feedback's impedance times N / 220 kΩ, our reading: with
+  the driving chip's sixteen inputs summed (RLD_SENSP = RLD_SENSN = 0xFF), ~73 at DC, ~22 at 50 Hz,
+  ~13 above 1 / (2π · 220 kΩ · 10 nF) ≈ 72 Hz, where the capacitor gives way to its resistor. The
+  body node has a pole of its own through the lead's 100 kΩ and the bias electrode's contact: with
+  the strips' ground layers driven at the common mode, the default, the strips and their leads drop
+  out of it and the chips' own 20 pF an input stay (SBAS459K, Electrical Characteristics), ~11.5 nF
+  for the suit's 576, ~140 Hz at a 2 kΩ contact (a lead read on a sweaty hand, the way not recorded;
+  50 kΩ stays the working figure for the inputs until measured) and ~90 Hz at the datasheet's 51 kΩ;
+  with the layers on ground every input's lead joins them, 576 × (20 + ~86) pF ≈ 61 nF before the
+  strips' own capacitance to the skin, the pole at ~17–26 Hz. The resistor ends the loop's own lag
+  before the body's has grown, so the phase margin is ~80° with the layers driven and 75–82° on
+  ground, at contacts of 2 to 100 kΩ, and nowhere is the common mode raised by more than a sixth;
+  at 50 Hz a twentieth of it is left with the layers driven, a tenth to a fifth on ground
+  (computed, the amplifier's own pole counted in, the leads an estimate; see [The strip's ground
+  layer](#the-strips-ground-layer) and [why not a capacitor alone](WHY.md#the-sensing-module)).
+  TI's forum warns the amplifier off large capacitive loads (E2E, *bias shield drive*, as the
+  search summarised it).
+- **Its three parts are made to be changed,** since the body's side of the loop is an estimate until
+  the first arm is measured: both resistors in 0805 and the capacitor, C0G, on a place for 1206,
+  side by side at the board's edge on its outer face, nothing tall beside them, so that a plain
+  iron reaches each from both ends with no other part taken off. 100 kΩ with 22 nF halves the gain
+  above 72 Hz, for a loop that turns out slower (65° of margin at the least, a tenth of the common
+  mode left at 50 Hz); a 0 Ω with 22 to 47 nF puts a capacitor alone back. They are settled on the
+  first arm, whose modules stay unpotted for it; in a series a change cuts the gel at that one
+  place.
 - **The 100 kΩ** is there for a fault's sake, the datasheet's own "patient protection resistor" of
   figure 42; the drive's currents are nanoamps to a microamp (the inputs' bias currents, ±1 nA each
   at most, 576 of them), tens of millivolts across it at the worst, nothing against the chips'
@@ -462,8 +499,8 @@ channels (RLD_SENSP, RLD_SENSN) and drives the body inverted, towards (AVDD + AV
   capacitance of the lead and the body, against which an op-amp tends to ring, and it takes static.
   The amplifier itself gives 490 µA into a short to ground and 810 µA into one to the supply at a 5
   V AVDD, and has 100 kHz of gain-bandwidth (SBAS459K, Electrical Characteristics, the RLD
-  amplifier), its own pole far above the loop's crossover. The datasheet leaves the loop's stability
-  to the system (9.3.1.7.6).
+  amplifier): a pole of its own at ~7 kHz over the loop's gain of ~13, the crossover at 0.2–1.7 kHz.
+  The datasheet leaves the loop's stability to the system (9.3.1.7.6).
 - **Faults:** from outside the suit hardly any, see below. Inside, with one driver no direct
   current flows whatever its amplifier does: an output stuck at a rail takes the body to that
   rail, the inputs have 1 GΩ and their protection diodes open only ~0.6 V beyond the supply
@@ -856,7 +893,7 @@ section 11, Power Supply Recommendations):
 - Where a board is subject to vibration, the VCAP1 capacitor should be non-ferroelectric
   (tantalum, or C0G/NP0): X7R and X5R are piezoelectric and turn vibration into noise. A suit
   moves, so this applies here. The datasheet also asks for C0G in the input filter's
-  capacitors (section 12.1); the bias loop's 47 nF follows the same reasoning.
+  capacitors (section 12.1); the bias loop's 10 nF follows the same reasoning.
 - Power-up (11.1, table 38): all digital and analog inputs stay low until the supplies have
   settled. Only then does CLK start; after tPOR (2¹⁸ CLK periods, 133 ms at 1.96608 MHz, counted
   only once CLK is present) and with VCAP1 above 1.1 V the ADS gets a reset. The module starts
@@ -876,18 +913,20 @@ section 11, Power Supply Recommendations):
   second chip's DRDY against the first's, on the first board,
 - the LSM6DSV16X held by REF: the 800 Hz setting at 960 Hz, REF at 24 against 15 Hz, the lock
   and the samples' place against the cycle; the 10 kΩ on INT2 against an IMU reset while REF
-  runs; on the first board,
-- I3C over a cable: try the length and the rate on a sample,
+  runs; on the first board
+  ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/15)),
+- I3C over a cable: try the length and the rate on a sample
+  ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/14)),
 - the input circuit: confirm the values on a sample,
 - the noise on the body against the inputs shorted (see [The noise](#the-noise)), with the
   contact's real impedance, for each kind of electrode; the LP2985's share of it, the inputs
   shorted inside the chip (MUX 001) against SBAS459K's table 3 on the first module (see
   [why](WHY.md#the-sensing-module)),
 - the right-leg drive: the loop's stability and the summed channels, tuned on a sample, with the
-  strips' ground layers driven and on ground, the capacitor between 22 and 100 nF, the lead's
-  100 kΩ fixed by the fault current; the common-mode gain of ~73, our reading of figure 43; the
-  body's common mode at 50 Hz measured, against the ~10 mV pp the levels are reckoned on; one
-  driving module for the whole body, checked as the modules are added,
+  strips' ground layers driven and on ground, by its 220 kΩ and 10 nF, the lead's 100 kΩ fixed by
+  the fault current; its step at contacts of 2 to 100 kΩ; the common-mode gain of ~73, our reading
+  of figure 43; the body's common mode at 50 Hz measured, against the ~10 mV pp the levels are
+  reckoned on; one driving module for the whole body, checked as the modules are added,
 - the bias check's comparator threshold and current (LOFF), set on a sample,
 - a powered-down bias amplifier's output with an electrode on it, which the datasheet does not
   state: confirmed on the first module by the bias lead-off check through 50 kΩ, the switch

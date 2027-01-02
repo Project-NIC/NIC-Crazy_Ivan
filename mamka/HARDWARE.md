@@ -15,7 +15,7 @@
 | part | package | count | what it does |
 |---|---|---|---|
 | STM32H5F4ZJT6 | LQFP144, 20 × 20 mm | 1 | the processor: every line, the Ethernet to Baťa, the sound, the battery and the power |
-| SWD pads | | 1 | for a programmer on the bench |
+| JST SM08B-GHS-TB(LF)(SN), JLCPCB C265111 | GH, 8 pins, 1.25 mm | 1 | the programmer's connector, see [below](#the-programmers-connector) |
 | USB-C receptacle, USB 2.0 only | | 1 | the service way from a PC: her settings and her firmware without Baťa; CC1 and CC2 each 5.1 kΩ to ground, so the PC takes her as a device; VBUS feeds nothing |
 | ST USBLC6-2SC6 | SOT-23-6 | 1 | the USB's ESD protection beside the receptacle |
 | SCTF SX7M9.8304M20F30TNN | 7.0 × 5.0 mm | 1 | the suit's clock, 9.8304 MHz: a quartz oscillator, CMOS, 1.62–3.63 V, 10 mA at most, duty 45–55 %, edges ≤ 5 ns, ±20 ppm at 25 °C, ±30 ppm over −40…+85 °C, ±3 ppm the first year (SCTF's sheet, revision 05/12/2026); pin 1 its tri-state, on at 1 or open, tied to its 3.3 V; 0.1 µF at its VDD; JLCPCB C21547509, the cheapest. For whoever wants ±20 ppm in all: SiTime's SiT8008 MEMS oscillator in the same 7.0 × 5.0 mm, pins alike: SiT8008BI-81-33N-9.830400Y, a reel of 1 000, or in bulk without the Y (8 the 7.0 × 5.0 mm, 1 ±20 ppm in all, N pin 1 without function at any level or open; SiTime's SiT8008B sheet 1.08, tables 1 and 2, the ordering information) |
@@ -70,7 +70,7 @@ a cycle, ~23 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and 
 | the BMS | 3 | UART9 (AF11) at 115 200 Bd: RX on PD14, TX on PD15, DE on PD13 from the UART, through the CA-IS3092W |
 | the GPS, if fitted: UART and PPS | 0–3 | LPUART1 at 9 600 Bd (AF3): TX on PA9, RX on PA10; the PPS on PA0 into TIM2_CH1 (AF1), a 32-bit timer |
 | the backpack's fan | 2 | the PWM at 25 kHz on PB8, TIM4_CH3 (AF2), open-drain on a 5 V-tolerant pin (FT); the speed on PB4 into TIM3_CH1 (AF2), pulled up to 3.3 V |
-| SWD | 2 | PA13 SWDIO, PA14 SWCLK |
+| SWD | 2 | PA13 SWDIO, PA14 SWCLK, on [the programmer's connector](#the-programmers-connector) |
 | the USB for service | 2 | OTG_FS at 12 Mbit/s: DM on PA11, DP on PA12 (pins 103 and 104); its 48 MHz from the HSI48, trimmed by the CRS on the PC's SOF (DS14972, 3.13), nothing from the suit's clock |
 | status LED | 1 | PB0 |
 | **total** | **89–92** | of 112, 20–23 free, PC13–PC15 among them |
@@ -109,6 +109,25 @@ a cycle, ~23 Mbit/s of its 100. Line 8 is a reserve: its driver, its branch and 
 
 The DMA channels are laid out under [software](SOFTWARE.md#dma). The processor keeps BOOT0 pulled
 low on the board; nothing on the header resets her (see [firmware](SOFTWARE.md#firmware)).
+
+### The programmer's connector
+
+For the first firmware and the bench, by NIC-SDK's Universal Programmer:
+
+| pin | net | to |
+|---|---|---|
+| 1 | NRST | the processor's NRST |
+| 2, 5 | the two resistors | 10 kΩ 1 % to ground from each |
+| 3 | the processor's 3.3 V | its VDD |
+| 4 | SWCLK | PA14 |
+| 6 | SWO | open: PB3 goes to Baťa's header |
+| 7 | ground | ground |
+| 8 | SWDIO | PA13 |
+
+10 kΩ tell it never to feed her: a voltage on the output of an LMR43610 without one on its input
+lifts SW over VIN + 0.3 V, its absolute maximum (SNVSBY5B). There are two of them, so that a bad
+contact shows: the programmer reads both and they have to agree. She runs from the pack meanwhile,
+or from a bench supply of 9 to 14.6 V on its connector.
 
 ## On Baťa's header
 

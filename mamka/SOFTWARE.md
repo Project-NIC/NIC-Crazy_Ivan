@@ -298,8 +298,8 @@ first board.
   leaves the Ethernet's PHY as it is when it answers with its link up, no pin of hers resetting it,
   so the link need not be made anew and she speaks again within milliseconds, under the 3 s after
   which Storož would halt the suit.
-- **SWD pads** take a programmer on the bench, should the update itself ever go wrong. They cost
-  no header pin, so nothing on the header resets her.
+- **The programmer's connector** takes a programmer on the bench, should the update itself ever go
+  wrong. It costs no header pin, so nothing on the header resets her.
 - **The USB** (OTG_FS, 12 Mbit/s) is for service only, from a PC without Baťa: her settings and
   her firmware. The suit's ~23 Mbit/s do not fit it and stay on the Ethernet.
 
