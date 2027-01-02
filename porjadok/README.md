@@ -12,6 +12,9 @@
 
 *Porjadok* is the rules every unit of the suit keeps.
 
+> **Have you run RS-485 at about 20 Mbaud over a flat cable with taps?** What failed first?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/13) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Porjadok%3A%20Have%20you%20run%20RS-485%20at%20about%2020%20Mbaud%20over%20a%20flat%20cable%20with%20taps%3F&body=Have%20you%20run%20RS-485%20at%20about%2020%20Mbaud%20over%20a%20flat%20cable%20with%20taps%3F%20What%20failed%20first%3F%0A%0AAnswer%3A%20)
+
 ## Processor
 
 The units in the suit each have an **STM32H523** processor: the sensing modules and the glove's

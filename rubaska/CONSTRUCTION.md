@@ -329,7 +329,8 @@ the wrist. Where the electrodes and the IMUs sit is under
   through washing, its stiffness on the limb, and what the strip generates by itself (see
   [hardware](HARDWARE.md#the-strips-ground-layer)),
 - the units potted in the gel: rinsed with the harness again and again, and a potted module in
-  the washing test beside the materials; a repair, the gel dug out and patched,
+  the washing test beside the materials; a repair, the gel dug out and patched
+  ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/19)),
 - the foot: the sock's strips on the foot, gripping the floor and washing; the IMU strips in a boot,
   that they do not chafe; across the ankle,
 - the stud on the strip: the disc spring, the sealant, washed again and again; the contact
@@ -355,7 +356,8 @@ the wrist. Where the electrodes and the IMUs sit is under
   43 °C on the skin, which IEC 60601-1:2005 holds an absolute maximum for an applied part (its
   Annex A, the rationale of 11.1.2; the times in its Table 24 not yet read),
 - a prototype of the harness, cut from an overall; how much stretch the cotton may carry,
-- the glove: the finger strips' meanders in a bending test, their shape and life, gripping and
+- the glove: the finger strips' meanders in a bending test, their shape and life
+  ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/18)), gripping and
   washing; the risk the soldered islands carry, one IMU lost costing a piece of strip; the
   joints widened, stiffened and potted; the tails in the lever connectors on the first glove;
   the board on the back of the hand in a grip and a fall; the hand's electrodes under the board

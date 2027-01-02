@@ -21,6 +21,25 @@ What is open is listed in [`STATUS.md`](STATUS.md), and every page ends with its
 The advice most wanted is a professional's: where the electrodes go on the body
 ([Bogatyr](bogatyr/README.md)).
 
+## Technical questions
+
+What no datasheet says and only someone who has done it knows. Each has a thread in
+[Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/categories/q-a) with the
+figures we count on; a measurement, a photo of what broke or one sentence is enough.
+
+| if you have | the question | what it decides |
+|---|---|---|
+| run RS-485 near its limit | [does 19.66 Mbaud hold over 1 m of flat cable with four taps](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/13) | the suit's lines ([Porjadok](porjadok/HARDWARE.md#open-questions)) |
+| taken I3C off the board | [what clock it reaches over 22 cm of flex](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/14) | the glove's bus ([Rubaška](rubaska/HARDWARE.md#the-glove)) |
+| held several IMUs to one reference | [how far apart their samples land](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/15) | the IMUs' common time ([Rubaška](rubaska/HARDWARE.md#the-imu)) |
+| measured surface EMG on large muscles | [how far apart a pair can sit](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/16) | the trunk's electrodes ([Bogatyr](bogatyr/CONSTRUCTION.md#open-questions)) |
+| cleaned the heart out of EMG live | [how to do it without a second of delay](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/17) | the trunk's signals ([Baťa](bata/SIGNALS.md#the-ecg-and-the-breath)) |
+| had a flex bending at a joint | [how many bends it survived, and in what shape](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/18) | the glove's strips ([Rubaška](rubaska/CONSTRUCTION.md#open-questions)) |
+| potted electronics in gel and washed them | [where the water got in](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/19) | the modules' shells ([Rubaška](rubaska/CONSTRUCTION.md#harness-and-washing)) |
+| an RK3588 with an isolated core | [the worst latency of UDP to a program](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/20) | the way into Baťa ([Baťa](bata/SOFTWARE.md#latency)) |
+| run a model of your own on the RK3588's NPU with mainline Linux | [how big a model runs](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/21) | the small fitting, without a Hailo ([Baťa](bata/SOFTWARE.md#open-questions)) |
+| run more than one 60 GHz radar in one place | [do they blind each other](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/22) | the headband's radars ([Nataša](natasa/HARDWARE.md#open-questions)) |
+
 ## The pages
 
 - **One page owns each fact.** A change goes into the page that owns it; another page may repeat

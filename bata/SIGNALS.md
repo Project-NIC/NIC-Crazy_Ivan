@@ -187,7 +187,8 @@ the meta packet of fatigue. Surface EMG hears the neighbouring muscles too, so g
 
 - the heart taken out of the trunk's EMG waits for a beat's whole window and the detector, which
   makes the envelopes 1 s late: live, either every envelope waits, or the trunk's go out at once
-  with the QRS's steps marked; for the first recordings,
+  with the QRS's steps marked; for the first recordings
+  ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/17)),
 - the first recordings decide: the high-pass at 10 or 20 Hz, whether the mains needs taking out
   at all, how far the ECG
   template reaches on the limbs, the breath from the EMG against a belt,

@@ -14,6 +14,10 @@
 does, or in the small fitting his own NPU. When a second computer is wanted beside him, that is
 Borovičok.
 
+> **Do you run Linux on an RK3588?** What is the worst latency you have seen from a UDP packet to a
+> program on an isolated core?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Ba%C5%A5a%3A%20Do%20you%20run%20Linux%20on%20an%20RK3588%3F&body=Do%20you%20run%20Linux%20on%20an%20RK3588%3F%20What%20is%20the%20worst%20latency%20you%20have%20seen%20from%20a%20UDP%20packet%20to%20a%20program%20on%20an%20isolated%20core%3F%0A%0AAnswer%3A%20)
+
 | | what | which computer |
 |---|---|---|
 | **A: Baťa** | the suit computer, with Mamka on his Ethernet and the headband on his USB | a Radxa ROCK 5T |

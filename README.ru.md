@@ -81,6 +81,35 @@
 
 </details>
 
+<details>
+<summary><b>Технические вопросы</b></summary>
+
+Десять вещей, которых нет ни в одном даташите, — для тех, кто это уже делал. У каждой своя тема
+на английском; и здесь достаточно одного предложения, можно и [по почте](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20%D1%82%D0%B5%D1%85%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81) по-русски.
+
+- **RS-485 по плоскому кабелю:** держатся ли 19,66 Мбод на метре с четырьмя отводами?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/13)
+- **I3C вдоль пальца:** на какой частоте она работала у вас на 22 см гибкой платы?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/14)
+- **Несколько IMU на одном опорном сигнале:** насколько расходятся их отсчёты?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/15)
+- **Поверхностная ЭМГ:** как далеко можно разнести пару, чтобы она ещё измеряла одну мышцу?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/16)
+- **Сердце в ЭМГ туловища:** как убрать его вживую, без секундной задержки?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/17)
+- **Голая гибкая плата вдоль пальца:** сколько изгибов она у вас выдержала?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/18)
+- **Электроника в мягком силиконовом геле, которую полощут снова и снова:** где прошла вода?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/19)
+- **UDP на RK3588:** какова худшая задержка до программы на выделенном ядре?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/20)
+- **NPU в RK3588 с драйвером из основного ядра Linux:** какую модель он тянет?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/21)
+- **Четыре радара на 60 ГГц на одной повязке:** мешают ли они друг другу?
+  → [тема](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/22)
+
+</details>
+
 ## Части
 
 | часть | что это |

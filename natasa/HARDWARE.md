@@ -445,7 +445,7 @@ pin table and the parts' sheets):
 - the radars: the four frames staggered so that they do not blind each other, each frame started by
   the host's write over SPI (the SEQ0_TRIG field of CLK_WUC in Infineon's driver
   `sensor-xensiv-bgt60cutrxx`), so the staggering is the host's; Infineon gives nothing on several
-  modules' interference,
+  modules' interference ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/22)),
 - the cameras: AR0235 modules with a dual-band filter and a trigger wire, the cables of ~30 cm,
 - the light's driver, and the infrared's reach measured,
 - the 1YN's Bluetooth driver on the module's kernel (`hci_bcm`, "infineon,cyw43439-bt", 2024),

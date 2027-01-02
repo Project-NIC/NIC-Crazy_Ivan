@@ -607,14 +607,16 @@ starting point that then adapts to each next one.
 - the overlay and the driver patch written and tried on a ROCK 5T: the two regulators, the
   ports' supplies, unbind and bind with one module, then with two,
 - to measure: Mamka's datagrams to the reader through the link (cyclictest, or a PREEMPT_RT
-  kernel), the latency of a small model on the Hailo-10H, the USB HID gadget, the Ethernet to
-  Borovičok,
+  kernel;
+  [asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/20)),
+  the latency of a small model on the Hailo-10H, the USB HID gadget, the Ethernet to Borovičok,
 - the model's shape above tried: through Hailo's parser on the Dataflow Compiler 5.x, whose
   own list of layers sits behind Hailo's login, and through Teflon on a ROCK 5T,
 - where learning recordings go without Borovičok: an SSD on Baťa's USB 3, in the small fitting
   an NVMe SSD in one of his free M.2 slots, or features only,
 - the *small* fitting: a model on the RK3588's own NPU through `accel/rocket` and Mesa's Teflon,
-  how large it may be and how fast it runs,
+  how large it may be and how fast it runs
+  ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/21)),
 - Storož's ways not yet laid out, his code waiting for them: the Umnicas' PGOOD lines and the Hailos
   gone; and the Hailo-10H's temperature: HailoRT's `Device::get_health_information` gives the chip's
   own limits (up to four throttling levels, each with its temperature and its clock, and the orange

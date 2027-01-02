@@ -235,7 +235,8 @@ A hand without the glove has its four on its forearm's module the same way.
   the sleeve (see [Baťa](../bata/SIGNALS.md#the-model));
 - **the foot's four IMU places,** the sock's trials beyond them and a bare hand's four, on the
   first recordings;
-- how far apart a pair may sit: no source found gives a limit;
+- how far apart a pair may sit: no source found gives a limit
+  ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/16));
 - the hand, asked before any glove is made, since each version of it is a flexible circuit made
   and thrown away: its electrodes' strip under the board and the finger strips on one inner
   layer; and how many of the glove's eight channels the thumb wants: the opponens lies beneath the

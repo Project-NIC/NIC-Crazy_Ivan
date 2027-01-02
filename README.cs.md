@@ -74,6 +74,35 @@ cenu“. GitHub chce účet, e-mail ne.
 
 </details>
 
+<details>
+<summary><b>Technické otázky</b></summary>
+
+Deset věcí, které v žádném datasheetu nejsou, pro toho, kdo je už dělal. Každá má vlastní vlákno
+v angličtině; i tady stačí jedna věta, klidně [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20technick%C3%A1%20ot%C3%A1zka) a česky.
+
+- **RS-485 po plochém kabelu:** projde 19,66 Mbaud metrem se čtyřmi odbočkami?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/13)
+- **I3C podél prstu:** jak rychle vám šlo po 22 cm ohebného spoje?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/14)
+- **Víc IMU na jedné referenci:** o kolik se rozejdou jejich vzorky?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/15)
+- **Povrchové EMG:** jak daleko od sebe smí být pár, než přestane měřit jeden sval?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/16)
+- **Srdce v EMG trupu:** jak ho vyčistit živě, bez vteřinového zpoždění?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/17)
+- **Holý ohebný spoj podél prstu:** kolik ohnutí vám vydržel?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/18)
+- **Elektronika v měkkém silikonovém gelu, znovu a znovu máchaná:** kudy se dostala voda dovnitř?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/19)
+- **UDP na RK3588:** jaké je nejhorší zpoždění k programu na vyhrazeném jádře?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/20)
+- **NPU v RK3588 s ovladačem přímo z Linuxu:** jak velký model utáhne?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/21)
+- **Čtyři radary na 60 GHz na jedné čelence:** ruší se navzájem?
+  → [vlákno](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/22)
+
+</details>
+
 ## Části
 
 | část | co to je |

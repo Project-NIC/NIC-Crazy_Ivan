@@ -298,7 +298,8 @@ order of the ways, and the connectors these pages name are candidates until then
 ## Open questions
 
 - cable length: confirm by measurement that a metre of the cable carries ~20 Mbit/s on every
-  line, and whether 24.576 Mbaud holds,
+  line, and whether 24.576 Mbaud holds
+  ([asked in Discussions](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/13)),
 - the 3M 3811/16 on a sample: its pairs' impedance, for Marfuška's and Mamka's resistors, the
   Picoflex receptacle pressed onto its 26 AWG, and its resistance against the ~151 Ω/km taken,
 - should the flat cable fail the sample's reflections or crosstalk: loose twisted pairs of 26 AWG,

@@ -81,6 +81,35 @@ it” too. GitHub needs an account, e-mail does not.
 
 </details>
 
+<details>
+<summary><b>Technical questions</b></summary>
+
+Ten things no datasheet says, for someone who has done them. Each is a thread of its own, in
+English; one sentence is enough here too, [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Crazy_Ivan%3A%20a%20technical%20question) as well.
+
+- **RS-485 down a flat cable:** does 19.66 Mbaud hold over 1 m with four units tapped in?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/13)
+- **I3C along a finger:** what clock did you reach over 22 cm of flex?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/14)
+- **Several IMUs on one reference:** how far apart do their samples land?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/15)
+- **Surface EMG:** how far apart can a pair sit before it stops being one muscle?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/16)
+- **The heart in the trunk's EMG:** how do you take it out live, without a second of delay?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/17)
+- **A bare flex along a finger:** how many bends did yours survive?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/18)
+- **Electronics in soft silicone gel, rinsed again and again:** where did the water get in?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/19)
+- **UDP on an RK3588:** what is the worst latency to a program on an isolated core?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/20)
+- **The RK3588's NPU on mainline Linux:** how big a model runs?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/21)
+- **Four 60 GHz radars on one headband:** do they blind each other?
+  → [the thread](https://github.com/Project-NIC/NIC-Crazy_Ivan/discussions/22)
+
+</details>
+
 ## The parts
 
 | part | what it is |
